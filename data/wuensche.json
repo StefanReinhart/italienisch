@@ -13,5 +13,13 @@
   "antwort": "Sì nella tua nella mia",
   "stufe": "richtig",
   "zeit": "2026-11-28"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Ci sono molti turisti nella tua città?",
+  "frage": "Ci sono molti turisti nella tua città?",
+  "antwort": "Sì testate ci sono molti turisti",
+  "stufe": "richtig",
+  "zeit": "2026-11-28"
  }
 ]

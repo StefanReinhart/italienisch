@@ -21,5 +21,13 @@
   "antwort": "Sì testate ci sono molti turisti",
   "stufe": "richtig",
   "zeit": "2026-11-28"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Parli italiano?",
+  "frage": "Parli italiano?",
+  "antwort": "Sì parlo un po' di italiano",
+  "stufe": "richtig",
+  "zeit": "2026-11-28"
  }
 ]

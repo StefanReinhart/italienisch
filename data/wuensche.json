@@ -1,1 +1,9 @@
-[]
+[
+ {
+  "id": "p_restaurant:mi-consiglia",
+  "it": "Che cosa mi consiglia?",
+  "de": "Was empfehlen Sie mir?",
+  "nachricht": "Was  heißt was was empfiehlst du mir? Karte machen.",
+  "zeit": "2026-11-28"
+ }
+]

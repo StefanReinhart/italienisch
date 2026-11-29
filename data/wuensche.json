@@ -18,5 +18,11 @@
   "id": "allgemein",
   "nachricht": "Mache immer auch Karten aus den neuen Wörtern wenn sie in den neuen Sätzen vorkommen wie zB.... ho febbre etc.",
   "zeit": "2026-11-29 18:37"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Ich will einzelne Wörter auch in die Übung aufnehmen aus dem Wörterbuch. Dazu ein Button \"zum lernen hinzufügen\" wenn nicht sowieso schon in der Lernlogik heute üben",
+  "zeit": "2026-11-29 18:42"
  }
 ]

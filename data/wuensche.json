@@ -49,5 +49,13 @@
   "id": "allgemein",
   "nachricht": "Bwim sprechen der Wörter aus dem Wörterbuch versteht das Programm nur deutsch. Überall ändern wo das noch der Fall ist",
   "zeit": "2026-11-29 19:05"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa c'è da vedere nella tua città?",
+  "frage": "Che cosa c'è da vedere nella tua città?",
+  "antwort": "nella mia città",
+  "stufe": "falsch",
+  "zeit": "2026-11-29"
  }
 ]

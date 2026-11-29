@@ -572,8 +572,22 @@ $app.addEventListener("click", (e) => {
   if (ms) {
     e.stopPropagation();
     const [id, r] = ms.dataset.sicher.split("|");
-    if (istSicher(id, r)) toast("Sitzt schon – kommt erst in einem halben Jahr wieder.");
-    else { bewerte(id, r, 4); speichern(); toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder."); const box = ms.closest(".ministufen"); if (box) box.outerHTML = miniStandHtml(id); }
+    // wie eine Checkbox: an = „kann ich“ (½ Jahr Pause), aus = vorheriger Lernstand zurück
+    const key = schluessel(id, r);
+    if (istSicher(id, r)) {
+      const z = S.karten[key], vorher = z && z.vorSicher;
+      S.karten[key] = vorher ? { ...vorher, zuletzt: Date.now() }
+        : { ...z, intervall: Math.min(z.intervall, 20), faellig: Date.now(), sicher: undefined, zuletzt: Date.now() }; // ohne Sicherung: kommt gleich wieder dran
+      delete S.karten[key].sicher;
+      toast("Haken weg – die Karte wird wieder normal geübt.");
+    } else {
+      const alt = S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null;
+      bewerte(id, r, 4);
+      if (alt) S.karten[key].vorSicher = alt; // zum Rückgängigmachen
+      toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder.");
+    }
+    speichern();
+    const box = ms.closest(".ministufen"); if (box) box.outerHTML = miniStandHtml(id);
     return;
   }
   if (nk) { e.stopPropagation(); eigeneKarteHinzufuegen(JSON.parse(nk.dataset.neukarte)); nk.outerHTML = `<span class="leise rm-dabei">✓ als Karte dabei</span>`; }
@@ -965,7 +979,7 @@ function kategorieSeite(arg) {
     <button class="btn zweit voll" id="kErweitern" ${gewuenscht ? "disabled" : ""}>${gewuenscht ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (20 Karten)"}</button>
     <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 20 passende, hilfreiche Karten dazu – die Antwort steht im Postfach.</p>
     <div class="liste">${nachLernstand(g.eintraege).map(kachelMitStand).join("")}</div>
-    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 verstehen · 🗣️ selbst sagen · 🏆 antippen = „kann ich“ (kommt erst in ½ Jahr wieder)</p>`);
+    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 verstehen · 🗣️ selbst sagen · 🏆 antippen = „kann ich“ (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
   document.getElementById("kUeben").onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
     let liste = plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueHeuteUebrig())));
@@ -3841,7 +3855,7 @@ function miniStandHtml(id) {
     const z = zustand(id, r), sicher = istSicher(id, r);
     const n = z && z.wdh ? LERN_STUFEN.filter((t) => z.intervall >= t).length : 0;
     const punkte = sicher ? `<b class="ms-fest">sitzt</b>` : !z ? `<span class="leise">neu</span>` : "●".repeat(n) + `<span class="ms-leer">${"○".repeat(LERN_STUFEN.length - n)}</span>`;
-    return `<div class="ms-zeile">${sym} ${punkte}<button class="ms-sicher${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" title="${sicher ? "Sitzt – kommt erst in ½ Jahr wieder" : "Kann ich – kommt erst in ½ Jahr wieder"}">🏆</button></div>`;
+    return `<div class="ms-zeile">${sym} ${punkte}<button class="ms-sicher${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}" title="${sicher ? "Sitzt – antippen zum Abwählen" : "Kann ich – kommt erst in ½ Jahr wieder"}">🏆</button></div>`;
   };
   return `<div class="ministufen">${zeile("it-de", "👂")}${zeile("de-it", "🗣️")}</div>`;
 }

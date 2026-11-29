@@ -105,5 +105,13 @@
   "antwort": "wie geht's",
   "stufe": "falsch",
   "zeit": "2026-11-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come stai?",
+  "frage": "Come stai?",
+  "antwort": "sto bene grazie E tu",
+  "stufe": "richtig",
+  "zeit": "2026-11-29"
  }
 ]

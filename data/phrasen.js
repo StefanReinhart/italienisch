@@ -208,6 +208,38 @@ Le chiavi sono nella borsa. | Die Schlüssel sind in der Tasche. | p_praep:nella
 Torno fra un'ora. | Ich bin in einer Stunde zurück. | p_praep:tornofraunora
 Studio italiano da un mese. | Ich lerne seit einem Monat Italienisch. | p_praep:studiodaunmese
 Penso spesso a te. | Ich denke oft an dich. | p_praep:pensoate
+` },
+{ id: "p_reaktionen", name: "Reaktionen im Gespräch", icon: "💬", verweise: ["lk_l2:Hai ragione.", "lk_l1:Benissimo!", "lk_l1:Così così.", "lk_l1:Non fa niente.", "lk_l5:Salute!"], liste: `
+Certo! | Klar! / Natürlich! | p_reaktionen:certo
+Davvero? | Wirklich? | p_reaktionen:davvero
+Sul serio? | Im Ernst? | p_reaktionen:sulserio
+Ma dai! | Echt jetzt? / Ach komm! | p_reaktionen:madai
+Che bello! | Wie schön! | p_reaktionen:chebello
+Che peccato! | Wie schade! | p_reaktionen:chepeccato
+Meno male! | Zum Glück! / Gott sei Dank! | p_reaktionen:menomale
+Magari! | Schön wär's! | p_reaktionen:magari
+Come no! | Aber klar! | p_reaktionen:comeno
+Esatto! | Genau! | p_reaktionen:esatto
+Infatti. | Eben. / Genau so ist es. | p_reaktionen:infatti
+Perfetto! | Perfekt! | p_reaktionen:perfetto
+Ottimo! | Sehr gut! / Ausgezeichnet! | p_reaktionen:ottimo
+Interessante! | Interessant! | p_reaktionen:interessante
+Non importa. | Egal. / Macht nichts. | p_reaktionen:nonimporta
+Che fortuna! | Was für ein Glück! | p_reaktionen:chefortuna
+Mamma mia! | Meine Güte! | p_reaktionen:mammamia
+Figurati! | Keine Ursache! / Aber ich bitte dich! | p_reaktionen:figurati
+Dai! | Komm schon! / Los! | p_reaktionen:dai
+Boh! | Keine Ahnung! (locker) | p_reaktionen:boh
+Bravo! | Super gemacht! (zu einem Mann) | p_reaktionen:bravo
+Brava! | Super gemacht! (zu einer Frau) | p_reaktionen:brava
+Complimenti! | Glückwunsch! / Respekt! | p_reaktionen:complimenti
+Auguri! | Herzlichen Glückwunsch! | p_reaktionen:auguri
+In bocca al lupo! | Viel Glück! (wörtlich: in den Mund des Wolfs) | p_reaktionen:inbocca
+Crepi! | Antwort auf „In bocca al lupo“ (danke!) | p_reaktionen:crepi
+Cin cin! | Prost! | p_reaktionen:cincin
+Non vedo l'ora! | Ich kann es kaum erwarten! | p_reaktionen:nonvedolora
+Che strano! | Wie seltsam! | p_reaktionen:chestrano
+Non ci credo! | Das glaube ich nicht! | p_reaktionen:noncicredo
 ` }
 ];
 

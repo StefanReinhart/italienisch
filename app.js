@@ -52,6 +52,9 @@ const ALLE_WOERTER = THEMEN.flatMap((t) => t.eintraege);
 const ALLE_PHRASEN = PHRASEN_GRUPPEN.flatMap((t) => t.eintraege);
 const ALLE_KARTEN = ALLE_WOERTER.concat(ALLE_PHRASEN);
 const KARTE_NACH_ID = Object.fromEntries(ALLE_KARTEN.map((k) => [k.id, k]));
+// Verweise: Eine Kategorie kann Karten aus anderen Kategorien mit anzeigen (`verweise: ["wb:già", …]` in den Daten) –
+// dieselbe Karte (gleicher Lernstand), nur an zwei Stellen einsortiert.
+WORTSCHATZ.concat(PHRASEN).forEach((t) => { const g = THEMEN.concat(PHRASEN_GRUPPEN).find((x) => x.id === t.id); if (g) (t.verweise || []).forEach((id) => { const k = KARTE_NACH_ID[id]; if (k && !g.eintraege.includes(k)) g.eintraege.push(k); }); });
 const SAETZE_LISTE = zeilen(SAETZE);
 const GRUPPE_NACH_ID = Object.fromEntries(THEMEN.concat(PHRASEN_GRUPPEN).map((g) => [g.id, g]));
 

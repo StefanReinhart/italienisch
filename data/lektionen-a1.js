@@ -5,6 +5,7 @@
 window.LEKTION_ERGAENZUNG = {
 l1: {
   kern: ["grundwoerter:ciao", "grundwoerter:buongiorno", "grundwoerter:buonasera", "grundwoerter:buonanotte", "grundwoerter:arrivederci", "grundwoerter:grazie", "grundwoerter:prego", "grundwoerter:per favore", "grundwoerter:scusi", "grundwoerter:sì", "grundwoerter:no", "personen:io", "personen:tu", "personen:lui", "personen:lei", "personen:noi", "personen:voi", "personen:loro", "fragen:come", "fragen:dove", "fragen:chi", "fragen:che cosa", "personen:l'amico", "personen:l'amica", "freizeit:il nome", "grundwoerter:anche",
+    "grundwoerter:certo", "grundwoerter:d'accordo", "grundwoerter:purtroppo", "grundwoerter:Sì, certo!", "grundwoerter:Va bene, d'accordo.", "grundwoerter:Purtroppo no.", "grundwoerter:Grazie a te!", "grundwoerter:Non c'è di che.", "grundwoerter:No, grazie.",
     "p_begruessung:Ciao, come stai?", "p_begruessung:Buongiorno, come sta?", "p_begruessung:Sto bene, grazie.", "p_begruessung:Non c'è male.", "p_begruessung:E tu?", "p_begruessung:Come ti chiami?", "p_begruessung:Mi chiamo Marco.", "p_begruessung:Piacere!", "p_begruessung:Di dove sei?", "p_begruessung:Sono tedesco.", "p_begruessung:A presto!", "p_begruessung:A domani!", "p_verstaendigung:Parlo un po' di italiano.", "p_verstaendigung:Non capisco.",
     "grundwoerter:va bene", "grundwoerter:scusa", "personen:il signore", "personen:la signora", "p_begruessung:Buona giornata!", "p_verstaendigung:Come si dice in italiano?", "p_verstaendigung:Che cosa significa?", "p_verstaendigung:Non lo so.", "p_verstaendigung:Sto imparando l'italiano.",
     "p_begruessung:Sono di Berlino.", "p_verstaendigung:Parla tedesco?",
@@ -184,6 +185,7 @@ Quanto fa venti più trenta? – Cinquanta. | Wie viel ist zwanzig plus dreißig
 },
 l3: {
   kern: ["trinken:il caffè", "trinken:il cappuccino", "trinken:il tè", "trinken:il latte", "trinken:l'acqua", "trinken:l'acqua frizzante", "trinken:l'acqua naturale", "trinken:la birra", "trinken:il vino", "trinken:il succo", "trinken:il bicchiere", "trinken:la tazza", "trinken:la bottiglia", "restaurant:il bar", "restaurant:il conto", "essen:lo zucchero", "einkaufen:lo scontrino",
+    "p_reaktionen:certo", "p_reaktionen:davvero", "p_reaktionen:chebello", "p_reaktionen:chepeccato", "p_reaktionen:menomale", "p_reaktionen:esatto", "p_reaktionen:perfetto", "p_reaktionen:nonimporta", "p_reaktionen:figurati", "p_reaktionen:dai", "p_reaktionen:madai", "p_reaktionen:magari",
     "p_restaurant:Un caffè, per favore.", "p_restaurant:Il conto, per favore.", "p_restaurant:Una bottiglia d'acqua naturale.", "p_restaurant:Un bicchiere di vino rosso.", "p_verstaendigung:Può ripetere, per favore?", "p_verstaendigung:Più piano, per favore.",
     "farben:caldo", "farben:freddo", "essen:il prosciutto", "essen:il dolce", "p_restaurant:Posso pagare con la carta?", "p_restaurant:Dov'è il bagno?", "p_einkaufen:Nient'altro, grazie."],
   neu: `
@@ -241,6 +243,7 @@ Attenzione, è caldo! | Vorsicht, das ist heiß!
 },
 l4: {
   kern: ["personen:la famiglia", "personen:il padre", "personen:la madre", "personen:il figlio", "personen:la figlia", "personen:il fratello", "personen:la sorella", "personen:il marito", "personen:la moglie", "personen:il nonno", "personen:la nonna", "personen:lo zio", "personen:la zia", "personen:il cugino", "personen:i genitori", "personen:il bambino", "personen:la bambina", "personen:il ragazzo", "personen:la ragazza", "personen:l'uomo", "personen:la donna", "farben:grande", "farben:piccolo", "farben:giovane", "farben:vecchio", "farben:bello",
+    "verbindung:allora", "verbindung:però", "verbindung:quindi", "verbindung:se", "verbindung:né … né", "verbindung:e poi", "verbindung:Perché no?", "verbindung:Se vuoi …", "verbindung:Allora, andiamo?", "verbindung:Sono stanco, quindi resto a casa.", "verbindung:Mi piace, però è caro.", "verbindung:Prima mangiamo, e poi andiamo al cinema.", "verbindung:Non bevo né caffè né tè.", "verbindung:Vengo anch'io.",
     "personen:il signore", "personen:la signora", "farben:felice", "farben:nuovo", "wetter:il cane", "wetter:il gatto", "haus:la casa"],
   neu: `
 un'amica | eine Freundin
@@ -369,6 +372,7 @@ Le patate non mi piacciono. | Kartoffeln mag ich nicht.
 },
 l6: {
   kern: ["einkaufen:il negozio", "einkaufen:il supermercato", "einkaufen:il mercato", "einkaufen:il prezzo", "einkaufen:i soldi", "einkaufen:l'euro", "einkaufen:il chilo", "einkaufen:il litro", "einkaufen:il pezzo", "einkaufen:aperto", "einkaufen:chiuso", "einkaufen:la carta di credito", "einkaufen:la borsa", "kleidung:la maglietta", "kleidung:la camicia", "kleidung:i pantaloni", "kleidung:la giacca", "kleidung:le scarpe", "kleidung:la taglia", "farben:rosso", "farben:blu", "farben:verde", "farben:giallo", "farben:bianco", "farben:nero", "farben:caro", "farben:economico",
+    "menge:meno", "menge:tanto", "menge:di più", "menge:di meno", "menge:È troppo!", "menge:Ancora un po', per favore.", "menge:Tutto qui.", "menge:Niente di speciale.", "menge:Grazie tante!", "menge:Costa meno di dieci euro.",
     "p_einkaufen:Quanto costa?", "p_einkaufen:Quanto costano?", "p_einkaufen:Posso provarlo?", "p_einkaufen:È troppo caro.", "p_einkaufen:Lo prendo.", "p_einkaufen:Un chilo di mele, per favore.", "p_einkaufen:Nient'altro, grazie.",
     "einkaufen:il sacchetto", "einkaufen:lo sconto", "einkaufen:il centesimo", "einkaufen:il panificio", "einkaufen:la macelleria", "einkaufen:la farmacia", "essen:la mela",
     "kleidung:la gonna", "kleidung:il vestito", "kleidung:il cappotto", "kleidung:i vestiti", "farben:grigio", "farben:marrone", "farben:rosa", "farben:arancione", "farben:lungo", "farben:corto",
@@ -436,6 +440,7 @@ Pago con la carta. | Ich zahle mit Karte.
 },
 l7: {
   kern: ["p_praep:acasa", "p_praep:aroma", "p_praep:initalia", "p_praep:incentro", "p_praep:incitta", "p_praep:inufficio", "p_praep:inbanca", "p_praep:infarmacia", "p_praep:ascuola", "p_praep:aletto", "p_praep:ateatro", "p_praep:alcinema", "p_praep:albar", "p_praep:alristorante", "p_praep:allastazione", "p_praep:allaeroporto", "p_praep:dalmedico", "p_praep:damarco", "p_praep:vadodalmedico", "p_praep:sonodamarco", "p_praep:abitoingermania", "p_praep:sultavolo", "p_praep:nellaborsa", "stadt:la città", "stadt:la strada", "stadt:la via", "stadt:la piazza", "stadt:il centro", "stadt:la chiesa", "stadt:il museo", "stadt:la banca", "stadt:la posta", "stadt:l'ospedale", "stadt:la stazione", "stadt:il parco", "weg:a destra", "weg:a sinistra", "weg:dritto", "weg:vicino", "weg:lontano", "weg:davanti", "weg:dietro", "weg:accanto", "weg:di fronte", "weg:l'angolo", "weg:il semaforo", "weg:l'incrocio",
+    "wo:giù", "wo:sopra", "wo:sotto", "wo:laggiù", "wo:qui vicino", "wo:da qualche parte", "wo:dappertutto", "wo:da nessuna parte", "wo:È qui.", "wo:È lì, a destra.", "wo:Vieni giù!", "wo:Il gatto è sotto il tavolo.", "wo:Abito qui vicino.", "wo:Le chiavi sono da qualche parte.",
     "p_weg:Scusi, dov'è la stazione?", "p_weg:Come arrivo al centro?", "p_weg:È lontano?", "p_weg:È vicino.", "p_weg:Vada sempre dritto.", "p_weg:Giri a destra.", "p_weg:Giri a sinistra.", "p_weg:È dietro l'angolo.", "p_weg:Mi sono perso.", "p_weg:C'è una farmacia qui vicino?",
     "p_aufforderung:gira", "p_aufforderung:prendi", "p_aufforderung:prenda", "p_aufforderung:va", "p_aufforderung:senta", "p_aufforderung:scusami",
     "stadt:il paese", "stadt:la scuola", "stadt:l'ufficio", "stadt:il ponte", "stadt:l'aeroporto", "weg:la mappa", "weg:girare", "weg:attraversare", "grundwoerter:qui"],
@@ -494,6 +499,7 @@ Unregelmäßig (Sie): <i>vada</i> (andare), <i>venga</i> (venire), <i>tenga</i> 
 },
 l8: {
   kern: ["p_praep:alleotto", "p_praep:dallenove", "p_praep:dallunedi", "p_praep:amaggio", "p_praep:inestate", "p_praep:dimattina", "p_praep:dinotte", "p_praep:fraduegiorni", "p_praep:trapoco", "p_praep:datreanni", "p_praep:perunasettimana", "p_praep:inritardo", "p_praep:inanticipo", "p_praep:intempo", "p_praep:tornofraunora", "p_praep:studiodaunmese", "zeit:il giorno", "zeit:la settimana", "zeit:il mese", "zeit:l'ora", "zeit:la mattina", "zeit:il pomeriggio", "zeit:la sera", "zeit:la notte", "zeit:lunedì", "zeit:martedì", "zeit:mercoledì", "zeit:giovedì", "zeit:venerdì", "zeit:sabato", "zeit:domenica", "zeit:il fine settimana", "zeit:presto", "zeit:tardi", "zeit:dopo", "zeit:prima",
+    "zeit:subito", "zeit:più tardi", "zeit:di nuovo", "zeit:ogni giorno", "zeit:non ancora", "zeit:dopodomani", "zeit:l'altro ieri", "zeit:stamattina", "zeit:stasera", "zeit:A più tardi!", "zeit:Arrivo subito!", "zeit:Ci vediamo dopodomani.", "zeit:Lo faccio ogni giorno.", "zeit:Non sono mai stato a Roma.",
     "verben:parlare", "verben:lavorare", "verben:abitare", "verben:mangiare", "verben:guardare", "verben:comprare", "verben:ascoltare", "verben:arrivare", "p_alltag:Che ore sono?", "p_alltag:Sono le tre.",
     "zeit:il minuto", "zeit:gennaio", "zeit:febbraio", "zeit:marzo", "zeit:aprile", "zeit:maggio", "zeit:giugno", "zeit:luglio", "zeit:agosto", "zeit:settembre", "zeit:ottobre", "zeit:novembre", "zeit:dicembre",
     "verben:aspettare", "verben:imparare", "verben:chiamare", "verben:dormire"],
@@ -666,6 +672,7 @@ Non posso dormire, c'è rumore. | Ich kann nicht schlafen, es ist laut.
 },
 l11: {
   kern: ["freizeit:la musica", "freizeit:il film", "freizeit:il cinema", "freizeit:il teatro", "freizeit:lo sport", "freizeit:il calcio", "freizeit:la partita", "freizeit:la festa", "wetter:il tempo", "wetter:il sole", "wetter:la pioggia", "wetter:la neve", "wetter:il vento", "wetter:la primavera", "wetter:l'estate", "wetter:l'autunno", "wetter:l'inverno", "verben:fare", "verben:leggere", "verben:scrivere", "verben:dormire", "verben:vedere",
+    "p_reaktionen:sulserio", "p_reaktionen:comeno", "p_reaktionen:infatti", "p_reaktionen:ottimo", "p_reaktionen:interessante", "p_reaktionen:chefortuna", "p_reaktionen:mammamia", "p_reaktionen:boh", "p_reaktionen:bravo", "p_reaktionen:brava", "p_reaktionen:complimenti", "p_reaktionen:auguri", "p_reaktionen:inbocca", "p_reaktionen:crepi", "p_reaktionen:cincin", "p_reaktionen:nonvedolora", "p_reaktionen:chestrano", "p_reaktionen:noncicredo",
     "p_alltag:Che tempo fa?", "p_alltag:Fa caldo.", "p_alltag:Fa freddo.",
     "wetter:la nuvola", "wetter:il cielo", "freizeit:la canzone", "freizeit:la foto", "freizeit:il lavoro", "grundwoerter:ieri"],
   neu: `

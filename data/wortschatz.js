@@ -2,7 +2,7 @@
 // Format je Zeile:  italienisch | deutsch
 // Neue Wörter einfach als neue Zeile ergänzen.
 window.WORTSCHATZ = [
-{ id: "grundwoerter", name: "Erste Wörter", icon: "👋", liste: `
+{ id: "grundwoerter", name: "Erste Wörter", icon: "👋", verweise: ["lk_l1:salve", "lk_l1:Grazie mille!", "lk_l1:Di niente.", "p_verstaendigung:Non lo so."], liste: `
 sì | ja
 no | nein
 grazie | danke
@@ -17,23 +17,70 @@ buonanotte | gute Nacht
 arrivederci | auf Wiedersehen
 va bene | in Ordnung
 forse | vielleicht
-anche | auch
-molto | sehr / viel
-poco | wenig
-e | und
-o | oder
-ma | aber
 con | mit
 senza | ohne
-perché | warum / weil
-oggi | heute
-domani | morgen
-ieri | gestern
-adesso | jetzt
-sempre | immer
-mai | nie
-qui | hier
-lì | dort
+certo | sicher, klar
+d'accordo | einverstanden
+purtroppo | leider
+Sì, certo! | Ja, klar!
+Va bene, d'accordo. | Gut, einverstanden.
+Purtroppo no. | Leider nicht.
+Grazie a te! | Ich danke dir!
+Non c'è di che. | Keine Ursache.
+No, grazie. | Nein, danke.
+` },
+{ id: "verbindung", name: "Verbindungswörter", icon: "🔗", liste: `
+e | und | grundwoerter:e
+o | oder | grundwoerter:o
+ma | aber | grundwoerter:ma
+perché | warum / weil | grundwoerter:perché
+anche | auch | grundwoerter:anche
+allora | also, dann
+però | aber, jedoch
+quindi | deshalb, also
+se | wenn, falls
+né … né | weder … noch
+e poi | und dann
+Perché no? | Warum nicht?
+Se vuoi … | Wenn du willst …
+Allora, andiamo? | Also, gehen wir?
+Sono stanco, quindi resto a casa. | Ich bin müde, deshalb bleibe ich zu Hause.
+Mi piace, però è caro. | Es gefällt mir, aber es ist teuer.
+Prima mangiamo, e poi andiamo al cinema. | Zuerst essen wir, und dann gehen wir ins Kino.
+Non bevo né caffè né tè. | Ich trinke weder Kaffee noch Tee.
+Vengo anch'io. | Ich komme auch mit.
+` },
+{ id: "wo", name: "Wo? Hier, dort, oben, unten", icon: "📍", verweise: ["wb:su", "wb:dentro", "wb:fuori", "weg:vicino", "weg:lontano", "weg:davanti", "weg:dietro"], liste: `
+qui | hier | grundwoerter:qui
+lì | dort | grundwoerter:lì
+giù | unten, nach unten
+sopra | oben, über
+sotto | unten, unter
+laggiù | dort drüben, da unten
+qui vicino | hier in der Nähe
+da qualche parte | irgendwo
+dappertutto | überall
+da nessuna parte | nirgendwo
+È qui. | Es ist hier.
+È lì, a destra. | Es ist dort, rechts.
+Vieni giù! | Komm runter!
+Il gatto è sotto il tavolo. | Die Katze ist unter dem Tisch.
+Abito qui vicino. | Ich wohne hier in der Nähe.
+Le chiavi sono da qualche parte. | Die Schlüssel sind irgendwo.
+` },
+{ id: "menge", name: "Wie viel? Mengenwörter", icon: "⚖️", verweise: ["wb:più", "wb:tutto", "wb:niente", "wb:qualcosa", "wb:nessuno", "wb:solo", "lk_l2:quasi", "wb:troppo", "wb:abbastanza", "lk_l1:un po'", "wb:basta", "lk_l3:Basta così, grazie."], liste: `
+molto | sehr / viel | grundwoerter:molto
+poco | wenig | grundwoerter:poco
+meno | weniger
+tanto | viel, so viel
+di più | mehr
+di meno | weniger
+È troppo! | Das ist zu viel!
+Ancora un po', per favore. | Noch ein bisschen, bitte.
+Tutto qui. | Das ist alles.
+Niente di speciale. | Nichts Besonderes.
+Grazie tante! | Vielen Dank!
+Costa meno di dieci euro. | Es kostet weniger als zehn Euro.
 ` },
 { id: "fragen", name: "Fragewörter", icon: "❓", liste: `
 chi | wer
@@ -119,7 +166,7 @@ primo | erster
 secondo | zweiter
 terzo | dritter
 ` },
-{ id: "zeit", name: "Zeit & Tage", icon: "📅", liste: `
+{ id: "zeit", name: "Zeit & Tage", icon: "📅", verweise: ["wb:già", "wb:ancora", "lk_l11:spesso", "lk_l11:qualche volta", "lk_l8:di solito", "p_praep:trapoco", "p_praep:fraduegiorni", "p_praep:alleotto"], liste: `
 il giorno | der Tag
 la settimana | die Woche
 il mese | der Monat
@@ -154,6 +201,26 @@ presto | früh
 tardi | spät
 dopo | nachher / nach
 prima | vorher / vor
+oggi | heute | grundwoerter:oggi
+domani | morgen | grundwoerter:domani
+ieri | gestern | grundwoerter:ieri
+adesso | jetzt | grundwoerter:adesso
+sempre | immer | grundwoerter:sempre
+mai | nie | grundwoerter:mai
+subito | sofort
+più tardi | später
+di nuovo | wieder, noch einmal
+ogni giorno | jeden Tag
+non ancora | noch nicht
+dopodomani | übermorgen
+l'altro ieri | vorgestern
+stamattina | heute Morgen
+stasera | heute Abend
+A più tardi! | Bis später!
+Arrivo subito! | Ich komme sofort!
+Ci vediamo dopodomani. | Wir sehen uns übermorgen.
+Lo faccio ogni giorno. | Ich mache das jeden Tag.
+Non sono mai stato a Roma. | Ich war noch nie in Rom.
 ` },
 { id: "farben", name: "Farben & Eigenschaften", icon: "🎨", liste: `
 rosso | rot

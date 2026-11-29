@@ -129,6 +129,11 @@ const RICHTUNGEN = ["it-de", "de-it", "de-it-s"];
 const RICHTUNG_NAME = { "it-de": "Italienisch → Deutsch", "de-it": "Deutsch → Italienisch (sprechen)", "de-it-s": "Deutsch → Italienisch (schreiben)" };
 const RICHTUNG_SYM = { "it-de": "👂", "de-it": "🗣️", "de-it-s": "✍️" };
 const RICHTUNG_KURZ = { "it-de": "verstehen", "de-it": "sprechen", "de-it-s": "schreiben" };
+// Sehr kurze Einzelwörter (höchstens 3 Buchstaben, z. B. lì, qui, sì, già) erkennt die Spracherkennung allein kaum –
+// für sie gibt es kein 🗣️ sprechen, nur 👂 verstehen und ✍️ schreiben.
+const kurzesWort = (k) => { const t = String(k.it).replace(/[!?.,;:…'’"«»¿¡()]/g, "").trim(); return !/\s/.test(t) && t.length <= 3; };
+const sprechenMoeglich = (id) => { const k = KARTE_NACH_ID[id]; return !k || !kurzesWort(k); };
+const richtungenFuerKarte = (k, richt) => richt.filter((r) => r !== "de-it" || !kurzesWort(k));
 const schluessel = (id, r) => id + "|" + r;
 const zustand = (id, r) => S.karten[schluessel(id, r)];
 const istFaellig = (id, r) => { const k = zustand(id, r); return !!k && k.faellig <= Date.now(); };
@@ -232,7 +237,7 @@ function anzahlFaellig() {
 function rundePlanen(karten, modus) {
   const richt = richtungenFuer(modus);
   const faellige = [], neuNachThema = {};
-  karten.forEach((k) => richt.forEach((r) => {
+  karten.forEach((k) => richtungenFuerKarte(k, richt).forEach((r) => {
     if (istFaellig(k.id, r)) faellige.push({ k, r });
     else if (istNeu(k.id, r)) {
       // Deutsch → Italienisch erst, wenn das Wort in der anderen Richtung schon einmal gekonnt wurde
@@ -671,7 +676,7 @@ function standSeite(art) {
 }
 function faelligeKarten() {
   const jetzt = Date.now();
-  return Object.entries(S.karten).filter(([key, z]) => z.faellig <= jetzt && KARTE_NACH_ID[key.split("|")[0]])
+  return Object.entries(S.karten).filter(([key, z]) => { const [id, r] = key.split("|"); return z.faellig <= jetzt && KARTE_NACH_ID[id] && (r !== "de-it" || sprechenMoeglich(id)); })
     .sort((a, b) => a[1].faellig - b[1].faellig)
     .map(([key]) => { const [id, r] = key.split("|"); return { k: KARTE_NACH_ID[id], r }; });
 }
@@ -994,7 +999,7 @@ function kategorieSeite(arg) {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
     let liste = plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueHeuteUebrig())));
     let frei = false;
-    if (!liste.length) { frei = true; liste = mischen(g.eintraege).slice(0, 15).map((k) => ({ k, r: richt[0] })); }
+    if (!liste.length) { frei = true; liste = mischen(g.eintraege).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })); }
     liste = liste.slice(0, 25);
     sitzung = { liste, pos: 0, neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "kategorie/" + encodeURIComponent(g.id), frei };
     geheZu("karte");
@@ -1677,7 +1682,7 @@ function sprechenFertig() {
   if (b) b.onclick = () => nochmalSprechen(mischen(verfehlt.slice()), zurueck, "Nicht gewusste Sätze");
 }
 // Auswahl fürs Sprechen: die gewählten Themen – standardmäßig nur ganze Sätze (ab 3 Wörtern)
-const sprechKarten = () => kartenDerThemen(S.einstellungen.themen).filter((k) => S.einstellungen.nurSaetze === false || istSatz(k));
+const sprechKarten = () => kartenDerThemen(S.einstellungen.themen).filter((k) => !kurzesWort(k) && (S.einstellungen.nurSaetze === false || istSatz(k)));
 function sprechenMenue() {
   setzeKopf("Sprechen", "start");
   const offen = offeneSprechSaetze();
@@ -2584,7 +2589,7 @@ const HEUTE_WDH = 25, HEUTE_FEHLER_KARTEN = 15, HEUTE_ENTDECKEN = 10;
 function heuteFehlerKarten() {
   const richt = richtungenFuer(S.einstellungen.richtung), schon = new Set(), liste = [];
   const dazu = (x) => { const s = schluessel(x.k.id, x.r); if (!schon.has(s)) { schon.add(s); liste.push(x); } };
-  mischen(nussListe().flatMap((k) => richt.map((r) => ({ k, r })))).slice(0, 8).forEach(dazu);
+  mischen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).map((r) => ({ k, r })))).slice(0, 8).forEach(dazu);
   schwacheKarten().filter((x) => !istFaellig(x.k.id, x.r)).forEach((x) => { if (liste.length < HEUTE_FEHLER_KARTEN) dazu(x); });
   return liste;
 }
@@ -2606,7 +2611,7 @@ function heuteEntdeckenListe() {
     if (richt.includes("it-de") && istNeu(k.id, "it-de")) woerter.push({ k, r: "it-de" });
     // schon verstanden (einmal gewusst) → jetzt auch 🗣️ sprechen bzw. ✍️ schreiben kennenlernen
     const v = zustand(k.id, "it-de");
-    if (!richt.includes("it-de") || (v && v.wdh >= 1)) ["de-it", "de-it-s"].filter((r) => richt.includes(r) && istNeu(k.id, r)).forEach((r) => weiter.push({ k, r }));
+    if (!richt.includes("it-de") || (v && v.wdh >= 1)) richtungenFuerKarte(k, ["de-it", "de-it-s"]).filter((r) => richt.includes(r) && istNeu(k.id, r)).forEach((r) => weiter.push({ k, r }));
   });
   // abwechselnd: neue Karten und neue Richtungen schon bekannter Karten
   const neue = [];
@@ -2755,7 +2760,7 @@ function heuteStarten(id) {
   }
   if (id === "nuesse") {
     const richt = richtungenFuer(S.einstellungen.richtung);
-    const liste = mischen(nussListe().flatMap((k) => richt.map((r) => ({ k, r })))).slice(0, HEUTE_NUESSE);
+    const liste = mischen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).map((r) => ({ k, r })))).slice(0, HEUTE_NUESSE);
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
     sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "heute" };
     return geheZu("karte");
@@ -3018,7 +3023,7 @@ function schwacheGrammatik() {
 const schwacheSaetze = () => SAETZE_LISTE.filter((s) => gSchwach(S.grammatik["satz:" + s.it]));
 const schwacheFragen = () => ALLE_FRAGEN.filter((q) => gSchwach(S.grammatik[q.key]));
 function schwachesSprechen() {
-  return ALLE_KARTEN.filter((k) => { const a = S.aussprache[k.id]; return (a && a.versuche > 0 && a.letzter < 70) || kartenSchwach(zustand(k.id, "de-it")); });
+  return ALLE_KARTEN.filter((k) => { if (kurzesWort(k)) return false; const a = S.aussprache[k.id]; return (a && a.versuche > 0 && a.letzter < 70) || kartenSchwach(zustand(k.id, "de-it")); });
 }
 function anzahlFehler() {
   return schwacheKarten().length + schwacheGrammatik().length + schwacheSaetze().length + schwacheFragen().length;
@@ -3109,7 +3114,7 @@ function nuesseSeite() {
   if (los) los.onclick = () => {
     nussGemerkt.clear();
     const richt = richtungenFuer(S.einstellungen.richtung);
-    const liste = mischen(nussListe().flatMap((k) => richt.map((r) => ({ k, r })))).slice(0, 30);
+    const liste = mischen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).map((r) => ({ k, r })))).slice(0, 30);
     sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "nuesse" };
     geheZu("karte");
   };
@@ -3882,7 +3887,7 @@ function miniStandHtml(id) {
     const punkte = sicher ? `<b class="ms-fest">sitzt</b>` : !z ? `<span class="leise">neu</span>` : "●".repeat(n) + `<span class="ms-leer">${"○".repeat(LERN_STUFEN.length - n)}</span>`;
     return `<div class="ms-zeile">${sym} ${punkte}<button class="ms-sicher${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}" title="${sicher ? "Sitzt – antippen zum Abwählen" : "Kann ich – kommt erst in ½ Jahr wieder"}">🏆</button></div>`;
   };
-  return `<div class="ministufen">${zeile("it-de", "👂")}${zeile("de-it", "🗣️")}${zeile("de-it-s", "✍️")}</div>`;
+  return `<div class="ministufen">${zeile("it-de", "👂")}${sprechenMoeglich(id) ? zeile("de-it", "🗣️") : ""}${zeile("de-it-s", "✍️")}</div>`;
 }
 const kachelMitStand = (e) => kachelHtml(e).replace('<span class="pfeil">›</span>', miniStandHtml(e.id));
 // Sortierung nach Lernstand: schwach gelernte oben, gemeisterte (🏆) unten; bei Gleichstand die mit mehr Fehlern zuerst
@@ -3921,7 +3926,7 @@ function wortSeite(arg) {
     </div>
     ${tabelle}
     <h2>Lernstand</h2>
-    ${istKarte ? `<table class="tab lernstand-tab">${lernstandZeile(id, "it-de")}${lernstandZeile(id, "de-it")}${lernstandZeile(id, "de-it-s")}</table>
+    ${istKarte ? `<table class="tab lernstand-tab">${lernstandZeile(id, "it-de")}${sprechenMoeglich(id) ? lernstandZeile(id, "de-it") : ""}${lernstandZeile(id, "de-it-s")}</table>${sprechenMoeglich(id) ? "" : `<p class="leise">🗣️ Sprechen entfällt bei so kurzen Wörtern – das Handy erkennt sie allein kaum.</p>`}
       ${RICHTUNGEN.every((r) => istNeu(id, r)) ? `<button class="btn voll" id="wLernen" style="margin-top:10px">➕ Zum Lernen hinzufügen</button><p class="leise">Kommt dann beim „Wiederholen“ in „Heute üben“ dran.</p>` : `<p class="leise" style="margin:8px 0 0">✓ Ist schon in deinem Lernplan – kommt beim Wiederholen dran, wenn sie fällig ist.</p>`}
       <button class="btn zweit voll" id="wUeben" style="margin-top:10px">🗂️ Diese Karte jetzt üben</button>`
       : `<p class="leise">Für diesen Eintrag gibt es keine eigene Karteikarte.</p>`}`);
@@ -3929,7 +3934,7 @@ function wortSeite(arg) {
   if (wl) wl.onclick = () => { karteEinplanen(id); speichern(); toast("➕ Aufgenommen – die Karte kommt beim Wiederholen dran."); ohneSprung(() => wortSeite(arg)); };
   const u = document.getElementById("wUeben");
   if (u) u.onclick = () => {
-    const liste = richtungenFuer(S.einstellungen.richtung).map((r) => ({ k: e, r }));
+    const liste = richtungenFuerKarte(e, richtungenFuer(S.einstellungen.richtung)).map((r) => ({ k: e, r }));
     sitzung = { liste, pos: 0, neuKeys: new Set(liste.filter((x) => istNeu(e.id, x.r)).map((x) => schluessel(e.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "wort/" + arg };
     geheZu("karte");
   };

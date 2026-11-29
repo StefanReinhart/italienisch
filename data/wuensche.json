@@ -97,5 +97,13 @@
   "antwort": "nella mia famiglia ci sono cinque persone",
   "stufe": "richtig",
   "zeit": "2026-11-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come stai?",
+  "frage": "Come stai?",
+  "antwort": "wie geht's",
+  "stufe": "falsch",
+  "zeit": "2026-11-29"
  }
 ]

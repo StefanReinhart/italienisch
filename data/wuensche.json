@@ -24,5 +24,11 @@
   "id": "allgemein",
   "nachricht": "Ich will einzelne Wörter auch in die Übung aufnehmen aus dem Wörterbuch. Dazu ein Button \"zum lernen hinzufügen\" wenn nicht sowieso schon in der Lernlogik heute üben",
   "zeit": "2026-11-29 18:42"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Bei den Karteikarten: wenn man auf die Kategorie klickt sollen alle Karten aus der Kategorie angezeigt werden. Oben noch ein Button \"sinnvoll erweitern\" wenn man darauf clickt sollen die Kategorie um 20 weitere sinnvolle (und hilfreiche) karten erweitert werden",
+  "zeit": "2026-11-29 18:48"
  }
 ]

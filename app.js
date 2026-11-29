@@ -1073,7 +1073,7 @@ function karteZeigen() {
   // ✍️ schreiben = eintippen · 🗣️ sprechen = Mikrofon (oder aufdecken) · 👂 verstehen = aufdecken (Mikro: nachsprechen)
   const schreib = r === "de-it-s";
   const tippen = schreib && !sitzung.frei && !sitzung.entdecken;
-  const mikro = SR && !sitzung.entdecken && !schreib;
+  const mikro = SR && !sitzung.entdecken && r === "de-it"; // Mikrofon nur, wenn Italienisch gesprochen wird (🗣️ sprechen)
   const ein = sitzung.eingabe;
   const vorschlag = ein ? VORSCHLAG[ein.stufe] : -1;
   const knopf = (n, cls, name) => `<button class="${cls}${n === vorschlag ? " vorschlag" : ""}" data-n="${n}">${name}<small>${tageText(naechsterAbstand(zustand(k.id, r), n))}</small></button>`;
@@ -1093,7 +1093,7 @@ function karteZeigen() {
            <div class="loesung">${esc(hinten)}</div>${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
         : tippen
           ? `<input type="text" id="antwort" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Italienisch eintippen …" style="text-align:center;margin:6px 0 0">`
-          : `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? (itDe ? " – mit 🎤 kannst du das italienische Wort nachsprechen" : " – oder sprich sie mit 🎤") : ""}.</p>`}
+          : `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>`}
       ${!sitzung.aufgedeckt && mikro ? `<div id="kstatus" class="leise" style="min-height:1.2em"></div>` : ""}
     </div>
     ${sitzung.aufgedeckt && sitzung.entdecken

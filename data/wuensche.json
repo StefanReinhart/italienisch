@@ -113,5 +113,13 @@
   "antwort": "sto bene grazie E tu",
   "stufe": "richtig",
   "zeit": "2026-11-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come si chiama tua madre?",
+  "frage": "Come si chiama tua madre?",
+  "antwort": "Mia madre si chiama Utah",
+  "stufe": "richtig",
+  "zeit": "2026-11-29"
  }
 ]

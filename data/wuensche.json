@@ -43,5 +43,11 @@
   "de": "Wie alt sind Sie?",
   "nachricht": "Was heißt wie alt ist er?",
   "zeit": "2026-11-29"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Bwim sprechen der Wörter aus dem Wörterbuch versteht das Programm nur deutsch. Überall ändern wo das noch der Fall ist",
+  "zeit": "2026-11-29 19:05"
  }
 ]

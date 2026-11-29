@@ -36,5 +36,12 @@
   "id": "allgemein",
   "nachricht": "Bei zurück ist kann ich nicht üben gesperrt, das soll nicht sein.",
   "zeit": "2026-11-29 18:53"
+ },
+ {
+  "id": "lk_l2:Quanti anni ha?",
+  "it": "Quanti anni ha?",
+  "de": "Wie alt sind Sie?",
+  "nachricht": "Was heißt wie alt ist er?",
+  "zeit": "2026-11-29"
  }
 ]

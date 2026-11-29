@@ -58,7 +58,7 @@ window.GESPRAECH = [
   { f: "Hai un animale?", de: "Hast du ein Haustier?", b: "Sì, ho un cane.", bde: "Ja, ich habe einen Hund.",
     m: ["sì ho [un|una|due|tre] {x}", "no [non] [ho] [animali]", "no [non] ho un animale", "sì", "no"] },
   { f: "Ti piace la musica italiana?", de: "Magst du italienische Musik?", b: "Sì, mi piace molto.", bde: "Ja, sie gefällt mir sehr.",
-    m: ["sì [la] [musica] [italiana] mi piace [molto|tanto]", "sì moltissimo|tanto|molto", "sì", "no [non] mi piace [molto]", "no", "un po'"] },
+    m: ["sì [la] [musica] [italiana] mi piace [molto|tanto]", "[sì] mi piace [molto|tanto|moltissimo] [la] musica [italiana] [molto|tanto]", "[no] [non] mi piace [molto] [la] musica [italiana]", "sì moltissimo|tanto|molto", "sì", "no [non] mi piace [molto]", "no", "un po'"] },
   { f: "Dove vai in vacanza?", de: "Wohin fährst du in den Urlaub?", b: "Vado in Italia.", bde: "Ich fahre nach Italien.",
     m: ["[io] vado a|in|al|alla|nel|nella|ai|sul {x}", "a|in|al|alla {x}", "non lo so [ancora]", "[io] resto a casa"] },
   { f: "Sei mai stato in Italia?", de: "Warst du schon einmal in Italien?", b: "Sì, sono stato a Roma.", bde: "Ja, ich war in Rom.",

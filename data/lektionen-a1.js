@@ -11,6 +11,7 @@ l1: {
     "p_begruessung:Quanti anni hai?", "lk_l2:Quanti anni ha?", "lk_l4:Sei sposato?", "lk_l4:Hai figli?", "lk_l4:Hai fratelli o sorelle?",
     "lk_l4:Sono sposato e ho due figli.", "lk_l2:Ho due figli, un maschio e una femmina.", "lk_l8:Sono in pensione."],
   neu: `
+Non capisco questa parola. | Ich verstehe dieses Wort nicht.
 Parla più piano, il bambino dorme. | Sprich leiser, das Kind schläft.
 Puoi parlare a voce più bassa? | Kannst du leiser sprechen?
 Chi è? | Wer ist das?
@@ -138,6 +139,8 @@ l2: {
   kern: ["zahlen:uno", "zahlen:due", "zahlen:tre", "zahlen:quattro", "zahlen:cinque", "zahlen:sei", "zahlen:sette", "zahlen:otto", "zahlen:nove", "zahlen:dieci", "zahlen:undici", "zahlen:dodici", "zahlen:quindici", "zahlen:venti", "zahlen:ventuno", "zahlen:trenta", "zahlen:quaranta", "zahlen:cinquanta", "zahlen:sessanta", "zahlen:settanta", "zahlen:ottanta", "zahlen:novanta", "zahlen:cento", "zahlen:mille", "fragen:quanti", "fragen:quanto", "zeit:l'anno",
     "p_begruessung:Quanti anni hai?", "p_begruessung:Ho cinquanta anni."],
   neu: `
+Quanti anni ha lui? | Wie alt ist er?
+Quanti anni ha lei? | Wie alt ist sie?
 ventitré | dreiundzwanzig
 trentadue | zweiunddreißig
 quarantotto | achtundvierzig
@@ -437,6 +440,7 @@ l7: {
     "p_aufforderung:gira", "p_aufforderung:prendi", "p_aufforderung:prenda", "p_aufforderung:va", "p_aufforderung:senta", "p_aufforderung:scusami",
     "stadt:il paese", "stadt:la scuola", "stadt:l'ufficio", "stadt:il ponte", "stadt:l'aeroporto", "weg:la mappa", "weg:girare", "weg:attraversare", "grundwoerter:qui"],
   neu: `
+Puoi indicarmi la strada? | Kannst du mir den Weg zeigen?
 il duomo | der Dom
 il castello | die Burg, das Schloss
 la torre | der Turm

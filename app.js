@@ -924,15 +924,54 @@ function themenAuswahl(gruppen, gewaehlt) {
       <span class="sym">${g.icon}</span>
       <span class="mitte">${esc(g.name)}<small>${ids.length} Einträge · verstehe ${vers} · sage ${sag}${f ? ` · <b>${f} fällig</b>` : ""}</small>
       <span class="balken"><i style="width:${(50 * (vers + sag)) / ids.length}%"></i></span></span>
-      <span class="haken">${an ? "✓" : ""}</span></button>`;
+      <span class="haken haken-gross" data-themahaken="${g.id}" role="checkbox" aria-checked="${an}" title="Zum Üben auswählen">${an ? "✓" : ""}</span></button>`;
   }).join("")}</div>`;
 }
+// Zeile antippen = alle Karten der Kategorie ansehen · Kästchen antippen = zum Üben auswählen / abwählen
 function themenKlickbar(neuZeichnen) {
-  $app.querySelectorAll("[data-thema]").forEach((b) => (b.onclick = () => {
-    const id = b.dataset.thema, liste = S.einstellungen.themen;
+  $app.querySelectorAll("[data-thema]").forEach((b) => (b.onclick = () => geheZu("kategorie/" + encodeURIComponent(b.dataset.thema))));
+  $app.querySelectorAll("[data-themahaken]").forEach((h) => (h.onclick = (ev) => {
+    ev.stopPropagation();
+    const id = h.dataset.themahaken, liste = S.einstellungen.themen;
     S.einstellungen.themen = liste.includes(id) ? liste.filter((x) => x !== id) : liste.concat(id);
     speichern(); ohneSprung(neuZeichnen);
   }));
+}
+// Eine Kategorie: alle Karten, üben, und „sinnvoll erweitern“ (Wunsch an Claude über das Postfach)
+function kategorieSeite(arg) {
+  const g = GRUPPE_NACH_ID[decodeURIComponent(arg || "")];
+  if (!g) return geheZu("karten");
+  setzeKopf(g.name, "karten");
+  const ids = g.eintraege.map((e) => e.id);
+  const vers = ids.filter((id) => istGelernt(id, "it-de")).length, neu = ids.filter((id) => RICHTUNGEN.every((r) => istNeu(id, r))).length;
+  const an = S.einstellungen.themen.includes(g.id);
+  const bitte = `Bitte erweitere die Kategorie „${g.name}“ (${g.id}) um 20 sinnvolle, hilfreiche Karten.`;
+  const gewuenscht = (S.wuensche || []).some((w) => w.nachricht === bitte && !postEingang().some((p) => p.bezug === bitte));
+  zeige(`
+    <p>${g.icon || ""} <b>${ids.length} Karten</b> · ${vers} verstehst du schon · ${neu} noch nie geübt</p>
+    <div class="reihe" style="margin-top:0">
+      <button class="btn" id="kUeben">🗂️ Diese Kategorie üben</button>
+      <button class="btn zweit" id="kWahl">${an ? "✓ Ausgewählt" : "☐ Zum Üben auswählen"}</button>
+    </div>
+    <button class="btn zweit voll" id="kErweitern" ${gewuenscht ? "disabled" : ""}>${gewuenscht ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (20 Karten)"}</button>
+    <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 20 passende, hilfreiche Karten dazu – die Antwort steht im Postfach.</p>
+    <div class="liste">${g.eintraege.map((e) => kachelHtml(e)).join("")}</div>`);
+  document.getElementById("kUeben").onclick = () => {
+    const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
+    let liste = plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueHeuteUebrig())));
+    let frei = false;
+    if (!liste.length) { frei = true; liste = mischen(g.eintraege).slice(0, 15).map((k) => ({ k, r: richt[0] })); }
+    liste = liste.slice(0, 25);
+    sitzung = { liste, pos: 0, neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "kategorie/" + encodeURIComponent(g.id), frei };
+    geheZu("karte");
+  };
+  document.getElementById("kWahl").onclick = () => {
+    const liste = S.einstellungen.themen;
+    S.einstellungen.themen = an ? liste.filter((x) => x !== g.id) : liste.concat(g.id);
+    speichern(); ohneSprung(() => kategorieSeite(arg));
+  };
+  const er = document.getElementById("kErweitern");
+  if (er && !gewuenscht) er.onclick = () => { nachrichtSenden(bitte); ohneSprung(() => kategorieSeite(arg)); };
 }
 
 // ---------- Karteikarten ----------
@@ -946,7 +985,7 @@ function kartenMenue() {
   const f = plan.faellige.length;
   const neu = Math.min(plan.neue.length, neueHeuteUebrig());
   zeige(`
-    <p class="leise">Wähle Themen aus (antippen). Fällige Wiederholungen und neue Karten werden gemischt.</p>
+    <p class="leise">Kästchen ☐ antippen = Thema zum Üben auswählen · Zeile antippen = alle Karten des Themas ansehen (und „sinnvoll erweitern“).</p>
     ${umschalter("richtung", modus, [["it-de", "IT → DE"], ["de-it", "DE → IT"], ["beide", "Beide"]])}
     <button class="btn voll" id="los" ${f + neu ? "" : "disabled"}>Los geht's: ${f} Wiederholungen, ${neu} neue</button>
     ${f + neu ? "" : `<p class="leise">Für die gewählten Themen ist heute nichts mehr zu tun. Wähle weitere Themen oder erhöhe in den Einstellungen die Zahl der neuen Karten pro Tag.</p>
@@ -1018,7 +1057,7 @@ function karteZeigen() {
            <div class="loesung">${esc(hinten)}</div>${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
         : tippen
           ? `<input type="text" id="antwort" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Italienisch eintippen …" style="text-align:center;margin:6px 0 0">`
-          : `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>`}
+          : `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? (itDe ? " – mit 🎤 kannst du das italienische Wort nachsprechen" : " – oder sprich sie mit 🎤") : ""}.</p>`}
       ${!sitzung.aufgedeckt && mikro ? `<div id="kstatus" class="leise" style="min-height:1.2em"></div>` : ""}
     </div>
     ${sitzung.aufgedeckt && sitzung.entdecken
@@ -1032,7 +1071,7 @@ function karteZeigen() {
         ${ein ? `<p class="leise" style="text-align:center">Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten.</p>` : ""}`
       : tippen
         ? `<div class="reihe"><button class="btn" id="pruefen">Prüfen</button>${mikro ? `<button class="btn zweit" id="ksprechen" title="Antwort sprechen" style="flex:0 0 64px">🎤</button>` : ""}<button class="btn zweit" id="weissnicht">Weiß ich nicht</button></div>`
-        : `<div class="reihe" style="margin-top:14px"><button class="btn" id="aufdecken">Aufdecken</button>${mikro ? `<button class="btn${art === "sprechen" && !itDe ? "" : " zweit"}" id="ksprechen">🎤 Antwort sprechen</button>` : ""}</div>`}
+        : `<div class="reihe" style="margin-top:14px"><button class="btn" id="aufdecken">Aufdecken</button>${mikro ? `<button class="btn${art === "sprechen" && !itDe ? "" : " zweit"}" id="ksprechen">${itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen"}</button>` : ""}</div>`}
     <div class="reihe sprechleiste">
       <button class="btn zweit" id="kZurueck" ${(sitzung.verlauf || []).length ? "" : "disabled"}>‹ Zurück</button>
       <button class="btn zweit" id="kWeiter" ${sitzung.pos < sitzung.liste.length - 1 ? "" : "disabled"}>Überspringen ›</button>
@@ -1063,21 +1102,27 @@ function karteZeigen() {
     document.getElementById("pruefen").onclick = pruefen;
     document.getElementById("weissnicht").onclick = () => { sitzung.eingabe = { stufe: "falsch", text: "Kein Problem – so heißt es:", eingabe: "" }; sitzung.aufgedeckt = true; karteZeigen(); };
   }
-  // Antwort sprechen: Italienisch bei Deutsch → Italienisch, Deutsch bei Italienisch → Deutsch
+  // Sprechen ist immer Italienisch: bei Deutsch → Italienisch die Antwort, bei Italienisch → Deutsch das Wort nachsprechen (Aussprache)
   const ksp = document.getElementById("ksprechen");
   if (ksp) ksp.onclick = () => {
     if (TTS) speechSynthesis.cancel();
     const status = document.getElementById("kstatus");
     zuhoeren({
-      sprache: itDe ? "de-DE" : "it-IT",
-      start: () => { ksp.classList.add("hoert"); ksp.textContent = "🎤 …"; if (status) status.textContent = `Ich höre zu – sag die Antwort auf ${itDe ? "Deutsch" : "Italienisch"}.`; },
+      sprache: "it-IT",
+      start: () => { ksp.classList.add("hoert"); ksp.textContent = "🎤 …"; if (status) status.textContent = itDe ? "Ich höre zu – sprich das italienische Wort nach." : "Ich höre zu – sag die Antwort auf Italienisch."; },
       ergebnis: (alternativen) => {
-        const b = besteSprachAntwort(alternativen, k, itDe);
+        if (itDe) { // nur Aussprache prüfen – aufgedeckt wird weiter von Hand
+          const beste = alternativen.map((t) => ({ t, v: vergleiche(k.it, t) })).sort((a, b) => b.v.prozent - a.v.prozent)[0];
+          if (status) status.innerHTML = `${beste.v.prozent >= 90 ? "🌟" : beste.v.prozent >= 70 ? "👍" : "🔁"} Aussprache ${beste.v.prozent} % – verstanden: „${esc(beste.t)}“`;
+          ksp.textContent = "🎤 Nochmal nachsprechen"; if (beste.v.prozent < 90) setTimeout(() => sprich(k.it), 400);
+          return;
+        }
+        const b = besteSprachAntwort(alternativen, k, false);
         sitzung.eingabe = { ...b.r, eingabe: "🎤 " + b.t };
-        if (!itDe && !["richtig", "akzent"].includes(b.r.stufe)) fehlerAusText(k.it, b.t, true); // typische Verwechslung merken
+        if (!["richtig", "akzent"].includes(b.r.stufe)) fehlerAusText(k.it, b.t, true); // typische Verwechslung merken
         sitzung.aufgedeckt = true; karteZeigen();
       },
-      fehler: (text) => { if (status) status.textContent = text; ksp.textContent = tippen ? "🎤" : "🎤 Antwort sprechen"; },
+      fehler: (text) => { if (status) status.textContent = text; ksp.textContent = tippen ? "🎤" : itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen"; },
       ende: () => ksp.classList.remove("hoert")
     });
   };
@@ -1342,7 +1387,9 @@ function quizZeigen() {
     const e = a._erg, f = document.getElementById("qtipp");
     if (f) { f.value = e.eingabe || ""; f.disabled = true; }
     aufloesen(e.ok, e.text, e.wahl ? [...$app.querySelectorAll("[data-o]")].find((x) => x.dataset.o === e.wahl) : null, true);
-    const ngb = document.getElementById("nichtGewusst"); if (ngb) { ngb.disabled = true; if (e.ng) ngb.textContent = "✓ Gemerkt – kommt öfter wieder"; }
+    // „Nicht gewusst“ bleibt auch im Rückblick möglich (nur gesperrt, wenn schon gemerkt)
+    const ngb = document.getElementById("nichtGewusst"); if (ngb && e.ng) { ngb.disabled = true; ngb.textContent = "✓ Gemerkt – kommt öfter wieder"; }
+    richtigGezaehlt = !!e.ok && !e.ng; // war es als richtig gezählt, wird es bei „Nicht gewusst“ zurückgenommen
   }
   $app.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
     if (beantwortet) return; beantwortet = true;
@@ -1475,7 +1522,7 @@ function hoerenMenue() {
     <button class="btn zweit voll" id="diktat" style="margin-top:8px" ${kartenDerThemen(S.einstellungen.themen).length ? "" : "disabled"}>✍️ Diktat: hören und eintippen (10)</button>
     <p class="leise">Beim Diktat hörst du Italienisch und schreibst es auf – deutlich schwerer als Auswählen, aber es schult Hören und Rechtschreibung zugleich. Akzente dürfen fehlen.</p>
     <h2>Themen</h2>
-    <p class="leise">Dieselbe Auswahl wie bei den Karteikarten.</p>
+    <p class="leise">Kästchen ☐ antippen = auswählen (dieselbe Auswahl wie bei den Karteikarten) · Zeile antippen = Karten ansehen.</p>
     ${themenAuswahl(THEMEN, S.einstellungen.themen)}
     <h2>Phrasen</h2>${themenAuswahl(PHRASEN_GRUPPEN, S.einstellungen.themen)}`);
   themenKlickbar(hoerenMenue);
@@ -1612,7 +1659,7 @@ function sprechenMenue() {
     ${umschalter("snur", S.einstellungen.nurSaetze === false ? "alle" : "saetze", [["saetze", "Nur Sätze"], ["alle", "Wörter und Sätze"]])}
     <button class="btn voll" id="sLos" ${sprechKarten().length ? "" : "disabled"}>🎤 Sprechen starten (${sprechKarten().length} ${S.einstellungen.nurSaetze === false ? "Einträge" : "Sätze"})</button>
     <h2>Was möchtest du sprechen?</h2>
-    <p class="leise">Themen antippen, mehrere sind möglich. Dieselbe Auswahl wie bei den Karteikarten und beim Hören.</p>
+    <p class="leise">Kästchen ☐ antippen = auswählen (mehrere möglich, dieselbe Auswahl wie bei den Karteikarten) · Zeile antippen = Karten ansehen.</p>
     <h2>Phrasen</h2>${themenAuswahl(PHRASEN_GRUPPEN, S.einstellungen.themen)}
     <h2>Wortschatz</h2>${themenAuswahl(THEMEN, S.einstellungen.themen)}`);
   $app.querySelectorAll("#smodus button").forEach((b) => (b.onclick = () => { S.einstellungen.sprechenModus = b.dataset.w; speichern(); ohneSprung(sprechenMenue); }));
@@ -3397,7 +3444,7 @@ function postEintraege() {
   let offeneAntworten = 0;
   (S.wuensche || []).forEach((w) => {
     if (w.typ === "antwort") return;
-    if (w.typ === "gespraech") { if (!alleRueckmeldungen().some((r) => r.key === w.id && musterNorm(r.antwort) === musterNorm(w.antwort))) offeneAntworten++; return; }
+    if (w.typ === "gespraech") { if (!alleRueckmeldungen().some((r) => r.key === w.id && (musterNorm(r.antwort) === musterNorm(w.antwort) || (r.datum || "") >= (w.zeit || "")))) offeneAntworten++; return; } // beantwortet: Rückmeldung zu dieser Frage von diesem Tag oder später
     if (w.nachricht && (beantwortet.has((w.typ === "nachricht" ? "" : w.id) + "|" + w.nachricht.trim()) || beantwortet.has("|" + w.nachricht.trim()))) return; // Antwort steht schon oben
     const z = w.typ === "nachricht" ? null : wunschZiel(w.id);
     const du = w.typ === "nachricht" ? w.nachricht : `${w.nachricht ? w.nachricht : "Erklärung gewünscht"} – zu „${z ? z.it : w.it || w.id}“`;
@@ -3805,8 +3852,11 @@ function wortSeite(arg) {
     ${tabelle}
     <h2>Lernstand</h2>
     ${istKarte ? `<table class="tab lernstand-tab">${lernstandZeile(id, "it-de")}${lernstandZeile(id, "de-it")}</table>
-      <button class="btn voll" id="wUeben" style="margin-top:10px">🗂️ Diese Karte jetzt üben</button>`
+      ${RICHTUNGEN.every((r) => istNeu(id, r)) ? `<button class="btn voll" id="wLernen" style="margin-top:10px">➕ Zum Lernen hinzufügen</button><p class="leise">Kommt dann beim „Wiederholen“ in „Heute üben“ dran.</p>` : `<p class="leise" style="margin:8px 0 0">✓ Ist schon in deinem Lernplan – kommt beim Wiederholen dran, wenn sie fällig ist.</p>`}
+      <button class="btn zweit voll" id="wUeben" style="margin-top:10px">🗂️ Diese Karte jetzt üben</button>`
       : `<p class="leise">Für diesen Eintrag gibt es keine eigene Karteikarte.</p>`}`);
+  const wl = document.getElementById("wLernen");
+  if (wl) wl.onclick = () => { karteEinplanen(id); speichern(); toast("➕ Aufgenommen – die Karte kommt beim Wiederholen dran."); ohneSprung(() => wortSeite(arg)); };
   const u = document.getElementById("wUeben");
   if (u) u.onclick = () => {
     const liste = richtungenFuer(S.einstellungen.richtung).map((r) => ({ k: e, r }));
@@ -3968,7 +4018,7 @@ function route() {
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? uebungStarten(LUECKEN[arg].titel, [{ luecke: arg }], "grammatik", "uebung/" + arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: gespraechMenue, "gespraech-ueben": gespraechZeigen,
-    rueckmeldungen: postfachSeite, postfach: postfachSeite, postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
+    rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
     phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, einstellungen, stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite
   };
   (seiten[teil] || startseite)();

@@ -3,6 +3,12 @@
 // Format je Zeile:  italienisch | deutsch
 // Verben (Grundform auf -are/-ere/-ire, rückbezüglich auf -arsi/-ersi/-irsi) bekommen im Wörterbuch automatisch ihre Formen.
 window.WOERTERBUCH = `
+valere la pena | sich lohnen (vale la pena = es lohnt sich)
+soprattutto | vor allem
+fare male | wehtun
+d'estate | im Sommer
+d'inverno | im Winter
+quante | wie viele (bei weiblichen Wörtern)
 a | in, nach, zu, um (Uhrzeit)
 di | von, aus
 da | von … her, bei, zu (Personen), seit

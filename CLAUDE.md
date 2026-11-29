@@ -17,6 +17,10 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
      eine Wendung auf, die es noch nicht als Karte gibt (z. B. „la prima volta“ aus „È la prima volta …“), sie als
      neue Karte in die passende Lektion (`neu` in `data/lektionen-a1.js`) aufnehmen – Karten gibt es automatisch in
      beiden Richtungen – und die Grundform ins Wörterbuch. Nicht nur erklären, sondern lernbar machen.
+   - **Auch die einzelnen Wörter** (Wunsch des Nutzers): Kommen in neuen Sätzen (neue Karten, `besser`-Sätze,
+     Postfach-Antworten, Karten-Vorschläge) Wörter vor, die es noch nicht als Karte gibt (z. B. „la febbre“ aus
+     „Ho un po' di febbre“), sie mit Grundform ins Wörterbuch (`data/woerterbuch.js`) eintragen – daraus wird
+     automatisch eine Karte, die der passenden Lektion zugeordnet wird. Vorher prüfen, ob es sie schon gibt.
    - Einträge mit `id: "fehler:…"` (z. B. `"fehler:a / di"`) kommen von der Seite „Typische Fehler“: Der Nutzer
      möchte wissen, wann man welches der beiden Wörter nimmt. Erklärung unter genau dieser Kennung in
      `HINWEISE` (data/hinweise.js, Block „Erklärungen zu typischen Fehlern“) eintragen: kurz, mit Merkhilfe und
@@ -25,6 +29,10 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
    - Einträge mit `"typ": "nachricht"` (`id: "allgemein"`) sind Nachrichten aus dem **Postfach** der App (Wünsche,
      Fragen, „Mache eine Karte: …“, Fehlermeldungen): umsetzen bzw. beantworten; wenn unklar oder größer, erst im
      Chat nachfragen.
+   - „Bitte erweitere die Kategorie „…“ (<id>) um 20 sinnvolle, hilfreiche Karten.“ kommt vom Knopf „Sinnvoll
+     erweitern“: genau dieser Gruppe (Thema in data/wortschatz.js bzw. Phrasen-Gruppe in data/phrasen.js, bei
+     lk_… die Lektion in lektionen-a1.js) 20 neue, alltagsnahe A1/A2-Karten hinzufügen – vorher auf Doppelte prüfen,
+     bei Phrasen mit fester Kennung (`| p_…:kurz`). Neue Einzelwörter auch ins Wörterbuch. Danach Antwort ins Postfach.
    - **Antwort ins Postfach:** Auf JEDE Nachricht mit Text (`typ: "nachricht"` und Karten-/Fehler-Fragen mit
      `nachricht`) eine Antwort in `data/postfach.js` (`window.POSTFACH`) schreiben:
      `{ datum: "JJJJ-MM-TT HH:MM", id: "<Kennung der Karte, bei freien Nachrichten weglassen>", bezug: "<genau der Text aus nachricht>", text, karten, gruppe, lektion }`.

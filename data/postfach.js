@@ -56,5 +56,8 @@ window.POSTFACH = [
     text: "Das ist dieselbe Form: Quanti anni ha? heißt „Wie alt sind Sie?“ UND „Wie alt ist er/sie?“ (ha = Sie haben / er hat). Deutlicher: Quanti anni ha lui? (Wie alt ist er?) – zu du: Quanti anni hai?",
     karten: [{ it: "Quanti anni ha lui?", de: "Wie alt ist er?" }, { it: "Quanti anni ha lei?", de: "Wie alt ist sie?" }], gruppe: "p_begruessung", lektion: "l2" },
   { datum: "2026-11-29 20:00", bezug: "Bwim sprechen der Wörter aus dem Wörterbuch versteht das Programm nur deutsch. Überall ändern wo das noch der Fall ist",
-    text: "Behoben: Bei Karten, die italienisch vorne stehen (verstehen), hat das Mikrofon bisher auf Deutsch gehört – du solltest ja die deutsche Bedeutung sagen. Jetzt hört es überall Italienisch: Dort heißt der Knopf „🎤 Nachsprechen“, du sprichst das italienische Wort nach und bekommst die Aussprache in % angezeigt. Die Bedeutung siehst du wie gewohnt mit „Aufdecken“. Andere Stellen mit Deutsch gab es nicht mehr." }
+    text: "Behoben: Bei Karten, die italienisch vorne stehen (verstehen), hat das Mikrofon bisher auf Deutsch gehört – du solltest ja die deutsche Bedeutung sagen. Jetzt hört es überall Italienisch: Dort heißt der Knopf „🎤 Nachsprechen“, du sprichst das italienische Wort nach und bekommst die Aussprache in % angezeigt. Die Bedeutung siehst du wie gewohnt mit „Aufdecken“. Andere Stellen mit Deutsch gab es nicht mehr." },
+  { datum: "2026-11-29 22:00", id: "lk_l1:Prego, si accomodi.", bezug: "Karte zu nimm Platz (du)",
+    text: "Zu du sagt man: Prego, accomodati! (nimm Platz) – das „ti“ (dich) hängt hinten an. Kürzer und direkter: Siediti! (setz dich). Beide Karten liegen jetzt in Lektion 5, die Erklärung steht bei der Karte.",
+    karten: [{ it: "Prego, accomodati.", de: "Bitte, nimm Platz." }, { it: "Siediti!", de: "Setz dich!" }], gruppe: "p_aufforderung", lektion: "l5" }
 ];

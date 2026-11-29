@@ -57,5 +57,13 @@
   "antwort": "nella mia città",
   "stufe": "falsch",
   "zeit": "2026-11-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa c'è da vedere nella tua città?",
+  "frage": "Che cosa c'è da vedere nella tua città?",
+  "antwort": "nella mia citta ci sono molti musei e il duomo di Colonia",
+  "stufe": "richtig",
+  "zeit": "2026-11-29"
  }
 ]

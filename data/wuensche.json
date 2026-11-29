@@ -81,5 +81,13 @@
   "antwort": "Sì mi piace molto la musica italiana",
   "stufe": "falsch",
   "zeit": "2026-11-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Ti piace la musica italiana?",
+  "frage": "Ti piace la musica italiana?",
+  "antwort": "Sì la musica italiana mi piace molto",
+  "stufe": "richtig",
+  "zeit": "2026-11-29"
  }
 ]

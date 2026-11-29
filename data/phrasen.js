@@ -103,8 +103,7 @@ Non c'è problema. | Kein Problem. | p_alltag:Non c'è problema.
 Va bene, grazie. | In Ordnung, danke. | p_alltag:Va bene, grazie.
 Mi piace molto. | Das gefällt mir sehr. | p_alltag:Mi piace molto.
 ` },
-{ id: "p_esgibt", name: "Es gibt … (c'è / ci sono)", icon: "📍", liste: `
-C'è una farmacia qui vicino? | Gibt es hier in der Nähe eine Apotheke? | p_esgibt:farmacia
+{ id: "p_esgibt", name: "Es gibt … (c'è / ci sono)", verweise: ["p_weg:C'è una farmacia qui vicino?"], icon: "📍", liste: `
 C'è un bagno qui? | Gibt es hier eine Toilette? | p_esgibt:bagno
 Ci sono posti liberi? | Gibt es freie Plätze? | p_esgibt:posti
 C'è un tavolo per due? | Gibt es einen Tisch für zwei? | p_esgibt:tavolo
@@ -209,8 +208,7 @@ Torno fra un'ora. | Ich bin in einer Stunde zurück. | p_praep:tornofraunora
 Studio italiano da un mese. | Ich lerne seit einem Monat Italienisch. | p_praep:studiodaunmese
 Penso spesso a te. | Ich denke oft an dich. | p_praep:pensoate
 ` },
-{ id: "p_reaktionen", name: "Reaktionen im Gespräch", icon: "💬", verweise: ["lk_l2:Hai ragione.", "lk_l1:Benissimo!", "lk_l1:Così così.", "lk_l1:Non fa niente.", "lk_l5:Salute!"], liste: `
-Certo! | Klar! / Natürlich! | p_reaktionen:certo
+{ id: "p_reaktionen", name: "Reaktionen im Gespräch", icon: "💬", verweise: ["grundwoerter:Sì, certo!", "grundwoerter:certo", "lk_l2:Hai ragione.", "lk_l1:Benissimo!", "lk_l1:Così così.", "lk_l1:Non fa niente.", "lk_l5:Salute!"], liste: `
 Davvero? | Wirklich? | p_reaktionen:davvero
 Sul serio? | Im Ernst? | p_reaktionen:sulserio
 Ma dai! | Echt jetzt? / Ach komm! | p_reaktionen:madai

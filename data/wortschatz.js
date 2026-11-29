@@ -33,7 +33,7 @@ No, grazie. | Nein, danke.
 e | und | grundwoerter:e
 o | oder | grundwoerter:o
 ma | aber | grundwoerter:ma
-perché | warum / weil | grundwoerter:perché
+perché | weil (Begründung) | grundwoerter:perché
 anche | auch | grundwoerter:anche
 allora | also, dann
 però | aber, jedoch
@@ -94,7 +94,6 @@ quanti | wie viele
 quale | welcher / welche
 perché | warum
 a che ora | um wie viel Uhr
-quanto costa | was kostet
 ` },
 { id: "personen", name: "Personen & Familie", icon: "👪", liste: `
 io | ich

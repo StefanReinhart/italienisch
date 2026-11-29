@@ -53,10 +53,8 @@ ecco | hier ist, da ist
 così | so
 abbastanza | ziemlich; genug
 bene | gut (wie: mir geht es gut)
-benissimo | sehr gut
 male | schlecht (wie: mir geht es schlecht)
 insieme | zusammen
-volentieri | gern
 lentamente | langsam (wie man etwas tut: langsam fahren)
 separatamente | getrennt
 basta | genug, es reicht

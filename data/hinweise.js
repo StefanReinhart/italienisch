@@ -241,7 +241,7 @@ window.HINWEISE = {
   "lk_l1:Questi sono i miei figli.": "questi (diese) für mehrere, questo für einen. i miei figli = meine Kinder – in der Mehrzahl steht auch bei Familie der Artikel (aber: mio figlio, ohne Artikel).",
   "lk_l1:Come si chiamano i tuoi figli?": "si chiamano = sie heißen (von chiamarsi: mi chiamo, ti chiami, si chiama, si chiamano). i tuoi figli = deine Kinder; figli heißt Söhne ODER Kinder.",
   "lk_l1:Chi sono?": "Chi sono? kann zweierlei heißen: Wer sind sie? (loro sono) – oder Wer bin ich? (io sono). Der Zusammenhang entscheidet.",
-  "lk_l1:Non ho figli.": "Bei „keine“ steht kein Artikel: Non ho figli, non ho tempo. Verneint wird nur mit non vor dem Verb.",
+  "lk_l4:Non ho figli.": "Bei „keine“ steht kein Artikel: Non ho figli, non ho tempo. Verneint wird nur mit non vor dem Verb.",
   "lk_l1:Siamo tedeschi.": "Mehrzahl: tedeschi (Männer oder gemischt), tedesche (nur Frauen). Genauso: italiani/italiane, austriaci/austriache.",
   "lk_l1:Mi piace leggere e viaggiare.": "mi piace + Grundform = ich mache gern …: Mi piace cucinare (ich koche gern). Bei mehreren Sachen (Hauptwörter): Mi piacciono i film.",
   "lk_l1:È la prima volta in Italia.": "È = es ist (das „es“ fällt im Italienischen weg). la prima volta = das erste Mal; volta = Mal, nicht Zeit (Zeit = tempo).",

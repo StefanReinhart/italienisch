@@ -34,5 +34,8 @@ window.POSTFACH = [
   { datum: "2026-11-28 10:00", id: "lk_l1:Come si chiama Lei?", bezug: "Geht auch nur come si chiama? Ab jetzt deine Antwort als Erklärungen immer gleich in die  Karte eintragen",
     text: "Ja, Come si chiama? geht genauso und ist sogar üblicher – zählt jetzt als richtig. Lei sagt man nur zur Betonung oder damit klar ist, dass „Sie“ gemeint ist (Come si chiama? kann auch „Wie heißt er/sie?“ heißen). Und: Ab jetzt steht meine Antwort immer auch als 💡 direkt bei der Karte." },
   { datum: "2026-11-28 10:00", id: "lk_l1:Può parlare più lentamente?", bezug: "Warum nicht... piano statt lentamente?",
-    text: "piano geht auch – Può parlare più piano? zählt jetzt als richtig. piano heißt langsam (und leise) und ist im Gespräch sogar häufiger; lentamente ist etwas genauer/förmlicher. Beides steht jetzt in der Erklärung der Karte." }
+    text: "piano geht auch – Può parlare più piano? zählt jetzt als richtig. piano heißt langsam (und leise) und ist im Gespräch sogar häufiger; lentamente ist etwas genauer/förmlicher. Beides steht jetzt in der Erklärung der Karte." },
+  { datum: "2026-11-29 09:00", id: "p_restaurant:mi-consiglia", bezug: "Was  heißt was was empfiehlst du mir? Karte machen.",
+    text: "„Was empfiehlst du mir?“ heißt: Che cosa mi consigli? – consigliare = empfehlen: tu consigli (du), Lei consiglia (Sie). Die Antwort darauf: Ti consiglio … (ich empfehle dir …). Beide Karten liegen in Lektion 5, die Erklärung steht bei der Karte.",
+    karten: [{ it: "Che cosa mi consigli?", de: "Was empfiehlst du mir?" }, { it: "Ti consiglio la pasta.", de: "Ich empfehle dir die Pasta." }], gruppe: "p_restaurant", lektion: "l5" }
 ];

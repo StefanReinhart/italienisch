@@ -567,6 +567,15 @@ $app.addEventListener("click", (e) => {
   // ➕ Vorschlag von Claude als Karte übernehmen
   const nk = e.target.closest("[data-neukarte]");
   if (e.target.closest("#startPost")) document.getElementById("post").click();
+  // 🏆 im Mini-Lernstand: „kann ich“ für diese Richtung
+  const ms = e.target.closest("[data-sicher]");
+  if (ms) {
+    e.stopPropagation();
+    const [id, r] = ms.dataset.sicher.split("|");
+    if (istSicher(id, r)) toast("Sitzt schon – kommt erst in einem halben Jahr wieder.");
+    else { bewerte(id, r, 4); speichern(); toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder."); const box = ms.closest(".ministufen"); if (box) box.outerHTML = miniStandHtml(id); }
+    return;
+  }
   if (nk) { e.stopPropagation(); eigeneKarteHinzufuegen(JSON.parse(nk.dataset.neukarte)); nk.outerHTML = `<span class="leise rm-dabei">✓ als Karte dabei</span>`; }
   if (kw && !b && !nb) geheZu("wort/" + kw.dataset.wort);
   const g = e.target.closest("[data-gehe]");
@@ -955,7 +964,8 @@ function kategorieSeite(arg) {
     </div>
     <button class="btn zweit voll" id="kErweitern" ${gewuenscht ? "disabled" : ""}>${gewuenscht ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (20 Karten)"}</button>
     <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 20 passende, hilfreiche Karten dazu – die Antwort steht im Postfach.</p>
-    <div class="liste">${g.eintraege.map((e) => kachelHtml(e)).join("")}</div>`);
+    <div class="liste">${nachLernstand(g.eintraege).map(kachelMitStand).join("")}</div>
+    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 verstehen · 🗣️ selbst sagen · 🏆 antippen = „kann ich“ (kommt erst in ½ Jahr wieder)</p>`);
   document.getElementById("kUeben").onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
     let liste = plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueHeuteUebrig())));
@@ -3825,6 +3835,27 @@ function kachelHtml(e, gesucht) {
       ${form >= 0 ? `<div class="ministand">Form: <b>${esc(vf.formen[form])}</b> (${PERSONEN[form]})</div>` : ""}</div><span class="pfeil">›</span></div>`;
 }
 const wbEintragHtml = kachelHtml;
+// Kleiner Lernstand für die Kartenliste einer Kategorie: 👂 verstehen und 🗣️ sagen übereinander, je mit 🏆 „kann ich“
+function miniStandHtml(id) {
+  const zeile = (r, sym) => {
+    const z = zustand(id, r), sicher = istSicher(id, r);
+    const n = z && z.wdh ? LERN_STUFEN.filter((t) => z.intervall >= t).length : 0;
+    const punkte = sicher ? `<b class="ms-fest">sitzt</b>` : !z ? `<span class="leise">neu</span>` : "●".repeat(n) + `<span class="ms-leer">${"○".repeat(LERN_STUFEN.length - n)}</span>`;
+    return `<div class="ms-zeile">${sym} ${punkte}<button class="ms-sicher${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" title="${sicher ? "Sitzt – kommt erst in ½ Jahr wieder" : "Kann ich – kommt erst in ½ Jahr wieder"}">🏆</button></div>`;
+  };
+  return `<div class="ministufen">${zeile("it-de", "👂")}${zeile("de-it", "🗣️")}</div>`;
+}
+const kachelMitStand = (e) => kachelHtml(e).replace('<span class="pfeil">›</span>', miniStandHtml(e.id));
+// Sortierung nach Lernstand: schwach gelernte oben, gemeisterte (🏆) unten; bei Gleichstand die mit mehr Fehlern zuerst
+function standWert(id) {
+  return RICHTUNGEN.reduce((s, r) => {
+    const z = zustand(id, r);
+    if (istSicher(id, r)) return s + LERN_STUFEN.length + 1;
+    return s + (z && z.wdh ? LERN_STUFEN.filter((t) => z.intervall >= t).length : 0);
+  }, 0);
+}
+const fehlerZahl = (id) => RICHTUNGEN.reduce((s, r) => s + ((zustand(id, r) || {}).falsch || 0), 0);
+const nachLernstand = (liste) => liste.slice().sort((a, b) => standWert(a.id) - standWert(b.id) || fehlerZahl(b.id) - fehlerZahl(a.id));
 function lernstandZeile(id, r) {
   const z = zustand(id, r), name = r === "it-de" ? "🇮🇹 → 🇩🇪 verstehen" : "🇩🇪 → 🇮🇹 selbst sagen";
   if (!z || !z.wdh) return `<tr><td>${name}</td><td colspan="2" class="leise">${z ? "noch nicht gewusst" : "noch nicht gelernt"}</td></tr>`;

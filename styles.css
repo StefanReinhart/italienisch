@@ -318,3 +318,10 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .kachel-klein.haupt { background: var(--gruen); color: #fff; border-color: var(--gruen); }
 .kachel-klein.haupt small { color: rgba(255,255,255,.85); }
 .kachel-klein:disabled { opacity: .45; cursor: default; }
+/* Mini-Lernstand in der Kartenliste einer Kategorie */
+.ministufen { flex: none; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.2; color: var(--gruen); white-space: nowrap; }
+.ms-zeile { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
+.ms-leer { color: var(--rand); }
+.ms-fest { color: var(--gruen); }
+.ms-sicher { background: none; border: 0; padding: 2px 3px; font-size: 15px; line-height: 1; cursor: pointer; opacity: .35; filter: grayscale(1); }
+.ms-sicher.an { opacity: 1; filter: none; }

@@ -89,5 +89,13 @@
   "antwort": "Sì la musica italiana mi piace molto",
   "stufe": "richtig",
   "zeit": "2026-11-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Quante persone ci sono nella tua famiglia?",
+  "frage": "Quante persone ci sono nella tua famiglia?",
+  "antwort": "nella mia famiglia ci sono cinque persone",
+  "stufe": "richtig",
+  "zeit": "2026-11-29"
  }
 ]

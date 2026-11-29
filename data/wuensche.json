@@ -5,5 +5,12 @@
   "de": "Entschuldigung, ich habe nicht verstanden.",
   "nachricht": "Unterschied mit Beispiel non capisco",
   "zeit": "2026-11-29"
+ },
+ {
+  "id": "fehler:puoi / può",
+  "it": "puoi oder può",
+  "de": "può statt puoi – z. B. Puoi parlare un po' più piano?",
+  "nachricht": "Warum nicht indicarma weil Sie?",
+  "zeit": "2026-11-29"
  }
 ]

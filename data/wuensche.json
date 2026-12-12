@@ -46,5 +46,13 @@
   "antwort": "ho mal di testa",
   "stufe": "richtig",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come si chiama tua madre?",
+  "frage": "Come si chiama tua madre?",
+  "antwort": "la mia madre si chiama Utah",
+  "stufe": "falsch",
+  "zeit": "2026-12-12"
  }
 ]

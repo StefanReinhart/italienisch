@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "typ": "gespraech",
+  "id": "dialog:Sei mai stato in Italia?",
+  "frage": "Sei mai stato in Italia?",
+  "antwort": "Sì è la prima volta in Italia",
+  "stufe": "richtig",
+  "zeit": "2026-12-12"
+ }
+]

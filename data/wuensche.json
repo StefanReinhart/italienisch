@@ -108,5 +108,13 @@
   "antwort": "No non sono sposato",
   "stufe": "richtig",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Quante persone ci sono nella tua famiglia?",
+  "frage": "Quante persone ci sono nella tua famiglia?",
+  "antwort": "nella mia famiglia ci sono cinque persone. I meie genitori, miei sorelle e io",
+  "stufe": "richtig",
+  "zeit": "2026-12-12"
  }
 ]

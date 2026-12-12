@@ -54,5 +54,12 @@
   "antwort": "la mia madre si chiama Utah",
   "stufe": "falsch",
   "zeit": "2026-12-12"
+ },
+ {
+  "id": "eigen:abita vicino a me",
+  "it": "abita vicino a me",
+  "de": "sie/er wohnt in meiner Nähe",
+  "nachricht": "Und bei er...? Auch abita?",
+  "zeit": "2026-12-12"
  }
 ]

@@ -100,5 +100,13 @@
   "antwort": "no non",
   "stufe": "falsch",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Sei sposato?",
+  "frage": "Sei sposato?",
+  "antwort": "No non sono sposato",
+  "stufe": "richtig",
+  "zeit": "2026-12-12"
  }
 ]

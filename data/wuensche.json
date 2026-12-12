@@ -61,5 +61,13 @@
   "de": "sie/er wohnt in meiner Nähe",
   "nachricht": "Und bei er...? Auch abita?",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Hai fratelli o sorelle?",
+  "frage": "Hai fratelli o sorelle?",
+  "antwort": "Ho due sorelle",
+  "stufe": "richtig",
+  "zeit": "2026-12-12"
  }
 ]

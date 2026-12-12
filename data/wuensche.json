@@ -38,5 +38,13 @@
   "antwort": "si dice l'acqua",
   "stufe": "richtig",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa ti fa male?",
+  "frage": "Che cosa ti fa male?",
+  "antwort": "ho mal di testa",
+  "stufe": "richtig",
+  "zeit": "2026-12-12"
  }
 ]

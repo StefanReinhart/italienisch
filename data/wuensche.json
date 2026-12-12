@@ -92,5 +92,13 @@
   "frage": "Hai figli?",
   "antwort": "Sì ho una figlia",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Sei sposato?",
+  "frage": "Sei sposato?",
+  "antwort": "no non",
+  "stufe": "falsch",
+  "zeit": "2026-12-12"
  }
 ]

@@ -85,5 +85,12 @@
   "antwort": "Sì ho una figlia",
   "stufe": "falsch",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Hai figli?",
+  "frage": "Hai figli?",
+  "antwort": "Sì ho una figlia",
+  "zeit": "2026-12-12"
  }
 ]

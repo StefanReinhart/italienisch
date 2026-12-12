@@ -22,5 +22,13 @@
   "antwort": "l'acqua",
   "stufe": "richtig",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come si dice „Wasser“ in italiano?",
+  "frage": "Come si dice „Wasser“ in italiano?",
+  "antwort": "passa in italiano si dice l'acqua",
+  "stufe": "falsch",
+  "zeit": "2026-12-12"
  }
 ]

@@ -6,5 +6,13 @@
   "antwort": "Sì è la prima volta in Italia",
   "stufe": "richtig",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Scusi, c'è un bagno qui?",
+  "frage": "Scusi, c'è un bagno qui?",
+  "antwort": "zie sì",
+  "stufe": "falsch",
+  "zeit": "2026-12-12"
  }
 ]

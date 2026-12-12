@@ -116,5 +116,13 @@
   "antwort": "nella mia famiglia ci sono cinque persone. I meie genitori, miei sorelle e io",
   "stufe": "richtig",
   "zeit": "2026-12-12"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come si chiama tua madre?",
+  "frage": "Come si chiama tua madre?",
+  "antwort": "Mia madre si chiama Maria",
+  "stufe": "richtig",
+  "zeit": "2026-12-12"
  }
 ]

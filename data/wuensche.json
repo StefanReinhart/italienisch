@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "typ": "gespraech",
+  "id": "dialog:Buongiorno, che cosa desidera?",
+  "frage": "Buongiorno, che cosa desidera?",
+  "antwort": "Buongiorno vorrei una tavola per due persone per favore",
+  "stufe": "falsch",
+  "zeit": "2026-12-13"
+ }
+]

@@ -197,8 +197,8 @@ function zeichnen() {
       <nav class="nav">
         <input type="search" id="suche" placeholder="🔎 Überall suchen …" value="${esc(ansicht.suche)}" style="margin-bottom:6px">
         <div class="bereiche">${Object.entries(BEREICHE).map(([k, n]) => `<button data-bereich="${k}" class="${!ansicht.suche && ansicht.bereich === k ? "an" : ""}">${n}</button>`).join("")}</div>
-        ${gruppen && !ansicht.suche ? gruppen.map((g, i) => `<button data-thema="${i}" class="${ansicht.thema === i ? "an" : ""}">${esc(g.icon || "💬")} ${esc(g.name || g.thema)} <small>(${(g.eintraege || g.fragen).length})</small></button>`).join("") +
-          `<button id="neuesThema">＋ Neues Thema</button>` : ""}
+        ${gruppen && !ansicht.suche ? `<select id="themaWahl" class="nur-schmal" aria-label="Thema wählen">${gruppen.map((g, i) => `<option value="${i}"${ansicht.thema === i ? " selected" : ""}>${esc(g.icon || "💬")} ${esc(g.name || g.thema)} (${(g.eintraege || g.fragen).length})</option>`).join("")}<option value="neu">＋ Neues Thema …</option></select>` + gruppen.map((g, i) => `<button data-thema="${i}" class="gruppe-btn${ansicht.thema === i ? " an" : ""}">${esc(g.icon || "💬")} ${esc(g.name || g.thema)} <small>(${(g.eintraege || g.fragen).length})</small></button>`).join("") +
+          `<button id="neuesThema" class="gruppe-btn">＋ Neues Thema</button>` : ""}
       </nav>
       <section id="inhalt">${ansicht.suche ? sucheHtml() : bereichHtml()}</section>
     </div>`;
@@ -289,6 +289,8 @@ function verdrahten() {
   });
   document.querySelectorAll("[data-bereich]").forEach((b) => (b.onclick = () => { ansicht = { bereich: b.dataset.bereich, thema: 0, suche: "" }; zeichnen(); }));
   document.querySelectorAll("[data-thema]").forEach((b) => (b.onclick = () => { ansicht.thema = +b.dataset.thema; zeichnen(); }));
+  const tw = document.getElementById("themaWahl");
+  if (tw) tw.onchange = () => { if (tw.value === "neu") return document.getElementById("neuesThema").click(); ansicht.thema = +tw.value; zeichnen(); };
   const suche = document.getElementById("suche");
   let st = null;
   suche.oninput = () => { clearTimeout(st); st = setTimeout(() => { ansicht.suche = suche.value.trim(); zeichnen(); const s = document.getElementById("suche"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }, 300); };

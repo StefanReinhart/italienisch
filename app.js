@@ -647,6 +647,9 @@ function standSeite(art) {
     <p class="leise">Sortiert danach, wann die Karte wiederkommt – die nächsten zuerst.</p>
     <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off">
     <div class="liste" id="sliste"></div>`);
+  // Haken weggenommen → Karte bleibt sichtbar, bis man die Seite verlässt; beim nächsten Öffnen ist sie weg
+  Object.keys(standGemerkt).forEach((key) => delete standGemerkt[key]);
+  const reihe = {};
   const feld = document.getElementById("ssuche"), aus = document.getElementById("sliste");
   const n = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const zeichnen = () => {
@@ -654,7 +657,10 @@ function standSeite(art) {
     const liste = ALLE_KARTEN.filter((k) => istGelernt(k.id, r) || standGemerkt[schluessel(k.id, r)])
       .filter((k) => !q || n(k.it).includes(q) || n(k.de).includes(q))
       // aufsteigend: was bald wiederkommt, steht oben; 🏆-Karten (½ Jahr) landen unten
-      .sort((a, b) => zustand(a.id, r).faellig - zustand(b.id, r).faellig || a.it.localeCompare(b.it, "it"));
+      .sort((a, b) => zustand(a.id, r).faellig - zustand(b.id, r).faellig || a.it.localeCompare(b.it, "it"))
+      // feste Reihenfolge, solange man auf der Seite bleibt: eine Karte ohne Haken bleibt an ihrem Platz
+      .sort((a, b) => (reihe[a.id] ?? 1e9) - (reihe[b.id] ?? 1e9));
+    if (!Object.keys(reihe).length) liste.forEach((k, i) => (reihe[k.id] = i));
     aus.innerHTML = liste.length ? liste.map((k) => {
       const z = zustand(k.id, r), an = !standGemerkt[schluessel(k.id, r)];
       const sicher = an && istSicher(k.id, r) ? "🏆 " : "";

@@ -1917,7 +1917,7 @@ function gespraechMenue() {
   const z = (n) => (n ? ` · <b>${n} zum Wiederholen</b>` : "");
   zeige(`
     <p>Die App stellt eine Frage auf Italienisch – du antwortest auf Italienisch, gesprochen 🎤 oder getippt.</p>
-    <div class="meldung info">ℹ️ Die App kennt für jede Frage typische Antworten (z. B. „Mi chiamo …“ mit beliebigem Namen). Eine ungewöhnliche, aber richtige Antwort erkennt sie vielleicht nicht – dann tippst du auf „Meine Antwort war richtig“.</div>
+    <div class="meldung info">ℹ️ Die App kennt für jede Frage typische Antworten (z. B. „Mi chiamo …“ mit beliebigem Namen). Eine ungewöhnliche, aber richtige Antwort erkennt sie vielleicht nicht – dann tippst du auf „❓ War meine Antwort richtig?“. Die Antwort wird geprüft, die Rückmeldung kommt ins 💬 Postfach.</div>
     ${umschalter("gtext", S.einstellungen.gespraechText ? "ja" : "nein", [["ja", "Frage lesen + hören"], ["nein", "Frage nur hören"]])}
     <button class="btn zweit voll" data-gehe="rueckmeldungen" style="margin-bottom:10px">📬 Postfach – Rückmeldungen von Claude${neueNachrichten() ? ` – <b>${neueNachrichten()} neu</b>` : ""}</button>
     <button class="btn voll" id="alle">🎲 10 Fragen aus allen Themen</button>
@@ -1954,7 +1954,8 @@ function gespraechZeigen() {
       <div class="leise">${esc(q.bde)}</div>
       <div class="reihe" style="justify-content:center">${lautBtn(q.b)}${langsamBtn(q.b)}</div>
       ${rueckmeldungenZu(q.key).slice(0, 1).map(rueckmeldungHtml).join("")}
-      ${e.stufe !== "richtig" && !g.korrigiert ? `<button class="btn zweit voll" id="warRichtig">Meine Antwort war richtig</button>` : ""}
+      ${e.gefragt ? `<div class="meldung info">📨 Zur Prüfung geschickt – die Rückmeldung kommt ins 💬 Postfach. Ist die Antwort richtig, erkennt die App sie ab der nächsten Version.</div>` : ""}
+      ${e.stufe !== "richtig" && !g.korrigiert ? `<button class="btn zweit voll" id="warRichtig">❓ War meine Antwort richtig?</button>` : ""}
       ${e.stufe === "richtig" && !g.nichtGewusst ? (g.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="gSicher">🏆 Kann ich sicher <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
     </div>`;
   }
@@ -2030,18 +2031,11 @@ function gespraechZeigen() {
   klick("nochmalAntworten", () => { g.ergebnis = null; g.status = ""; gespraechZeigen(); });
   klick("gSicher", () => { gSicher(q.key); g.sicher = true; toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); gespraechZeigen(); });
   klick("warRichtig", () => {
+    // Nicht sofort als richtig zählen – die Antwort geht zur Prüfung ins Postfach; ist sie richtig, erkennt die App sie ab der nächsten Version
     g.korrigiert = true;
-    const st = S.grammatik[q.key]; if (st) { st.falsch = Math.max(0, st.falsch - 1); speichern(); }
-    gBewerte(q.key, true); g.alsRichtigGezaehlt = true;
-    // Antwort merken: ab jetzt auf diesem Gerät als richtig erkannt – und zur Prüfung an Claude schicken
-    const text = (g.ergebnis.text || "").trim(), norm = antwortNorm(text);
-    if (norm) {
-      S.eigeneAntworten = S.eigeneAntworten || {};
-      const liste = (S.eigeneAntworten[q.key] = S.eigeneAntworten[q.key] || []);
-      if (!liste.includes(norm)) liste.push(norm);
-      antwortZurPruefung(q, text);
-    }
-    g.ergebnis = { ...g.ergebnis, stufe: "richtig", eigene: true }; gespraechZeigen();
+    const text = (g.ergebnis.text || "").trim();
+    if (text) antwortZurPruefung(q, text);
+    g.ergebnis = { ...g.ergebnis, gefragt: true }; gespraechZeigen();
   });
   const feld = document.getElementById("gantwort");
   if (feld) {
@@ -3498,7 +3492,7 @@ function antwortZurPruefung(q, text) {
   const w = { typ: "antwort", id: q.key, frage: q.f, antwort: text, zeit: new Date().toISOString().slice(0, 10), gesendet: false };
   if ((S.wuensche || []).some((x) => wunschSchluessel(x) === wunschSchluessel(w))) return;
   S.wuensche = (S.wuensche || []).concat(w); speichern();
-  toast("Gemerkt: Diese Antwort gilt ab jetzt als richtig. Claude prüft sie bei der nächsten Bearbeitung.", 4500);
+  toast("Gesendet – Claude prüft die Antwort, die Rückmeldung kommt ins 💬 Postfach.", 4500);
   clearTimeout(wunschHinzufuegen._t); wunschHinzufuegen._t = setTimeout(wuenscheSenden, 2000);
 }
 // ---------- Rückmeldungen von Claude zu Antworten aus „Frage & Antwort“ ----------
@@ -3579,8 +3573,7 @@ function postEintraege() {
   // eigene Nachrichten und Fragen: beantwortet (Erklärung bei der Karte) oder noch offen
   let offeneAntworten = 0;
   (S.wuensche || []).forEach((w) => {
-    if (w.typ === "antwort") return;
-    if (w.typ === "gespraech") { if (!alleRueckmeldungen().some((r) => r.key === w.id && (musterNorm(r.antwort) === musterNorm(w.antwort) || (r.datum || "") >= (w.zeit || "")))) offeneAntworten++; return; } // beantwortet: Rückmeldung zu dieser Frage von diesem Tag oder später
+    if (w.typ === "gespraech" || w.typ === "antwort") { if (!alleRueckmeldungen().some((r) => r.key === w.id && (musterNorm(r.antwort) === musterNorm(w.antwort) || (r.datum || "") >= (w.zeit || "")))) offeneAntworten++; return; } // beantwortet: Rückmeldung zu dieser Frage von diesem Tag oder später
     if (w.nachricht && (beantwortet.has((w.typ === "nachricht" ? "" : w.id) + "|" + w.nachricht.trim()) || beantwortet.has("|" + w.nachricht.trim()))) return; // Antwort steht schon oben
     const z = w.typ === "nachricht" ? null : wunschZiel(w.id);
     const du = w.typ === "nachricht" ? w.nachricht : `${w.nachricht ? w.nachricht : "Erklärung gewünscht"} – zu „${z ? z.it : w.it || w.id}“`;

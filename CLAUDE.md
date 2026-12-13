@@ -44,12 +44,13 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
      **Wunsch des Nutzers:** Jede Antwort auf eine Frage zu einer Karte steht IMMER zusätzlich als Hinweis (💡) in
      dieser Karte (hinweise.js) – nicht nur im Postfach. Gilt eine genannte Variante als richtig, auch in
      KARTEN_ALTERNATIVEN eintragen.
-4. Einträge mit `"typ": "antwort"` sind Antworten aus „Frage & Antwort“, die der Nutzer selbst als richtig
-   markiert hat (`id` = Kennung der Frage, z. B. `dialog:Che cosa prendi?`, `frage`, `antwort`). Prüfen:
+4. Einträge mit `"typ": "antwort"` sind Antworten aus „Frage & Antwort“, bei denen der Nutzer fragt
+   „War meine Antwort richtig?“ (zählen in der App NICHT automatisch als richtig) (`id` = Kennung der Frage, z. B. `dialog:Che cosa prendi?`, `frage`, `antwort`). Prüfen:
    - **Richtig:** in `data/gespraech.js` bei dieser Frage ein passendes, möglichst allgemeines Antwortmuster
      ergänzen (Schreibweise steht oben in der Datei), damit es auf allen Geräten erkannt wird.
    - **Falsch:** in `data/hinweise.js` unter `window.ABGELEHNTE_ANTWORTEN` eintragen
      (`"dialog:…": ["falsche Antwort"]`) – dann zählt sie nicht mehr als richtig – und dem Nutzer den Fehler erklären.
+   - **Immer** zusätzlich eine Rückmeldung in `data/rueckmeldungen.js` (wie bei typ „gespraech“) schreiben – sie ist die Antwort im Postfach.
 4b. Einträge mit `"typ": "gespraech"` sind ALLE Antworten aus „Frage & Antwort“ (`id` = Kennung der Frage, `frage`,
    `antwort`, `stufe` = wie die App sie bewertet hat). Für jede eine Rückmeldung in `data/rueckmeldungen.js` schreiben
    (`window.RUECKMELDUNGEN["dialog:…"]`, Liste mit `{ datum, antwort, text, besser, besserDe, gruppe, lektion, karten }`):

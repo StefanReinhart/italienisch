@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa c'è da vedere nella tua città?",
+  "frage": "Che cosa c'è da vedere nella tua città?",
+  "antwort": "nella mia città c'è da vedere un Duomo grande",
+  "stufe": "richtig",
+  "zeit": "2026-12-13"
+ }
+]

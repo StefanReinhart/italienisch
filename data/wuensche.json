@@ -13,5 +13,13 @@
   "frage": "Buongiorno, che cosa desidera?",
   "antwort": "Buongiorno vorrei una tavola per due persone per favore",
   "zeit": "2026-12-13"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Qual è la capitale d'Italia?",
+  "frage": "Qual è la capitale d'Italia?",
+  "antwort": "la capitale d'Italia e Roma",
+  "stufe": "richtig",
+  "zeit": "2026-12-13"
  }
 ]

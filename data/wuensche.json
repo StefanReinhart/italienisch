@@ -21,5 +21,13 @@
   "antwort": "la capitale d'Italia e Roma",
   "stufe": "richtig",
   "zeit": "2026-12-13"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Ti piace cucinare?",
+  "frage": "Ti piace cucinare?",
+  "antwort": "Sì mi piace cucinar molto",
+  "stufe": "falsch",
+  "zeit": "2026-12-13"
  }
 ]

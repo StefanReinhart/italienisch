@@ -124,5 +124,12 @@
   "antwort": "Mia madre si chiama Maria",
   "stufe": "richtig",
   "zeit": "2026-12-12"
+ },
+ {
+  "id": "lk_l1:Benissimo!",
+  "it": "Benissimo!",
+  "de": "Sehr gut!",
+  "nachricht": "Geht auch molto bene?",
+  "zeit": "2026-12-13"
  }
 ]

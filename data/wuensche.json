@@ -53,5 +53,13 @@
   "antwort": "Sì mi piace molto cucinare la pasta",
   "stufe": "fast",
   "zeit": "2026-12-13"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Di dove sei?",
+  "frage": "Di dove sei?",
+  "antwort": "sono di Colonia in Germania",
+  "stufe": "richtig",
+  "zeit": "2026-12-13"
  }
 ]

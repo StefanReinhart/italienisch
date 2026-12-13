@@ -230,5 +230,60 @@ window.RUECKMELDUNGEN = {
         { it: "Ho una compagna.", de: "Ich habe eine Partnerin." },
         { it: "Sono divorziato.", de: "Ich bin geschieden." }
       ] }
+  ],
+  "dialog:Buongiorno, che cosa desidera?": [
+    { datum: "2026-12-13 18:00", antwort: "Buongiorno vorrei una tavola per due persone per favore",
+      text: "Fast perfekt – zu deiner Frage „War meine Antwort richtig?“: Satzbau und Höflichkeit stimmen genau. Nur ein Wort: Der Tisch im Restaurant heißt il tavolo (männlich) → un tavolo per due persone. La tavola ist eher der gedeckte Esstisch zu Hause („a tavola!“ = zu Tisch!). Mit Buongiorno vorne zählt die Antwort ab jetzt auch.",
+      besser: "Buongiorno, vorrei un tavolo per due persone, per favore. Possibilmente vicino alla finestra.",
+      besserDe: "Guten Tag, ich hätte gern einen Tisch für zwei Personen, bitte. Wenn möglich am Fenster.",
+      gruppe: "p_restaurant", lektion: "l5",
+      karten: [
+        { it: "Vorrei un tavolo per due persone.", de: "Ich hätte gern einen Tisch für zwei Personen." },
+        { it: "vicino alla finestra", de: "am Fenster" },
+        { it: "A tavola!", de: "Zu Tisch! (Essen ist fertig)" }
+      ] }
+  ],
+  "dialog:Qual è la capitale d'Italia?": [
+    { datum: "2026-12-13 18:00", antwort: "la capitale d'Italia è Roma",
+      text: "Richtig – ganzer Satz, perfekt!",
+      besser: "La capitale d'Italia è Roma, la Città Eterna.",
+      besserDe: "Die Hauptstadt Italiens ist Rom, die Ewige Stadt.",
+      gruppe: "stadt", lektion: "l7",
+      karten: [
+        { it: "la capitale", de: "die Hauptstadt" }
+      ] }
+  ],
+  "dialog:Ti piace cucinare?": [
+    { datum: "2026-12-13 18:00", antwort: "Sì mi piace molto cucinare la pasta",
+      text: "Richtig! „Sì, mi piace molto cucinare“ war genau richtig, und mit „la pasta“ dahinter ebenso – das hatte die App nur als „fast“ gewertet; ist behoben. Bei „Sì, mi cucinare“ fehlte piace: mi piace + Grundform = ich … gern.",
+      besser: "Sì, mi piace molto cucinare, soprattutto la pasta e il risotto.",
+      besserDe: "Ja, ich koche sehr gern, vor allem Pasta und Risotto.",
+      gruppe: "freizeit", lektion: "l11",
+      karten: [
+        { it: "Mi piace molto cucinare.", de: "Ich koche sehr gern." },
+        { it: "soprattutto la pasta", de: "vor allem Pasta" }
+      ] }
+  ],
+  "dialog:Di dove sei?": [
+    { datum: "2026-12-13 18:00", antwort: "sono di … in Germania",
+      text: "Richtig – sono di + Stadt ist genau die Antwort. (Den Ort lasse ich hier weg.) Schön wäre noch ein Komma und ein zweiter Satz.",
+      besser: "Sono di …, in Germania. Ma adesso abito a …",
+      besserDe: "Ich komme aus …, in Deutschland. Aber jetzt wohne ich in …",
+      gruppe: "p_begruessung", lektion: "l1",
+      karten: [
+        { it: "Sono tedesco.", de: "Ich bin Deutscher." },
+        { it: "Ma adesso abito a …", de: "Aber jetzt wohne ich in …" }
+      ] }
+  ],
+  "dialog:C'è un supermercato vicino a casa tua?": [
+    { datum: "2026-12-13 18:00", antwort: "Sì è un supermercato vicino",
+      text: "Verständlich, aber hier fehlte ein Wörtchen: è = (er/sie/es) ist, c'è = es gibt. Also: Sì, c'è un supermercato vicino. Dein zweiter Versuch „Sì, c'è un supermercato vicino a casa mia“ war perfekt.",
+      besser: "Sì, c'è un supermercato vicino a casa mia, a cinque minuti a piedi.",
+      besserDe: "Ja, es gibt einen Supermarkt in der Nähe meiner Wohnung, fünf Minuten zu Fuß.",
+      gruppe: "p_esgibt", lektion: "l7",
+      karten: [
+        { it: "a cinque minuti a piedi", de: "fünf Minuten zu Fuß" },
+        { it: "C'è un supermercato vicino.", de: "Es gibt einen Supermarkt in der Nähe." }
+      ] }
   ]
 };

@@ -6,6 +6,10 @@ window.WOERTERBUCH = `
 valere la pena | sich lohnen (vale la pena = es lohnt sich)
 soprattutto | vor allem
 antico | alt (bei Dingen und Gebäuden; weiblich: antica)
+possibilmente | wenn möglich
+la capitale | die Hauptstadt
+eterno | ewig (la Città Eterna = Rom)
+infinito | unendlich (Grazie infinite! = tausend Dank)
 fare male | wehtun
 d'estate | im Sommer
 d'inverno | im Winter

@@ -20,6 +20,8 @@ window.KARTEN_ALTERNATIVEN = {
   "lk_l1:Può parlare un po' più lentamente?": ["Può parlare un po' più piano?"],
   "lk_l1:Puoi parlare un po' più piano?": ["Puoi parlare un po' più lentamente?"],
   "lk_l1:Benissimo!": ["Molto bene!", "Molto bene."],
+  "lk_l1:Grazie mille!": ["Mille grazie!", "Grazie tante!"],
+  "lk_l1:Di niente.": ["Di nulla.", "Non c'è di che."],
   "lk_l1:Che cosa vuol dire?": ["Che cosa vuole dire?", "Cosa vuol dire?", "Cosa vuole dire?", "Che vuol dire?", "Cosa significa?", "Che significa?"],
   "p_verstaendigung:Che cosa significa?": ["Cosa significa?", "Che significa?", "Cosa vuol dire?", "Cosa vuole dire?", "Che cosa vuole dire?", "Che vuol dire?"]
 };
@@ -361,4 +363,8 @@ window.HINWEISE = {
   "lk_l12:la farmacia di turno": "Apotheke mit Notdienst – nachts und am Wochenende. Steht an jeder Apothekentür angeschlagen.",
   "lk_l1:Benissimo!": "Auch richtig: Molto bene! – beides heißt „sehr gut“. Benissimo ist etwas stärker (≈ ausgezeichnet, super). Genauso: bello → bellissimo, grazie → grazie mille.",
   "eigen:abita vicino a me": "abita passt für er, sie UND Sie: lui abita (er wohnt), lei abita (sie wohnt), Lei abita (Sie wohnen). Ich: abito vicino a te (ich wohne in deiner Nähe), du: abiti, wir: abitiamo.",
+  "lk_l1:Di niente.": "Ähnlich: Prego! (am häufigsten) und Non c'è di che. – wörtlich „es gibt nichts, wofür“ (non c'è = es gibt nicht, di che = wofür). Alle drei heißen: Keine Ursache / Gern geschehen.",
+  "grundwoerter:Non c'è di che.": "Wörtlich: „Es gibt nichts, wofür (man danken müsste)“ – non c'è = es gibt nicht, di che = wovon/wofür. Etwas förmlicher als Prego! oder Di niente!",
+  "lk_l1:Grazie mille!": "Wörtlich „tausend Dank“. Mille grazie! geht auch, ist aber seltener. Ebenso üblich: Grazie tante! (vielen Dank) und Grazie infinite! (unendlich Dank – sehr herzlich).",
+  "menge:Grazie tante!": "tante = viele (tanto/tanta/tanti/tante passt sich an: grazie ist weiblich Mehrzahl). Genauso gebräuchlich wie Grazie mille!",
 };

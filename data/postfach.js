@@ -69,5 +69,11 @@ window.POSTFACH = [
   { datum: "2026-12-13 10:00", id: "fehler:puoi / può", bezug: "Gibt es das als Kernkarte?",
     text: "Ja, mehrere: In Lektion 1 sind Puoi ripetere, per favore? (du), Puoi parlare un po' più piano? (du) und Può parlare più lentamente? (Sie) Kernkarten, in Lektion 3 kommt Può ripetere, per favore? (Sie). So übst du beide Formen direkt nebeneinander. Steht jetzt auch bei der Erklärung zum typischen Fehler." },
   { datum: "2026-12-13 10:00", bezug: "bei Heute Üben wäre es gut noch eine Einstellungsmöglichkeit zu haben. Generell wäre ein Einstellungsmenü gut, oben neben den Nachrichten an dich button.",
-    text: "Ist eingebaut: Oben neben 💬 gibt es jetzt ⚙️ für die Einstellungen. Ganz oben dort stellst du für „Heute üben“ die Anzahl je Schritt ein – Wiederholen, Fehler (davon harte Nüsse), typische Fehler, Neues entdecken, Grammatik & Hören und Frage & Antwort. 0 schaltet einen Schritt aus. Auf der Seite „Heute üben“ führt unten ein Knopf direkt dorthin." }
+    text: "Ist eingebaut: Oben neben 💬 gibt es jetzt ⚙️ für die Einstellungen. Ganz oben dort stellst du für „Heute üben“ die Anzahl je Schritt ein – Wiederholen, Fehler (davon harte Nüsse), typische Fehler, Neues entdecken, Grammatik & Hören und Frage & Antwort. 0 schaltet einen Schritt aus. Auf der Seite „Heute üben“ führt unten ein Knopf direkt dorthin." },
+  { datum: "2026-12-13 18:00", id: "lk_l1:Di niente.", bezug: "Gibt es ein Karte zu non c'è di che? Falls nicht mit Erklärung (wörtliche übersetzung)",
+    text: "Ja, die Karte gibt es schon (bei „Erste Wörter“): Non c'è di che. = Keine Ursache. Wörtlich: „Es gibt nichts, wofür (man danken müsste)“ – non c'è = es gibt nicht, di che = wofür. Die Erklärung steht jetzt bei beiden Karten, und bei „Di niente“ zählen Di nulla und Non c'è di che auch als richtig.",
+    karten: [{ it: "Non c'è di che.", de: "Keine Ursache." }], gruppe: "grundwoerter", lektion: "l1" },
+  { datum: "2026-12-13 18:00", id: "lk_l1:Grazie mille!", bezug: "Gejt auch mille Grazie? Karte auch zu Grazie tante",
+    text: "Ja, Mille grazie! ist auch richtig, nur seltener – und zählt bei der Karte jetzt mit. Grazie tante! (vielen Dank) gibt es schon als Karte (bei „Wie viel? Mengenwörter“, weil tante = viele). Sehr herzlich: Grazie infinite!",
+    karten: [{ it: "Grazie tante!", de: "Vielen Dank!" }, { it: "Grazie infinite!", de: "Tausend Dank! (sehr herzlich)" }], gruppe: "grundwoerter", lektion: "l1" }
 ];

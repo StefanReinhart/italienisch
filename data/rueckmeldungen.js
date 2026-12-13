@@ -76,6 +76,15 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "c'è un duomo bellissimo", de: "es gibt einen wunderschönen Dom" },
         { it: "Vale la pena vederlo!", de: "Es lohnt sich, ihn anzusehen!" }
+      ] },
+    { datum: "2026-12-13 14:00", antwort: "nella mia città c'è da vedere un Duomo grande",
+      text: "Richtig – und schön, dass du die Wendung c'è da vedere (es gibt … zu sehen) aus der Frage übernommen hast! Feinschliff: duomo schreibt man klein, und „groß“ steht bei Gebäuden gern vorne: un grande duomo. Gibt es in der Stadt nur einen Dom, sagt man eher il duomo.",
+      besser: "Nella mia città c'è da vedere il duomo, che è molto grande e antico.",
+      besserDe: "In meiner Stadt kann man den Dom anschauen, der sehr groß und alt ist.",
+      gruppe: "p_esgibt", lektion: "l7",
+      karten: [
+        { it: "C'è da vedere il duomo.", de: "Man kann den Dom anschauen." },
+        { it: "molto grande e antico", de: "sehr groß und alt" }
       ] }
   ],
   "dialog:Ti piace la musica italiana?": [

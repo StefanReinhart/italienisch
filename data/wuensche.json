@@ -69,5 +69,13 @@
   "antwort": "Sì è un supermercato vicino",
   "stufe": "richtig",
   "zeit": "2026-12-13"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:C'è un supermercato vicino a casa tua?",
+  "frage": "C'è un supermercato vicino a casa tua?",
+  "antwort": "Sì c'è un supermercato vicino a casa mia",
+  "stufe": "richtig",
+  "zeit": "2026-12-13"
  }
 ]

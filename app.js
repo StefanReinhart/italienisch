@@ -1225,6 +1225,7 @@ function grammatikMenue() {
     <div class="liste">
       <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small></span><span class="pfeil">›</span></button>
       ${Object.entries(LUECKEN).map(([id, set]) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(set.titel)}<small>Lückensätze${hinweis(gFaellig("lk:" + id + ":"))}</small></span><span class="pfeil">›</span></button>`).join("")}
+      <button class="zeile" data-gehe="themaueben"><span class="sym">🎯</span><span class="mitte">Thema üben<small>Zahlen, Uhrzeit, Tage & Monate, Wetter, Familie … – gemischte Aufgaben</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="uebung/zahlen"><span class="sym">🔢</span><span class="mitte">Zahlen<small>0 bis 100 und mehr${hinweis(gFaellig("zahl:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="tabellen"><span class="sym">📋</span><span class="mitte">Verbtabellen nachschlagen<small>Alle Formen zum Anhören</small></span><span class="pfeil">›</span></button>
@@ -1348,7 +1349,7 @@ function artikelStart() {
 function quizStarten(q) {
   quiz = q;
   if (location.hash === "#quiz") quizZeigen();
-  else if (["#artikel", "#cecisono", "#verbsatz"].includes(location.hash) || location.hash.startsWith("#uebung/")) ersetzeDurch("quiz"); // sonst startet "Zurück" sofort ein neues Quiz
+  else if (["#artikel", "#cecisono", "#verbsatz"].includes(location.hash) || location.hash.startsWith("#uebung/") || location.hash.startsWith("#themaueben/")) ersetzeDurch("quiz"); // sonst startet "Zurück" sofort ein neues Quiz
   else geheZu("quiz");
 }
 function quizZeigen() {
@@ -2211,6 +2212,76 @@ function uebungStarten(titel, specs, zurueck, nochmal) {
   quizStarten({ aufgaben: ausTopf(grammatikTopf(specs), 10), pos: 0, punkte: 0, zurueck, titel, nochmal });
 }
 
+// ---------- Thema üben: ein Thema auswählen, gemischte Aufgaben (Hören, Diktat, Lückensätze, Zahlen, Uhrzeit) ----------
+const THEMEN_UEBEN = [
+  { id: "zahlen", sym: "🔢", name: "Zahlen & Preise", gruppen: ["zahlen", "menge"], specs: [{ zahlen: true }] },
+  { id: "uhrzeit", sym: "🕐", name: "Uhrzeit", gruppen: ["zeit"], lektionen: ["l8"], filter: /\b(ora|ore|orario|mezzo|mezza|quarto|mezzogiorno|mezzanotte|minut\w*|presto|tardi)\b/i, specs: [{ luecke: "uhrzeit" }], uhr: true },
+  { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit"], specs: [{ luecke: "praep_zeit" }, { luecke: "haeufigkeit" }] },
+  { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"] },
+  { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"], specs: [{ luecke: "adjektiv" }] },
+  { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"], specs: [{ luecke: "possessiv" }] },
+  { id: "fragen", sym: "❓", name: "Fragewörter", gruppen: ["fragen"], specs: [{ luecke: "fragewoerter" }] },
+  { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["essen", "trinken", "restaurant", "p_restaurant"], specs: [{ luecke: "piacere" }] },
+  { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"], specs: [{ luecke: "questo" }] },
+  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg"], specs: [{ luecke: "orte" }, { luecke: "praep_ort" }] },
+  { id: "reisen", sym: "🧳", name: "Reisen & Hotel", gruppen: ["verkehr", "p_reisen"] },
+  { id: "gesundheit", sym: "🩺", name: "Körper & Gesundheit", gruppen: ["koerper", "p_alltag"], specs: [{ luecke: "male" }] },
+  { id: "verben", sym: "🔤", name: "Wichtige Verben", gruppen: ["verben"], specs: [{ luecke: "infinitiv" }] }
+];
+// Uhrzeit auf Italienisch: 14:30 → „Sono le due e mezza“
+function uhrText(h, m) {
+  if (m > 30) return uhrText((h + 1) % 24, 0) + (m === 45 ? " meno un quarto" : " meno " + zahlwort(60 - m));
+  const h12 = h % 12 || 12;
+  const stunde = h === 0 ? "È mezzanotte" : h === 12 ? "È mezzogiorno" : h12 === 1 ? "È l'una" : "Sono le " + zahlwort(h12);
+  return stunde + (m === 0 ? "" : m === 15 ? " e un quarto" : m === 30 ? " e mezza" : " e " + zahlwort(m));
+}
+function uhrAufgabe(h, m) {
+  const key = `uhr:${h}:${m}`, zeit = `${h}:${String(m).padStart(2, "0")}`, richtig = uhrText(h, m);
+  const nahe = [[h, (m + 15) % 60], [(h + 1) % 24, m], [h, m === 30 ? 15 : 30], [(h + 23) % 24, m], [h, m === 45 ? 15 : 45]]
+    .map(([a, b]) => uhrText(a, b)).filter((t, i, l) => t !== richtig && l.indexOf(t) === i);
+  return {
+    frage: `<div class="leise">Wie spät ist es? Sag es auf Italienisch:</div><div class="gross" style="font-size:44px">🕐 ${zeit}</div>`,
+    optionen: mischen([richtig, ...mischen(nahe).slice(0, 3)]), richtig, sprechen: richtig, erklaerung: `${zeit} = ${richtig}`,
+    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key)
+  };
+}
+const UHR_ZEITEN = [];
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 0].forEach((h) => [0, 15, 30, 45, 10, 20].forEach((m) => UHR_ZEITEN.push([h, m])));
+function themaKarten(T) {
+  const gesehen = new Set();
+  const lk = (T.lektionen || []).flatMap((id) => (LEKTION_NACH_ID[id] ? lektionKarten(LEKTION_NACH_ID[id]) : []));
+  return kartenDerThemen(T.gruppen).concat(lk).filter((k) => k && k.it && !gesehen.has(k.id) && gesehen.add(k.id) && (!T.filter || T.filter.test(k.it)));
+}
+function themaAufgaben(T) {
+  const n = heuteAnzahl("thema") || 10, karten = themaKarten(T);
+  const topf = grammatikTopf(T.specs || []);
+  if (T.uhr) UHR_ZEITEN.forEach(([h, m]) => topf.push({ gruppe: 99, key: `uhr:${h}:${m}`, bau: () => uhrAufgabe(h, m) }));
+  // ungefähr die Hälfte Grammatik/Zahlen/Uhrzeit, der Rest Hören und Diktat mit den Karten des Themas (Schwaches zuerst)
+  const nGram = topf.length ? Math.min(topf.length, karten.length >= 4 ? Math.ceil(n / 2) : n) : 0;
+  const gram = nGram ? ausTopf(topf, nGram) : [];
+  const gezogen = karten.length ? gewichtetZiehen(karten, (k) => gewicht(k.id, "it-de") + (istNeu(k.id, "it-de") ? 1 : 0), Math.min(karten.length, n - gram.length)) : [];
+  const kurz = (k) => k.it.split(/\s+/).length <= 5;
+  const kartenAuf = gezogen.map((k, i) => (i % 2 && kurz(k) ? diktatAufgabe(k) : hoerAufgabe(k, karten.length >= 4 ? karten : ALLE_KARTEN)));
+  return mischen(gram.concat(kartenAuf));
+}
+function themaUebenSeite(arg) {
+  const T = THEMEN_UEBEN.find((t) => t.id === arg);
+  if (T) {
+    const aufgaben = themaAufgaben(T);
+    if (!aufgaben.length) { toast("Zu diesem Thema gibt es noch keine Aufgaben.", 3000); return ersetzeDurch("themaueben"); }
+    heuteAktiv = null; lektionAktiv = null;
+    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "themaueben", titel: T.sym + " " + T.name, nochmal: "themaueben/" + T.id });
+  }
+  setzeKopf("Thema üben", "heute");
+  zeige(`
+    <p>Wähle ein Thema – du bekommst ${heuteAnzahl("thema") || 10} gemischte Aufgaben: Hören, Diktat, Lückensätze und je nach Thema Zahlen oder Uhrzeiten. Schwaches kommt öfter dran.</p>
+    <div class="liste">${THEMEN_UEBEN.map((t) => {
+      const k = themaKarten(t), schwach = k.filter((x) => { const z = zustand(x.id, "it-de"); return z && z.faellig <= Date.now(); }).length;
+      return `<button class="zeile" data-gehe="themaueben/${t.id}"><span class="sym">${t.sym}</span><span class="mitte">${esc(t.name)}<small>${k.length} Karten${t.specs ? " + Lückensätze" : ""}${t.uhr ? " + Uhrzeiten" : ""}${t.specs && t.specs.some((s) => s.zahlen) ? " + Zahlen" : ""}${schwach ? ` · <b>${schwach} fällig</b>` : ""}</small></span><span class="pfeil">›</span></button>`;
+    }).join("")}</div>
+    <p class="leise">Die Anzahl der Aufgaben stellst du unter ⚙️ Einstellungen ein.</p>`);
+}
+
 // ---------- Lektionen: aufbauender Lernpfad ----------
 const LEKTION_LISTE = LEKTIONEN.map((l, i) => ({ ...l, nr: i + 1 }));
 const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
@@ -2580,7 +2651,7 @@ function heuteLektionsSchritte() {
 }
 // ---------- „Heute üben“: 1 Wiederholen · 2 Fehler · 3 Neues entdecken · 4 Grammatik & Hören · 5 Frage & Antwort · Lektion weiter ----------
 // Anzahl je Schritt – unter ⚙️ Einstellungen änderbar (S.einstellungen.heute), 0 = Schritt ausgeschaltet
-const HEUTE_STANDARD = { wdh: 25, fehler: 15, nuesse: 8, typfehler: 8, entdecken: 10, gemischt: 10, fragen: 5 };
+const HEUTE_STANDARD = { wdh: 25, fehler: 15, nuesse: 8, typfehler: 8, entdecken: 10, gemischt: 10, fragen: 5, thema: 10 };
 function heuteAnzahl(k) { const v = ((S.einstellungen || {}).heute || {})[k]; return Number.isFinite(v) && v >= 0 ? v : HEUTE_STANDARD[k]; }
 // 1. Wiederholen: nur Karten, die man schon kennt und die heute fällig sind
 // 2. Fehler: oft falsch (nicht schon fällig) + harte Nüsse – danach Aufgaben zu den typischen Fehlern
@@ -2701,6 +2772,7 @@ function heuteMenue() {
     ${offen.length
       ? `<button class="btn voll" id="heuteLos" style="margin-top:14px;min-height:64px;font-size:20px">▶ ${fertig ? "Weiter" : "Los geht's"}: ${offen[0].name}</button>`
       : `<div class="meldung gut" style="margin-top:14px">🎉 <b>Bravissimo!</b> Für heute ist alles geschafft. Du kannst natürlich trotzdem weiter üben.</div>`}
+    ${heuteAnzahl("thema") ? `<button class="zeile" data-gehe="themaueben" style="margin-top:14px;width:100%"><span class="sym">🎯</span><span class="mitte">Thema üben – zusätzlich, frei wählbar<small>Zahlen, Uhrzeit, Tage &amp; Monate, Wetter, Familie …</small></span><span class="pfeil">›</span></button>` : ""}
     <button class="btn zweit voll" data-gehe="einstellungen/heute" style="margin-top:10px">⚙️ Anzahl der Karten je Schritt einstellen</button>`);
   const los = document.getElementById("heuteLos");
   if (los) los.onclick = () => heuteStarten(offen[0].id);
@@ -2865,6 +2937,7 @@ function fehlerFuerClaude() {
     else if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.s === wert); if (x) zeilen.push(`Verb im Satz: ${x.s.replace("___", konjugiere(ALLE_VERBEN.find((v) => v.inf === x.inf))[x.p])}`); }
     else if (art === "lk") { const set = LUECKEN[rest[0]], s = rest.slice(1).join(":"), x = set && set.saetze.find((c) => c.s === s); if (x) zeilen.push(`${set.titel}: ${lueckeFuellen(x.s, x.a).replace(" → ", " = ")}`); }
     else if (art === "zahl") zeilen.push(`Zahl: ${wert} = ${zahlMitAkzent(+wert)}`);
+    else if (art === "uhr") zeilen.push(`Uhrzeit: ${rest[0]}:${String(rest[1]).padStart(2, "0")} = ${uhrText(+rest[0], +rest[1])}`);
     else if (art === "satz") zeilen.push(`Satzbau: ${wert}`);
     else if (art === "dialog") { const q = ALLE_FRAGEN.find((x) => x.key === key); if (q) zeilen.push(`Antworten auf „${q.f}“ (z. B. ${q.b})`); }
   });
@@ -3017,6 +3090,7 @@ function schwacheGrammatik() {
     if (art === "ce") { const x = CE_CI_SONO.find((c) => c.s === wert); if (x) aufgaben.push(ceAufgabe(x)); }
     if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.s === wert); if (x) aufgaben.push(vsatzAufgabe(x)); }
     if (art === "zahl") aufgaben.push(zahlAufgabe(+wert));
+    if (art === "uhr") aufgaben.push(uhrAufgabe(+rest[0], +rest[1]));
     if (art === "lk") { const setId = rest[0], s = rest.slice(1).join(":"); const x = LUECKEN[setId] && LUECKEN[setId].saetze.find((c) => c.s === s); if (x) aufgaben.push(lueckeAufgabe(setId, x)); }
   });
   return aufgaben;
@@ -3984,7 +4058,8 @@ const HEUTE_REGLER = [ // [Schlüssel, Name, Einheit, Höchstwert, Schrittweite]
   ["typfehler", "🎯 Aufgaben zu typischen Fehlern", "Aufgaben", 20, 2],
   ["entdecken", "✨ Neues entdecken", "Karten", 30, 5],
   ["gemischt", "🧩 Grammatik & Hören", "Aufgaben", 20, 2],
-  ["fragen", "🗣️ Frage & Antwort", "Fragen", 15, 1]
+  ["fragen", "🗣️ Frage & Antwort", "Fragen", 15, 1],
+  ["thema", "🎯 Thema üben (frei wählbar)", "Aufgaben", 30, 2]
 ];
 // ---------- Einstellungen ----------
 function einstellungen(arg) {
@@ -4121,7 +4196,7 @@ function route() {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: gespraechMenue, "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite
+    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite
   };
   (seiten[teil] || startseite)();
 }

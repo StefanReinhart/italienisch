@@ -131,5 +131,12 @@
   "de": "Sehr gut!",
   "nachricht": "Geht auch molto bene?",
   "zeit": "2026-12-13"
+ },
+ {
+  "id": "fehler:puoi / può",
+  "it": "puoi oder può",
+  "de": "può statt puoi – z. B. Puoi parlare a voce più bassa?",
+  "nachricht": "Gibt es das als Kernkarte?",
+  "zeit": "2026-12-13"
  }
 ]

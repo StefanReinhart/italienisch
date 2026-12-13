@@ -6,5 +6,12 @@
   "antwort": "Buongiorno vorrei una tavola per due persone per favore",
   "stufe": "falsch",
   "zeit": "2026-12-13"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Buongiorno, che cosa desidera?",
+  "frage": "Buongiorno, che cosa desidera?",
+  "antwort": "Buongiorno vorrei una tavola per due persone per favore",
+  "zeit": "2026-12-13"
  }
 ]

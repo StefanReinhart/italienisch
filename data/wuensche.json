@@ -45,5 +45,13 @@
   "antwort": "Sì mi cucinare",
   "stufe": "falsch",
   "zeit": "2026-12-13"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Ti piace cucinare?",
+  "frage": "Ti piace cucinare?",
+  "antwort": "Sì mi piace molto cucinare la pasta",
+  "stufe": "fast",
+  "zeit": "2026-12-13"
  }
 ]

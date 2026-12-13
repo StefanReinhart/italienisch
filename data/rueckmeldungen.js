@@ -56,6 +56,15 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "da ieri sera", de: "seit gestern Abend" },
         { it: "Ho un po' di febbre.", de: "Ich habe ein bisschen Fieber." }
+      ] },
+    { datum: "2026-12-13 10:00", antwort: "ho mal di testa",
+      text: "Richtig! Ho mal di testa (ich habe Kopfschmerzen) und Mi fa male la testa (mir tut der Kopf weh) bedeuten dasselbe. Mit ho mal di … geht es genauso bei Bauch, Hals und Zähnen.",
+      besser: "Ho mal di testa e anche un po' di mal di gola.",
+      besserDe: "Ich habe Kopfschmerzen und auch ein bisschen Halsschmerzen.",
+      gruppe: "p_alltag", lektion: "l12",
+      karten: [
+        { it: "Ho mal di gola.", de: "Ich habe Halsschmerzen." },
+        { it: "Ho mal di denti.", de: "Ich habe Zahnschmerzen." }
       ] }
   ],
   "dialog:Che cosa c'è da vedere nella tua città?": [
@@ -89,6 +98,15 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Siamo in cinque.", de: "Wir sind zu fünft." },
         { it: "i miei genitori", de: "meine Eltern" }
+      ] },
+    { datum: "2026-12-13 10:00", antwort: "nella mia famiglia ci sono cinque persone. I meie genitori, miei sorelle e io",
+      text: "Sehr gut, schon zwei Sätze! Eine Kleinigkeit: In der Mehrzahl braucht mein/meine den Artikel, und bei weiblichen Wörtern heißt es mie: i miei genitori (meine Eltern), aber le mie sorelle (meine Schwestern). Ohne Artikel geht es nur in der Einzahl: mia sorella.",
+      besser: "Nella mia famiglia siamo in cinque: i miei genitori, le mie due sorelle e io.",
+      besserDe: "In meiner Familie sind wir zu fünft: meine Eltern, meine zwei Schwestern und ich.",
+      gruppe: "lk_l4", lektion: "l4",
+      karten: [
+        { it: "le mie sorelle", de: "meine Schwestern" },
+        { it: "i miei fratelli", de: "meine Brüder / meine Geschwister" }
       ] }
   ],
   "dialog:Come stai?": [
@@ -109,6 +127,99 @@ window.RUECKMELDUNGEN = {
       gruppe: "lk_l4", lektion: "l4",
       karten: [
         { it: "abita vicino a me", de: "sie/er wohnt in meiner Nähe" }
+      ] },
+    { datum: "2026-12-13 10:00", antwort: "la mia madre si chiama …",
+      text: "Fast! Nur das la muss weg: mia madre – bei Familienmitgliedern in der Einzahl steht kein Artikel (mia madre, mio padre, mia sorella). Dein zweiter Versuch „Mia madre si chiama …“ war genau richtig. Ausnahme zum Merken: la mia mamma (Mama) bekommt den Artikel.",
+      besser: "Mia madre si chiama … e mio padre si chiama …",
+      besserDe: "Meine Mutter heißt … und mein Vater heißt …",
+      gruppe: "lk_l4", lektion: "l4",
+      karten: [
+        { it: "Mio padre si chiama Paolo.", de: "Mein Vater heißt Paolo." },
+        { it: "la mia mamma", de: "meine Mama (mit Artikel)" }
+      ] },
+    { datum: "2026-12-13 10:00", antwort: "Mia madre si chiama …",
+      text: "Perfekt – ohne Artikel, genau so. (Den Namen lasse ich hier weg.)",
+      besser: "Mia madre si chiama … e ha settant'anni.",
+      besserDe: "Meine Mutter heißt … und ist siebzig Jahre alt.",
+      gruppe: "lk_l4", lektion: "l4",
+      karten: [
+        { it: "Ha settant'anni.", de: "Sie/Er ist siebzig Jahre alt." }
+      ] }
+  ],
+  "dialog:Sei mai stato in Italia?": [
+    { datum: "2026-12-13 10:00", antwort: "Sì è la prima volta in Italia",
+      text: "Der Satz ist richtig gebaut! Nur passt das sì nicht ganz: Die Frage heißt „Warst du schon einmal in Italien?“ – wenn es das erste Mal ist, sagt man eher No, è la prima volta. Wer schon da war: Sì, ci sono già stato (ja, ich war schon dort).",
+      besser: "No, è la prima volta che vengo in Italia.",
+      besserDe: "Nein, es ist das erste Mal, dass ich nach Italien komme.",
+      gruppe: "lk_l1", lektion: "l1",
+      karten: [
+        { it: "Sì, ci sono già stato.", de: "Ja, ich war schon dort." },
+        { it: "È la prima volta che vengo in Italia.", de: "Es ist das erste Mal, dass ich nach Italien komme." }
+      ] }
+  ],
+  "dialog:Scusi, c'è un bagno qui?": [
+    { datum: "2026-12-13 10:00", antwort: "zie sì",
+      text: "Hier hat das Handy dich wohl nicht richtig verstanden – „zie“ gibt es so nicht. Kurze Antworten wie „Sì, lì“ erkennt es schlecht; sag lieber einen ganzen Satz, dann klappt es besser.",
+      besser: "Sì, certo. Il bagno è in fondo a destra.",
+      besserDe: "Ja, natürlich. Die Toilette ist hinten rechts.",
+      gruppe: "p_restaurant", lektion: "l5",
+      karten: [
+        { it: "Il bagno è in fondo a destra.", de: "Die Toilette ist hinten rechts." },
+        { it: "in fondo", de: "hinten / am Ende" }
+      ] }
+  ],
+  "dialog:Come si dice „Wasser“ in italiano?": [
+    { datum: "2026-12-13 10:00", antwort: "l'acqua",
+      text: "Richtig – l'acqua. Noch schöner als ganzer Satz: Si dice l'acqua (das hast du beim dritten Versuch genau so gesagt).",
+      besser: "In italiano si dice „l'acqua“.",
+      besserDe: "Auf Italienisch sagt man „l'acqua“.",
+      gruppe: "p_verstaendigung", lektion: "l1",
+      karten: [
+        { it: "In italiano si dice …", de: "Auf Italienisch sagt man …" }
+      ] },
+    { datum: "2026-12-13 10:00", antwort: "passa in italiano si dice l'acqua",
+      text: "Der Satz „in italiano si dice l'acqua“ ist richtig – nur vorne stand ein Wort zu viel (das Handy hörte „passa“, vermutlich hast du „Wasser“ auf Deutsch gesagt). Ab jetzt zählt auch „In italiano si dice l'acqua“ als richtig.",
+      besser: "„Wasser“ in italiano si dice „l'acqua“.",
+      besserDe: "„Wasser“ heißt auf Italienisch „l'acqua“.",
+      gruppe: "p_verstaendigung", lektion: "l1" },
+    { datum: "2026-12-13 10:00", antwort: "si dice l'acqua",
+      text: "Perfekt!",
+      besser: "Si dice l'acqua. E „Brot“ si dice il pane.",
+      besserDe: "Man sagt l'acqua. Und „Brot“ heißt il pane.",
+      gruppe: "p_verstaendigung", lektion: "l1" }
+  ],
+  "dialog:Hai fratelli o sorelle?": [
+    { datum: "2026-12-13 10:00", antwort: "Sì ho due sorelle",
+      text: "Richtig, beide Versuche („Ho due sorelle“ und „Sì, ho due sorelle“). Mehr erzählen geht so: wie sie heißen oder wo sie wohnen – Achtung, in der Mehrzahl mit Artikel: le mie sorelle.",
+      besser: "Sì, ho due sorelle. Le mie sorelle abitano vicino a me.",
+      besserDe: "Ja, ich habe zwei Schwestern. Meine Schwestern wohnen in meiner Nähe.",
+      gruppe: "lk_l4", lektion: "l4",
+      karten: [
+        { it: "Le mie sorelle abitano vicino a me.", de: "Meine Schwestern wohnen in meiner Nähe." },
+        { it: "la sorella maggiore", de: "die ältere Schwester" },
+        { it: "la sorella minore", de: "die jüngere Schwester" }
+      ] }
+  ],
+  "dialog:Hai figli?": [
+    { datum: "2026-12-13 10:00", antwort: "Sì ho una figlia",
+      text: "Das war richtig – die App hatte „una figlia“ fälschlich als falsch gewertet (sie kannte nur due, tre … als Zahl). Ist behoben: Sì, ho una figlia / un figlio zählt jetzt als richtig.",
+      besser: "Sì, ho una figlia. Ha … anni e abita a …",
+      besserDe: "Ja, ich habe eine Tochter. Sie ist … Jahre alt und wohnt in …",
+      gruppe: "lk_l4", lektion: "l4",
+      karten: [
+        { it: "Ho una figlia.", de: "Ich habe eine Tochter." },
+        { it: "Ho un figlio.", de: "Ich habe einen Sohn." }
+      ] }
+  ],
+  "dialog:Sei sposato?": [
+    { datum: "2026-12-13 10:00", antwort: "No non sono sposato",
+      text: "Richtig! (Der erste Versuch „no non“ war nur abgebrochen.) Wer mag, sagt noch etwas dazu.",
+      besser: "No, non sono sposato, ma ho una compagna.",
+      besserDe: "Nein, ich bin nicht verheiratet, aber ich habe eine Partnerin.",
+      gruppe: "lk_l4", lektion: "l4",
+      karten: [
+        { it: "Ho una compagna.", de: "Ich habe eine Partnerin." },
+        { it: "Sono divorziato.", de: "Ich bin geschieden." }
       ] }
   ]
 };

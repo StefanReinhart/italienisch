@@ -19,6 +19,7 @@ window.KARTEN_ALTERNATIVEN = {
   "lk_l1:Può parlare più lentamente?": ["Può parlare più piano?"],
   "lk_l1:Può parlare un po' più lentamente?": ["Può parlare un po' più piano?"],
   "lk_l1:Puoi parlare un po' più piano?": ["Puoi parlare un po' più lentamente?"],
+  "lk_l1:Benissimo!": ["Molto bene!", "Molto bene."],
   "lk_l1:Che cosa vuol dire?": ["Che cosa vuole dire?", "Cosa vuol dire?", "Cosa vuole dire?", "Che vuol dire?", "Cosa significa?", "Che significa?"],
   "p_verstaendigung:Che cosa significa?": ["Cosa significa?", "Che significa?", "Cosa vuol dire?", "Cosa vuole dire?", "Che cosa vuole dire?", "Che vuol dire?"]
 };
@@ -46,7 +47,7 @@ window.HINWEISE = {
   "p_restaurant:mi-consiglia": "consigliare = empfehlen. mi consiglia = Sie empfehlen mir (höflich, Sie-Form). Zu du: Che cosa mi consigli? (Was empfiehlst du mir?) – tu consigli, Lei consiglia. Antwort: Le consiglio … (ich empfehle Ihnen) / Ti consiglio … (ich empfehle dir).",
   "lk_l5:Che cosa mi consigli?": "du-Form von „Che cosa mi consiglia?“ (Sie). consigliare: io consiglio, tu consigli, lui/lei/Lei consiglia. mi = mir.",
   "lk_l5:Ti consiglio la pasta.": "ti = dir, consiglio = ich empfehle. Zu Sie: Le consiglio la pasta.",
-  "fehler:puoi / può": "puoi = du kannst, può = Sie können (und: er/sie kann). Welche Form richtig ist, hängt davon ab, ob man duzt oder siezt: „Kannst du …?“ → Puoi …?, „Können Sie …?“ → Può …? Beispiel: Puoi indicarmi la strada? (du) · Può indicarmi la strada? (Sie). War es also bei einer Sie-Karte, ist può richtig.",
+  "fehler:puoi / può": "puoi = du kannst, può = Sie können (und: er/sie kann). Welche Form richtig ist, hängt davon ab, ob man duzt oder siezt: „Kannst du …?“ → Puoi …?, „Können Sie …?“ → Può …? Beispiel: Puoi indicarmi la strada? (du) · Può indicarmi la strada? (Sie). War es also bei einer Sie-Karte, ist può richtig. Kernkarten dazu: Lektion 1 – Puoi ripetere, per favore? · Puoi parlare un po' più piano? · Può parlare più lentamente? · Lektion 3 – Può ripetere, per favore?",
   "lk_l2:Quanti anni ha?": "ha = Sie haben UND er/sie hat. Quanti anni ha? heißt also „Wie alt sind Sie?“ oder „Wie alt ist er/sie?“ – der Zusammenhang entscheidet. Deutlicher: Quanti anni ha lui? / Quanti anni ha tuo padre? Zu du: Quanti anni hai?",
   "fehler:fa / è": "Beim Wetter sagt man fare: fa caldo (es ist warm), fa freddo (es ist kalt), fa bel tempo (es ist schönes Wetter). è (essere) nimmt man, wenn etwas selbst warm oder kalt IST: il caffè è caldo (der Kaffee ist heiß), l'acqua è fredda. Merkhilfe: Wetter → fa, Sache → è. Ausnahme: è nuvoloso (es ist bewölkt).",
   "wb:da": "da hat vier Bedeutungen: 1. von … her: Vengo da Roma. 2. bei/zu Personen: Vado da Marco (zu Marco), Sono dal medico (beim Arzt). 3. seit: da tre anni. 4. zum …/zu … (Zweck): qualcosa da bere = etwas zu trinken, da mangiare = zu essen, gli occhiali da sole = Sonnenbrille.",
@@ -357,5 +358,7 @@ window.HINWEISE = {
   "lk_l12:Mi sono fatto male al piede.": "farsi male = sich wehtun (Vergangenheit mit essere). Eine Frau sagt: Mi sono fatta male.",
   "lk_l12:Chiamate un'ambulanza!": "Aufforderung an mehrere (ihr): chiamate. An eine Person (Sie): Chiami un'ambulanza!",
   "lk_l12:Guarisci presto!": "guarire = gesund werden (mit -isc-: guarisco, guarisci). Wörtlich: Werde schnell gesund!",
-  "lk_l12:la farmacia di turno": "Apotheke mit Notdienst – nachts und am Wochenende. Steht an jeder Apothekentür angeschlagen."
+  "lk_l12:la farmacia di turno": "Apotheke mit Notdienst – nachts und am Wochenende. Steht an jeder Apothekentür angeschlagen.",
+  "lk_l1:Benissimo!": "Auch richtig: Molto bene! – beides heißt „sehr gut“. Benissimo ist etwas stärker (≈ ausgezeichnet, super). Genauso: bello → bellissimo, grazie → grazie mille.",
+  "eigen:abita vicino a me": "abita passt für er, sie UND Sie: lui abita (er wohnt), lei abita (sie wohnt), Lei abita (Sie wohnen). Ich: abito vicino a te (ich wohne in deiner Nähe), du: abiti, wir: abitiamo.",
 };

@@ -59,5 +59,15 @@ window.POSTFACH = [
     text: "Behoben: Bei Karten, die italienisch vorne stehen (verstehen), hat das Mikrofon bisher auf Deutsch gehört – du solltest ja die deutsche Bedeutung sagen. Jetzt hört es überall Italienisch: Dort heißt der Knopf „🎤 Nachsprechen“, du sprichst das italienische Wort nach und bekommst die Aussprache in % angezeigt. Die Bedeutung siehst du wie gewohnt mit „Aufdecken“. Andere Stellen mit Deutsch gab es nicht mehr." },
   { datum: "2026-11-29 22:00", id: "lk_l1:Prego, si accomodi.", bezug: "Karte zu nimm Platz (du)",
     text: "Zu du sagt man: Prego, accomodati! (nimm Platz) – das „ti“ (dich) hängt hinten an. Kürzer und direkter: Siediti! (setz dich). Beide Karten liegen jetzt in Lektion 5, die Erklärung steht bei der Karte.",
-    karten: [{ it: "Prego, accomodati.", de: "Bitte, nimm Platz." }, { it: "Siediti!", de: "Setz dich!" }], gruppe: "p_aufforderung", lektion: "l5" }
+    karten: [{ it: "Prego, accomodati.", de: "Bitte, nimm Platz." }, { it: "Siediti!", de: "Setz dich!" }], gruppe: "p_aufforderung", lektion: "l5" },
+  { datum: "2026-12-13 10:00", id: "eigen:abita vicino a me", bezug: "Und bei er...? Auch abita?",
+    text: "Ja, genau: abita gilt für er, sie und Sie – lui abita vicino a me (er wohnt in meiner Nähe), lei abita … (sie), Lei abita … (Sie). Für ich heißt es abito, für du abiti. Die Erklärung steht jetzt bei der Karte.",
+    karten: [{ it: "Mio fratello abita vicino a me.", de: "Mein Bruder wohnt in meiner Nähe." }, { it: "Abito vicino a te.", de: "Ich wohne in deiner Nähe." }], gruppe: "lk_l4", lektion: "l4" },
+  { datum: "2026-12-13 10:00", id: "lk_l1:Benissimo!", bezug: "Geht auch molto bene?",
+    text: "Ja, Molto bene! ist genauso richtig und zählt bei dieser Karte ab jetzt auch als richtige Antwort. Benissimo ist nur etwas stärker – etwa „ausgezeichnet, super“. Die Erklärung steht bei der Karte.",
+    karten: [{ it: "Molto bene!", de: "Sehr gut!" }], gruppe: "p_reaktionen", lektion: "l1" },
+  { datum: "2026-12-13 10:00", id: "fehler:puoi / può", bezug: "Gibt es das als Kernkarte?",
+    text: "Ja, mehrere: In Lektion 1 sind Puoi ripetere, per favore? (du), Puoi parlare un po' più piano? (du) und Può parlare più lentamente? (Sie) Kernkarten, in Lektion 3 kommt Può ripetere, per favore? (Sie). So übst du beide Formen direkt nebeneinander. Steht jetzt auch bei der Erklärung zum typischen Fehler." },
+  { datum: "2026-12-13 10:00", bezug: "bei Heute Üben wäre es gut noch eine Einstellungsmöglichkeit zu haben. Generell wäre ein Einstellungsmenü gut, oben neben den Nachrichten an dich button.",
+    text: "Ist eingebaut: Oben neben 💬 gibt es jetzt ⚙️ für die Einstellungen. Ganz oben dort stellst du für „Heute üben“ die Anzahl je Schritt ein – Wiederholen, Fehler (davon harte Nüsse), typische Fehler, Neues entdecken, Grammatik & Hören und Frage & Antwort. 0 schaltet einen Schritt aus. Auf der Seite „Heute üben“ führt unten ein Knopf direkt dorthin." }
 ];

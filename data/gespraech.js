@@ -26,9 +26,9 @@ window.GESPRAECH = [
   { f: "Sei sposato?", de: "Bist du verheiratet?", b: "Sì, sono sposato.", bde: "Ja, ich bin verheiratet.",
     m: ["sì [sono] sposato|sposata", "no [non] [sono] sposato|sposata", "no sono single|divorziato|divorziata|vedovo|vedova", "sì", "no"] },
   { f: "Hai figli?", de: "Hast du Kinder?", b: "Sì, ho due figli.", bde: "Ja, ich habe zwei Kinder.",
-    m: ["[sì] ho {zahl} figli|figlio|figlia|figlie|bambini|bambino|bambina", "no [non] [ho] [figli|bambini]", "sì"] },
+    m: ["[sì] ho {zahl} figli|figlio|figlia|figlie|bambini|bambino|bambina", "[sì] ho un|una|uno figlio|figlia|bambino|bambina {rest}", "no [non] [ho] [figli|bambini]", "sì"] },
   { f: "Hai fratelli o sorelle?", de: "Hast du Geschwister?", b: "Sì, ho un fratello e una sorella.", bde: "Ja, ich habe einen Bruder und eine Schwester.",
-    m: ["[sì] ho {zahl} fratello|fratelli|sorella|sorelle", "[sì] ho {zahl} fratello|fratelli e {zahl} sorella|sorelle", "no [non] [ho] [fratelli] [né|o] [sorelle]", "sì"] },
+    m: ["[sì] ho {zahl} fratello|fratelli|sorella|sorelle", "[sì] ho un|una fratello|sorella {rest}", "[sì] ho {zahl} fratello|fratelli e {zahl} sorella|sorelle", "no [non] [ho] [fratelli] [né|o] [sorelle]", "sì"] },
   { f: "Che lavoro fai?", de: "Was arbeitest du? (Was ist dein Beruf?)", b: "Sono insegnante.", bde: "Ich bin Lehrer.",
     m: ["[io] sono {x}", "[io] faccio [il|la|l'] {x}", "[io] lavoro come|in|a|da|al|alla|nel|nella {x}", "sono in pensione"] },
   { f: "Dove lavori?", de: "Wo arbeitest du?", b: "Lavoro in un ufficio.", bde: "Ich arbeite in einem Büro.",
@@ -62,7 +62,7 @@ window.GESPRAECH = [
   { f: "Dove vai in vacanza?", de: "Wohin fährst du in den Urlaub?", b: "Vado in Italia.", bde: "Ich fahre nach Italien.",
     m: ["[io] vado a|in|al|alla|nel|nella|ai|sul {x}", "a|in|al|alla {x}", "non lo so [ancora]", "[io] resto a casa"] },
   { f: "Sei mai stato in Italia?", de: "Warst du schon einmal in Italien?", b: "Sì, sono stato a Roma.", bde: "Ja, ich war in Rom.",
-    m: ["sì [sono] [già] stato|stata {rest}", "no [non] [sono] [mai] stato|stata {rest}", "sì {rest}", "no mai", "no"] }
+    m: ["sì [sono] [già] stato|stata {rest}", "no [non] [sono] [mai] stato|stata {rest}", "sì {rest}", "no mai", "[no] è la prima volta {rest}", "no"] }
 ]},
 { thema: "Alltag", fragen: [
   { f: "Che ore sono?", de: "Wie spät ist es?", b: "Sono le tre.", bde: "Es ist drei Uhr.",
@@ -112,7 +112,7 @@ window.GESPRAECH = [
   { f: "Come si dice „Hund“ in italiano?", de: "Wie sagt man „Hund“ auf Italienisch?", b: "Si dice il cane.", bde: "Man sagt „il cane“.",
     m: ["[si] [dice] [il] cane"] },
   { f: "Come si dice „Wasser“ in italiano?", de: "Wie sagt man „Wasser“ auf Italienisch?", b: "Si dice l'acqua.", bde: "Man sagt „l'acqua“.",
-    m: ["[si] [dice] [l'] acqua"] },
+    m: ["[si] [dice] [l'] acqua", "in italiano si dice [l'] acqua"] },
   { f: "Di che colore è il cielo?", de: "Welche Farbe hat der Himmel?", b: "Il cielo è azzurro.", bde: "Der Himmel ist blau.",
     m: ["[il] [cielo] [è] azzurro|blu|grigio"] },
   { f: "Quanti giorni ha una settimana?", de: "Wie viele Tage hat eine Woche?", b: "Una settimana ha sette giorni.", bde: "Eine Woche hat sieben Tage.",

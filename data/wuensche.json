@@ -35,5 +35,13 @@
   "antwort": "sono Tim Monaco",
   "stufe": "falsch",
   "zeit": "2026-12-14"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Di dove sei?",
+  "frage": "Di dove sei?",
+  "antwort": "sono di Monaco",
+  "stufe": "richtig",
+  "zeit": "2026-12-14"
  }
 ]

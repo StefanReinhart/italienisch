@@ -12,5 +12,13 @@
   "de": "Wir sind aus München.",
   "nachricht": "Das noi kann man weglassen oder?",
   "zeit": "2026-12-14"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che tempo fa oggi?",
+  "frage": "Che tempo fa oggi?",
+  "antwort": "il tempo è buono",
+  "stufe": "falsch",
+  "zeit": "2026-12-14"
  }
 ]

@@ -5,5 +5,12 @@
   "de": "Mir tut seit gestern Abend der Kopf weh, und ich habe ein bisschen Fieber.",
   "nachricht": "Was heißt ich habe Kopfweh. Ho mal di testa?",
   "zeit": "2026-12-14"
+ },
+ {
+  "id": "lk_l1:Noi siamo di Monaco.",
+  "it": "Noi siamo di Monaco.",
+  "de": "Wir sind aus München.",
+  "nachricht": "Das noi kann man weglassen oder?",
+  "zeit": "2026-12-14"
  }
 ]

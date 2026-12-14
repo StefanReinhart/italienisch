@@ -43,5 +43,13 @@
   "antwort": "sono di Monaco",
   "stufe": "richtig",
   "zeit": "2026-12-14"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Dove abiti?",
+  "frage": "Dove abiti?",
+  "antwort": "abito a",
+  "stufe": "falsch",
+  "zeit": "2026-12-14"
  }
 ]

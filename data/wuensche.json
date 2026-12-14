@@ -67,5 +67,13 @@
   "antwort": "nel mio frigorifero ci sono latte e uovi",
   "stufe": "richtig",
   "zeit": "2026-12-14"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa c'è nel tuo frigorifero?",
+  "frage": "Che cosa c'è nel tuo frigorifero?",
+  "antwort": "nel mio frigorifero ci sono latte e uova",
+  "stufe": "richtig",
+  "zeit": "2026-12-14"
  }
 ]

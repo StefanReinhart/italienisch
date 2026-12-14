@@ -20,5 +20,12 @@
   "antwort": "il tempo è buono",
   "stufe": "falsch",
   "zeit": "2026-12-14"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Che tempo fa oggi?",
+  "frage": "Che tempo fa oggi?",
+  "antwort": "il tempo è buono",
+  "zeit": "2026-12-14"
  }
 ]

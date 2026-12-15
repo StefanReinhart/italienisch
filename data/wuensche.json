@@ -21,5 +21,13 @@
   "antwort": "Sì il bagno è qui",
   "stufe": "richtig",
   "zeit": "2026-12-15"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Qual è la capitale d'Italia?",
+  "frage": "Qual è la capitale d'Italia?",
+  "antwort": "la capitale d'Italia è Roma",
+  "stufe": "richtig",
+  "zeit": "2026-12-15"
  }
 ]

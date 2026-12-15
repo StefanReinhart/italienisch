@@ -148,9 +148,9 @@ const LERN_STUFEN = [1, 3, 8, 20, 50, 125]; // Tage – entspricht ungefähr den
 function lernstandHtml(id, r) {
   const z = zustand(id, r);
   if (!z || !z.wdh) return "";
-  if (z.intervall >= SICHER_TAGE) return `<div class="lernstand" title="kommt erst in einem halben Jahr oder später wieder">🏆 sitzt fest</div>`;
+  if (z.intervall >= SICHER_TAGE) return `<div class="lernstand" title="kommt erst in einem halben Jahr oder später wieder">${RICHTUNG_SYM[r] || ""} 🏆 sitzt fest</div>`;
   const n = LERN_STUFEN.filter((t) => z.intervall >= t).length;
-  return `<div class="lernstand" title="Lernstand dieser Karte">${"●".repeat(n)}<span>${"○".repeat(LERN_STUFEN.length - n)}</span> 🏆</div>`;
+  return `<div class="lernstand" title="Lernstand dieser Karte (${RICHTUNG_KURZ[r] || ""})">${RICHTUNG_SYM[r] || ""} ${"●".repeat(n)}<span>${"○".repeat(LERN_STUFEN.length - n)}</span> 🏆</div>`;
 }
 function naechsterAbstand(k, note) { // note: 0 nochmal, 1 schwer, 2 gut, 3 leicht, 4 kann ich sicher
   if (note === 0) return 0;
@@ -171,11 +171,12 @@ function bewerte(id, r, note) {
   if (!alt) statZaehlen("neu"); else if (alt.wdh > 0) statZaehlen("wdh", note > 0);
   if (note === 0) {
     if (k.wdh > 0) k.vergessen++;
-    k.wdh = 0; k.intervall = 0; k.falsch++; delete k.sicher;
+    k.wdh = 0; k.intervall = 0; k.falsch++; delete k.sicher; k.letzterFehler = Date.now();
     k.ease = Math.max(1.3, k.ease - 0.2);
     k.faellig = Date.now() + 60 * 1000;
   } else {
     if (note === 1) k.ease = Math.max(1.3, k.ease - 0.15);
+    if (note === 2 && k.ease < 2.5) k.ease = Math.min(2.5, k.ease + 0.05); // „Gut“: Leichtigkeit erholt sich langsam
     if (note >= 3) k.ease = Math.min(3.0, k.ease + 0.15);
     k.wdh++; k.intervall = t; k.richtig++;
     if (note === 4) k.sicher = true; // mit "Kann ich sicher" markiert → steht in den Listen oben mit 🏆
@@ -204,13 +205,18 @@ function rueckmeldung(id, r, ok) {
   if (ok) k.richtig++;
   else {
     if (k.wdh > 0) statZaehlen("wdh", false); // gekonnte Karte beim Hören/Sprechen nicht gewusst = vergessen
-    k.falsch++; delete k.sicher;
+    k.falsch++; delete k.sicher; k.letzterFehler = Date.now();
     k.ease = Math.max(1.3, k.ease - 0.1);
     k.intervall = Math.max(1, Math.round(k.intervall / 2));
-    k.faellig = Math.min(k.faellig, Date.now()); // gleich wieder fällig
+    // Fehler in einer Nebenübung (Hören, Sprechen …): eine noch nicht fällige Karte kommt in 2 Tagen statt sofort
+    k.faellig = k.faellig <= Date.now() ? Date.now() : Math.min(k.faellig, startDesTages(Date.now() + 2 * TAG));
   }
   S.karten[key] = k; speichern();
 }
+// Nebenübungen (Hören, Diktat, Sprechen, Thema üben) nehmen nur Karten, die fällig sind oder noch einen kurzen Abstand haben –
+// Karten, die erst in Wochen oder Monaten wieder dran sind, bleiben in Ruhe. Bleibt nichts übrig, wird die ganze Liste genommen.
+const nebenOk = (k, r = "it-de") => { const z = zustand(k.id, r); return !z || z.faellig <= Date.now() || z.intervall < 30; };
+function nebenPool(liste, r = "it-de") { const f = liste.filter((k) => nebenOk(k, r)); return f.length ? f : liste; }
 // Wie dringend ein Wort geübt werden sollte (für Hören und Sprechen)
 function gewicht(id, r) {
   const k = zustand(id, r);
@@ -665,7 +671,7 @@ function standSeite(art) {
       const z = zustand(k.id, r), an = !standGemerkt[schluessel(k.id, r)];
       const sicher = an && istSicher(k.id, r) ? "🏆 " : "";
       const tage = Math.max(0, Math.round((z.faellig - Date.now()) / TAG));
-      return `<button class="zeile${an ? " aktiv" : ""}" data-skarte="${esc(k.id)}"><span class="mitte">${sicher}${esc(k.it)}<small>${esc(k.de)} · ${an ? (tage === 0 ? "ist heute wieder dran" : tage === 1 ? "kommt morgen wieder" : "kommt in " + (tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten") + " wieder") : "<b>wird wieder geübt</b>"}</small></span><span class="haken haken-gross" role="checkbox" aria-checked="${an}">${an ? "✓" : ""}</span></button>`;
+      return `<button class="zeile${an ? " aktiv" : ""}" data-skarte="${esc(k.id)}"><span class="mitte">${sicher}${esc(k.it)}<small>${esc(k.de)} · ${RICHTUNG_SYM[r]} ${an ? (tage === 0 ? "ist heute wieder dran" : tage === 1 ? "kommt morgen wieder" : "kommt in " + (tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten") + " wieder") : "<b>wird wieder geübt</b>"}</small></span><span class="haken haken-gross" role="checkbox" aria-checked="${an}">${an ? "✓" : ""}</span></button>`;
     }).join("") : `<p class="leise">${q ? "Nichts gefunden." : "Noch keine Karte. Eine Karte zählt hier, sobald sie erst nach 3 oder mehr Tagen wiederkommen muss."}</p>`;
     aus.querySelectorAll("[data-skarte]").forEach((b) => (b.onclick = () => {
       const key = schluessel(b.dataset.skarte, r);
@@ -692,7 +698,7 @@ function standFaellig() {
   zeige(`
     <p>Diese Karten sind heute wieder dran. Wiederholen im richtigen Moment – kurz bevor man etwas vergisst – bringt am meisten.</p>
     ${liste.length ? `<button class="btn voll" id="sWdh" style="min-height:56px;font-size:18px">▶ Jetzt ${liste.length > 30 ? "30 davon" : "alle " + liste.length} wiederholen</button>` : `<div class="meldung gut">🎉 Heute ist nichts mehr zu wiederholen.</div>`}
-    <div class="liste" style="margin-top:12px">${liste.map((x) => `<div class="zeile"><span class="mitte">${esc(x.r === "de-it" ? x.k.de : x.k.it)}<small>${x.r === "de-it" ? "🇩🇪 → 🇮🇹 selbst sagen" : "🇮🇹 → 🇩🇪 verstehen"} · ${esc(x.r === "de-it" ? x.k.it : x.k.de)}</small></span></div>`).join("")}</div>`);
+    <div class="liste" style="margin-top:12px">${liste.map((x) => `<div class="zeile"><span class="mitte">${esc(x.r !== "it-de" ? x.k.de : x.k.it)}<small>${RICHTUNG_SYM[x.r]} ${RICHTUNG_KURZ[x.r]} · ${esc(x.r !== "it-de" ? x.k.it : x.k.de)}</small></span></div>`).join("")}</div>`);
   const b = document.getElementById("sWdh");
   if (b) b.onclick = () => {
     const l = liste.slice(0, 30);
@@ -1580,7 +1586,7 @@ function hoerenMenue() {
 function hoerenStart() {
   const pool = kartenDerThemen(S.einstellungen.themen);
   if (pool.length < 4) return geheZu("hoeren");
-  const aufgaben = gewichtetZiehen(pool, (k) => gewicht(k.id, "it-de"), 10).map((k) => hoerAufgabe(k, pool));
+  const aufgaben = gewichtetZiehen(nebenPool(pool), (k) => gewicht(k.id, "it-de"), 10).map((k) => hoerAufgabe(k, pool));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "hoeren", titel: "Hören", nochmal: "hoeren-neu" });
 }
 function diktatStart() {
@@ -1626,7 +1632,7 @@ function sprechGewicht(k) {
 // opt.fest: Reihenfolge übernehmen · opt.modusFuer(k): Modus je Satz · opt.endlich: mit Abschluss statt endlos
 // opt.danach: wird am Ende aufgerufen (z. B. Fragen im Lektionsschritt) · opt.zurueck: Ziel des Zurück-Knopfs
 function sprechenStarten(eintraege, opt = {}) {
-  const liste = opt.fest ? eintraege : gewichtetZiehen(eintraege, sprechGewicht, eintraege.length);
+  const liste = opt.fest ? eintraege : (() => { const p = nebenPool(eintraege, "de-it"); return gewichtetZiehen(p, sprechGewicht, p.length); })();
   sprechen = { liste, pos: 0, ergebnis: null, status: "", gezeigt: false, modi: opt.modusFuer ? liste.map(opt.modusFuer) : null,
     endlich: !!opt.endlich, danach: opt.danach || null, zurueck: opt.zurueck || null, titel: opt.titel || "Sprechen", gewusst: 0, gefragt: 0, wieder: {}, verfehlt: [] };
   geheZu("sprechen-ueben");
@@ -1780,7 +1786,8 @@ function sprechenZeigen() {
   const zeigen = document.getElementById("zeigen");
   if (zeigen) zeigen.onclick = () => {
     sprechen.gezeigt = true;
-    if (verdeckt && !sprechen.gewertet) { sprechen.gewertet = true; if (erstes) sprechen.gefragt++; rueckmeldung(k.id, "de-it", false); sprechMerken(k, false); speichern(); } // nachgeschaut = nicht gewusst
+    // nachgeschaut: zählt in der Runde als nicht gewusst, ändert aber den Termin der Karte nicht (nur „Nicht gewusst“ tut das)
+    if (verdeckt && !sprechen.gewertet) { sprechen.gewertet = true; if (erstes) sprechen.gefragt++; sprechMerken(k, false); speichern(); }
     sprechenZeigen(); if (verdeckt) sprich(k.it);
   };
   // "Nur hören": Satz beim Erscheinen automatisch vorlesen
@@ -1808,7 +1815,8 @@ function sprechenZeigen() {
           if (erstes) { sprechen.gefragt++; if (ok) sprechen.gewusst++; }
           sprechMerken(k, ok);
           // neue Phrase richtig aus dem Gedächtnis gesagt → als Karteikarte "selbst sagen" aufnehmen (wie "Gut": in 2 Tagen)
-          if (ok && istNeu(k.id, "de-it")) bewerte(k.id, "de-it", 2); else rueckmeldung(k.id, "de-it", ok);
+          // unter 50 % hat das Mikrofon wahrscheinlich falsch verstanden → Termin bleibt unverändert
+          if (ok && istNeu(k.id, "de-it")) bewerte(k.id, "de-it", 2); else if (ok || beste.v.prozent >= 50) rueckmeldung(k.id, "de-it", ok);
         }
         geuebt();
         sprechenZeigen();
@@ -2259,7 +2267,7 @@ function themaAufgaben(T) {
   // ungefähr die Hälfte Grammatik/Zahlen/Uhrzeit, der Rest Hören und Diktat mit den Karten des Themas (Schwaches zuerst)
   const nGram = topf.length ? Math.min(topf.length, karten.length >= 4 ? Math.ceil(n / 2) : n) : 0;
   const gram = nGram ? ausTopf(topf, nGram) : [];
-  const gezogen = karten.length ? gewichtetZiehen(karten, (k) => gewicht(k.id, "it-de") + (istNeu(k.id, "it-de") ? 1 : 0), Math.min(karten.length, n - gram.length)) : [];
+  const gezogen = karten.length ? gewichtetZiehen(nebenPool(karten), (k) => gewicht(k.id, "it-de") + (istNeu(k.id, "it-de") ? 1 : 0), Math.min(karten.length, n - gram.length)) : [];
   const kurz = (k) => k.it.split(/\s+/).length <= 5;
   const kartenAuf = gezogen.map((k, i) => (i % 2 && kurz(k) ? diktatAufgabe(k) : hoerAufgabe(k, karten.length >= 4 ? karten : ALLE_KARTEN)));
   return mischen(gram.concat(kartenAuf));
@@ -2572,7 +2580,7 @@ function lektionStarten(L, schritt) {
     const gew = (k) => (istNeu(k.id, "it-de") ? 0.3 : gewicht(k.id, "it-de"));
     const nDiktat = Math.round(GEMISCHT_ANZAHL * 0.2);
     const typ = typFehlerEinstreuen(2); // zwei Aufgaben zu den eigenen typischen Fehlern
-    const gezogen = gewichtetZiehen(karten, gew, GEMISCHT_ANZAHL - gram.length - typ.length);
+    const gezogen = gewichtetZiehen(nebenPool(karten), gew, GEMISCHT_ANZAHL - gram.length - typ.length);
     // Diktat nur mit bekannten Karten (sonst ist es Raten)
     const fuerDiktat = gezogen.filter((k) => !istNeu(k.id, "it-de")).slice(0, nDiktat);
     const hoeren = gezogen.filter((k) => !fuerDiktat.includes(k)).map((k) => hoerAufgabe(k, karten)).concat(fuerDiktat.map(diktatAufgabe));
@@ -2628,7 +2636,7 @@ function heuteGemischtAufgaben() {
   const karten = [...new Map(lek.flatMap(lektionKarten).map((k) => [k.id, k])).values()];
   const bekannt = karten.filter((k) => !istNeu(k.id, "it-de"));
   const typ = typFehlerEinstreuen(1); // eine Aufgabe zu den eigenen typischen Fehlern
-  const hoeren = gewichtetZiehen(bekannt.length >= 4 ? bekannt : karten, (k) => gewicht(k.id, "it-de"), heuteAnzahl("gemischt") - gram.length - typ.length).map((k) => hoerAufgabe(k, karten));
+  const hoeren = gewichtetZiehen(nebenPool(bekannt.length >= 4 ? bekannt : karten), (k) => gewicht(k.id, "it-de"), heuteAnzahl("gemischt") - gram.length - typ.length).map((k) => hoerAufgabe(k, karten));
   return mischen(gram.concat(hoeren, typ));
 }
 // Die zwei Lektionsschritte für heute ({ L, s }):
@@ -3073,7 +3081,8 @@ function claudeMenue() {
 // ---------- Fehler wiederholen: nur was oft falsch war ----------
 // "schwach" = mindestens einmal falsch und (Fehler ≥ halb so viele wie Treffer oder Karte fällt schwer).
 // Sobald man es oft genug richtig hat, verschwindet es von selbst aus dieser Liste.
-const kartenSchwach = (k) => !!k && k.falsch > 0 && (k.falsch * 2 >= k.richtig || k.ease <= 2.2);
+// Schwach = kürzlich falsch (14 Tage) oder kurzer Abstand mit vielen Fehlern – Karten mit langem Abstand nie
+const kartenSchwach = (k) => !!k && k.falsch > 0 && (k.intervall || 0) < 21 && ((k.letzterFehler && Date.now() - k.letzterFehler < 14 * TAG) || ((k.intervall || 0) < 7 && (k.falsch * 2 >= k.richtig || k.ease <= 2.2)));
 const gSchwach = (g) => !!g && g.falsch > 0 && g.falsch * 2 >= g.richtig;
 const schwaecheWert = (st) => st.falsch * 2 - st.richtig + (st.vergessen || 0) * 2;
 function schwacheKarten() {

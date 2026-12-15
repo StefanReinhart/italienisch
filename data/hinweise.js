@@ -22,6 +22,7 @@ window.KARTEN_ALTERNATIVEN = {
   "lk_l1:Benissimo!": ["Molto bene!", "Molto bene."],
   "lk_l1:Grazie mille!": ["Mille grazie!", "Grazie tante!"],
   "lk_l1:Di niente.": ["Di nulla.", "Non c'è di che."],
+  "lk_l1:Noi siamo di Monaco.": ["Siamo di Monaco."],
   "lk_l1:Che cosa vuol dire?": ["Che cosa vuole dire?", "Cosa vuol dire?", "Cosa vuole dire?", "Che vuol dire?", "Cosa significa?", "Che significa?"],
   "p_verstaendigung:Che cosa significa?": ["Cosa significa?", "Che significa?", "Cosa vuol dire?", "Cosa vuole dire?", "Che cosa vuole dire?", "Che vuol dire?"]
 };
@@ -367,4 +368,6 @@ window.HINWEISE = {
   "grundwoerter:Non c'è di che.": "Wörtlich: „Es gibt nichts, wofür (man danken müsste)“ – non c'è = es gibt nicht, di che = wovon/wofür. Etwas förmlicher als Prego! oder Di niente!",
   "lk_l1:Grazie mille!": "Wörtlich „tausend Dank“. Mille grazie! geht auch, ist aber seltener. Ebenso üblich: Grazie tante! (vielen Dank) und Grazie infinite! (unendlich Dank – sehr herzlich).",
   "menge:Grazie tante!": "tante = viele (tanto/tanta/tanti/tante passt sich an: grazie ist weiblich Mehrzahl). Genauso gebräuchlich wie Grazie mille!",
+  "lk_l1:Noi siamo di Monaco.": "noi (wir) kann man weglassen – die Endung -iamo zeigt schon, wer gemeint ist: Siamo di Monaco. Das noi sagt man nur zur Betonung (z. B. „Noi siamo di Monaco, loro di Roma“). Monaco = München (Monaco di Baviera).",
+  "eigen:Mi fa male la testa da ieri sera e ho un po' di febbre.": "Ich habe Kopfweh = Ho mal di testa. Gleichbedeutend: Mi fa male la testa (mir tut der Kopf weh). Mit ho mal di …: mal di gola (Halsweh), mal di pancia (Bauchweh), mal di denti (Zahnweh).",
 };

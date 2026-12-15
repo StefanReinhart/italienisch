@@ -75,5 +75,11 @@ window.POSTFACH = [
     karten: [{ it: "Non c'è di che.", de: "Keine Ursache." }], gruppe: "grundwoerter", lektion: "l1" },
   { datum: "2026-12-13 18:00", id: "lk_l1:Grazie mille!", bezug: "Gejt auch mille Grazie? Karte auch zu Grazie tante",
     text: "Ja, Mille grazie! ist auch richtig, nur seltener – und zählt bei der Karte jetzt mit. Grazie tante! (vielen Dank) gibt es schon als Karte (bei „Wie viel? Mengenwörter“, weil tante = viele). Sehr herzlich: Grazie infinite!",
-    karten: [{ it: "Grazie tante!", de: "Vielen Dank!" }, { it: "Grazie infinite!", de: "Tausend Dank! (sehr herzlich)" }], gruppe: "grundwoerter", lektion: "l1" }
+    karten: [{ it: "Grazie tante!", de: "Vielen Dank!" }, { it: "Grazie infinite!", de: "Tausend Dank! (sehr herzlich)" }], gruppe: "grundwoerter", lektion: "l1" },
+  { datum: "2026-12-15 10:00", id: "eigen:Mi fa male la testa da ieri sera e ho un po' di febbre.", bezug: "Was heißt ich habe Kopfweh. Ho mal di testa?",
+    text: "Genau: Ho mal di testa = Ich habe Kopfweh. Dasselbe sagt Mi fa male la testa (mir tut der Kopf weh). Mit ho mal di … geht auch mal di gola (Halsweh) und mal di pancia (Bauchweh). Die Karte „Ho mal di testa.“ gibt es schon in Lektion 12; die Erklärung steht jetzt auch bei deiner Karte.",
+    karten: [{ it: "Ho mal di testa.", de: "Ich habe Kopfweh." }, { it: "Ho mal di gola.", de: "Ich habe Halsweh." }], gruppe: "p_alltag", lektion: "l12" },
+  { datum: "2026-12-15 10:00", id: "lk_l1:Noi siamo di Monaco.", bezug: "Das noi kann man weglassen oder?",
+    text: "Ja, genau: Siamo di Monaco. reicht – die Endung -iamo zeigt schon „wir“. Noi sagt man nur zur Betonung oder zum Gegenüberstellen: „Noi siamo di Monaco, loro di Roma.“ „Siamo di Monaco.“ zählt bei der Karte jetzt auch als richtig.",
+    karten: [{ it: "Siamo di Monaco.", de: "Wir sind aus München." }], gruppe: "lk_l1", lektion: "l1" }
 ];

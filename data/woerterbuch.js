@@ -10,6 +10,8 @@ possibilmente | wenn möglich
 la capitale | die Hauptstadt
 eterno | ewig (la Città Eterna = Rom)
 infinito | unendlich (Grazie infinite! = tausend Dank)
+il dito | der Finger (Mehrzahl: le dita)
+il paio | das Paar (Mehrzahl: le paia)
 fare male | wehtun
 d'estate | im Sommer
 d'inverno | im Winter

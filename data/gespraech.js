@@ -68,7 +68,7 @@ window.GESPRAECH = [
   { f: "Che ore sono?", de: "Wie spät ist es?", b: "Sono le tre.", bde: "Es ist drei Uhr.",
     m: ["sono le {zahl}", "sono le {zahl} e {x}", "è l'una [e] {rest}", "è mezzogiorno|mezzanotte [e] {rest}"] },
   { f: "Che tempo fa oggi?", de: "Wie ist das Wetter heute?", b: "Oggi fa caldo.", bde: "Heute ist es warm.",
-    m: ["[oggi] fa [molto] caldo|freddo|bello|brutto [oggi]", "[oggi] c'è [il] sole|vento [oggi]", "[oggi] piove|nevica [oggi]", "[oggi] è nuvoloso [oggi]"] },
+    m: ["[oggi] fa [molto] caldo|freddo|bello|brutto [oggi]", "[oggi] fa bel|brutto tempo [oggi]", "[oggi] il tempo è bello|brutto [oggi]", "[oggi] c'è [il] sole|vento [oggi]", "[oggi] piove|nevica [oggi]", "[oggi] è nuvoloso [oggi]"] },
   { f: "Che giorno è oggi?", de: "Welcher Tag ist heute?", b: "Oggi è lunedì.", bde: "Heute ist Montag.",
     m: ["[oggi] [è] lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica"] },
   { f: "Hai fame?", de: "Hast du Hunger?", b: "Sì, ho molta fame.", bde: "Ja, ich habe großen Hunger.",

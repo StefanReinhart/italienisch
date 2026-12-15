@@ -273,6 +273,47 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Sono tedesco.", de: "Ich bin Deutscher." },
         { it: "Ma adesso abito a …", de: "Aber jetzt wohne ich in …" }
+      ] },
+    { datum: "2026-12-15 10:00", antwort: "sono di …",
+      text: "Richtig! (Beim ersten Versuch hat das Handy statt „di“ etwas anderes verstanden – sprich das kleine di ruhig deutlich.)",
+      besser: "Sono di …, ma abito a … da dieci anni.",
+      besserDe: "Ich komme aus …, aber ich wohne seit zehn Jahren in …",
+      gruppe: "p_begruessung", lektion: "l1",
+      karten: [
+        { it: "da dieci anni", de: "seit zehn Jahren" }
+      ] }
+  ],
+  "dialog:Che tempo fa oggi?": [
+    { datum: "2026-12-15 10:00", antwort: "il tempo è buono",
+      text: "Zu deiner Frage „War meine Antwort richtig?“: Man versteht dich, aber so sagt es kein Italiener. Beim Wetter heißt es bello statt buono (buono = gut beim Essen): Il tempo è bello – oder noch typischer mit fare: Fa bel tempo (es ist schönes Wetter). Beide zählen jetzt als richtig.",
+      besser: "Oggi fa bel tempo: c'è il sole e fa caldo.",
+      besserDe: "Heute ist schönes Wetter: Die Sonne scheint und es ist warm.",
+      gruppe: "wetter", lektion: "l11",
+      karten: [
+        { it: "Fa bel tempo.", de: "Es ist schönes Wetter." },
+        { it: "Fa brutto tempo.", de: "Es ist schlechtes Wetter." }
+      ] }
+  ],
+  "dialog:Dove abiti?": [
+    { datum: "2026-12-15 10:00", antwort: "abito a …",
+      text: "Richtig – abito a + Stadt. (Der erste Versuch „abito a“ war nur abgeschnitten.) Mit einem zweiten Satz klingt es schon richtig nach Gespräch.",
+      besser: "Abito a …, in centro, vicino alla stazione.",
+      besserDe: "Ich wohne in …, im Zentrum, in der Nähe des Bahnhofs.",
+      gruppe: "p_begruessung", lektion: "l1",
+      karten: [
+        { it: "Abito in centro.", de: "Ich wohne im Zentrum." },
+        { it: "vicino alla stazione", de: "in der Nähe des Bahnhofs" }
+      ] }
+  ],
+  "dialog:Che cosa c'è nel tuo frigorifero?": [
+    { datum: "2026-12-15 10:00", antwort: "nel mio frigorifero ci sono latte e uova",
+      text: "Richtig – und gut korrigiert: Die Mehrzahl von l'uovo (das Ei) ist unregelmäßig: le uova (nicht uovi). Genauso: il paio → le paia, il dito → le dita.",
+      besser: "Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.",
+      besserDe: "In meinem Kühlschrank gibt es Milch, sechs Eier, ein bisschen Käse und Butter.",
+      gruppe: "essen", lektion: "l5",
+      karten: [
+        { it: "le uova", de: "die Eier" },
+        { it: "un po' di formaggio", de: "ein bisschen Käse" }
       ] }
   ],
   "dialog:C'è un supermercato vicino a casa tua?": [

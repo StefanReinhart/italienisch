@@ -13,5 +13,13 @@
   "antwort": "Oggi è lunedì",
   "stufe": "richtig",
   "zeit": "2026-12-15"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Scusi, c'è un bagno qui?",
+  "frage": "Scusi, c'è un bagno qui?",
+  "antwort": "Sì il bagno è qui",
+  "stufe": "richtig",
+  "zeit": "2026-12-15"
  }
 ]

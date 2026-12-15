@@ -5,5 +5,13 @@
   "de": "wie viel",
   "nachricht": "Wann quanta?",
   "zeit": "2026-12-15"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che giorno è oggi?",
+  "frage": "Che giorno è oggi?",
+  "antwort": "Oggi è lunedì",
+  "stufe": "richtig",
+  "zeit": "2026-12-15"
  }
 ]

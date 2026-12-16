@@ -329,3 +329,7 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .aussort { background: none; border: 0; font-size: 22px; line-height: 1; padding: 8px; cursor: pointer; opacity: .45; filter: grayscale(1); }
 .karte > .aussort { position: absolute; top: 4px; left: 4px; }
 .aussortiert-hinweis { color: var(--grau); font-size: 14px; }
+/* Kartenseite: Knöpfe je Richtung (🏆 Kann ich · ↺ Nochmal lernen) */
+.ls-knoepfe { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.klein-btn { min-height: 34px; padding: 4px 10px; font-size: 14px; width: auto; }
+.klein-btn.an { border-color: var(--gruen); background: var(--gruen-hell); font-weight: 600; }

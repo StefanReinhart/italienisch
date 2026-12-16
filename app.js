@@ -674,6 +674,7 @@ function setzeKopf(titel, zurueck) {
 const tiefeJetzt = () => (history.state && typeof history.state.tiefe === "number" ? history.state.tiefe : 0);
 function geheZu(ziel) {
   if (location.hash === "#" + ziel) return route();
+  history.replaceState({ ...(history.state || {}), scroll: window.scrollY }, "", location.href); // Stelle merken – „Zurück“ springt wieder hierhin
   history.pushState({ tiefe: tiefeJetzt() + 1 }, "", "#" + ziel);
   route();
 }
@@ -748,6 +749,15 @@ $app.addEventListener("click", (e) => {
   const nk = e.target.closest("[data-neukarte]");
   if (e.target.closest("#startPost")) document.getElementById("post").click();
   // 🏆 im Mini-Lernstand: „kann ich“ für diese Richtung
+  // ↺ Nochmal lernen (Kartenseite): diese Richtung fängt wieder an und kommt gleich bei der nächsten Wiederholung dran
+  const nl = e.target.closest("[data-neulernen]");
+  if (nl) {
+    e.stopPropagation();
+    const [id, r] = nl.dataset.neulernen.split("|"), key = schluessel(id, r), z = fsrsBereit(S.karten[key]);
+    if (z) S.karten[key] = { ...z, status: "neulernen", S: Math.min(z.S, 1), intervall: 0, wdh: 0, faellig: Date.now(), sicher: undefined, vorSicher: undefined, zuletzt: Date.now() };
+    speichern(); toast("↺ Die Karte kommt gleich beim Wiederholen wieder dran.", 3000); ohneSprung(route);
+    return;
+  }
   const ms = e.target.closest("[data-sicher]");
   if (ms) {
     e.stopPropagation();
@@ -767,7 +777,7 @@ $app.addEventListener("click", (e) => {
       toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder.");
     }
     speichern();
-    const box = ms.closest(".ministufen"); if (box) box.outerHTML = miniStandHtml(id);
+    const box = ms.closest(".ministufen"); if (box) box.outerHTML = miniStandHtml(id); else ohneSprung(route); // Kartenseite neu zeichnen
     return;
   }
   if (nk) { e.stopPropagation(); eigeneKarteHinzufuegen(JSON.parse(nk.dataset.neukarte)); nk.outerHTML = `<span class="leise rm-dabei">✓ als Karte dabei</span>`; }
@@ -801,7 +811,15 @@ function umschalter(id, wert, optionen) {
 // ---------- Lernstand: die vier Zahlen oben auf der Startseite ----------
 // "Kann ich sicher" gedrückt? (Ältere Markierungen ohne Kennzeichen: schon ½ Jahr Abstand nach höchstens 3 Wiederholungen)
 const istSicher = (id, r) => stufeVon(zustand(id, r)) === 4;
-const standGemerkt = {}; // Karten, deren Haken gerade weggenommen wurde – damit man ihn wieder setzen kann
+let standSuche = ""; // Suchtext bleibt erhalten, wenn man von der Karte zurückkommt
+// Zeile einer Lernstands-Liste: Vorschau mit Lernstufe – Antippen öffnet die Karte (dort alle Einstellungen)
+function standZeile(k, r) {
+  const z = zustand(k.id, r), st = stufeVon(z);
+  const tage = z ? Math.max(0, Math.round((z.faellig - Date.now()) / TAG)) : 0;
+  const wann = !z ? "neu" : z.faellig <= Date.now() ? "heute dran" : tage <= 1 ? "kommt morgen wieder" : `kommt in ${tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten"} wieder`;
+  const vorne = r === "it-de" ? k.it : k.de, hinten = r === "it-de" ? k.de : k.it;
+  return `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${st === 4 ? "🏆 " : ""}${esc(vorne)}<small>${esc(hinten)} · ${RICHTUNG_SYM[r]} ${st === 4 ? "sicher" : punkteHtml(st) + " " + STUFEN_NAMEN[st]} · ${wann}${istNuss(k.id) ? " · " + NUSS_ICON : ""}</small></span><span class="pfeil">›</span></button>`;
+}
 function standSeite(art) {
   if (art === "faellig") return standFaellig();
   if (art === "serie") return standSerie();
@@ -809,41 +827,19 @@ function standSeite(art) {
   setzeKopf(art === "sagen" ? "Kann ich selbst sagen" : art === "schreiben" ? "Kann ich schreiben" : "Verstehe ich", "start");
   zeige(`
     ${r !== "it-de" ? umschalter("standArt", art, [["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]]) : ""}
-    <p>Hier stehen alle Karten, die du schon gut kannst (${RICHTUNG_NAME[r]}).</p>
-    <div class="meldung info">ℹ️ Diese Karten sind <b>nicht aus den Übungen heraus</b>. Sie kommen nur seltener dran: immer dann, wenn sie wieder „fällig“ sind – erst nach ein paar Tagen, dann nach Wochen. So festigt sich das Wissen.<br><br>
-    <b>Haken wegnehmen</b> = „das kann ich doch noch nicht“: Die Karte fängt wieder von vorn an und kommt gleich bei der nächsten Wiederholung dran. Haken wieder setzen macht das rückgängig.</div>
-    <p class="leise">Sortiert danach, wann die Karte wiederkommt – die nächsten zuerst.</p>
-    <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off">
+    <p>Hier stehen alle Karten, die du schon gut kannst (${RICHTUNG_NAME[r]}). Sie kommen nur noch selten dran – immer dann, wenn sie wieder fällig sind.</p>
+    <p class="leise">Karte antippen = Karte ansehen. Dort kannst du alles einstellen: 🏆 kann ich, ↺ nochmal lernen, ${NUSS_ICON} harte Nuss, 🗃️ aussortieren. Sortiert danach, wann die Karte wiederkommt.</p>
+    <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
     <div class="liste" id="sliste"></div>`);
-  // Haken weggenommen → Karte bleibt sichtbar, bis man die Seite verlässt; beim nächsten Öffnen ist sie weg
-  Object.keys(standGemerkt).forEach((key) => delete standGemerkt[key]);
-  const reihe = {};
   const feld = document.getElementById("ssuche"), aus = document.getElementById("sliste");
   const n = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const zeichnen = () => {
-    const q = n(feld.value.trim());
-    const liste = ALLE_KARTEN.filter((k) => istGelernt(k.id, r) || standGemerkt[schluessel(k.id, r)])
+    standSuche = feld.value; const q = n(feld.value.trim());
+    const liste = ALLE_KARTEN.filter((k) => istGelernt(k.id, r) && !istAussortiert(k.id))
       .filter((k) => !q || n(k.it).includes(q) || n(k.de).includes(q))
-      // aufsteigend: was bald wiederkommt, steht oben; 🏆-Karten (½ Jahr) landen unten
-      .sort((a, b) => zustand(a.id, r).faellig - zustand(b.id, r).faellig || a.it.localeCompare(b.it, "it"))
-      // feste Reihenfolge, solange man auf der Seite bleibt: eine Karte ohne Haken bleibt an ihrem Platz
-      .sort((a, b) => (reihe[a.id] ?? 1e9) - (reihe[b.id] ?? 1e9));
-    if (!Object.keys(reihe).length) liste.forEach((k, i) => (reihe[k.id] = i));
-    aus.innerHTML = liste.length ? liste.map((k) => {
-      const z = zustand(k.id, r), an = !standGemerkt[schluessel(k.id, r)];
-      const sicher = an && istSicher(k.id, r) ? "🏆 " : "";
-      const tage = Math.max(0, Math.round((z.faellig - Date.now()) / TAG));
-      return `<button class="zeile${an ? " aktiv" : ""}" data-skarte="${esc(k.id)}"><span class="mitte">${sicher}${esc(k.it)}<small>${esc(k.de)} · ${RICHTUNG_SYM[r]} ${an ? (tage === 0 ? "ist heute wieder dran" : tage === 1 ? "kommt morgen wieder" : "kommt in " + (tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten") + " wieder") : "<b>wird wieder geübt</b>"}</small></span><span class="haken haken-gross" role="checkbox" aria-checked="${an}">${an ? "✓" : ""}</span></button>`;
-    }).join("") : `<p class="leise">${q ? "Nichts gefunden." : "Noch keine Karte. Eine Karte zählt hier, sobald sie erst nach 3 oder mehr Tagen wiederkommen muss."}</p>`;
-    aus.querySelectorAll("[data-skarte]").forEach((b) => (b.onclick = () => {
-      const key = schluessel(b.dataset.skarte, r);
-      if (standGemerkt[key]) { S.karten[key] = standGemerkt[key]; delete standGemerkt[key]; }
-      else {
-        standGemerkt[key] = { ...S.karten[key] };
-        S.karten[key] = { ...fsrsBereit(S.karten[key]), intervall: 0, wdh: 0, faellig: Date.now(), sicher: undefined, status: "neulernen", S: Math.min(fsrsBereit(S.karten[key]).S, 1) };
-      }
-      speichern(); ohneSprung(zeichnen);
-    }));
+      .sort((a, b) => zustand(a.id, r).faellig - zustand(b.id, r).faellig || a.it.localeCompare(b.it, "it"));
+    aus.innerHTML = liste.length ? liste.map((k) => standZeile(k, r)).join("")
+      : `<p class="leise">${q ? "Nichts gefunden." : "Noch keine Karte. Eine Karte zählt hier, sobald sie erst nach 3 oder mehr Tagen wiederkommen muss."}</p>`;
   };
   feld.oninput = zeichnen; zeichnen();
   $app.querySelectorAll("#standArt button").forEach((b) => (b.onclick = () => ersetzeDurch("stand/" + b.dataset.w)));
@@ -875,7 +871,7 @@ function standFaellig() {
   zeige(`
     <p>Diese Karten sind heute wieder dran. Wiederholen im richtigen Moment – kurz bevor man etwas vergisst – bringt am meisten.</p>
     ${liste.length ? `<button class="btn voll" id="sWdh" style="min-height:56px;font-size:18px">▶ Jetzt ${liste.length > 30 ? "30 davon" : "alle " + liste.length} wiederholen</button>` : `<div class="meldung gut">🎉 Heute ist nichts mehr zu wiederholen.</div>`}
-    <div class="liste" style="margin-top:12px">${liste.map((x) => `<div class="zeile"><span class="mitte">${esc(x.r !== "it-de" ? x.k.de : x.k.it)}<small>${RICHTUNG_SYM[x.r]} ${RICHTUNG_KURZ[x.r]} · ${esc(x.r !== "it-de" ? x.k.it : x.k.de)}</small></span></div>`).join("")}</div>`);
+    <div class="liste" style="margin-top:12px">${liste.map((x) => standZeile(x.k, x.r)).join("")}</div>`);
   const b = document.getElementById("sWdh");
   if (b) b.onclick = () => {
     const l = verteilen(liste.slice(0, Math.min(30, wdhHeuteUebrig())));
@@ -3374,19 +3370,14 @@ function nuesseSeite() {
   zeige(`
     <p>Deine <b>harten Nüsse</b>: Karten, die du selbst mit ${NUSS_ICON} markiert hast. Hier übst du nur sie.</p>
     <div class="meldung info">ℹ️ <b>Rein:</b> auf einer Karte (beim Üben oder im Wörterbuch) auf ${NUSS_ICON} tippen.<br>
-    <b>Raus:</b> nur von Hand – hier den Haken wegnehmen oder auf der Karte nochmal auf ${NUSS_ICON} tippen.</div>
+    <b>Raus:</b> nur von Hand – Karte antippen und dort ${NUSS_ICON} ausschalten.</div>
     <button class="btn voll" id="nLos" ${anzahl ? "" : "disabled"}>${NUSS_ICON} Harte Nüsse üben (${anzahl})</button>
     <div class="liste" style="margin-top:12px">${liste.length ? liste.map((k) => {
       const an = istNuss(k.id), n = S.nuesse[k.id] || {};
       const noch = an ? (n.serie ? `zuletzt ${n.serie} × hintereinander richtig` : "noch nicht richtig seit dem Markieren") : "herausgenommen";
-      return `<button class="zeile${an ? " aktiv" : ""}" data-nzeile="${esc(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${noch}${fehlerText(k.id)}</small></span><span class="haken haken-gross" role="checkbox" aria-checked="${an}">${an ? "✓" : ""}</span></button>`;
+      return `<button class="zeile${an ? " aktiv" : ""}" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${noch}${fehlerText(k.id)}</small></span><span class="pfeil">›</span></button>`;
     }).join("") : `<p class="leise">Noch keine harten Nüsse. Tipp beim Üben auf ${NUSS_ICON}, wenn eine Karte einfach nicht sitzen will – oder schau in die Liste der schwierigsten Karten.</p>`}</div>
     <button class="btn zweit voll" data-gehe="schwierig" style="margin-top:10px">😬 Schwierigste Karten ansehen</button>`);
-  $app.querySelectorAll("[data-nzeile]").forEach((b) => (b.onclick = () => {
-    const id = b.dataset.nzeile, an = !istNuss(id);
-    nussSetzen(id, an); if (!an) nussGemerkt.add(id);
-    ohneSprung(nuesseSeite);
-  }));
   const los = document.getElementById("nLos");
   if (los) los.onclick = () => {
     nussGemerkt.clear();
@@ -4156,13 +4147,13 @@ function kachelHtml(e, gesucht) {
       ${form >= 0 ? `<div class="ministand">Form: <b>${esc(vf.formen[form])}</b> (${PERSONEN[form]})</div>` : ""}</div><span class="pfeil">›</span></div>`;
 }
 const wbEintragHtml = kachelHtml;
-// Kleiner Lernstand für die Kartenliste einer Kategorie: 👂 verstehen und 🗣️ sagen übereinander, je mit 🏆 „kann ich“
+// Kleiner Lernstand für die Kartenliste einer Kategorie: 👂/🗣️/✍️ übereinander (nur Anzeige – eingestellt wird auf der Kartenseite)
 function miniStandHtml(id) {
   const zeile = (r, sym) => {
     const z = zustand(id, r), sicher = istSicher(id, r);
     const st = stufeVon(z), n = Math.min(3, st);
     const punkte = sicher ? `<b class="ms-fest">sitzt</b>` : !z ? `<span class="leise">neu</span>` : `<span title="${STUFEN_NAMEN[st]}">${"●".repeat(n)}<span class="ms-leer">${"○".repeat(3 - n)}</span></span>`;
-    return `<div class="ms-zeile">${sym} ${punkte}<button class="ms-sicher${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}" title="${sicher ? "Sitzt – antippen zum Abwählen" : "Kann ich – kommt erst in ½ Jahr wieder"}">🏆</button></div>`;
+    return `<div class="ms-zeile">${sym} ${punkte}</div>`;
   };
   if (istAussortiert(id)) return `<div class="ministufen"><span class="aussortiert-hinweis">🗃️ aussortiert</span></div>`;
   return `<div class="ministufen">${zeile("it-de", "👂")}${sprechenMoeglich(id) ? zeile("de-it", "🗣️") : ""}${zeile("de-it-s", "✍️")}</div>`;
@@ -4181,10 +4172,12 @@ const fehlerZahl = (id) => RICHTUNGEN.reduce((s, r) => s + ((zustand(id, r) || {
 const nachLernstand = (liste) => liste.slice().sort((a, b) => standWert(a.id) - standWert(b.id) || fehlerZahl(b.id) - fehlerZahl(a.id));
 function lernstandZeile(id, r) {
   const z = zustand(id, r), name = { "it-de": "👂 verstehen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben" }[r];
-  if (!z || !z.wdh) return `<tr><td>${name}</td><td colspan="2" class="leise">${z ? "noch nicht gewusst" : "noch nicht gelernt"}</td></tr>`;
+  const sicher = istSicher(id, r);
+  const knoepfe = `<div class="ls-knoepfe"><button class="btn zweit klein-btn${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}">🏆 Kann ich${sicher ? " ✓" : ""}</button>${z && (z.wdh || z.S) && !istLernstatus(fsrsBereit(z)) ? `<button class="btn zweit klein-btn" data-neulernen="${esc(id)}|${r}">↺ Nochmal lernen</button>` : ""}</div>`;
+  if (!z || !z.wdh) return `<tr><td>${name}</td><td colspan="2" class="leise">${z ? "noch nicht gewusst" : "noch nicht gelernt"}${knoepfe}</td></tr>`;
   const tage = Math.round((z.faellig - Date.now()) / TAG);
   const wann = tage <= 0 ? "heute dran" : tage === 1 ? "morgen wieder" : `in ${tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten"} wieder`;
-  return `<tr><td>${name}</td><td>${lernstandHtml(id, r)}</td><td class="leise">${wann}<br>${z.richtig} × richtig · ${z.falsch} × falsch</td></tr>`;
+  return `<tr><td>${name}</td><td>${lernstandHtml(id, r)}</td><td class="leise">${wann}<br>${z.richtig} × richtig · ${z.falsch} × falsch${knoepfe}</td></tr>`;
 }
 // Liste der aussortierten Karten – antippen öffnet die Karte, dort „↩️ Wieder aufnehmen“
 function aussortiertSeite() {
@@ -4400,7 +4393,7 @@ function einstellungen(arg) {
 }
 
 // ---------- Navigation ----------
-function route() {
+function route(zurueck) {
   if (TTS) speechSynthesis.cancel();
   dialogAnsicht.laeuft = false;
   if (erkennung) { const alt = erkennung; erkennung = null; try { alt.abort(); } catch (e) {} }
@@ -4418,9 +4411,10 @@ function route() {
     phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite
   };
   (seiten[teil] || startseite)();
+  const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle
 }
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
 speichern(); // übernommenen Lernstand (Version 1 → 2) gleich sichern
 route();
 setTimeout(() => { schluesselPruefen(); wuenscheSenden(); abgleichen(); }, 3000); // Schlüssel prüfen, Wünsche nachsenden, Lernstand abgleichen

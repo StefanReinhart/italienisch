@@ -325,3 +325,7 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .ms-fest { color: var(--gruen); }
 .ms-sicher { background: none; border: 0; padding: 2px 3px; font-size: 15px; line-height: 1; cursor: pointer; opacity: .35; filter: grayscale(1); }
 .ms-sicher.an { opacity: 1; filter: none; }
+/* 🗃️ Aussortieren: oben links auf der Karteikarte */
+.aussort { background: none; border: 0; font-size: 22px; line-height: 1; padding: 8px; cursor: pointer; opacity: .45; filter: grayscale(1); }
+.karte > .aussort { position: absolute; top: 4px; left: 4px; }
+.aussortiert-hinweis { color: var(--grau); font-size: 14px; }

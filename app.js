@@ -403,27 +403,57 @@ function sprich(text, langsam = false) {
 // ---------- Spracherkennung ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let erkennung = null;
-function zuhoeren({ start, ergebnis, fehler, ende, sprache }) {
+// lang: true = für lange Sätze – das Mikrofon hört weiter zu (auch über kurze Pausen), bis man auf „⏹ Fertig“ tippt
+// oder etwa 8 Sekunden nichts mehr sagt. Das Gesagte erscheint laufend über zwischen(text).
+let aufnahme = null; // { gestoppt } der laufenden langen Aufnahme
+function zuhoerenFertig() { if (aufnahme) { aufnahme.gestoppt = true; if (erkennung) try { erkennung.stop(); } catch (e) {} } }
+const hoertGerade = () => !!(aufnahme && !aufnahme.gestoppt && erkennung);
+function zuhoeren({ start, ergebnis, fehler, ende, sprache, lang, zwischen }) {
   if (!SR) { fehler("Dieses Gerät oder dieser Browser unterstützt keine Spracherkennung. Bitte Chrome verwenden."); return; }
   if (erkennung) { const alt = erkennung; erkennung = null; try { alt.abort(); } catch (e) {} }
   // Geduld: Das Handy hört nach ein paar Sekunden Stille von selbst auf. Hat man noch gar nicht angefangen zu
   // sprechen, startet die App das Zuhören still neu – insgesamt bis zu WARTE_SEKUNDEN lang.
   const beginn = Date.now();
+  const auf = lang ? { gestoppt: false, fest: "", letzteAlt: [], vorher: "", zuletztGesprochen: 0 } : null;
+  aufnahme = auf;
   let gestartet = false;
+  const fertigMelden = () => {
+    erkennung = null; if (aufnahme === auf) aufnahme = null;
+    const text = auf.fest.trim();
+    if (text) ergebnis([text, ...auf.letzteAlt.map((a) => (auf.vorher + " " + a).trim()).filter((t) => t !== text)]);
+    else if (!auf.fehlerGemeldet) fehler("Ich habe nichts verstanden. Bitte noch einmal tippen und sprechen.");
+    ende && ende();
+  };
   const versuch = () => {
   const r = new SR();
   erkennung = r;
-  r.lang = sprache || "it-IT"; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+  r.lang = sprache || "it-IT"; r.interimResults = !!lang; r.maxAlternatives = 5; r.continuous = !!lang;
   let bekommen = false;
   r.onstart = () => { if (!gestartet) { gestartet = true; start && start(); } };
   r.onresult = (e) => {
     bekommen = true;
+    if (lang) {
+      let vorlaeufig = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) {
+          auf.vorher = auf.fest.trim();
+          auf.letzteAlt = []; for (let j = 0; j < res.length; j++) auf.letzteAlt.push(res[j].transcript.trim());
+          auf.fest = (auf.fest + " " + res[0].transcript).replace(/\s+/g, " ");
+        } else vorlaeufig += res[0].transcript;
+      }
+      auf.zuletztGesprochen = Date.now();
+      zwischen && zwischen((auf.fest + " " + vorlaeufig).replace(/\s+/g, " ").trim());
+      return;
+    }
     const alt = []; for (let i = 0; i < e.results[0].length; i++) alt.push(e.results[0][i].transcript);
     ergebnis(alt);
   };
   r.onerror = (e) => {
-    if (e.error === "no-speech" && Date.now() - beginn < WARTE_SEKUNDEN * 1000 && erkennung === r) return; // noch nichts gesagt → gleich weiter zuhören
+    if (e.error === "no-speech" && (lang ? !auf.gestoppt : Date.now() - beginn < WARTE_SEKUNDEN * 1000) && erkennung === r) return; // noch nichts gesagt → gleich weiter zuhören
+    if (lang && e.error === "aborted" && auf.gestoppt) return;
     bekommen = true;
+    if (lang) auf.gestoppt = true;
     const texte = {
       "not-allowed": "Das Mikrofon ist nicht erlaubt. Bitte in Chrome beim Schloss-Symbol bzw. in den App-Einstellungen das Mikrofon erlauben.",
       "service-not-allowed": "Die Spracherkennung ist auf diesem Gerät nicht freigegeben.",
@@ -433,10 +463,18 @@ function zuhoeren({ start, ergebnis, fehler, ende, sprache }) {
       "aborted": "Abgebrochen.",
       "language-not-supported": "Italienisch wird von der Spracherkennung hier nicht unterstützt."
     };
+    if (lang && auf.fest.trim()) return; // es gibt schon Text → beim Ende auswerten
+    if (lang) auf.fehlerGemeldet = true;
     fehler(texte[e.error] || "Fehler bei der Spracherkennung: " + e.error);
   };
   r.onend = () => {
     if (erkennung !== r) return; // inzwischen abgebrochen (z. B. neue Karte)
+    if (lang) {
+      const still = auf.fest.trim() && Date.now() - auf.zuletztGesprochen > 8000; // nach dem Sprechen 8 s Ruhe → fertig
+      const zuLange = Date.now() - beginn > 120000;
+      if (!auf.gestoppt && !still && !zuLange) { try { return versuch(); } catch (e) {} }
+      return fertigMelden();
+    }
     if (!bekommen && Date.now() - beginn < WARTE_SEKUNDEN * 1000) { try { return versuch(); } catch (e) {} }
     erkennung = null; if (!bekommen) fehler("Ich habe nichts verstanden. Bitte noch einmal tippen und sprechen."); ende && ende();
   };
@@ -1292,11 +1330,14 @@ function karteZeigen() {
   // Sprechen ist immer Italienisch: bei Deutsch → Italienisch die Antwort, bei Italienisch → Deutsch das Wort nachsprechen (Aussprache)
   const ksp = document.getElementById("ksprechen");
   if (ksp) ksp.onclick = () => {
+    if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
+    const lang = k.it.split(/\s+/).length > 3; // längere Sätze: weiter zuhören bis „⏹ Fertig“
     if (TTS) speechSynthesis.cancel();
     const status = document.getElementById("kstatus");
     zuhoeren({
       sprache: "it-IT",
-      start: () => { ksp.classList.add("hoert"); ksp.textContent = "🎤 …"; if (status) status.textContent = itDe ? "Ich höre zu – sprich das italienische Wort nach." : "Ich höre zu – sag die Antwort auf Italienisch."; },
+      lang, zwischen: (t) => { if (status) status.textContent = `„${t}“ – fertig? Dann ⏹ antippen.`; },
+      start: () => { ksp.classList.add("hoert"); ksp.textContent = lang ? "⏹ Fertig" : "🎤 …"; if (status) status.textContent = itDe ? "Ich höre zu – sprich das italienische Wort nach." : "Ich höre zu – sag die Antwort auf Italienisch."; },
       ergebnis: (alternativen) => {
         if (itDe) { // nur Aussprache prüfen – aufgedeckt wird weiter von Hand
           const beste = alternativen.map((t) => ({ t, v: vergleiche(k.it, t) })).sort((a, b) => b.v.prozent - a.v.prozent)[0];
@@ -1928,9 +1969,12 @@ function sprechenZeigen() {
   if (modus === "hoeren" && !e && !sprechen.vorgelesen) { sprechen.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
   const mikro = document.getElementById("mikro"), status = document.getElementById("status");
   mikro.onclick = () => {
+    if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
     if (TTS) speechSynthesis.cancel();
     zuhoeren({
-      start: () => { mikro.classList.add("hoert"); status.textContent = "Ich höre zu … jetzt sprechen!"; },
+      lang: true, // lange Sätze: hört zu, bis man ⏹ antippt oder 8 Sekunden Ruhe ist
+      zwischen: (t) => { status.textContent = `„${t}“ – fertig? Dann ⏹ antippen.`; },
+      start: () => { mikro.classList.add("hoert"); mikro.textContent = "⏹"; status.textContent = "Ich höre zu … jetzt sprechen! Wenn du fertig bist: ⏹ antippen."; },
       ergebnis: (alternativen) => {
         // die Variante nehmen, die dem Zielsatz am nächsten kommt – aus dem Gedächtnis zählen auch gleichbedeutende Sätze
         // (z. B. „Che cosa vuol dire?“ statt „Che cosa significa?“); bei Gleichstand gewinnt der Satz der Karte
@@ -1956,8 +2000,8 @@ function sprechenZeigen() {
         sprechenZeigen();
         setTimeout(() => sprich(k.it), 500); // nach dem Sprechen immer die richtige Aussprache vorlesen – auch wenn es richtig war
       },
-      fehler: (text) => { mikro.classList.remove("hoert"); status.textContent = text; sprechen.status = ""; },
-      ende: () => mikro.classList.remove("hoert")
+      fehler: (text) => { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; status.textContent = text; sprechen.status = ""; },
+      ende: () => { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; }
     });
   };
   const wechsel = (pos) => { sprechen.pos = pos; sprechen.ergebnis = null; sprechen.status = ""; sprechen.gezeigt = false; sprechen.gewertet = false; sprechen.vorgelesen = false; sprechen.nichtGewusst = false; sprechen.nichtOk = false; sprechen.sicher = false; sprechenZeigen(); };
@@ -2187,12 +2231,16 @@ function gespraechZeigen() {
   }
   const mikro = document.getElementById("mikro"), status = document.getElementById("status");
   if (mikro) mikro.onclick = () => {
+    if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
     if (TTS) speechSynthesis.cancel();
     zuhoeren({
-      start: () => { mikro.classList.add("hoert"); status.textContent = "Ich höre zu … jetzt antworten!"; },
-      ergebnis: (alternativen) => auswerten(alternativen),
-      fehler: (text) => { mikro.classList.remove("hoert"); status.textContent = text; },
-      ende: () => mikro && mikro.classList.remove("hoert")
+      lang: true, // lange Antworten: hört zu, bis man ⏹ antippt oder 8 Sekunden Ruhe ist – der Text erscheint im Feld
+      zwischen: (t) => { if (feld) feld.value = t; status.textContent = "Ich höre zu … fertig? Dann ⏹ antippen."; },
+      start: () => { mikro.classList.add("hoert"); mikro.textContent = "⏹"; status.textContent = "Ich höre zu … jetzt antworten! Wenn du fertig bist: ⏹ antippen."; },
+      // mit Textfeld: Text steht im Feld – korrigieren und „Prüfen“ antippen; ohne Feld gleich auswerten
+      ergebnis: (alternativen) => { if (feld) { feld.value = alternativen[0]; feld.focus(); status.textContent = "✏️ Passt der Text? Bei Bedarf korrigieren, dann „Prüfen“ antippen."; } else auswerten(alternativen); },
+      fehler: (text) => { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; status.textContent = text; },
+      ende: () => { if (mikro) { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; } }
     });
   };
 }

@@ -85,6 +85,14 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "C'è da vedere il duomo.", de: "Man kann den Dom anschauen." },
         { it: "molto grande e antico", de: "sehr groß und alt" }
+      ] },
+    { datum: "2026-12-16 10:00", antwort: "nella mia città c'è da vedere molti musei",
+      text: "Gut verständlich! Kleinigkeit: Bei mehreren Dingen heißt es ci sono statt c'è – am natürlichsten: Nella mia città ci sono molti musei da vedere.",
+      besser: "Nella mia città ci sono molti musei da vedere e una bella piazza.",
+      besserDe: "In meiner Stadt gibt es viele Museen zu sehen und einen schönen Platz.",
+      gruppe: "p_esgibt", lektion: "l7",
+      karten: [
+        { it: "Ci sono molti musei da vedere.", de: "Es gibt viele Museen zu sehen." }
       ] }
   ],
   "dialog:Ti piace la musica italiana?": [
@@ -175,6 +183,14 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Il bagno è in fondo a destra.", de: "Die Toilette ist hinten rechts." },
         { it: "in fondo", de: "hinten / am Ende" }
+      ] },
+    { datum: "2026-12-16 10:00", antwort: "Sì il bagno è qui",
+      text: "Richtig – diesmal hat das Handy alles verstanden. Als Kellner zeigt man noch kurz die Richtung.",
+      besser: "Sì, il bagno è qui a sinistra, accanto alla porta.",
+      besserDe: "Ja, die Toilette ist hier links, neben der Tür.",
+      gruppe: "p_restaurant", lektion: "l5",
+      karten: [
+        { it: "accanto alla porta", de: "neben der Tür" }
       ] }
   ],
   "dialog:Come si dice „Wasser“ in italiano?": [
@@ -251,6 +267,14 @@ window.RUECKMELDUNGEN = {
       gruppe: "stadt", lektion: "l7",
       karten: [
         { it: "la capitale", de: "die Hauptstadt" }
+      ] },
+    { datum: "2026-12-16 10:00", antwort: "la capitale d'Italia è Roma",
+      text: "Wieder perfekt – der ganze Satz sitzt!",
+      besser: "La capitale d'Italia è Roma, ma la mia città preferita è Firenze.",
+      besserDe: "Die Hauptstadt Italiens ist Rom, aber meine Lieblingsstadt ist Florenz.",
+      gruppe: "stadt", lektion: "l7",
+      karten: [
+        { it: "la mia città preferita", de: "meine Lieblingsstadt" }
       ] }
   ],
   "dialog:Ti piace cucinare?": [
@@ -325,6 +349,17 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "a cinque minuti a piedi", de: "fünf Minuten zu Fuß" },
         { it: "C'è un supermercato vicino.", de: "Es gibt einen Supermarkt in der Nähe." }
+      ] }
+  ],
+  "dialog:Che giorno è oggi?": [
+    { datum: "2026-12-16 10:00", antwort: "Oggi è lunedì",
+      text: "Richtig! Wochentage schreibt man klein, und wer mag, hängt das Datum an: il + Zahl + Monat.",
+      besser: "Oggi è lunedì, il quindici dicembre.",
+      besserDe: "Heute ist Montag, der fünfzehnte Dezember.",
+      gruppe: "zeit", lektion: "l8",
+      karten: [
+        { it: "Domani è martedì.", de: "Morgen ist Dienstag." },
+        { it: "il quindici dicembre", de: "der fünfzehnte Dezember" }
       ] }
   ]
 };

@@ -91,6 +91,8 @@ quando | wann
 come | wie
 quanto | wie viel
 quanti | wie viele
+quanta | wie viel (vor weiblichen Wörtern: Quanta acqua?) | fragen:quanta
+quante | wie viele (vor weiblichen Wörtern: Quante persone?) | fragen:quante
 quale | welcher / welche
 perché | warum
 a che ora | um wie viel Uhr

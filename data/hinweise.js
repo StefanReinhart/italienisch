@@ -80,7 +80,7 @@ window.HINWEISE = {
   "grundwoerter:va bene": "Sehr häufig: in Ordnung, passt, okay.",
   // Fragewörter
   "fragen:che cosa": "Auch nur „cosa“ oder „che“ – alle drei richtig. Im Alltag am häufigsten: cosa.",
-  "fragen:quanto": "Wie viel (eine Menge). Bei mehreren Dingen: quanti / quante.",
+  "fragen:quanto": "Wie viel. Vor einem Wort passt es sich an: quanto (männlich: Quanto tempo?), quanta (weiblich: Quanta acqua?), quanti (männlich Mehrzahl: Quanti anni?), quante (weiblich Mehrzahl: Quante persone?). Allein ohne Wort bleibt es quanto: Quanto costa? Quant'è?",
   "fragen:quanti": "Wie viele (männlich). Weiblich: quante (Quante persone?).",
   "fragen:quale": "Vor „è“ wird es zu „qual“ – ohne Apostroph: Qual è …?",
   // Personen

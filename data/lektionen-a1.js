@@ -135,7 +135,7 @@ Ci vediamo! | Wir sehen uns!
 <p><b>Wer ist das?</b> <i>Chi è?</i> · <i>Chi è lui / lei?</i> · <i>Questi sono i miei figli.</i> (mehrere: questi).</p>`
 },
 l2: {
-  kern: ["zahlen:uno", "zahlen:due", "zahlen:tre", "zahlen:quattro", "zahlen:cinque", "zahlen:sei", "zahlen:sette", "zahlen:otto", "zahlen:nove", "zahlen:dieci", "zahlen:undici", "zahlen:dodici", "zahlen:quindici", "zahlen:venti", "zahlen:ventuno", "zahlen:trenta", "zahlen:quaranta", "zahlen:cinquanta", "zahlen:sessanta", "zahlen:settanta", "zahlen:ottanta", "zahlen:novanta", "zahlen:cento", "zahlen:mille", "fragen:quanti", "fragen:quanto", "zeit:l'anno",
+  kern: ["zahlen:uno", "zahlen:due", "zahlen:tre", "zahlen:quattro", "zahlen:cinque", "zahlen:sei", "zahlen:sette", "zahlen:otto", "zahlen:nove", "zahlen:dieci", "zahlen:undici", "zahlen:dodici", "zahlen:quindici", "zahlen:venti", "zahlen:ventuno", "zahlen:trenta", "zahlen:quaranta", "zahlen:cinquanta", "zahlen:sessanta", "zahlen:settanta", "zahlen:ottanta", "zahlen:novanta", "zahlen:cento", "zahlen:mille", "fragen:quanti", "fragen:quanta", "fragen:quante", "fragen:quanto", "zeit:l'anno",
     "p_begruessung:Quanti anni hai?", "p_begruessung:Ho cinquanta anni."],
   neu: `
 Quanti anni ha lui? | Wie alt ist er?

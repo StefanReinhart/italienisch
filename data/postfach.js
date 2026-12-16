@@ -81,5 +81,8 @@ window.POSTFACH = [
     karten: [{ it: "Ho mal di testa.", de: "Ich habe Kopfweh." }, { it: "Ho mal di gola.", de: "Ich habe Halsweh." }], gruppe: "p_alltag", lektion: "l12" },
   { datum: "2026-12-15 10:00", id: "lk_l1:Noi siamo di Monaco.", bezug: "Das noi kann man weglassen oder?",
     text: "Ja, genau: Siamo di Monaco. reicht – die Endung -iamo zeigt schon „wir“. Noi sagt man nur zur Betonung oder zum Gegenüberstellen: „Noi siamo di Monaco, loro di Roma.“ „Siamo di Monaco.“ zählt bei der Karte jetzt auch als richtig.",
-    karten: [{ it: "Siamo di Monaco.", de: "Wir sind aus München." }], gruppe: "lk_l1", lektion: "l1" }
+    karten: [{ it: "Siamo di Monaco.", de: "Wir sind aus München." }], gruppe: "lk_l1", lektion: "l1" },
+  { datum: "2026-12-16 10:00", id: "fragen:quanto", bezug: "Wann quanta?",
+    text: "quanto passt sich an das Wort danach an: quanta vor einem weiblichen Wort in der Einzahl – Quanta acqua? (wie viel Wasser?), Quanta pasta? Männlich: Quanto tempo? Mehrzahl: Quanti anni? (männlich), Quante persone? (weiblich). Steht kein Wort dahinter, bleibt es quanto: Quanto costa? quanta und quante sind jetzt eigene Karten (Fragewörter, Lektion 2); die Erklärung steht bei der Karte.",
+    karten: [{ it: "Quanta acqua?", de: "Wie viel Wasser?" }, { it: "Quanto tempo?", de: "Wie viel Zeit?" }], gruppe: "fragen", lektion: "l2" }
 ];

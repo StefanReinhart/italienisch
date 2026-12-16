@@ -15,7 +15,6 @@ il paio | das Paar (Mehrzahl: le paia)
 fare male | wehtun
 d'estate | im Sommer
 d'inverno | im Winter
-quante | wie viele (bei weiblichen Wörtern)
 a | in, nach, zu, um (Uhrzeit)
 di | von, aus
 da | von … her, bei, zu (Personen), seit

@@ -2485,7 +2485,7 @@ function lektionZeigen(id) {
         <span class="mitte">${i + 1}. ${s.name}<small>${w.kennen} von ${w.gesamt} kennengelernt${w.kennen < w.gesamt && !st.woerterVonHand ? " – fertig, wenn alle dran waren" : ""}</small>
           <span class="kachelpaar">
             <button class="kachel-klein" data-lschritt="woerter-wdh" ${w.faellig ? "" : "disabled"}>🔁 Wiederholen<small>${w.faellig ? w.faellig + " fällig" : "nichts fällig"}</small></button>
-            <button class="kachel-klein haupt" data-lschritt="woerter-neu" ${w.neu ? "" : "disabled"}>✨ Neue kennenlernen<small>${w.neu ? Math.min(NEUE_PRO_RUNDE, w.neu) + " Karten · " + w.neu + " offen" : "alle kennengelernt"}</small></button>
+            <button class="kachel-klein haupt" data-lschritt="woerter-neu" ${w.neu ? "" : "disabled"}>✨ Neue kennenlernen<small>${w.neu ? Math.min(heuteAnzahl("entdecken") || NEUE_PRO_RUNDE, w.neu) + " Karten · " + w.neu + " offen" : "alle kennengelernt"}</small></button>
           </span></span>
         <span class="haken haken-gross" data-lhaken="${s.id}" role="checkbox" aria-checked="${erledigt}" title="Abhaken">${erledigt ? "✓" : ""}</span></div>`;
       const text = s.text;
@@ -2546,11 +2546,12 @@ function lektionStarten(L, schritt) {
     // Neue Karten nur bis zur Tagesgrenze („Neue Karten pro Tag“) – sonst wächst der Berg an Wiederholungen zu schnell
     const frei0 = neueHeuteUebrig();
     // nur neue (10) · nur Wiederholung (bis 20) · ohne Angabe gemischt wie früher
-    const neue = kartenModus === "wdh" ? [] : plan.neue.slice(0, Math.min(kartenModus === "neu" ? NEUE_PRO_RUNDE : 12, frei0));
+    // „Neue kennenlernen“ ist eine bewusste Wahl: keine Tagessperre, Anzahl wie „Neues entdecken“ unter ⚙️
+    const neue = kartenModus === "wdh" ? [] : kartenModus === "neu" ? plan.neue.slice(0, heuteAnzahl("entdecken") || NEUE_PRO_RUNDE) : plan.neue.slice(0, Math.min(12, frei0));
     const fa = kartenModus === "neu" ? [] : plan.faellige.slice(0, 20 - neue.length), liste = [];
     if (kartenModus === "wdh" && !fa.length) { lektionAktiv = null; return toast("In dieser Lektion ist gerade nichts zum Wiederholen fällig. 🎉", 3500); }
     if (kartenModus === "neu" && !plan.neue.length) { lektionAktiv = null; return toast("Alle Karten dieser Lektion sind schon kennengelernt. 🎉", 3500); }
-    if (kartenModus !== "wdh" && plan.neue.length && !frei0) toast(`Für heute sind die neuen Karten aufgebraucht (${S.einstellungen.neueProTag} pro Tag – änderbar in den Einstellungen). Jetzt nur Wiederholung; morgen geht es weiter.`, 6000);
+    if (!kartenModus && plan.neue.length && !frei0) toast(`Für heute sind die neuen Karten aufgebraucht (${S.einstellungen.neueProTag} pro Tag – änderbar in den Einstellungen). Jetzt nur Wiederholung; morgen geht es weiter.`, 6000);
     if (kartenModus === "neu" && !neue.length) { lektionAktiv = null; return; } // Tagesgrenze erreicht (Hinweis kam oben)
     let d = 0, n = 0;
     while (d < fa.length || n < neue.length) { if (n < neue.length && (d >= fa.length || liste.length % 3 === 2)) liste.push(neue[n++]); else liste.push(fa[d++]); }
@@ -2679,7 +2680,8 @@ function heuteWiederholenListe() {
   return faelligeKarten().filter((x) => richt.includes(x.r)).slice(0, heuteAnzahl("wdh"));
 }
 function heuteEntdeckenListe() {
-  const frei = Math.min(heuteAnzahl("entdecken"), neueHeuteUebrig()), aktiv = aktiveLektionen();
+  // keine Tagessperre: so viele, wie unter ⚙️ eingestellt – jederzeit eine weitere Runde möglich
+  const frei = heuteAnzahl("entdecken"), aktiv = aktiveLektionen();
   const richt = richtungenFuer(S.einstellungen.richtung);
   const quelle = aktiv.length ? aktiv.flatMap(lektionKarten) : kartenDerThemen(S.einstellungen.themen);
   const gesehen = new Set(), woerter = [], weiter = [];
@@ -2721,7 +2723,7 @@ function heuteSchritte() {
     { id: "fehler", sym: "🎯", name: "Fehler wiederholen", leer: !nFehler && !nTyp,
       text: nFehler || nTyp ? [nFehler ? `${nFehler} Karten (oft falsch und ${NUSS_ICON} harte Nüsse)` : "", nTyp ? `${nTyp} Aufgaben zu typischen Fehlern` : ""].filter(Boolean).join(" + ") : "keine Fehler offen – sehr gut!" },
     { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu,
-      text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler` : neueHeuteUebrig() ? "alle Karten der aktiven Lektionen kennengelernt" : `heute schon genug Neues (${S.einstellungen.neueProTag} pro Tag)` },
+      text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler` : "alle Karten der aktiven Lektionen kennengelernt" },
     { id: "gemischt", sym: "🧩", name: "Grammatik & Hören", leer: !lek.length,
       text: lek.length ? `${heuteAnzahl("gemischt")} Aufgaben – Lückensätze, Hören, Diktat aus ${lek.length === 1 ? "Lektion " + lek[0].nr : lek.length + " Lektionen"}` : "ab der ersten Lektion" },
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` },
@@ -4079,7 +4081,7 @@ function einstellungen(arg) {
     <div class="einstellung">
       ${HEUTE_REGLER.map(([k, name, was, max, schritt]) => `<label for="ha_${k}">${name}: <span id="haw_${k}">${heuteAnzahl(k) ? heuteAnzahl(k) + " " + was : "aus"}</span></label>
       <input type="range" id="ha_${k}" data-ha="${k}" data-was="${was}" min="0" max="${max}" step="${schritt}" value="${heuteAnzahl(k)}">`).join("")}
-      <p class="leise">0 = Schritt ausschalten. Bei „Neues entdecken“ gilt zusätzlich die Grenze „Neue Karten pro Tag“ (unten). Die harten Nüsse sind ein Teil der Karten bei „Fehler wiederholen“.</p>
+      <p class="leise">0 = Schritt ausschalten. „Neues entdecken“ gilt auch für „Neue kennenlernen“ in den Lektionen – ohne Tagessperre, du kannst jederzeit eine weitere Runde machen. Die harten Nüsse sind ein Teil der Karten bei „Fehler wiederholen“.</p>
       ${Object.keys(H).length ? `<button class="btn zweit voll" id="haStandard">↺ Zurück auf die üblichen Werte</button>` : ""}
     </div>
     <h2>🔊 Vorlesen &amp; Lernen</h2>
@@ -4091,7 +4093,7 @@ function einstellungen(arg) {
       <input type="range" id="tempo" min="0.5" max="1.2" step="0.05" value="${E.tempo}"></div>
     <div class="einstellung"><label>Neue Karten pro Tag: <span id="neuWert">${E.neueProTag}</span></label>
       <input type="range" id="neu" min="5" max="40" step="5" value="${E.neueProTag}">
-      <p class="leise">Gezählt wird jede Richtung einzeln.</p></div>
+      <p class="leise">Gilt für gemischte Runden (Karteikarten, Kategorien, Lektion „Karten“). „Neues entdecken“ und „Neue kennenlernen“ haben keine Tagessperre – deren Anzahl stellst du oben ein. Gezählt wird jede Richtung einzeln.</p></div>
     <div class="einstellung schalter"><span><b>Automatisch vorlesen</b><br><small class="leise">bei Karteikarten</small></span><input type="checkbox" id="auto" ${E.automatischVorlesen ? "checked" : ""}></div>
     <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👂 verstehen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
     <h2>☁️ Lernstand sichern &amp; abgleichen</h2>

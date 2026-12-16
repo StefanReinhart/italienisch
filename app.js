@@ -1215,13 +1215,15 @@ function kartenMenue() {
     ${f + neu ? "" : `<p class="leise">Für die gewählten Themen ist heute nichts mehr zu tun. Wähle weitere Themen oder erhöhe in den Einstellungen die Zahl der neuen Karten pro Tag.</p>
       <button class="btn zweit voll" id="extra">Trotzdem üben (10 zufällige Karten, ohne Wertung)</button>`}
     <details class="hilfe" style="margin-top:12px"><summary>So funktioniert das Wiederholen</summary>
-      <p>Jedes Wort hat <b>zwei Karten</b>: „verstehen“ (Italienisch → Deutsch) und „selbst sagen“ (Deutsch → Italienisch). Beide werden getrennt geplant.</p>
+      <p>Jedes Wort hat <b>drei Lernstände</b>: 👂 verstehen (Italienisch → Deutsch), 🗣️ sprechen und ✍️ schreiben (Deutsch → Italienisch). Alle drei werden getrennt geplant.</p>
       <p>Nach jeder Karte sagst du, wie gut es ging. Daraus berechnet die App, <b>wann die Karte wiederkommt</b>: kurz bevor du sie vergessen würdest. Was dir leicht fällt, kommt in immer größeren Abständen (Tage, Wochen, Monate), was schwer fällt, öfter.</p>
       <p>Bei „Beide“ kommt ein neues Wort zuerst als Italienisch → Deutsch und erst später auch andersherum.</p>
-      <p>Bei Deutsch → Italienisch tippst du die Antwort ein (abschaltbar in den Einstellungen) – das prägt sich besser ein als nur Nachdenken.</p>
+      <p>Beim Schreiben tippst du die Antwort ein, beim Sprechen sagst du sie ins Mikrofon – das prägt sich besser ein als nur Nachdenken.</p>
       <p>Auch Fehler beim Hören und Sprechen fließen ein: Das Wort kommt dann früher wieder.</p></details>
     <h2>Wortschatz</h2>${themenAuswahl(THEMEN, gew)}
     <h2>Phrasen</h2>${themenAuswahl(PHRASEN_GRUPPEN, gew)}
+    <h2>Aussortiert</h2>
+    <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = Object.keys(S.aussortiert || {}).filter((id) => istAussortiert(id) && KARTE_NACH_ID[id]).length; return n ? n + (n === 1 ? " Karte" : " Karten") + ", die du nicht mehr lernen musst – antippen zum Ansehen oder Zurückholen" : "noch keine – aussortieren geht bei jeder Karte"; })()}</small></span><span class="pfeil">›</span></button></div>
   `);
   themenKlickbar(kartenMenue);
   $app.querySelectorAll("#richtung button").forEach((b) => (b.onclick = () => { S.einstellungen.richtung = b.dataset.w; speichern(); ohneSprung(kartenMenue); }));
@@ -4181,7 +4183,7 @@ function lernstandZeile(id, r) {
 }
 // Liste der aussortierten Karten – antippen öffnet die Karte, dort „↩️ Wieder aufnehmen“
 function aussortiertSeite() {
-  setzeKopf("🗃️ Aussortierte Karten", "einstellungen");
+  setzeKopf("🗃️ Aussortierte Karten", "karten");
   const liste = Object.keys(S.aussortiert || {}).filter((id) => istAussortiert(id) && KARTE_NACH_ID[id]).map((id) => KARTE_NACH_ID[id]);
   zeige(`<p>Diese Karten musst du nicht mehr lernen – sie kommen in keiner Übung mehr dran. Antippen öffnet die Karte; dort kannst du sie mit „↩️ Wieder aufnehmen“ zurückholen.</p>
     <div class="liste">${liste.length ? liste.map((e) => kachelHtml(e)).join("") : `<p class="leise">Noch keine Karte aussortiert. Aussortieren geht bei jeder Karte (🗃️ oben links auf der Karteikarte oder auf der Seite der Karte).</p>`}</div>`);
@@ -4293,7 +4295,6 @@ function einstellungen(arg) {
       <input type="range" id="wdhPT" min="50" max="500" step="25" value="${E.wdhProTag || 200}">
       <p class="leise">Danach ist für heute Schluss mit Wiederholen. Gilt für alle Karteikarten-Runden zusammen.</p></div>
     <div class="einstellung schalter"><span><b>Nach einem Fehler ganz von vorn</b><br><small class="leise">Aus (empfohlen): Eine vergessene Karte verliert einen Teil ihres Abstands und kommt bald wieder. An: Sie fängt wie eine neue Karte von vorn an.</small></span><input type="checkbox" id="vonVorn" ${E.fehlerVonVorn ? "checked" : ""}></div>
-    <button class="btn zweit voll" data-gehe="aussortiert" style="margin-bottom:12px">🗃️ Aussortierte Karten (${Object.keys(S.aussortiert || {}).filter((id) => istAussortiert(id)).length})</button>
     <div class="einstellung schalter"><span><b>Automatisch vorlesen</b><br><small class="leise">bei Karteikarten</small></span><input type="checkbox" id="auto" ${E.automatischVorlesen ? "checked" : ""}></div>
     <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👂 verstehen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
     <h2>☁️ Lernstand sichern &amp; abgleichen</h2>

@@ -74,7 +74,7 @@ const STANDARD = {
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
   claudeFehler: [],    // Fehler, die Claude in Gesprächen gefunden hat: { text, zeit, genutzt }
-  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 25, wdhProTag: 200, keineNeuenAb: 100, fehlerVonVorn: false, automatischVorlesen: true, richtung: "beide", eintippen: true, sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
+  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 25, wdhProTag: 200, fehlerVonVorn: false, automatischVorlesen: true, richtung: "beide", eintippen: true, sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
   tage: {},            // Datum → Anzahl geübter Aufgaben
   neueHeute: { datum: "", anzahl: 0 }
 };
@@ -330,8 +330,15 @@ function gewicht(id, r) {
   g -= Math.min(1.5, k.intervall / 20);
   return Math.max(0.3, g);
 }
-// Gemischte Runden: keine neuen Karten mehr, wenn schon sehr viele Wiederholungen fällig sind (⚙️ einstellbar)
-const neueErlaubt = () => (anzahlFaellig() > (S.einstellungen.keineNeuenAb || 100) ? 0 : neueHeuteUebrig());
+// Gemischte Runden: neue Karten nur bis zur Tagesgrenze „Neue Karten pro Tag“
+const neueErlaubt = () => neueHeuteUebrig();
+const EXTRA_NEUE = 10, RUECKSTAU_HINWEIS = 100;
+// Bewusst gewählte neue Karten (Neues entdecken, Neue kennenlernen): bis zur Tagesgrenze – danach auf Nachfrage 10 weitere
+function neueAnzahlFragen() {
+  const n = neueHeuteUebrig(); if (n) return n;
+  const fa = anzahlFaellig();
+  return confirm(`Heute schon ${S.einstellungen.neueProTag} neue Karten gelernt (deine Tagesgrenze).${fa > RUECKSTAU_HINWEIS ? ` Außerdem sind ${fa} Wiederholungen fällig – lieber erst wiederholen?` : ""}\n\nTrotzdem ${EXTRA_NEUE} weitere neue Karten?`) ? EXTRA_NEUE : 0;
+}
 function neueHeuteUebrig() {
   if (S.neueHeute.datum !== heute()) S.neueHeute = { datum: heute(), anzahl: 0 };
   return Math.max(0, S.einstellungen.neueProTag - S.neueHeute.anzahl);
@@ -2667,7 +2674,7 @@ function lektionZeigen(id) {
         <span class="mitte">${i + 1}. ${s.name}<small>${w.kennen} von ${w.gesamt} kennengelernt${w.kennen < w.gesamt && !st.woerterVonHand ? " – fertig, wenn alle dran waren" : ""}</small>
           <span class="kachelpaar">
             <button class="kachel-klein" data-lschritt="woerter-wdh" ${w.faellig ? "" : "disabled"}>🔁 Wiederholen<small>${w.faellig ? w.faellig + " fällig" : "nichts fällig"}</small></button>
-            <button class="kachel-klein haupt" data-lschritt="woerter-neu" ${w.neu ? "" : "disabled"}>✨ Neue kennenlernen<small>${w.neu ? Math.min(heuteAnzahl("entdecken") || NEUE_PRO_RUNDE, w.neu) + " Karten · " + w.neu + " offen" : "alle kennengelernt"}</small></button>
+            <button class="kachel-klein haupt" data-lschritt="woerter-neu" ${w.neu ? "" : "disabled"}>✨ Neue kennenlernen<small>${w.neu ? Math.min(neueHeuteUebrig() || EXTRA_NEUE, w.neu) + " Karten · " + w.neu + " offen" : "alle kennengelernt"}</small></button>
           </span></span>
         <span class="haken haken-gross" data-lhaken="${s.id}" role="checkbox" aria-checked="${erledigt}" title="Abhaken">${erledigt ? "✓" : ""}</span></div>`;
       const text = s.text;
@@ -2728,12 +2735,12 @@ function lektionStarten(L, schritt) {
     // Neue Karten nur bis zur Tagesgrenze („Neue Karten pro Tag“) – sonst wächst der Berg an Wiederholungen zu schnell
     const frei0 = neueErlaubt();
     // nur neue (10) · nur Wiederholung (bis 20) · ohne Angabe gemischt wie früher
-    // „Neue kennenlernen“ ist eine bewusste Wahl: keine Tagessperre, Anzahl wie „Neues entdecken“ unter ⚙️
-    const neue = kartenModus === "wdh" ? [] : kartenModus === "neu" ? plan.neue.slice(0, heuteAnzahl("entdecken") || NEUE_PRO_RUNDE) : plan.neue.slice(0, Math.min(12, frei0));
+    // „Neue kennenlernen“: bis zur Tagesgrenze, danach auf Nachfrage 10 weitere
+    const neue = kartenModus === "wdh" ? [] : kartenModus === "neu" ? plan.neue.slice(0, plan.neue.length ? neueAnzahlFragen() : 0) : plan.neue.slice(0, Math.min(12, frei0));
     const fa = kartenModus === "neu" ? [] : plan.faellige.slice(0, 20 - neue.length), liste = [];
     if (kartenModus === "wdh" && !fa.length) { lektionAktiv = null; return toast("In dieser Lektion ist gerade nichts zum Wiederholen fällig. 🎉", 3500); }
     if (kartenModus === "neu" && !plan.neue.length) { lektionAktiv = null; return toast("Alle Karten dieser Lektion sind schon kennengelernt. 🎉", 3500); }
-    if (!kartenModus && plan.neue.length && !frei0) toast(`Heute keine neuen Karten mehr: Tagesgrenze (${S.einstellungen.neueProTag}) erreicht oder sehr viele Wiederholungen fällig – beides änderbar unter ⚙️. Jetzt nur Wiederholung.`, 6000);
+    if (!kartenModus && plan.neue.length && !frei0) toast(`Tagesgrenze erreicht (${S.einstellungen.neueProTag} neue Karten) – jetzt nur Wiederholung. Mehr Neue: „✨ Neue kennenlernen“ antippen.`, 6000);
     if (kartenModus === "neu" && !neue.length) { lektionAktiv = null; return; } // Tagesgrenze erreicht (Hinweis kam oben)
     let d = 0, n = 0;
     while (d < fa.length || n < neue.length) { if (n < neue.length && (d >= fa.length || liste.length % 3 === 2)) liste.push(neue[n++]); else liste.push(fa[d++]); }
@@ -2861,9 +2868,9 @@ function heuteWiederholenListe() {
   const richt = richtungenFuer(S.einstellungen.richtung).filter((r) => !(art === "schreiben" && r === "de-it") && !(art === "sprechen" && r === "de-it-s"));
   return verteilen(faelligeKarten().filter((x) => richt.includes(x.r)).slice(0, Math.min(heuteAnzahl("wdh"), wdhHeuteUebrig())));
 }
-function heuteEntdeckenListe() {
-  // keine Tagessperre: so viele, wie unter ⚙️ eingestellt – jederzeit eine weitere Runde möglich
-  const frei = heuteAnzahl("entdecken"), aktiv = aktiveLektionen();
+function heuteEntdeckenListe(anzahl = neueHeuteUebrig()) {
+  // bis zur Tagesgrenze „Neue Karten pro Tag“ – danach auf Nachfrage 10 weitere (keine harte Sperre)
+  const frei = anzahl, aktiv = aktiveLektionen();
   const richt = richtungenFuer(S.einstellungen.richtung);
   const quelle = ohneAussortierte(aktiv.length ? aktiv.flatMap(lektionKarten) : kartenDerThemen(S.einstellungen.themen));
   const gesehen = new Set(), woerter = [], weiter = [];
@@ -2899,13 +2906,14 @@ function heuteSchritte() {
   const lek = [...new Set(begonneneLektionen().concat(aktiveLektionen()))];
   const art = { schreiben: "schreiben", sprechen: "sprechen", beides: "schreiben oder sprechen" }[S.einstellungen.wdhArt || "beides"];
   // in ⚙️ Einstellungen auf 0 gestellt = Schritt ausgeschaltet
-  const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), entdecken: !heuteAnzahl("entdecken"), gemischt: !heuteAnzahl("gemischt"), gespraech: !heuteAnzahl("fragen") };
+  const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), gemischt: !heuteAnzahl("gemischt"), gespraech: !heuteAnzahl("fragen") };
   return [
     { id: "wiederholen", sym: "🔁", name: "Wiederholen", leer: !nWdh, text: nWdh ? `${nWdh} bekannte Karten, die heute fällig sind – ${art}` : !wdhHeuteUebrig() && anzahlFaellig() ? `Höchstzahl für heute erreicht (${S.einstellungen.wdhProTag} Wiederholungen – änderbar unter ⚙️)` : "heute nichts fällig" },
     { id: "fehler", sym: "🎯", name: "Fehler wiederholen", leer: !nFehler && !nTyp,
       text: nFehler || nTyp ? [nFehler ? `${nFehler} Karten (oft falsch und ${NUSS_ICON} harte Nüsse)` : "", nTyp ? `${nTyp} Aufgaben zu typischen Fehlern` : ""].filter(Boolean).join(" + ") : "keine Fehler offen – sehr gut!" },
-    { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu,
-      text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler${anzahlFaellig() > (S.einstellungen.keineNeuenAb || 100) ? ` · Hinweis: ${anzahlFaellig()} Wiederholungen sind fällig – lieber erst wiederholen?` : ""}` : "alle Karten der aktiven Lektionen kennengelernt" },
+    { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu, extra: !nNeu && !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length > 0,
+      text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler${anzahlFaellig() > RUECKSTAU_HINWEIS ? ` · Hinweis: ${anzahlFaellig()} Wiederholungen sind fällig – lieber erst wiederholen?` : ""}`
+        : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten der aktiven Lektionen kennengelernt" },
     { id: "gemischt", sym: "🧩", name: "Grammatik & Hören", leer: !lek.length,
       text: lek.length ? `${heuteAnzahl("gemischt")} Aufgaben – Lückensätze, Hören, Diktat aus ${lek.length === 1 ? "Lektion " + lek[0].nr : lek.length + " Lektionen"}` : "ab der ersten Lektion" },
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` },
@@ -2972,7 +2980,7 @@ function heuteMenue() {
   // Zeile antippen = diesen Schritt direkt starten; Kästchen antippen = von Hand abhaken / Haken wegnehmen
   $app.querySelectorAll("[data-hschritt]").forEach((b) => (b.onclick = () => {
     const s = schritte.find((x) => x.id === b.dataset.hschritt);
-    if (s.leer) return toast(`${s.name}: ${s.text}.`, 3000);
+    if (s.leer && !s.extra) return toast(`${s.name}: ${s.text}.`, 3000);
     heuteStarten(s.id);
   }));
   $app.querySelectorAll("[data-hhaken]").forEach((h) => (h.onclick = (ev) => {
@@ -3002,7 +3010,8 @@ function heuteStarten(id) {
     return karten(liste, { danach: fehlerMusterListe().length ? () => { if (!typ()) { schrittFertig(); zurueckZuHeute(); } } : null });
   }
   if (id === "entdecken") {
-    const liste = heuteEntdeckenListe();
+    const n = neueAnzahlFragen(); if (!n) { heuteAktiv = null; return heuteMenue(); }
+    const liste = heuteEntdeckenListe(n);
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
     return karten(liste, { entdecken: true, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
   }
@@ -4260,7 +4269,6 @@ const HEUTE_REGLER = [ // [Schlüssel, Name, Einheit, Höchstwert, Schrittweite]
   ["fehler", "🎯 Fehler wiederholen", "Karten", 40, 5],
   ["nuesse", `${NUSS_ICON} davon harte Nüsse höchstens`, "Karten", 20, 1],
   ["typfehler", "🎯 Aufgaben zu typischen Fehlern", "Aufgaben", 20, 2],
-  ["entdecken", "✨ Neues entdecken", "Karten", 30, 5],
   ["gemischt", "🧩 Grammatik & Hören", "Aufgaben", 20, 2],
   ["fragen", "🗣️ Frage & Antwort", "Fragen", 15, 1],
   ["thema", "🎯 Thema üben (frei wählbar)", "Aufgaben", 30, 2]
@@ -4275,7 +4283,7 @@ function einstellungen(arg) {
     <div class="einstellung">
       ${HEUTE_REGLER.map(([k, name, was, max, schritt]) => `<label for="ha_${k}">${name}: <span id="haw_${k}">${heuteAnzahl(k) ? heuteAnzahl(k) + " " + was : "aus"}</span></label>
       <input type="range" id="ha_${k}" data-ha="${k}" data-was="${was}" min="0" max="${max}" step="${schritt}" value="${heuteAnzahl(k)}">`).join("")}
-      <p class="leise">0 = Schritt ausschalten. „Neues entdecken“ gilt auch für „Neue kennenlernen“ in den Lektionen – ohne Tagessperre, du kannst jederzeit eine weitere Runde machen. Die harten Nüsse sind ein Teil der Karten bei „Fehler wiederholen“.</p>
+      <p class="leise">0 = Schritt ausschalten. Wie viele neue Karten „Neues entdecken“ bringt, steht unten bei „Neue Karten pro Tag“. Die harten Nüsse sind ein Teil der Karten bei „Fehler wiederholen“.</p>
       ${Object.keys(H).length ? `<button class="btn zweit voll" id="haStandard">↺ Zurück auf die üblichen Werte</button>` : ""}
     </div>
     <h2>🔊 Vorlesen &amp; Lernen</h2>
@@ -4287,13 +4295,10 @@ function einstellungen(arg) {
       <input type="range" id="tempo" min="0.5" max="1.2" step="0.05" value="${E.tempo}"></div>
     <div class="einstellung"><label>Neue Karten pro Tag: <span id="neuWert">${E.neueProTag}</span></label>
       <input type="range" id="neu" min="5" max="40" step="5" value="${E.neueProTag}">
-      <p class="leise">Gilt für gemischte Runden (Karteikarten, Kategorien, Lektion „Karten“). „Neues entdecken“ und „Neue kennenlernen“ haben keine Tagessperre – deren Anzahl stellst du oben ein. Gezählt wird jede Richtung einzeln.</p></div>
+      <p class="leise">Die eine Zahl für alles Neue: „Neues entdecken“, „Neue kennenlernen“ in den Lektionen und gemischte Runden zählen zusammen. Ist sie erreicht, fragt die App, ob du trotzdem 10 weitere möchtest – keine harte Sperre. Gezählt wird jede Richtung einzeln.</p></div>
     <div class="einstellung"><label>Wiederholungen pro Tag höchstens: <span id="wdhPTWert">${E.wdhProTag || 200}</span></label>
       <input type="range" id="wdhPT" min="50" max="500" step="25" value="${E.wdhProTag || 200}">
       <p class="leise">Danach ist für heute Schluss mit Wiederholen. Gilt für alle Karteikarten-Runden zusammen.</p></div>
-    <div class="einstellung"><label>Keine neuen Karten, wenn mehr als <span id="kNAWert">${E.keineNeuenAb || 100}</span> Wiederholungen fällig sind</label>
-      <input type="range" id="kNA" min="20" max="300" step="10" value="${E.keineNeuenAb || 100}">
-      <p class="leise">Gilt für gemischte Runden. Bei „Neues entdecken“ gibt es nur einen Hinweis, keine Sperre.</p></div>
     <div class="einstellung schalter"><span><b>Nach einem Fehler ganz von vorn</b><br><small class="leise">Aus (empfohlen): Eine vergessene Karte verliert einen Teil ihres Abstands und kommt bald wieder. An: Sie fängt wie eine neue Karte von vorn an.</small></span><input type="checkbox" id="vonVorn" ${E.fehlerVonVorn ? "checked" : ""}></div>
     <button class="btn zweit voll" data-gehe="aussortiert" style="margin-bottom:12px">🗃️ Aussortierte Karten (${Object.keys(S.aussortiert || {}).filter((id) => istAussortiert(id)).length})</button>
     <div class="einstellung schalter"><span><b>Automatisch vorlesen</b><br><small class="leise">bei Karteikarten</small></span><input type="checkbox" id="auto" ${E.automatischVorlesen ? "checked" : ""}></div>
@@ -4338,7 +4343,6 @@ function einstellungen(arg) {
   document.getElementById("tempo").onchange = () => sprich("Buongiorno, come sta?");
   document.getElementById("neu").oninput = (e) => { E.neueProTag = +e.target.value; document.getElementById("neuWert").textContent = E.neueProTag; speichern(); };
   document.getElementById("wdhPT").oninput = (e) => { E.wdhProTag = +e.target.value; document.getElementById("wdhPTWert").textContent = E.wdhProTag; speichern(); };
-  document.getElementById("kNA").oninput = (e) => { E.keineNeuenAb = +e.target.value; document.getElementById("kNAWert").textContent = E.keineNeuenAb; speichern(); };
   document.getElementById("vonVorn").onchange = (e) => { E.fehlerVonVorn = e.target.checked; speichern(); };
   document.getElementById("auto").onchange = (e) => { E.automatischVorlesen = e.target.checked; speichern(); };
   $app.querySelectorAll("[data-ha]").forEach((r) => (r.oninput = () => {

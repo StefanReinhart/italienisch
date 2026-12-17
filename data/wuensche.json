@@ -120,5 +120,12 @@
   "antwort": "No grazie Vorrei un cappuccino",
   "stufe": "falsch",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Vuoi un caffè?",
+  "frage": "Vuoi un caffè?",
+  "antwort": "No grazie Vorrei un cappuccino",
+  "zeit": "2026-12-17"
  }
 ]

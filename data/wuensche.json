@@ -105,5 +105,12 @@
   "antwort": "In italiano si dice guten morgen Buongiorno",
   "stufe": "falsch",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Come si dice „Guten Morgen“ in italiano?",
+  "frage": "Come si dice „Guten Morgen“ in italiano?",
+  "antwort": "In italiano si dice guten morgen Buongiorno",
+  "zeit": "2026-12-17"
  }
 ]

@@ -37,7 +37,7 @@ Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, vent
 <p>Faustregel: Wörter auf <b>-o</b> sind meist männlich, auf <b>-a</b> meist weiblich. In der Bar bezahlt man oft zuerst an der Kasse und trinkt dann <i>al banco</i> (an der Theke).</p>` },
 
 { id: "l4", titel: "Familie", icon: "👪", ziel: "Du kannst über deine Familie sprechen.",
-  themen: ["personen"], grammatik: [{ luecke: "mehrzahl" }, { luecke: "possessiv" }], dialog: "famiglia", szene: "nachbar",
+  themen: ["personen"], grammatik: [{ luecke: "mehrzahl" }, { luecke: "possessiv" }, { luecke: "besitz" }, { luecke: "pronomen" }], dialog: "famiglia", szene: "nachbar",
   fragen: ["Sei sposato?", "Hai figli?", "Hai fratelli o sorelle?", "Quante persone ci sono nella tua famiglia?"],
   erklaerung: `<p><b>Mehrzahl:</b> Die Endung ändert sich, und der Artikel auch:</p>
 <table class="tab"><tr><th>Einzahl</th><th>Mehrzahl</th></tr><tr><td>il figli<b>o</b></td><td><b>i</b> figl<b>i</b></td></tr>

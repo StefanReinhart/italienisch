@@ -2419,6 +2419,7 @@ function lueckeAufgabe(setId, x) {
   return {
     frage: `<div class="leise">${esc(x.de)}</div><div class="gross" style="font-size:24px">${esc(x.s).replace(/___/g, "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</div>`,
     optionen, richtig: x.a, zwei: optionen.length !== 3, sprechen: ganz, erklaerung: lueckeFuellen(x.s, x.a),
+    nachHtml: x.e ? `<p class="meldung info" style="margin-top:6px">💡 ${esc(x.e)}</p>` : "", // Erklärung (e) nach der Antwort
     beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key)
   };
 }
@@ -2475,7 +2476,7 @@ const THEMEN_UEBEN = [
   { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit"], specs: [{ luecke: "praep_zeit" }, { luecke: "haeufigkeit" }] },
   { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"], specs: [{ luecke: "wetter" }] },
   { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"], specs: [{ luecke: "adjektiv" }] },
-  { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"], specs: [{ luecke: "possessiv" }] },
+  { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"], specs: [{ luecke: "possessiv" }, { luecke: "besitz" }, { luecke: "pronomen" }] },
   { id: "fragen", sym: "❓", name: "Fragewörter", gruppen: ["fragen"], specs: [{ luecke: "fragewoerter" }] },
   { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["essen", "trinken", "restaurant", "p_restaurant"], specs: [{ luecke: "piacere" }] },
   { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"], specs: [{ luecke: "questo" }] },
@@ -3965,6 +3966,10 @@ function wunschHinzufuegen(id, nachricht) {
   if (!nachricht && gewuenscht(id)) return;
   const w = { id, it: k.it, de: k.de, zeit: new Date().toISOString().slice(0, 10), gesendet: false };
   if (nachricht) w.nachricht = nachricht;
+  // eigene Antwort zur Karte mitschicken (Karteikarte: eingetippt/gesprochen · Sprechen: verstanden), damit Claude sie prüfen kann
+  const kAkt = sitzung && sitzung.liste && sitzung.liste[sitzung.pos], ein = sitzung && sitzung.eingabe;
+  if (kAkt && kAkt.k.id === id && ein && ein.eingabe) w.antwort = String(ein.eingabe).replace(/^🎤 /, "");
+  else if (sprechen && sprechen.liste && sprechen.liste[sprechen.pos] && sprechen.liste[sprechen.pos].id === id && sprechen.ergebnis) w.antwort = sprechen.ergebnis.text;
   if ((S.wuensche || []).some((x) => wunschSchluessel(x) === wunschSchluessel(w))) return;
   S.wuensche = (S.wuensche || []).concat(w);
   speichern();
@@ -4131,7 +4136,7 @@ async function wuenscheSenden() {
         liste.push(w.typ === "antwort" ? { typ: "antwort", id: w.id, frage: w.frage, antwort: w.antwort, zeit: w.zeit }
           : w.typ === "gespraech" ? { typ: "gespraech", id: w.id, frage: w.frage, antwort: w.antwort, stufe: w.stufe, zeit: w.zeit }
           : w.typ === "nachricht" ? { typ: "nachricht", id: w.id, nachricht: w.nachricht, zeit: w.zeitpunkt || w.zeit }
-          : { id: w.id, it: w.it, de: w.de, ...(w.nachricht ? { nachricht: w.nachricht } : {}), zeit: w.zeit });
+          : { id: w.id, it: w.it, de: w.de, ...(w.nachricht ? { nachricht: w.nachricht } : {}), ...(w.antwort ? { antwort: w.antwort } : {}), zeit: w.zeit });
       });
       const text = JSON.stringify(liste, null, 1);
       const autor = { name: "StefanReinhart", email: "154806245+StefanReinhart@users.noreply.github.com" };

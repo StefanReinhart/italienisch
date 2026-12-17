@@ -90,5 +90,8 @@ window.POSTFACH = [
     karten: [{ it: "un libro su Roma", de: "ein Buch über Rom" }, { it: "più di dieci euro", de: "über (mehr als) zehn Euro" }], gruppe: "p_praep", lektion: "l7" },
   { datum: "2026-12-17 14:00", id: "eigen:Oggi fa bel tempo: c'è il sole e fa caldo.", bezug: "Eine kleine extrübung zum Thema wetter hinzufügen",
     text: "Gemacht: Es gibt jetzt die Übung „Wetter: fa · c'è · è“ mit 12 Lückensätzen – wann sagt man fa caldo, c'è il sole, è nuvoloso, piove oder nevica. Du findest sie unter Grammatik und automatisch bei „Heute üben → 🎯 Thema üben → 🌦️ Wetter & Natur“ zusammen mit den Wetter-Karten. Neu im Wörterbuch: il grado (Ci sono trenta gradi) und l'ombrello.",
-    karten: [{ it: "Ci sono trenta gradi.", de: "Es sind dreißig Grad." }, { it: "Prendi l'ombrello, piove!", de: "Nimm den Schirm, es regnet!" }], gruppe: "wetter", lektion: "l11" }
+    karten: [{ it: "Ci sono trenta gradi.", de: "Es sind dreißig Grad." }, { it: "Prendi l'ombrello, piove!", de: "Nimm den Schirm, es regnet!" }], gruppe: "wetter", lektion: "l11" },
+  { datum: "2026-12-17 18:00", id: "eigen:Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.", bezug: "Ist meine Antwort richtig?",
+    text: "Deine Antwort selbst ist leider nicht mit angekommen – nur die Frage. Zum Satz: c'è steht vor einer Sache (c'è il latte), ci sono vor mehreren (ci sono sei uova). Noch natürlicher: c'è del latte (etwas Milch). Ich habe bei der Karte mehrere richtige Varianten eingetragen, z. B. „… c'è del latte …“ oder „… ci sono il latte, sei uova …“ – die zählen jetzt auch als richtig. Wenn du eine bestimmte Antwort prüfen lassen willst, schreib sie mir einfach mit in die Nachricht.",
+    karten: [{ it: "C'è del latte?", de: "Gibt es Milch? (etwas Milch)" }], gruppe: "essen", lektion: "l5" }
 ];

@@ -90,5 +90,12 @@
   "antwort": "ci sono miei genitori due sorelle e mio",
   "stufe": "falsch",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Quante persone ci sono nella tua famiglia?",
+  "frage": "Quante persone ci sono nella tua famiglia?",
+  "antwort": "ci sono miei genitori due sorelle e mio",
+  "zeit": "2026-12-17"
  }
 ]

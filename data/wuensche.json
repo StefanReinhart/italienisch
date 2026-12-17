@@ -143,5 +143,13 @@
   "antwort": "Sì c'è un supermercato vicino",
   "stufe": "richtig",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come sta?",
+  "frage": "Come sta?",
+  "antwort": "sto bene grazie E lei",
+  "stufe": "richtig",
+  "zeit": "2026-12-17"
  }
 ]

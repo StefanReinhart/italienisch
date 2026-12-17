@@ -67,7 +67,7 @@ Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, vent
 <p><b>Farben</b> passen sich an wie andere Eigenschaftswörter: <i>la giacca ross<b>a</b>, il cappello ross<b>o</b></i>. Sie stehen <b>hinter</b> dem Hauptwort.</p>` },
 
 { id: "l7", titel: "In der Stadt", icon: "🧭", ziel: "Du kannst nach dem Weg fragen und Wegbeschreibungen verstehen.",
-  themen: ["stadt", "weg", "p_weg", "p_esgibt"], grammatik: [{ luecke: "orte" }, { ce: true }], dialog: "strada", szene: "weg",
+  themen: ["stadt", "weg", "p_weg", "p_esgibt"], grammatik: [{ luecke: "orte" }, { luecke: "ortsangaben" }, { ce: true }], dialog: "strada", szene: "weg",
   fragen: ["Scusi, dov'è la stazione?", "Che cosa c'è da vedere nella tua città?", "Ci sono molti turisti nella tua città?", "Dove vai adesso?"],
   erklaerung: `<p><b>Nach dem Weg fragen:</b> <i>Scusi, dov'è la stazione?</i> · <i>C'è una farmacia qui vicino?</i> · <i>È lontano?</i></p>
 <p><b>Wohin / wo:</b></p>
@@ -108,7 +108,7 @@ Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, vent
 <p><b>Höflich:</b> Statt <i>voglio</i> lieber <i>vorrei</i> (ich hätte gern): <i>Vorrei una camera doppia.</i></p>` },
 
 { id: "l11", titel: "Freizeit & Wetter", icon: "⚽", ziel: "Du kannst über Hobbys, Pläne und das Wetter sprechen.",
-  themen: ["freizeit", "wetter"], grammatik: [{ verben: ["fare", "prendere", "leggere", "scrivere", "vedere", "dormire", "sentire", "aprire", "partire", "capire", "finire"] }],
+  themen: ["freizeit", "wetter"], grammatik: [{ luecke: "wetter" }, { verben: ["fare", "prendere", "leggere", "scrivere", "vedere", "dormire", "sentire", "aprire", "partire", "capire", "finire"] }],
   dialog: "weekend", szene: "nachbar",
   fragen: ["Che cosa fai nel tempo libero?", "Ti piace la musica italiana?", "Che tempo fa oggi?", "Hai un animale?", "Che cosa fai domani?"],
   erklaerung: `<p><b>Verben auf -ere und -ire:</b> fast wie -are, nur <i>lui/lei</i> endet auf <b>-e</b>:</p>

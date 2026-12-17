@@ -93,5 +93,14 @@ window.POSTFACH = [
     karten: [{ it: "Ci sono trenta gradi.", de: "Es sind dreißig Grad." }, { it: "Prendi l'ombrello, piove!", de: "Nimm den Schirm, es regnet!" }], gruppe: "wetter", lektion: "l11" },
   { datum: "2026-12-17 18:00", id: "eigen:Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.", bezug: "Ist meine Antwort richtig?",
     text: "Deine Antwort selbst ist leider nicht mit angekommen – nur die Frage. Zum Satz: c'è steht vor einer Sache (c'è il latte), ci sono vor mehreren (ci sono sei uova). Noch natürlicher: c'è del latte (etwas Milch). Ich habe bei der Karte mehrere richtige Varianten eingetragen, z. B. „… c'è del latte …“ oder „… ci sono il latte, sei uova …“ – die zählen jetzt auch als richtig. Wenn du eine bestimmte Antwort prüfen lassen willst, schreib sie mir einfach mit in die Nachricht.",
-    karten: [{ it: "C'è del latte?", de: "Gibt es Milch? (etwas Milch)" }], gruppe: "essen", lektion: "l5" }
+    karten: [{ it: "C'è del latte?", de: "Gibt es Milch? (etwas Milch)" }], gruppe: "essen", lektion: "l5" },
+  { datum: "2026-12-17 20:00", id: "eigen:Quanto tempo?", bezug: "Auch wie lange?",
+    text: "Ja, genau: Quanto tempo? heißt auch „Wie lange?“ – und zählt bei der Karte jetzt auch so. Oft mit Präposition: Per quanto tempo resti? (Wie lange bleibst du?) · Da quanto tempo studi l'italiano? (Seit wann lernst du Italienisch?). Die Erklärung steht bei der Karte.",
+    karten: [{ it: "Per quanto tempo resti?", de: "Wie lange bleibst du?" }, { it: "Da quanto tempo studi l'italiano?", de: "Seit wann lernst du Italienisch?" }], gruppe: "fragen", lektion: "l2" },
+  { datum: "2026-12-17 20:00", id: "eigen:accanto alla porta", bezug: "Ist alla a la?",
+    text: "Ja, genau: alla = a + la, die beiden verschmelzen. accanto a (neben) + la porta → accanto alla porta. Genauso: a + il = al (accanto al bar), a + le = alle. Mehr dazu in der neuen Übung „Ortsangaben“ unter Grammatik.",
+    karten: [{ it: "accanto al bar", de: "neben der Bar" }], gruppe: "p_praep", lektion: "l7" },
+  { datum: "2026-12-17 20:00", id: "eigen:Fa brutto tempo.", bezug: "Il tempo fa male; geht das auch?",
+    text: "Leider nein: fa male heißt „tut weh“ (Mi fa male la testa = mir tut der Kopf weh) – „il tempo fa male“ klingt wie „das Wetter tut weh“. Deine Antwort „Che tempo fa male“ mischt außerdem die Frage hinein (Che tempo fa? = Wie ist das Wetter?). Richtig sind: Fa brutto tempo, Fa brutto oder Il tempo è brutto – die zählen bei der Karte jetzt alle.",
+    karten: [{ it: "Il tempo è brutto.", de: "Das Wetter ist schlecht." }], gruppe: "wetter", lektion: "l11" }
 ];

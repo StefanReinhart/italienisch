@@ -124,6 +124,14 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "le mie sorelle", de: "meine Schwestern" },
         { it: "i miei fratelli", de: "meine Brüder / meine Geschwister" }
+      ] },
+    { datum: "2026-12-17 20:00", antwort: "ci sono miei genitori due sorelle e mio",
+      text: "Zu deiner Frage „War meine Antwort richtig?“: Der Anfang stimmt, aber es fehlen die Artikel: In der Mehrzahl heißt es i miei genitori und le mie due sorelle. Am Ende war die Antwort abgeschnitten – vermutlich wolltest du „e io“ sagen. Und bei „Quante persone …?“ passt noch eine Zahl dazu.",
+      besser: "Siamo in cinque: ci sono i miei genitori, le mie due sorelle e io.",
+      besserDe: "Wir sind zu fünft: meine Eltern, meine zwei Schwestern und ich.",
+      gruppe: "lk_l4", lektion: "l4",
+      karten: [
+        { it: "le mie due sorelle", de: "meine zwei Schwestern" }
       ] }
   ],
   "dialog:Come stai?": [
@@ -257,6 +265,15 @@ window.RUECKMELDUNGEN = {
         { it: "Vorrei un tavolo per due persone.", de: "Ich hätte gern einen Tisch für zwei Personen." },
         { it: "vicino alla finestra", de: "am Fenster" },
         { it: "A tavola!", de: "Zu Tisch! (Essen ist fertig)" }
+      ] },
+    { datum: "2026-12-17 20:00", antwort: "Buongiorno vorrei un caffè e un cornetto di pistacchio",
+      text: "Zu deiner Frage „War meine Antwort richtig?“: Ja, das versteht jeder Barista – und der Satz ist richtig gebaut. Noch typischer sagt man al pistacchio (mit Pistazienfüllung): un cornetto al pistacchio, ebenso al cioccolato, alla crema. Die App kannte so lange Bestellungen noch nicht – ab jetzt zählt „Buongiorno, vorrei un …“ mit beliebig langer Bestellung als richtig. (Beim ersten Versuch hat das Mikro „pistacchio“ doppelt gehört.)",
+      besser: "Buongiorno, vorrei un caffè e un cornetto al pistacchio, per favore.",
+      besserDe: "Guten Morgen, ich hätte gern einen Kaffee und ein Pistazien-Croissant, bitte.",
+      gruppe: "p_restaurant", lektion: "l3",
+      karten: [
+        { it: "un cornetto al pistacchio", de: "ein Croissant mit Pistazie" },
+        { it: "un cornetto alla crema", de: "ein Croissant mit Vanillecreme" }
       ] }
   ],
   "dialog:Qual è la capitale d'Italia?": [
@@ -316,6 +333,14 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Fa bel tempo.", de: "Es ist schönes Wetter." },
         { it: "Fa brutto tempo.", de: "Es ist schlechtes Wetter." }
+      ] },
+    { datum: "2026-12-17 20:00", antwort: "oggi il tempo fa bello fa caldo e c'è il sole",
+      text: "Zu deiner Frage „War meine Antwort richtig?“: Fast! „fa caldo e c'è il sole“ ist perfekt. Nur „il tempo fa bello“ mischt zwei Ausdrücke: entweder il tempo è bello oder fa bello / fa bel tempo (ohne „il tempo“ davor). Dein erster Versuch „Oggi il tempo è bello“ war genau richtig.",
+      besser: "Oggi fa bel tempo: fa caldo e c'è il sole.",
+      besserDe: "Heute ist schönes Wetter: Es ist warm und die Sonne scheint.",
+      gruppe: "wetter", lektion: "l11",
+      karten: [
+        { it: "Fa bello.", de: "Es ist schön (Wetter)." }
       ] }
   ],
   "dialog:Dove abiti?": [
@@ -327,6 +352,14 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Abito in centro.", de: "Ich wohne im Zentrum." },
         { it: "vicino alla stazione", de: "in der Nähe des Bahnhofs" }
+      ] },
+    { datum: "2026-12-17 20:00", antwort: "abito a … in Germania",
+      text: "Richtig – a vor der Stadt, in vor dem Land. Genau so! (Den Ort lasse ich hier weg.)",
+      besser: "Abito a …, in Germania, vicino al fiume.",
+      besserDe: "Ich wohne in …, in Deutschland, in der Nähe des Flusses.",
+      gruppe: "p_begruessung", lektion: "l1",
+      karten: [
+        { it: "vicino al fiume", de: "in der Nähe des Flusses" }
       ] }
   ],
   "dialog:Che cosa c'è nel tuo frigorifero?": [
@@ -349,7 +382,12 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "a cinque minuti a piedi", de: "fünf Minuten zu Fuß" },
         { it: "C'è un supermercato vicino.", de: "Es gibt einen Supermarkt in der Nähe." }
-      ] }
+      ] },
+    { datum: "2026-12-17 20:00", antwort: "Sì c'è un supermercato vicino",
+      text: "Richtig – diesmal mit c'è, perfekt!",
+      besser: "Sì, c'è un supermercato vicino, a due minuti a piedi.",
+      besserDe: "Ja, es gibt einen Supermarkt in der Nähe, zwei Minuten zu Fuß.",
+      gruppe: "p_esgibt", lektion: "l7" }
   ],
   "dialog:Che giorno è oggi?": [
     { datum: "2026-12-16 10:00", antwort: "Oggi è lunedì",
@@ -360,6 +398,65 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Domani è martedì.", de: "Morgen ist Dienstag." },
         { it: "il quindici dicembre", de: "der fünfzehnte Dezember" }
+      ] }
+  ],
+  "dialog:Sei stanco?": [
+    { datum: "2026-12-17 20:00", antwort: "Sì sono molto stanco",
+      text: "Richtig! Eine Frau sagt stanca. Mit einem Grund klingt es noch natürlicher.",
+      besser: "Sì, sono molto stanco: ho lavorato tutto il giorno.",
+      besserDe: "Ja, ich bin sehr müde: Ich habe den ganzen Tag gearbeitet.",
+      gruppe: "p_alltag", lektion: "l8",
+      karten: [
+        { it: "Ho lavorato tutto il giorno.", de: "Ich habe den ganzen Tag gearbeitet." }
+      ] }
+  ],
+  "dialog:Hai fame?": [
+    { datum: "2026-12-17 20:00", antwort: "Sì ho molto fame",
+      text: "Fast! la fame ist weiblich, und molto passt sich hier an wie ein Eigenschaftswort: ho molta fame (großen Hunger). Ebenso: ho molta sete, ho molto sonno (il sonno ist männlich).",
+      besser: "Sì, ho molta fame! Andiamo a mangiare?",
+      besserDe: "Ja, ich habe großen Hunger! Gehen wir essen?",
+      gruppe: "p_alltag", lektion: "l5",
+      karten: [
+        { it: "Ho molta fame.", de: "Ich habe großen Hunger." },
+        { it: "Ho molta sete.", de: "Ich habe großen Durst." }
+      ] }
+  ],
+  "dialog:Come si dice „Guten Morgen“ in italiano?": [
+    { datum: "2026-12-17 20:00", antwort: "In italiano si dice guten morgen Buongiorno",
+      text: "Zu deiner Frage „War meine Antwort richtig?“: Ja – „In italiano si dice buongiorno“ ist genau richtig. Das Handy hat nur das deutsche „Guten Morgen“ mit aufgeschrieben. Ab jetzt zählt „In italiano si dice buongiorno“ als richtig; das deutsche Wort am besten weglassen.",
+      besser: "In italiano si dice buongiorno. E la sera si dice buonasera.",
+      besserDe: "Auf Italienisch sagt man buongiorno. Und abends sagt man buonasera.",
+      gruppe: "p_begruessung", lektion: "l1" }
+  ],
+  "dialog:Vuoi un caffè?": [
+    { datum: "2026-12-17 20:00", antwort: "No grazie Vorrei un cappuccino",
+      text: "Zu deiner Frage „War meine Antwort richtig?“: Ja, das war richtig und höflich – die App kannte „No, grazie“ nur ohne Zusatz. Ist behoben: „No, grazie, vorrei …“ zählt jetzt als richtig.",
+      besser: "No, grazie, vorrei un cappuccino, se possibile.",
+      besserDe: "Nein, danke, ich hätte gern einen Cappuccino, wenn möglich.",
+      gruppe: "p_restaurant", lektion: "l3",
+      karten: [
+        { it: "se possibile", de: "wenn möglich" }
+      ] }
+  ],
+  "dialog:Perché impari l'italiano?": [
+    { datum: "2026-12-17 20:00", antwort: "si estò imparando l'italiano per quattro settimane",
+      text: "Gute Idee mit sto imparando (ich lerne gerade) – „estò“ ist Spanisch, auf Italienisch nur sto. Und „seit vier Wochen“ heißt da quattro settimane (da = seit), per quattro settimane wäre „für vier Wochen“. Gefragt war aber warum – darauf antwortet man mit perché …",
+      besser: "Imparo l'italiano perché amo l'Italia. Sto imparando da quattro settimane.",
+      besserDe: "Ich lerne Italienisch, weil ich Italien liebe. Ich lerne seit vier Wochen.",
+      gruppe: "p_verstaendigung", lektion: "l1",
+      karten: [
+        { it: "Sto imparando da quattro settimane.", de: "Ich lerne seit vier Wochen." },
+        { it: "perché amo l'Italia", de: "weil ich Italien liebe" }
+      ] }
+  ],
+  "dialog:Come sta?": [
+    { datum: "2026-12-17 20:00", antwort: "sto bene grazie E lei",
+      text: "Richtig! In der Sie-Form schreibt man Lei gern groß: E Lei?",
+      besser: "Sto bene, grazie. E Lei? Tutto bene?",
+      besserDe: "Mir geht es gut, danke. Und Ihnen? Alles gut?",
+      gruppe: "p_begruessung", lektion: "l1",
+      karten: [
+        { it: "Tutto bene?", de: "Alles gut?" }
       ] }
   ]
 };

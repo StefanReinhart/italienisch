@@ -260,6 +260,14 @@ function naechsterAbstand(k0, note) {
   if (g === 2) zuwachs *= 0.3; if (g === 4) zuwachs *= 2.6;
   return tage(k.S * (1 + zuwachs));
 }
+// Text für die Bewertungsknöpfe: echte Zeit – Minuten bei Lernschritten, sonst Tage/Monate
+function abstandText(k0, note) {
+  const t = naechsterAbstand(k0, note);
+  if (t > 0) return tageText(t);
+  const neu = !k0 || (k0.S == null && !k0.wdh && !k0.richtig && !k0.falsch);
+  const lernt = neu || istLernstatus(fsrsBereit(k0));
+  return note === 0 ? (lernt ? "1 Min" : "10 Min") : "10 Min"; // so wie bewerte() die Lernschritte plant
+}
 // Lernstufen aus der Stabilität: neu · im Lernen · jung (unter 3 Wochen) · gefestigt (unter 3 Monaten) · 🏆 sicher
 const STUFEN_NAMEN = ["neu", "im Lernen", "jung", "gefestigt", "sicher"];
 function stufeVon(z) {
@@ -1310,7 +1318,7 @@ function karteZeigen() {
   const ein = sitzung.eingabe;
   // richtig und schnell (unter ~2,5 s + Zeit fürs Tippen) → Vorschlag „Leicht“
   const vorschlag = ein ? (ein.stufe === "richtig" && ein.dauer && ein.dauer < 2500 + 250 * k.it.length ? 3 : VORSCHLAG[ein.stufe]) : -1;
-  const knopf = (n, cls, name) => `<button class="${cls}${n === vorschlag ? " vorschlag" : ""}" data-n="${n}">${name}<small>${tageText(naechsterAbstand(zustand(k.id, r), n))}</small></button>`;
+  const knopf = (n, cls, name) => `<button class="${cls}${n === vorschlag ? " vorschlag" : ""}" data-n="${n}">${name}<small>${abstandText(zustand(k.id, r), n)}</small></button>`;
   zeige(`
     ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
     <div class="karte" id="karte">
@@ -1336,7 +1344,7 @@ function karteZeigen() {
         <p class="leise" style="text-align:center">Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen.</p>`
       : sitzung.aufgedeckt
       ? `<div class="bewertung">
-          ${knopf(0, "b-nochmal", "Nochmal")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}
+          ${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}
         </div>
         ${!ein || ein.stufe !== "falsch" ? `<button class="btn zweit voll b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher <small>kommt erst in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten wieder</small></button>` : ""}
         ${aussortKnopf(k.id)}

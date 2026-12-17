@@ -23,11 +23,13 @@ window.KARTEN_ALTERNATIVEN = {
   "lk_l1:Grazie mille!": ["Mille grazie!", "Grazie tante!"],
   "lk_l1:Di niente.": ["Di nulla.", "Non c'è di che."],
   "lk_l1:Noi siamo di Monaco.": ["Siamo di Monaco."],
+  "eigen:Fa brutto tempo.": ["Fa brutto.", "Il tempo è brutto.", "Oggi fa brutto tempo."],
   "eigen:Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.": ["Nel mio frigorifero c'è del latte e ci sono sei uova, un po' di formaggio e del burro.", "Nel mio frigorifero ci sono il latte, sei uova, un po' di formaggio e del burro.", "Nel frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro."],
   "lk_l1:Che cosa vuol dire?": ["Che cosa vuole dire?", "Cosa vuol dire?", "Cosa vuole dire?", "Che vuol dire?", "Cosa significa?", "Che significa?"],
   "p_verstaendigung:Che cosa significa?": ["Cosa significa?", "Che significa?", "Cosa vuol dire?", "Cosa vuole dire?", "Che cosa vuole dire?", "Che vuol dire?"]
 };
 window.KARTEN_ALTERNATIVEN_DE = {
+  "eigen:Quanto tempo?": ["Wie lange?", "Wie lange"],
 };
 
 window.HINWEISE = {
@@ -366,6 +368,9 @@ window.HINWEISE = {
   "lk_l1:Benissimo!": "Auch richtig: Molto bene! – beides heißt „sehr gut“. Benissimo ist etwas stärker (≈ ausgezeichnet, super). Genauso: bello → bellissimo, grazie → grazie mille.",
   "eigen:abita vicino a me": "abita passt für er, sie UND Sie: lui abita (er wohnt), lei abita (sie wohnt), Lei abita (Sie wohnen). Ich: abito vicino a te (ich wohne in deiner Nähe), du: abiti, wir: abitiamo.",
   "eigen:Oggi fa bel tempo: c'è il sole e fa caldo.": "Wetter meist mit fare: fa caldo, fa freddo, fa bel tempo. Was es gibt, mit c'è: c'è il sole, c'è vento. Wie etwas ist, mit è: il cielo è nuvoloso. Zum Üben: Grammatik → „Wetter: fa · c'è · è“ oder Thema üben → Wetter.",
+  "eigen:Quanto tempo?": "Heißt auch „Wie lange?“. Mit Präposition: Per quanto tempo? = Für wie lange? (Per quanto tempo resti?) · Da quanto tempo? = Seit wann / wie lange schon? (Da quanto tempo studi l'italiano?)",
+  "eigen:accanto alla porta": "alla = a + la (verschmolzen): accanto a + la porta → accanto alla porta. Ebenso: a + il = al, a + i = ai, a + le = alle.",
+  "eigen:Fa brutto tempo.": "Fa brutto tempo / Fa brutto / Il tempo è brutto = schlechtes Wetter. Nicht: „il tempo fa male“ – fa male heißt „tut weh“ (Mi fa male la testa). Die Frage dazu: Che tempo fa? (Wie ist das Wetter?)",
   "eigen:Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.": "c'è + eine Sache (c'è il latte), ci sono + mehrere (ci sono sei uova). Natürlicher klingt c'è del latte (etwas Milch) – del/della = „etwas, einige“. Auch richtig: Nel mio frigorifero ci sono il latte, sei uova … Kleine Abweichungen wie das fehlende „mio“ oder Akzente zählen als richtig.",
   "lk_l1:Di niente.": "Ähnlich: Prego! (am häufigsten) und Non c'è di che. – wörtlich „es gibt nichts, wofür“ (non c'è = es gibt nicht, di che = wofür). Alle drei heißen: Keine Ursache / Gern geschehen.",
   "grundwoerter:Non c'è di che.": "Wörtlich: „Es gibt nichts, wofür (man danken müsste)“ – non c'è = es gibt nicht, di che = wovon/wofür. Etwas förmlicher als Prego! oder Di niente!",

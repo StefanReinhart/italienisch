@@ -90,3 +90,7 @@ zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, i
   dort auch in `VERBEN_FORMEN_EXTRA`. Hinweise zu diesen Wörtern haben die Kennung `wb:<italienisch>`.
 - Neue Datendateien in `index.html` UND in die Liste in `sw.js` eintragen.
 - Vor dem Veröffentlichen lokal testen (`lokal-starten.ps1 -OhneBrowser`), auch mit leerem Lernstand.
+
+## Ergänzungen (17.12.2026)
+- Karten-Fragen in `data/wuensche.json` können ein Feld `antwort` haben (eingetippte oder gesprochene Antwort des Nutzers) – diese Antwort prüfen und in der Postfach-Antwort darauf eingehen.
+- Lückensätze (`LUECKEN`) können je Satz eine Erklärung `e` haben – sie erscheint nach der Antwort als 💡. Neue Übungen immer mit `e` und mit kniffligen Auswahlen (`o`, 4 ähnliche Formen).

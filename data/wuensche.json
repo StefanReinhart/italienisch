@@ -5,5 +5,12 @@
   "de": "Wie viel Zeit?",
   "nachricht": "Auch wie lange?",
   "zeit": "2026-12-17"
+ },
+ {
+  "id": "eigen:accanto alla porta",
+  "it": "accanto alla porta",
+  "de": "neben der Tür",
+  "nachricht": "Ist alla a la?",
+  "zeit": "2026-12-17"
  }
 ]

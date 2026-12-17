@@ -159,5 +159,13 @@
   "antwort": "abito a Colonia in Germania",
   "stufe": "richtig",
   "zeit": "2026-12-17"
+ },
+ {
+  "id": "eigen:Fa brutto tempo.",
+  "it": "Fa brutto tempo.",
+  "de": "Es ist schlechtes Wetter.",
+  "nachricht": "Il tempo fa male; geht das auch?",
+  "antwort": "Che tempo fa male",
+  "zeit": "2026-12-17"
  }
 ]

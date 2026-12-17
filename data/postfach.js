@@ -84,5 +84,8 @@ window.POSTFACH = [
     karten: [{ it: "Siamo di Monaco.", de: "Wir sind aus München." }], gruppe: "lk_l1", lektion: "l1" },
   { datum: "2026-12-16 10:00", id: "fragen:quanto", bezug: "Wann quanta?",
     text: "quanto passt sich an das Wort danach an: quanta vor einem weiblichen Wort in der Einzahl – Quanta acqua? (wie viel Wasser?), Quanta pasta? Männlich: Quanto tempo? Mehrzahl: Quanti anni? (männlich), Quante persone? (weiblich). Steht kein Wort dahinter, bleibt es quanto: Quanto costa? quanta und quante sind jetzt eigene Karten (Fragewörter, Lektion 2); die Erklärung steht bei der Karte.",
-    karten: [{ it: "Quanta acqua?", de: "Wie viel Wasser?" }, { it: "Quanto tempo?", de: "Wie viel Zeit?" }], gruppe: "fragen", lektion: "l2" }
+    karten: [{ it: "Quanta acqua?", de: "Wie viel Wasser?" }, { it: "Quanto tempo?", de: "Wie viel Zeit?" }], gruppe: "fragen", lektion: "l2" },
+  { datum: "2026-12-17 10:00", id: "fehler:a / di", bezug: "Ist über immer a?",
+    text: "Nein – „über“ hat je nach Bedeutung ein anderes Wort, und a ist es fast nie. Über etwas sprechen oder diskutieren: di (Parliamo di calcio = Wir sprechen über Fußball). Ein Buch über …: su (un libro su Roma). Räumlich über / oben auf: sopra (sopra il tavolo). Mehr als: più di (più di dieci euro). Die Erklärung steht jetzt beim typischen Fehler, und die drei neuen Wendungen sind Karten unter „Präpositionen: feste Wendungen“.",
+    karten: [{ it: "un libro su Roma", de: "ein Buch über Rom" }, { it: "più di dieci euro", de: "über (mehr als) zehn Euro" }], gruppe: "p_praep", lektion: "l7" }
 ];

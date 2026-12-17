@@ -74,7 +74,7 @@ const STANDARD = {
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
   claudeFehler: [],    // Fehler, die Claude in Gesprächen gefunden hat: { text, zeit, genutzt }
-  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 25, wdhProTag: 200, fehlerVonVorn: false, automatischVorlesen: true, richtung: "beide", eintippen: true, sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
+  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 25, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", eintippen: true, sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
   tage: {},            // Datum → Anzahl geübter Aufgaben
   neueHeute: { datum: "", anzahl: 0 }
 };
@@ -723,6 +723,12 @@ function akzentLeisten() {
   });
 }
 function ohneSprung(fn) { scrollBehalten = true; try { fn(); } finally { scrollBehalten = false; } }
+// 🙈 Nur hören: italienische Sätze erst einmal nur vorlesen, Text auf Wunsch einblenden (👂 Karten, Sprechen, Hör-Dialoge)
+const nurHoeren = () => !!S.einstellungen.nurHoeren;
+const nurHoerenSchalter = () => `<div class="leise" style="margin:8px 0 4px">Italienische Sätze beim Verstehen:</div>${umschalter("nurHoerenWahl", nurHoeren() ? "an" : "aus", [["aus", "👁️ Text zeigen"], ["an", "🙈 Nur hören"]])}`;
+function nurHoerenVerdrahten(neu) {
+  $app.querySelectorAll("#nurHoerenWahl button").forEach((b) => (b.onclick = () => { S.einstellungen.nurHoeren = b.dataset.w === "an"; speichern(); ohneSprung(neu); }));
+}
 const lautBtn = (text, klein) => `<button class="lautsprecher${klein ? " klein" : ""}" data-sprich="${esc(text)}" aria-label="Vorlesen">🔊</button>`;
 const langsamBtn = (text) => `<button class="lautsprecher" data-sprich="${esc(text)}" data-langsam="1" aria-label="Langsam vorlesen">🐢</button>`;
 $app.addEventListener("click", (e) => {
@@ -1211,6 +1217,7 @@ function kartenMenue() {
   zeige(`
     <p class="leise">Kästchen ☐ antippen = Thema zum Üben auswählen · Zeile antippen = alle Karten des Themas ansehen (und „sinnvoll erweitern“).</p>
     ${umschalter("richtung", modus, [["it-de", "IT → DE"], ["de-it", "DE → IT"], ["beide", "Beide"]])}
+    ${nurHoerenSchalter()}
     <button class="btn voll" id="los" ${f + neu ? "" : "disabled"}>Los geht's: ${f} Wiederholungen, ${neu} neue</button>
     ${f + neu ? "" : `<p class="leise">Für die gewählten Themen ist heute nichts mehr zu tun. Wähle weitere Themen oder erhöhe in den Einstellungen die Zahl der neuen Karten pro Tag.</p>
       <button class="btn zweit voll" id="extra">Trotzdem üben (10 zufällige Karten, ohne Wertung)</button>`}
@@ -1227,6 +1234,7 @@ function kartenMenue() {
   `);
   themenKlickbar(kartenMenue);
   $app.querySelectorAll("#richtung button").forEach((b) => (b.onclick = () => { S.einstellungen.richtung = b.dataset.w; speichern(); ohneSprung(kartenMenue); }));
+  nurHoerenVerdrahten(kartenMenue);
   document.getElementById("los").onclick = () => {
     const neue = plan.neue.slice(0, neu), fa = plan.faellige, liste = [];
     // jede dritte Karte eine neue, damit Neues und Wiederholung gemischt sind
@@ -1258,6 +1266,8 @@ function karteZeigen() {
   const { k, r } = sitzung.liste[sitzung.pos];
   if (sitzung.startPos !== sitzung.pos) { sitzung.startPos = sitzung.pos; sitzung.start = Date.now(); } // für „schnell gewusst“ → Leicht
   const itDe = r === "it-de";
+  // 🙈 Nur hören: bei 👂 verstehen den italienischen Satz erst nur vorlesen – Text auf Wunsch einblenden
+  const hoerVerdeckt = itDe && nurHoeren() && !sitzung.aufgedeckt && sitzung.textPos !== sitzung.pos;
   const vorne = itDe ? k.it : k.de, hinten = itDe ? k.de : k.it;
   const key = schluessel(k.id, r);
   const neu = sitzung.neuKeys.has(key) && istNeu(k.id, r);
@@ -1277,8 +1287,9 @@ function karteZeigen() {
       ${nussBtn(k.id)}<button class="aussort" data-aussort="${esc(k.id)}" title="Aussortieren – muss ich nicht mehr lernen">🗃️</button>
       <span class="leise">${neu ? "✨ Neu · " : ""}${itDe ? "👂 Was heißt das?" : r === "de-it-s" ? "✍️ Wie schreibt man das auf Italienisch?" : "🗣️ Wie sagt man das auf Italienisch?"}</span>
       ${lernstandHtml(k.id, r)}
-      <div class="wort">${esc(vorne)}</div>
-      ${itDe ? lautBtn(k.it) : ""}
+      ${hoerVerdeckt
+        ? `<div class="wort leise" style="font-size:22px">🎧 Hör zu …</div><div class="reihe" style="justify-content:center;margin:4px 0">${lautBtn(k.it)}${langsamBtn(k.it)}</div><button class="btn zweit" id="kText" style="margin-top:4px">👁️ Text einblenden</button>`
+        : `<div class="wort">${esc(vorne)}</div>${itDe ? lautBtn(k.it) : ""}`}
       ${sitzung.aufgedeckt
         ? `<div class="trenner"></div>
            ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : ""}
@@ -1313,7 +1324,8 @@ function karteZeigen() {
     sitzung.liste.push(sitzung.liste.splice(sitzung.pos, 1)[0]);
     sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
   };
-  if (!sitzung.aufgedeckt && itDe && S.einstellungen.automatischVorlesen) sprich(k.it);
+  if (!sitzung.aufgedeckt && itDe && (S.einstellungen.automatischVorlesen || hoerVerdeckt) && sitzung.vorgelesenPos !== sitzung.pos) { sitzung.vorgelesenPos = sitzung.pos; sprich(k.it); }
+  const kt = document.getElementById("kText"); if (kt) kt.onclick = () => { sitzung.textPos = sitzung.pos; ohneSprung(karteZeigen); };
   if (sitzung.aufgedeckt && !itDe && S.einstellungen.automatischVorlesen) sprich(k.it);
   const auf = document.getElementById("aufdecken");
   if (auf) auf.onclick = () => { sitzung.aufgedeckt = true; karteZeigen(); };
@@ -1892,6 +1904,7 @@ function sprechenMenue() {
       gedaechtnis: "Du siehst nur den deutschen Satz und sagst ihn ohne Hilfe auf Italienisch. Das Ergebnis zählt für den Lernstand „selbst sagen“."
     }[S.einstellungen.sprechenModus]} Was dir schwerfällt, kommt bevorzugt dran.</p>
     ${umschalter("snur", S.einstellungen.nurSaetze === false ? "alle" : "saetze", [["saetze", "Nur Sätze"], ["alle", "Wörter und Sätze"]])}
+    ${S.einstellungen.sprechenModus === "gedaechtnis" ? "" : nurHoerenSchalter()}
     <button class="btn voll" id="sLos" ${sprechKarten().length ? "" : "disabled"}>🎤 Sprechen starten (${sprechKarten().length} ${S.einstellungen.nurSaetze === false ? "Einträge" : "Sätze"})</button>
     <h2>Was möchtest du sprechen?</h2>
     <p class="leise">Kästchen ☐ antippen = auswählen (mehrere möglich, dieselbe Auswahl wie bei den Karteikarten) · Zeile antippen = Karten ansehen.</p>
@@ -1900,6 +1913,7 @@ function sprechenMenue() {
   $app.querySelectorAll("#smodus button").forEach((b) => (b.onclick = () => { S.einstellungen.sprechenModus = b.dataset.w; speichern(); ohneSprung(sprechenMenue); }));
   themenKlickbar(sprechenMenue);
   $app.querySelectorAll("#snur button").forEach((b) => (b.onclick = () => { S.einstellungen.nurSaetze = b.dataset.w === "saetze"; speichern(); ohneSprung(sprechenMenue); }));
+  nurHoerenVerdrahten(sprechenMenue);
   document.getElementById("sLos").onclick = () => sprechenStarten(sprechKarten());
   const so = document.getElementById("sOffen");
   if (so) so.onclick = () => nochmalSprechen(gewichtetZiehen(offen, sprechGewicht, 20), "sprechen", "Nicht gewusste Sätze");
@@ -1915,7 +1929,9 @@ function sprechenZeigen() {
   const erstes = !sprechen.wieder || !sprechen.wieder[k.id]; // nur das erste Mal zählt für „aus dem Gedächtnis richtig“
   const letzter = sprechen.endlich && sprechen.pos === sprechen.liste.length - 1 && !nochmal;
   const verdeckt = modus === "gedaechtnis";
-  const zeigeItalienisch = modus === "zeigen" || sprechen.gezeigt || !!e;
+  // 🙈 Nur hören: auch bei „Lesen + hören“ den Text (italienisch und deutsch) erst auf Wunsch zeigen
+  const hoerVerdeckt = !verdeckt && nurHoeren() && !sprechen.gezeigt && !e;
+  const zeigeItalienisch = (modus === "zeigen" && !hoerVerdeckt) || sprechen.gezeigt || !!e;
   const zeigeLautsprecher = !verdeckt || zeigeItalienisch;
   let ergebnisHtml = "";
   if (e) {
@@ -1934,13 +1950,13 @@ function sprechenZeigen() {
     ${fortschrittsLeiste(sprechen.pos + 1, sprechen.liste.length)}
     <div class="karte" style="min-height:auto">
       ${nussBtn(k.id)}
-      <div class="leise">${erstes ? "" : "🔁 Noch einmal – "}Sag auf Italienisch:</div>
-      <div style="font-size:20px">${esc(k.de)}</div>
+      <div class="leise">${erstes ? "" : "🔁 Noch einmal – "}${hoerVerdeckt ? "🎧 Hör zu und sprich nach:" : "Sag auf Italienisch:"}</div>
+      ${hoerVerdeckt ? "" : `<div style="font-size:20px">${esc(k.de)}</div>`}
       <div class="trenner"></div>
       ${zeigeItalienisch ? `<div class="wort" style="font-size:28px">${esc(k.it)}</div>` : ""}
       ${zeigeItalienisch && (verdeckt || e) ? (verdeckt ? hinweisHtml(k) : hinweisHtmlOhne(k)) : ""}
       ${zeigeLautsprecher ? `<div class="reihe" style="justify-content:center;margin:4px 0">${lautBtn(k.it)}${langsamBtn(k.it)}</div>` : ""}
-      ${zeigeItalienisch ? "" : `<button class="btn zweit" id="zeigen">${verdeckt ? "Lösung zeigen" : "Text zeigen"}</button>`}
+      ${zeigeItalienisch ? "" : `<button class="btn zweit" id="zeigen">${verdeckt ? "Lösung zeigen" : "👁️ Text einblenden"}</button>`}
     </div>
     <div class="mitte-zentriert">
       <button class="mikro" id="mikro" aria-label="Sprechen">🎤</button>
@@ -1971,7 +1987,7 @@ function sprechenZeigen() {
     sprechenZeigen(); if (verdeckt) sprich(k.it);
   };
   // "Nur hören": Satz beim Erscheinen automatisch vorlesen
-  if (modus === "hoeren" && !e && !sprechen.vorgelesen) { sprechen.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
+  if ((modus === "hoeren" || hoerVerdeckt) && !e && !sprechen.vorgelesen) { sprechen.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
   const mikro = document.getElementById("mikro"), status = document.getElementById("status");
   mikro.onclick = () => {
     if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
@@ -2313,12 +2329,13 @@ function dialogZeigen(id) {
     </div>
     ${umschalter("tempo", A.langsam ? "langsam" : "normal", [["normal", "Normal"], ["langsam", "🐢 Langsam"]])}
     ${umschalter("anzeige", A.de ? "de" : A.text ? "it" : "nichts", [["nichts", "Nur hören"], ["it", "Italienisch"], ["de", "+ Deutsch"]])}
-    <p class="leise">Tipp: Erst ein- oder zweimal nur hören. Eine Zeile antippen spielt sie einzeln ab${A.text ? "" : " und deckt sie auf"}.</p>
+    <p class="leise">Tipp: Erst ein- oder zweimal nur hören. Eine Zeile antippen spielt sie einzeln ab${A.text ? "" : nurHoeren() ? " – 👁️ zeigt ihren Text" : " und deckt sie auf"}.</p>
+    ${nurHoerenSchalter()}
     <div class="liste">${d.zeilen.map((z, i) => {
       const zeigeIt = A.text || A.offen.has(i);
       return `<div class="eintrag dialogzeile" data-zeile="${i}" style="cursor:pointer;align-items:flex-start">
         <div class="mitte"><div class="leise" style="font-size:13px">${esc(z.wer)}</div>
-        <div class="it">${zeigeIt ? esc(z.it) : `<span class="leise">• • • (antippen)</span>`}</div>
+        <div class="it">${zeigeIt ? esc(z.it) : nurHoeren() ? `<span class="leise">• • • (antippen = hören)</span> <button class="btn zweit klein-btn" data-zeigezeile="${i}">👁️ Text</button>` : `<span class="leise">• • • (antippen)</span>`}</div>
         ${A.de && zeigeIt ? `<div class="de">${esc(z.de)}</div>` : ""}</div></div>`;
     }).join("")}</div>
     <button class="btn voll" id="fragen" style="margin-top:14px">❓ Fragen zum Dialog beantworten</button>`);
@@ -2326,10 +2343,12 @@ function dialogZeigen(id) {
     if (A.laeuft) { A.laeuft = false; speechSynthesis.cancel(); ohneSprung(() => dialogZeigen(id)); } else dialogAbspielen(d, 0);
   };
   $app.querySelectorAll("#tempo button").forEach((b) => (b.onclick = () => { A.langsam = b.dataset.w === "langsam"; ohneSprung(() => dialogZeigen(id)); }));
+  nurHoerenVerdrahten(() => dialogZeigen(id));
   $app.querySelectorAll("#anzeige button").forEach((b) => (b.onclick = () => { A.text = b.dataset.w !== "nichts"; A.de = b.dataset.w === "de"; ohneSprung(() => dialogZeigen(id)); }));
+  $app.querySelectorAll("[data-zeigezeile]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); A.offen.add(+b.dataset.zeigezeile); ohneSprung(() => dialogZeigen(id)); }));
   $app.querySelectorAll("[data-zeile]").forEach((el) => (el.onclick = () => {
     const i = +el.dataset.zeile;
-    if (!A.offen.has(i)) { A.offen.add(i); ohneSprung(() => dialogZeigen(id)); }
+    if (!A.offen.has(i) && !nurHoeren()) { A.offen.add(i); ohneSprung(() => dialogZeigen(id)); } // bei 🙈 Nur hören: antippen spielt nur ab
     A.laeuft = false; dialogAbspielen(d, i, true);
   }));
   document.getElementById("fragen").onclick = () => {
@@ -2962,6 +2981,7 @@ function heuteMenue() {
     <p>Eine Runde von etwa <b>20–30 Minuten</b>: erst Bekanntes wiederholen und Fehler ausbügeln, dann Neues entdecken, Grammatik &amp; Hören und frei sprechen. Am besten jeden Tag.</p>
     <div class="leise" style="margin:-4px 0 4px">Beim Wiederholen antworte ich mit:</div>
     ${umschalter("wdhArt", S.einstellungen.wdhArt || "beides", [["schreiben", "✍️ Schreiben"], ["sprechen", "🎤 Sprechen"], ["beides", "Beides"]])}
+    ${nurHoerenSchalter()}
     <div class="fortschritt"><span>${fertig} / ${schritte.length}</span><div class="balken"><i style="width:${(100 * fertig) / schritte.length}%"></i></div></div>
     <div class="liste">${schritte.map((s, i) => {
       const erledigt = st.erledigt.includes(s.id) || s.leer;
@@ -2975,6 +2995,7 @@ function heuteMenue() {
   const los = document.getElementById("heuteLos");
   if (los) los.onclick = () => heuteStarten(offen[0].id);
   $app.querySelectorAll("#wdhArt button").forEach((b) => (b.onclick = () => { S.einstellungen.wdhArt = b.dataset.w; speichern(); ohneSprung(heuteMenue); }));
+  nurHoerenVerdrahten(heuteMenue);
   // Zeile antippen = diesen Schritt direkt starten; Kästchen antippen = von Hand abhaken / Haken wegnehmen
   $app.querySelectorAll("[data-hschritt]").forEach((b) => (b.onclick = () => {
     const s = schritte.find((x) => x.id === b.dataset.hschritt);
@@ -4296,6 +4317,7 @@ function einstellungen(arg) {
       <p class="leise">Danach ist für heute Schluss mit Wiederholen. Gilt für alle Karteikarten-Runden zusammen.</p></div>
     <div class="einstellung schalter"><span><b>Nach einem Fehler ganz von vorn</b><br><small class="leise">Aus (empfohlen): Eine vergessene Karte verliert einen Teil ihres Abstands und kommt bald wieder. An: Sie fängt wie eine neue Karte von vorn an.</small></span><input type="checkbox" id="vonVorn" ${E.fehlerVonVorn ? "checked" : ""}></div>
     <div class="einstellung schalter"><span><b>Automatisch vorlesen</b><br><small class="leise">bei Karteikarten</small></span><input type="checkbox" id="auto" ${E.automatischVorlesen ? "checked" : ""}></div>
+    <div class="einstellung schalter"><span><b>🙈 Nur hören</b><br><small class="leise">Italienische Sätze beim Verstehen (👂 Karten, Sprechen, Hör-Dialoge) erst nur vorlesen – Text mit „👁️ Text einblenden“</small></span><input type="checkbox" id="nurHoerenE" ${E.nurHoeren ? "checked" : ""}></div>
     <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👂 verstehen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
     <h2>☁️ Lernstand sichern &amp; abgleichen</h2>
     ${githubSchluessel()
@@ -4339,6 +4361,7 @@ function einstellungen(arg) {
   document.getElementById("wdhPT").oninput = (e) => { E.wdhProTag = +e.target.value; document.getElementById("wdhPTWert").textContent = E.wdhProTag; speichern(); };
   document.getElementById("vonVorn").onchange = (e) => { E.fehlerVonVorn = e.target.checked; speichern(); };
   document.getElementById("auto").onchange = (e) => { E.automatischVorlesen = e.target.checked; speichern(); };
+  document.getElementById("nurHoerenE").onchange = (e) => { E.nurHoeren = e.target.checked; speichern(); };
   $app.querySelectorAll("[data-ha]").forEach((r) => (r.oninput = () => {
     const k = r.dataset.ha, v = +r.value;
     E.heute = { ...(E.heute || {}), [k]: v }; speichern();

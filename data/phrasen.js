@@ -145,6 +145,9 @@ Ripeti, per favore! | Wiederhol bitte! | p_aufforderung:ripeti
 Ripeta, per favore! | Wiederholen Sie bitte! | p_aufforderung:ripeta
 ` },
 { id: "p_praep", name: "Präpositionen: feste Wendungen", icon: "📌", liste: `
+un libro su Roma | ein Buch über Rom | p_praep:librosu
+sopra il tavolo | über dem Tisch / auf dem Tisch | p_praep:sopratavolo
+più di dieci euro | über (mehr als) zehn Euro | p_praep:piudi
 a casa | zu Hause / nach Hause | p_praep:acasa
 a Roma | in Rom / nach Rom | p_praep:aroma
 in Italia | in Italien / nach Italien | p_praep:initalia

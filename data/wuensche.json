@@ -12,5 +12,13 @@
   "de": "neben der Tür",
   "nachricht": "Ist alla a la?",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Sei stanco?",
+  "frage": "Sei stanco?",
+  "antwort": "Sì sono molto stanco",
+  "stufe": "richtig",
+  "zeit": "2026-12-17"
  }
 ]

@@ -87,5 +87,8 @@ window.POSTFACH = [
     karten: [{ it: "Quanta acqua?", de: "Wie viel Wasser?" }, { it: "Quanto tempo?", de: "Wie viel Zeit?" }], gruppe: "fragen", lektion: "l2" },
   { datum: "2026-12-17 10:00", id: "fehler:a / di", bezug: "Ist über immer a?",
     text: "Nein – „über“ hat je nach Bedeutung ein anderes Wort, und a ist es fast nie. Über etwas sprechen oder diskutieren: di (Parliamo di calcio = Wir sprechen über Fußball). Ein Buch über …: su (un libro su Roma). Räumlich über / oben auf: sopra (sopra il tavolo). Mehr als: più di (più di dieci euro). Die Erklärung steht jetzt beim typischen Fehler, und die drei neuen Wendungen sind Karten unter „Präpositionen: feste Wendungen“.",
-    karten: [{ it: "un libro su Roma", de: "ein Buch über Rom" }, { it: "più di dieci euro", de: "über (mehr als) zehn Euro" }], gruppe: "p_praep", lektion: "l7" }
+    karten: [{ it: "un libro su Roma", de: "ein Buch über Rom" }, { it: "più di dieci euro", de: "über (mehr als) zehn Euro" }], gruppe: "p_praep", lektion: "l7" },
+  { datum: "2026-12-17 14:00", id: "eigen:Oggi fa bel tempo: c'è il sole e fa caldo.", bezug: "Eine kleine extrübung zum Thema wetter hinzufügen",
+    text: "Gemacht: Es gibt jetzt die Übung „Wetter: fa · c'è · è“ mit 12 Lückensätzen – wann sagt man fa caldo, c'è il sole, è nuvoloso, piove oder nevica. Du findest sie unter Grammatik und automatisch bei „Heute üben → 🎯 Thema üben → 🌦️ Wetter & Natur“ zusammen mit den Wetter-Karten. Neu im Wörterbuch: il grado (Ci sono trenta gradi) und l'ombrello.",
+    karten: [{ it: "Ci sono trenta gradi.", de: "Es sind dreißig Grad." }, { it: "Prendi l'ombrello, piove!", de: "Nimm den Schirm, es regnet!" }], gruppe: "wetter", lektion: "l11" }
 ];

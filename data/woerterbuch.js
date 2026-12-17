@@ -12,6 +12,8 @@ eterno | ewig (la Città Eterna = Rom)
 infinito | unendlich (Grazie infinite! = tausend Dank)
 il dito | der Finger (Mehrzahl: le dita)
 il paio | das Paar (Mehrzahl: le paia)
+il grado | der Grad (Ci sono trenta gradi. = Es sind 30 Grad.)
+l'ombrello | der Regenschirm
 fare male | wehtun
 d'estate | im Sommer
 d'inverno | im Winter

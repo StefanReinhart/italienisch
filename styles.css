@@ -333,3 +333,4 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .ls-knoepfe { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .klein-btn { min-height: 34px; padding: 4px 10px; font-size: 14px; width: auto; }
 .klein-btn.an { border-color: var(--gruen); background: var(--gruen-hell); font-weight: 600; }
+.b-aussort { margin-top: 8px; }

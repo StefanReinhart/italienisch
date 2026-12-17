@@ -254,6 +254,20 @@ Object.assign(window.LUECKEN, {
     { s: "Parlo ___ mia madre.", a: "con", de: "Ich spreche mit meiner Mutter." },
     { s: "Abito qui ___ due anni.", a: "da", de: "Ich wohne seit zwei Jahren hier." }
   ]},
+  wetter: { titel: "Wetter: fa · c'è · è", saetze: [
+    { s: "Oggi ___ caldo.", o: ["fa", "è", "c'è"], a: "fa", de: "Heute ist es warm." },
+    { s: "D'inverno ___ freddo.", o: ["fa", "è", "c'è"], a: "fa", de: "Im Winter ist es kalt." },
+    { s: "Oggi ___ bel tempo.", o: ["fa", "è", "c'è"], a: "fa", de: "Heute ist schönes Wetter." },
+    { s: "___ il sole.", o: ["C'è", "Fa", "È"], a: "C'è", de: "Die Sonne scheint." },
+    { s: "___ vento oggi.", o: ["C'è", "Fa", "È"], a: "C'è", de: "Heute ist es windig." },
+    { s: "Il cielo ___ nuvoloso.", o: ["è", "fa", "c'è"], a: "è", de: "Der Himmel ist bewölkt." },
+    { s: "Oggi ___ brutto tempo.", o: ["fa", "è", "c'è"], a: "fa", de: "Heute ist schlechtes Wetter." },
+    { s: "Prendi l'ombrello, ___!", o: ["piove", "fa piove", "è pioggia"], a: "piove", de: "Nimm den Schirm, es regnet!" },
+    { s: "In montagna ___.", o: ["nevica", "fa neve", "è neve"], a: "nevica", de: "In den Bergen schneit es." },
+    { s: "___ tempo fa oggi?", o: ["Che", "Come", "Quale"], a: "Che", de: "Wie ist das Wetter heute?" },
+    { s: "Oggi fa bel tempo: c'è il sole e ___ caldo.", o: ["fa", "è", "c'è"], a: "fa", de: "Heute ist schönes Wetter: Die Sonne scheint und es ist warm." },
+    { s: "Ci sono trenta ___.", o: ["gradi", "caldi", "ore"], a: "gradi", de: "Es sind dreißig Grad." }
+  ] },
   uhrzeit: { titel: "Uhrzeit", saetze: [
     { s: "8:30 → ___", o: ["Sono le otto e mezza", "Sono le otto e un quarto", "Sono le nove e mezza"], a: "Sono le otto e mezza", de: "Es ist halb neun." },
     { s: "1:00 → ___", o: ["È l'una", "Sono le una", "È uno"], a: "È l'una", de: "Es ist ein Uhr." },

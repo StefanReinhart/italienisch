@@ -59,5 +59,13 @@
   "antwort": "cuocere il tempo fa Bello fa caldo e c'è il sole",
   "stufe": "falsch",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che tempo fa oggi?",
+  "frage": "Che tempo fa oggi?",
+  "antwort": "oggi il tempo fa Bello fa caldo e c'è il sole",
+  "stufe": "falsch",
+  "zeit": "2026-12-17"
  }
 ]

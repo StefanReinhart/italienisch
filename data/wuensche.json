@@ -112,5 +112,13 @@
   "frage": "Come si dice „Guten Morgen“ in italiano?",
   "antwort": "In italiano si dice guten morgen Buongiorno",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Vuoi un caffè?",
+  "frage": "Vuoi un caffè?",
+  "antwort": "No grazie Vorrei un cappuccino",
+  "stufe": "falsch",
+  "zeit": "2026-12-17"
  }
 ]

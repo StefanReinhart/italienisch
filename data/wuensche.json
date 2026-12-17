@@ -67,5 +67,12 @@
   "antwort": "oggi il tempo fa Bello fa caldo e c'è il sole",
   "stufe": "falsch",
   "zeit": "2026-12-17"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Che tempo fa oggi?",
+  "frage": "Che tempo fa oggi?",
+  "antwort": "oggi il tempo fa Bello fa caldo e c'è il sole",
+  "zeit": "2026-12-17"
  }
 ]

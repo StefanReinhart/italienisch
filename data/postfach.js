@@ -157,5 +157,8 @@ window.POSTFACH = [
   { datum: "2026-11-25 12:00", id: "p_verstaendigung:Può ripetere, per favore?", bezug: "Può erklären",
     text: "Può = Sie können (von potere, höflich), danach die Grundform: ripetere = wiederholen. Wörtlich: Können Sie wiederholen, bitte? Mit du: Puoi ripetere?" },
   { datum: "2026-11-25 12:00", id: "lk_l1:Mi scusi!", bezug: "Wörtliche Übersetzung",
-    text: "Wörtlich: „Mich entschuldigen Sie!“ – also „Entschuldigen Sie mich!“ (scusare = entschuldigen, mi = mich). Sie-Aufforderung: -are-Verben enden hier auf -i (scusi, nicht scusa). Zu Freunden: Scusa! / Scusami!" }
+    text: "Wörtlich: „Mich entschuldigen Sie!“ – also „Entschuldigen Sie mich!“ (scusare = entschuldigen, mi = mich). Sie-Aufforderung: -are-Verben enden hier auf -i (scusi, nicht scusa). Zu Freunden: Scusa! / Scusami!" },
+  { datum: "2026-12-18 17:00", id: "wb:la ragione", bezug: "Auch das Recht?",
+    text: "Nein – „das Recht“ (Gesetz, Anspruch) heißt il diritto: Ho il diritto di sapere (Ich habe das Recht, es zu wissen). ragione bedeutet „recht“ nur in recht haben / recht geben: Hai ragione! (Du hast recht), dare ragione a qualcuno (jemandem recht geben). Sonst: la ragione = der Grund (per questa ragione = aus diesem Grund) oder die Vernunft. Die Erklärung steht auch beim Wort im Wörterbuch.",
+    karten: [{ it: "il diritto", de: "das Recht (Anspruch, Gesetz)" }, { it: "Hai ragione, scusa.", de: "Du hast recht, entschuldige." }], gruppe: "p_reaktionen", lektion: "l2" }
 ];

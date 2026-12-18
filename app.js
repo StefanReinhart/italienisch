@@ -1060,7 +1060,7 @@ function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   const f = damals ? abrufWDamals : abrufW, a1 = a1Ids();
   let itde = 0, deit = 0, inA1 = 0;
   for (const key in S.karten) {
-    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id]) continue;
+    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r)) continue; // aussortierte zählen nicht mit
     const p = f(S.karten[key], zeitpunkt);
     if (r === "it-de") itde += p; else if (r === "de-it") deit += p; // ✍️ schreiben zählt nicht doppelt als „sagen“
     if (a1.has(id)) inA1 += p;
@@ -1170,8 +1170,70 @@ function diagrammeKlickbar() {
     d.addEventListener("click", zeigen); d.addEventListener("mouseover", zeigen);
   });
 }
+// ---------- Statistik: Listen hinter den Zahlen ----------
+// verstehen/sagen: alle gelernten Karten mit ihrer Wahrscheinlichkeit · sicher: über 90 % (beides ohne Aussortierte)
+function statKarten(art) {
+  const r = art === "sagen" ? "de-it" : "it-de", aus = [];
+  for (const key in S.karten) {
+    const [id, rr] = key.split("|"), z = S.karten[key], k = KARTE_NACH_ID[id];
+    if (rr !== r || !k || !z.wdh || istAussortiert(id, rr)) continue;
+    const p = abrufR(z);
+    if (art === "sicher" && p < ZIELQUOTE) continue;
+    aus.push({ k, r, p });
+  }
+  return aus.sort((a, b) => b.p - a.p || a.k.it.localeCompare(b.k.it, "it"));
+}
+// Behaltensquote / neu gelernt: aus dem Übungsprotokoll dieses Geräts (letzte 7 Tage)
+function statProtokoll(art) {
+  const seit = startDesTages(Date.now()) - 6 * TAG, aus = [], schon = new Set();
+  (S.protokoll || []).slice().reverse().forEach(([z, key, g, abstand, R]) => {
+    if (z < seit) return;
+    const [id, r] = String(key).split("|"), k = KARTE_NACH_ID[id]; if (!k || istAussortiert(id, r)) return;
+    if (art === "quote" && R != null) aus.push({ k, r, z, ok: g > 1 });
+    if (art === "neu" && abstand == null && !schon.has(key)) { schon.add(key); aus.push({ k, r, z }); }
+  });
+  return aus;
+}
+let statSuche = "";
+function statistikListe(art) {
+  const titel = { verstehen: "Verstehe ich gerade", sicher: "Sicher gewusst (über 90 %)", sagen: "Kann ich gerade selbst sagen", quote: "Wiederholungen der letzten 7 Tage", neu: "Neu gelernt (letzte 7 Tage)" }[art];
+  if (!titel) return lernkurveSeite();
+  setzeKopf("📈 " + titel, "statistik");
+  const karten = ["verstehen", "sicher", "sagen"].includes(art);
+  const liste = karten ? statKarten(art) : statProtokoll(art);
+  const datum = (z) => new Date(z).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
+  const erklaer = {
+    verstehen: "Alle Karten, die du schon gelernt hast (👂 lesen), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente – deshalb ist sie kleiner als die Länge der Liste.",
+    sicher: "Karten (👂 lesen), die du gerade mit über 90 % Wahrscheinlichkeit weißt.",
+    sagen: "Alle Karten, die du schon selbst sagen gelernt hast (🗣️), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente.",
+    quote: "Jede Wiederholung einer schon gelernten Karte: ✓ gewusst, ✗ nicht gewusst. Neueste zuerst.",
+    neu: "Karten, die du in den letzten 7 Tagen zum ersten Mal gelernt hast. Neueste zuerst."
+  }[art];
+  const ok = art === "quote" ? liste.filter((x) => x.ok).length : 0;
+  zeige(`
+    <p>${erklaer}</p>
+    ${art === "quote" && liste.length ? `<p><b>${ok} von ${liste.length}</b> gewusst (${Math.round((100 * ok) / liste.length)} %).</p>` : ""}
+    ${karten ? "" : `<p class="leise">Gezählt wird, was auf diesem Gerät geübt wurde.</p>`}
+    <p class="leise">${liste.length} ${liste.length === 1 ? "Eintrag" : "Einträge"} · Karte antippen = Karte ansehen. Aussortierte Karten sind nicht dabei.</p>
+    <input type="search" id="stsuche" placeholder="Suchen …" autocomplete="off" value="${esc(statSuche)}">
+    <div class="liste" id="stliste"></div>`);
+  const feld = document.getElementById("stsuche"), ziel = document.getElementById("stliste");
+  const n = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const zeile = (x) => {
+    const vorne = x.r === "it-de" || x.r === "it-de-h" ? x.k.it : x.k.de, hinten = x.r === "it-de" || x.r === "it-de-h" ? x.k.de : x.k.it;
+    const links = karten ? `${Math.round(100 * x.p)} %` : art === "quote" ? (x.ok ? "✓" : "✗") : "";
+    const unten = karten ? `${RICHTUNG_SYM[x.r]} ${STUFEN_NAMEN[stufeVon(zustand(x.k.id, x.r))] || ""}` : `${RICHTUNG_SYM[x.r] || ""} ${datum(x.z)}`;
+    return `<button class="zeile" data-gehe="wort/${encodeURIComponent(x.k.id)}"><span class="stat-links${art === "quote" ? (x.ok ? " gut" : " schlecht") : ""}">${links}</span><span class="mitte">${esc(vorne)}<small>${esc(hinten)} · ${unten}</small></span><span class="pfeil">›</span></button>`;
+  };
+  const zeichnen = () => {
+    statSuche = feld.value; const q = n(feld.value.trim());
+    const l = liste.filter((x) => !q || n(x.k.it).includes(q) || n(x.k.de).includes(q));
+    ziel.innerHTML = l.length ? l.slice(0, 1500).map(zeile).join("") : `<p class="leise">${q ? "Nichts gefunden." : "Noch nichts in dieser Liste."}</p>`;
+  };
+  feld.oninput = zeichnen; zeichnen();
+}
 function lernkurveSeite() {
-  setzeKopf("📈 Lernkurve", "start");
+  setzeKopf("📈 Statistik", "start");
   const a = lernAnalyse(), e = a.empfehlung;
   const tage = Object.keys(S.verlauf).sort().slice(-30);
   const v = tage.map((d) => S.verlauf[d]);
@@ -1183,12 +1245,13 @@ function lernkurveSeite() {
   const empfFarbe = e.art === "weniger" ? "warnung" : e.art === "mehr" ? "gut" : "info";
   zeige(`
     <div class="statistik">
-      <div><b>${a.jetzt.itde}</b><span>Wörter & Sätze verstehst du gerade (erwartet)</span></div>
-      <div><b>${Object.entries(S.karten).filter(([key, z]) => key.endsWith("|it-de") && KARTE_NACH_ID[key.split("|")[0]] && z.wdh && abrufR(z) >= ZIELQUOTE).length}</b><span>jetzt sicher gewusst (über 90 %)</span></div>
-      <div><b>${a.jetzt.deit}</b><span>kannst du gerade selbst sagen</span></div>
-      <div><b>${a.w7.quote == null ? "–" : a.w7.quote + " %"}</b><span>Behaltensquote (7 Tage)</span></div>
-      <div><b>${a.tempo == null ? "–" : (a.tempo >= 0 ? "+" : "") + a.tempo.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Zuwachs pro Tag${a.spanne ? ` (${a.spanne} ${a.spanne === 1 ? "Tag" : "Tage"})` : ""}</span></div>
+      <button data-gehe="statistik/verstehen"><b>${a.jetzt.itde}</b><span>Wörter & Sätze verstehst du gerade (erwartet) ›</span></button>
+      <button data-gehe="statistik/sicher"><b>${statKarten("sicher").length}</b><span>jetzt sicher gewusst (über 90 %) ›</span></button>
+      <button data-gehe="statistik/sagen"><b>${a.jetzt.deit}</b><span>kannst du gerade selbst sagen ›</span></button>
+      <button data-gehe="statistik/quote"><b>${a.w7.quote == null ? "–" : a.w7.quote + " %"}</b><span>Behaltensquote (7 Tage) ›</span></button>
+      <button data-gehe="statistik/neu"><b>${a.tempo == null ? "–" : (a.tempo >= 0 ? "+" : "") + a.tempo.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Zuwachs pro Tag${a.spanne ? ` (${a.spanne} ${a.spanne === 1 ? "Tag" : "Tage"})` : ""} ›</span></button>
     </div>
+    <p class="leise" style="margin-top:-6px">Zahl antippen = Liste der Karten. Aussortierte Karten zählen nicht mit.</p>
     <div class="meldung info">🎯 ${prognoseText(a.prognose)}<br><small>A1 = 90 % des Lektionsstoffs abrufbar: Ziel ${a.ziel}, jetzt ${a.jetzt.a1}.</small></div>
     <div class="meldung ${empfFarbe === "warnung" ? "schlecht" : empfFarbe}">💡 <b>Empfehlung: ${e.art === "weniger" ? "weniger neue Karten" : e.art === "mehr" ? "mehr neue Karten" : e.art === "passt" ? "weiter so" : "noch zu früh"}</b><br>${e.text}
       ${e.wert !== S.einstellungen.neueProTag ? `<br><button class="btn" id="empfJa" style="margin-top:8px">Übernehmen: ${e.wert} neue Karten pro Tag (bisher ${S.einstellungen.neueProTag})</button>` : ""}</div>
@@ -1263,7 +1326,7 @@ function startseite() {
     <h3 class="start-gruppe">Werkzeuge</h3>
     <div class="kacheln">
       <button class="kachel" data-gehe="nachschlagen"><span class="sym">🔎</span><b>Wörterbuch</b><small>Alle Wörter suchen</small></button>
-      <button class="kachel" data-gehe="lernkurve"><span class="sym">📈</span><b>Lernkurve</b><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></button>
+      <button class="kachel" data-gehe="statistik"><span class="sym">📈</span><b>Statistik</b><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></button>
       <button class="kachel breit" data-gehe="claude"><span class="sym">🤖</span><span><b>Mit Claude üben</b><br><small>Rollenspiele, Korrektur, Fragen – über dein Claude-Abo</small></span></button>
     </div>
     ${TTS ? "" : `<div class="meldung info">Dieses Gerät kann nicht vorlesen. Bitte Chrome verwenden.</div>`}
@@ -4639,7 +4702,7 @@ function route(zurueck) {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: gespraechMenue, "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite
+    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite())
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle

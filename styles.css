@@ -389,3 +389,6 @@ mark.am-rot { background: none; color: var(--rot); font-weight: 700; }
 .am-hinweis { font-size: 15px; color: var(--grau); text-align: center; }
 .am-dein { font-size: 15px; color: var(--grau); text-align: center; }
 .am-legende { font-size: 13px; color: var(--grau); text-align: center; }
+/* Statistik-Listen: Prozent bzw. ✓/✗ links */
+.stat-links { min-width: 46px; font-weight: 700; color: var(--gruen); font-size: 15px; }
+.stat-links.schlecht { color: var(--rot, #c0392b); }

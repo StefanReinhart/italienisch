@@ -80,6 +80,7 @@ la fame | der Hunger
 la sete | der Durst
 la fretta | die Eile
 la ragione | der Grund; die Vernunft (aver ragione = recht haben)
+il diritto | das Recht (Anspruch, Gesetz: avere diritto a = ein Recht haben auf)
 il maschio | der Junge; männlich
 la femmina | das Mädchen; weiblich
 il gioco | das Spiel (zum Spielen, z. B. Brettspiel)

@@ -102,5 +102,17 @@ window.POSTFACH = [
     karten: [{ it: "accanto al bar", de: "neben der Bar" }], gruppe: "p_praep", lektion: "l7" },
   { datum: "2026-12-17 20:00", id: "eigen:Fa brutto tempo.", bezug: "Il tempo fa male; geht das auch?",
     text: "Leider nein: fa male heißt „tut weh“ (Mi fa male la testa = mir tut der Kopf weh) – „il tempo fa male“ klingt wie „das Wetter tut weh“. Deine Antwort „Che tempo fa male“ mischt außerdem die Frage hinein (Che tempo fa? = Wie ist das Wetter?). Richtig sind: Fa brutto tempo, Fa brutto oder Il tempo è brutto – die zählen bei der Karte jetzt alle.",
-    karten: [{ it: "Il tempo è brutto.", de: "Das Wetter ist schlecht." }], gruppe: "wetter", lektion: "l11" }
+    karten: [{ it: "Il tempo è brutto.", de: "Das Wetter ist schlecht." }], gruppe: "wetter", lektion: "l11" },
+  { datum: "2026-12-18 12:00", id: "eigen:Sono di …, in Germania. Ma adesso abito a …", bezug: "Wo war mein Fehler?",
+    text: "Gar keiner – deine Antwort „sono di..., in germania. ma adesso abito a...“ war richtig! Die App hat nur die drei Punkte „...“ nicht als das Zeichen „…“ erkannt. Ist behoben: Die … sind jetzt Platzhalter, dort darfst du deinen Ort einsetzen, „...“ tippen oder es weglassen – alles zählt als richtig. Groß- und Kleinschreibung spielt keine Rolle." },
+  { datum: "2026-12-18 12:00", id: "lk_l1:Abbastanza bene.", bezug: "In welchem Kontext sagt man das",
+    text: "Vor allem als Antwort auf Come stai? / Come va? – „ganz gut“: positiv, aber etwas zurückhaltender als bene oder benissimo. Man benutzt es auch für ein Urteil: Com'era il film? – Abbastanza bene (ganz gut). abbastanza allein heißt „ziemlich“ oder „genug“: abbastanza caro (ziemlich teuer), abbastanza tempo (genug Zeit).",
+    karten: [{ it: "abbastanza caro", de: "ziemlich teuer" }, { it: "Non ho abbastanza tempo.", de: "Ich habe nicht genug Zeit." }], gruppe: "p_reaktionen", lektion: "l1" },
+  { datum: "2026-12-18 12:00", id: "p_praep:piudi", bezug: "Heißt über... In Bezug auf Größen immer piu di?",
+    text: "Bei Mengen und Zahlen fast immer: più di – più di cento persone (über hundert Leute), più di due ore (über zwei Stunden). Förmlicher, z. B. in Zeitungen: oltre (oltre cento persone). Bei Temperatur und Höhe sagt man sopra: sopra i trenta gradi (über 30 Grad), sopra lo zero. Die Erklärung steht bei der Karte.",
+    karten: [{ it: "più di due ore", de: "über zwei Stunden" }, { it: "sopra i trenta gradi", de: "über dreißig Grad" }], gruppe: "p_praep", lektion: "l7" },
+  { datum: "2026-12-18 12:00", bezug: "Wenn ich aussortieren beim lernen anclicke, landen die kart3n dann auch dort? \nAussortieren steht nicht überall zur Verfügung",
+    text: "Ja – alles, was du aussortierst, landet in der Liste „🗃️ Aussortierte Karten“ (Menü Karteikarten, ganz unten); dort kannst du es zurückholen. Aussortieren gibt es bei Karteikarten, Hören, Diktat, Thema üben und Sprechen. Bei den Grammatik-Lückensätzen und bei Frage & Antwort fehlt es noch, weil das keine Karten sind – und dein Wunsch, nur für eine Übungsart auszusortieren (z. B. nur beim Hören), braucht einen kleinen Umbau. Ich frage dich dazu direkt im Chat." },
+  { datum: "2026-12-18 12:00", bezug: "Aussortiert soll gelten für das wo man es gerade anwendet, zb beim hören.",
+    text: "Gute Idee – zum Beispiel ein Satz, den du beim Lesen sicher kannst, beim Hören aber weiter üben willst (oder umgekehrt). Das braucht einen kleinen Umbau des Aussortierens; ich kläre die Einzelheiten mit dir im Chat und baue es dann ein." }
 ];

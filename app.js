@@ -67,6 +67,7 @@ const STANDARD = {
   aussprache: {},      // id → { versuche, bester, letzter }
   nuesse: {},          // id → { drin, seit, serie, zuletzt } – „harte Nüsse“ (von Hand markiert)
   aussortiert: {},     // id → { aus, zuletzt } – Karten, die man nicht mehr lernen möchte (wieder aufnehmbar)
+  fehlerLog: {},       // falsche Antworten wörtlich (höchstens 500) – für die 📊 Fehleranalyse
   eigeneKarten: {},    // „eigen:<it>“ → { it, de, gruppe, lektion } – per Knopf aus Claudes Vorschlägen
   postStatus: {},      // Postfach: Kennung → { status: "archiv" | "geloescht", zuletzt }
   fehlerMuster: {},    // „di→a“ → { falsch, richtig, anzahl, beispiele, … } – typische Verwechslungen
@@ -99,7 +100,7 @@ function umstellen(roh) {
     s.einstellungen.richtung = "beide"; // neu: beide Richtungen üben
     s.version = 2;
   }
-  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.lektionen = s.lektionen || {}; s.wuensche = s.wuensche || [];
+  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.fehlerLog = s.fehlerLog || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.lektionen = s.lektionen || {}; s.wuensche = s.wuensche || [];
   if (!s.einstellungen.sprechenModus) s.einstellungen.sprechenModus = s.einstellungen.sprechenVerdeckt ? "gedaechtnis" : "zeigen";
   // 25.11.2026: neuer Richtwert 25 neue Karten pro Tag (vorher 10) – einmalig umstellen, falls noch der alte Wert eingestellt ist
   // 16.12.2026: neuer Lernalgorithmus (FSRS) – vorher einmalig eine Sicherung des alten Lernstands auf diesem Gerät ablegen
@@ -586,7 +587,7 @@ function vergleiche(ziel, gesagt) {
 
 // ---------- Eingetippte Antwort prüfen (Deutsch → Italienisch) ----------
 const ohneAkzente = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-const saeubern = (s) => zahlenAlsWorte(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»()]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
+const saeubern = (s) => zahlenAlsWorte(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»()…]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
 const ARTIKEL_RE = /^(il |lo |la |i |gli |le |l')/;
 // „Was?“ gibt es dreimal: che cosa / cosa / che (Cos'è = Che cos'è). Steht auf einer Seite cosa oder che cosa am Anfang,
 // gelten alle drei Formen als gleich. Nur dann – sonst könnte „che“ auch „welche“ heißen (Che ore sono?).
@@ -629,7 +630,9 @@ function pruefeEingabe(eingabe, karte) {
   ziele.forEach((z) => {
     const zs = saeubern(z);
     let r;
-    if (e === zs) r = { stufe: "richtig", wert: 4 };
+    // Platzhalter „…“ (z. B. „Sono di …“): dort darf alles stehen – der eigene Ort, gar nichts oder „...“
+    const platz = String(z).includes("…") && new RegExp("^" + saeubern(String(z).replace(/…/g, " platzhalterxyz ")).split("platzhalterxyz").map((t) => t.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*?") + "$");
+    if (e === zs || (platz && (platz.test(e) || platz.test(ohneAkzente(e))))) r = { stufe: "richtig", wert: 4 };
     else if (wasGleich(e, zs)) r = { stufe: "richtig", wert: 4 };
     else if (ohneAkzente(e) === ohneAkzente(zs)) r = { stufe: "akzent", wert: 3 };
     else if (wasGleich(ohneAkzente(e), ohneAkzente(zs))) r = { stufe: "akzent", wert: 3 };
@@ -751,6 +754,16 @@ $app.addEventListener("click", (e) => {
   // Kastanie antippen: Karte zu den harten Nüssen legen oder wieder herausnehmen
   const nb = e.target.closest("[data-nuss]");
   if (nb) { e.stopPropagation(); nussUmschalten(nb.dataset.nuss); }
+  // ✏️ Nur vertippt: Fehler zählt nicht für die Fehleranalyse (nochmal antippen = doch zählen)
+  const vt = e.target.closest("[data-vertippt]");
+  if (vt) {
+    e.stopPropagation();
+    const key = vt.dataset.vertippt, an = !(S.fehlerLog[key] || {}).vertippt;
+    vertipptSetzen(key, an);
+    vt.textContent = an ? "✓ als Tippfehler markiert" : "✏️ Nur vertippt";
+    if (location.hash === "#fehleranalyse") ohneSprung(route);
+    return;
+  }
   // 🗃️ Aussortieren: in einer laufenden Karteikarten-Runde fällt die Karte sofort heraus
   const ab = e.target.closest("[data-aussort]");
   if (ab) {
@@ -1101,6 +1114,7 @@ function lernkurveSeite() {
     <div class="meldung ${empfFarbe === "warnung" ? "schlecht" : empfFarbe}">💡 <b>Empfehlung: ${e.art === "weniger" ? "weniger neue Karten" : e.art === "mehr" ? "mehr neue Karten" : e.art === "passt" ? "weiter so" : "noch zu früh"}</b><br>${e.text}
       ${e.wert !== S.einstellungen.neueProTag ? `<br><button class="btn" id="empfJa" style="margin-top:8px">Übernehmen: ${e.wert} neue Karten pro Tag (bisher ${S.einstellungen.neueProTag})</button>` : ""}</div>
 
+    <button class="btn zweit voll" data-gehe="fehleranalyse" style="margin:10px 0">📊 Fehleranalyse ansehen</button>
     <h2>1. Behaltensquote</h2>
     <p class="leise">Wie viel Prozent der Wiederholungen du noch wusstest – der ehrlichste Wert dafür, ob Gelerntes hängen bleibt. Gut: 80–92 %.</p>
     ${quoten.every((q) => !q.w) ? `<p class="meldung info">Die Aufzeichnung der Wiederholungen läuft ab jetzt – nach ein paar Übungstagen erscheinen hier die Balken.</p>` : diagramm("dQuote", balkenDiagramm(tage14, quoten.map((q) => q.quote), { max: 100, ziel: 85, einheit: " %", tipps: tage14.map((d, i) => quoten[i].w ? `${kurzDatum(d)}: ${quoten[i].quote} % (${quoten[i].wOk} von ${quoten[i].w} Wiederholungen gewusst)` : `${kurzDatum(d)}: keine Wiederholungen`) }))}
@@ -1330,7 +1344,7 @@ function karteZeigen() {
         : `<div class="wort">${esc(vorne)}</div>${itDe ? lautBtn(k.it) : ""}`}
       ${sitzung.aufgedeckt
         ? `<div class="trenner"></div>
-           ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : ""}
+           ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b> ${ein.fehlerKey && !String(ein.eingabe).startsWith("🎤") ? vertipptKnopf(ein.fehlerKey) : ""}</div>` : ""}
            ${ein && String(ein.eingabe || "").startsWith("🎤") && SR ? `<button class="btn zweit rm-karte" id="kNochmal">🔁 Nochmal sprechen</button>` : ""}
            ${ein ? `<div class="meldung ${ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info"}" style="margin:4px 0">${esc(ein.text)}</div>` : ""}
            <div class="loesung">${esc(hinten)}</div>${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
@@ -1376,7 +1390,7 @@ function karteZeigen() {
   if (feld) {
     const pruefen = () => {
       sitzung.eingabe = { ...pruefeEingabe(feld.value, k), eingabe: feld.value.trim(), dauer: Date.now() - (sitzung.start || Date.now()) };
-      if (!["richtig", "akzent"].includes(sitzung.eingabe.stufe)) fehlerAusText(k.it, feld.value); // typische Verwechslung merken
+      if (!["richtig", "akzent"].includes(sitzung.eingabe.stufe)) { fehlerAusText(k.it, feld.value); sitzung.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: feld.value }); } // typische Verwechslung merken + wörtlich protokollieren
       sitzung.aufgedeckt = true; karteZeigen();
     };
     feld.focus();
@@ -1404,7 +1418,7 @@ function karteZeigen() {
         }
         const b = besteSprachAntwort(alternativen, k, false);
         sitzung.eingabe = { ...b.r, eingabe: "🎤 " + b.t, dauer: Date.now() - (sitzung.start || Date.now()) };
-        if (!["richtig", "akzent"].includes(b.r.stufe)) fehlerAusText(k.it, b.t, true); // typische Verwechslung merken
+        if (!["richtig", "akzent"].includes(b.r.stufe)) { fehlerAusText(k.it, b.t, true); sitzung.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: b.t, gespr: true }); } // typische Verwechslung merken
         sitzung.aufgedeckt = true; karteZeigen();
       },
       fehler: (text) => { if (status) status.textContent = text; ksp.textContent = tippen ? "🎤" : itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen"; },
@@ -1644,7 +1658,7 @@ function quizZeigen() {
       ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="qSicher">🏆 Kann ich sicher <small>kommt erst in Monaten wieder</small></button>`)
       : "";
     document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.nachHtml || ""}
-      <button class="btn voll" id="weiter">Weiter</button>${sicherKnopf}${a.karte ? aussortKnopf(a.karte.id) : ""}`;
+      ${a._fk && !ok ? `<div style="text-align:center;margin:4px 0">${vertipptKnopf(a._fk)}</div>` : ""}<button class="btn voll" id="weiter">Weiter</button>${sicherKnopf}${a.karte ? aussortKnopf(a.karte.id) : ""}`;
     document.getElementById("weiter").onclick = () => { quiz.pos++; quizZeigen(); };
     const qs = document.getElementById("qSicher");
     if (qs) qs.onclick = () => { a.sicher(); a._erg.sicher = true; speichern(); toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen(); };
@@ -1680,7 +1694,7 @@ function quizZeigen() {
   $app.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
     if (beantwortet) return; beantwortet = true;
     const ok = b.dataset.o === a.richtig;
-    if (!ok && !a.deutsch) { fehlerMerken(b.dataset.o, a.richtig, a.erklaerung); speichern(); } // typische Verwechslung merken
+    if (!ok && !a.deutsch) { fehlerMerken(b.dataset.o, a.richtig, a.erklaerung); a._fk = fehlerLoggen({ q: "auswahl", id: a.karte && a.karte.id, ziel: a.erklaerung, ein: b.dataset.o, wahl: { falsch: b.dataset.o, richtig: a.richtig } }); speichern(); } // typische Verwechslung merken
     if (ok) { quiz.punkte++; richtigGezaehlt = true; }
     if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
     aufloesen(ok, ok ? "✅ Richtig!" : "❌ Leider falsch.", b);
@@ -1697,7 +1711,7 @@ function quizZeigen() {
       const genau = formen.some((z) => z === e || wasGleich(e, z));
       const ok = genau || formen.some((z) => ohneAkzente(e) === ohneAkzente(z) || wasGleich(ohneAkzente(e), ohneAkzente(z)));
       const z = genau ? e : formen[0];
-      if (!ok && !a.deutsch) { if (a.richtig.split(" ").length <= 3) fehlerMerken(feld.value, a.richtig, a.erklaerung); else fehlerAusText(a.richtig, feld.value); }
+      if (!ok && !a.deutsch) { if (a.richtig.split(" ").length <= 3) fehlerMerken(feld.value, a.richtig, a.erklaerung); else fehlerAusText(a.richtig, feld.value); a._fk = fehlerLoggen({ q: "tippen", id: a.karte && a.karte.id, ziel: a.richtig, ein: feld.value }); }
       if (ok) { quiz.punkte++; richtigGezaehlt = true; }
       if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
       aufloesen(ok, ok ? (e === z ? "✅ Richtig!" : "✅ Richtig – achte noch auf den Akzent:") : `❌ Leider falsch (du: „${esc(feld.value.trim())}“). Richtig:`);
@@ -1775,7 +1789,7 @@ function satzbauZeigen() {
     </div>`);
   $app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.push(+b.dataset.k); satzbauZeigen(); }));
   $app.querySelectorAll("[data-weg]").forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.splice(+b.dataset.weg, 1); satzbauZeigen(); }));
-  const p = document.getElementById("pruefen"); if (p) p.onclick = () => { satz.geprueft = true; satz.richtig = richtig; gBewerte("satz:" + s.it, richtig); satzbauZeigen(); sprich(s.it); };
+  const p = document.getElementById("pruefen"); if (p) p.onclick = () => { satz.geprueft = true; satz.richtig = richtig; gBewerte("satz:" + s.it, richtig); if (!richtig) fehlerLoggen({ q: "satzbau", id: "satz:" + s.it, ziel: s.it, ein: gewaehlt.map((k) => gemischt[k].w).join(" ") }); satzbauZeigen(); sprich(s.it); };
   const l = document.getElementById("leeren"); if (l) l.onclick = () => { satz.gewaehlt = []; satzbauZeigen(); };
   const n = document.getElementById("neu"); if (n) n.onclick = satzbauWeiter;
   document.getElementById("sbWeiter").onclick = satzbauWeiter;
@@ -2052,7 +2066,7 @@ function sprechenZeigen() {
         const ziele = verdeckt ? gleicheZiele(k).flatMap(zielFormen) : zielFormen(k.it);
         const beste = alternativen.flatMap((t) => ziele.map((z) => ({ t, z, v: vergleiche(z, t) }))).sort((a, b) => b.v.prozent - a.v.prozent)[0];
         sprechen.ergebnis = { ...beste.v, text: beste.t, ziel: beste.z };
-        if (verdeckt && beste.v.prozent < 100) fehlerAusText(beste.z, beste.t, true); // z. B. „vicino di“ statt „vicino a“ merken
+        if (verdeckt && beste.v.prozent < 100) { fehlerAusText(beste.z, beste.t, true); fehlerLoggen({ q: "sprechen", id: k.id, r: "de-it", ziel: beste.z, ein: beste.t, gespr: true }); } // z. B. „vicino di“ statt „vicino a“ merken
         sprechen.status = beste.v.prozent >= 90 ? "Sehr gut! Noch einmal oder weiter." : "Hör dir die richtige Aussprache an und versuch es noch einmal.";
         const a = S.aussprache[k.id] || { versuche: 0, bester: 0, letzter: 0 };
         a.versuche++; a.letzter = beste.v.prozent; a.bester = Math.max(a.bester, beste.v.prozent);
@@ -2252,7 +2266,7 @@ function gespraechZeigen() {
     const r = pruefeAntwort(q, texte);
     g.ergebnis = r;
     antwortProtokollieren(q, r);
-    if (r.stufe !== "richtig") fehlerAusText(q.b, r.text, true); // z. B. „Abito vicino di Monaco“ → „di statt a“ (nur wenn der Satz der Beispielantwort ähnelt)
+    if (r.stufe !== "richtig") { fehlerAusText(q.b, r.text, true); fehlerLoggen({ q: "gespraech", id: q.key, ziel: q.b, frage: q.f, ein: r.text }); } // z. B. „Abito vicino di Monaco“ → „di statt a“
     if (!g.gewertet) { g.gewertet = true; g.alsRichtigGezaehlt = r.stufe === "richtig"; gBewerte(q.key, g.alsRichtigGezaehlt); } else geuebt();
     gespraechZeigen();
     setTimeout(() => sprich(r.stufe === "richtig" ? "Bravo!" : q.b), 400);
@@ -3381,6 +3395,7 @@ function fehlerMenue() {
   const zeile = (id, sym, name, n, text) => `<button class="zeile" id="${id}" ${n ? "" : "disabled style='opacity:.5'"}><span class="sym">${sym}</span><span class="mitte">${name}<small>${n ? `<b>${n}</b> ${text}` : "nichts – sehr gut!"}</small></span><span class="pfeil">›</span></button>`;
   zeige(`
     <p>Hier übst du <b>nur</b> das, was du oft falsch hattest oder als „nicht gewusst“ markiert hast. Was du ein paar Mal richtig hast, verschwindet von selbst aus der Liste.</p>
+    <button class="btn zweit voll" data-gehe="fehleranalyse" style="margin-bottom:10px">📊 Fehleranalyse – welche Fehler mache ich?</button>
     ${karten.length + gram.length + saetze.length + fragen.length + sprechenListe.length === 0 ? `<div class="meldung gut">🎉 Im Moment gibt es keine Fehler zu wiederholen. Üb erst ein bisschen – Fehler sammeln sich hier automatisch.</div>` : ""}
     <div class="liste">
       ${zeile("fKarten", "🗂️", "Vokabeln & Phrasen", karten.length, "Karten (beide Richtungen)")}
@@ -3566,6 +3581,134 @@ function fehlerAusText(loesung, eingabe, nurGrammatik) {
 }
 const fehlerMusterListe = () => Object.entries(S.fehlerMuster).filter(([, m]) => !m.geloescht).map(([key, m]) => ({ key, ...m }))
   .sort((a, b) => b.anzahl - a.anzahl || b.zuletzt - a.zuletzt);
+// ---------- Fehlerprotokoll: jede falsche Antwort wörtlich (für die 📊 Fehleranalyse) ----------
+// S.fehlerLog[schlüssel] = { z (Zeit), q (Quelle: karte, auswahl, tippen, satzbau, gespraech, sprechen), id, r, ziel, ein,
+//   wahl ({ falsch, richtig } bei Auswahl-Aufgaben), gespr (gesprochen), vertippt (von Hand), zuletzt } – höchstens 500, auf allen Geräten
+const FEHLERLOG_MAX = 500;
+function fehlerLoggen(e) {
+  if (!e || !e.ein || !String(e.ein).trim()) return null;
+  S.fehlerLog = S.fehlerLog || {};
+  const z = Date.now(), key = z + "|" + (e.id || e.q) + "|" + Math.random().toString(36).slice(2, 6);
+  S.fehlerLog[key] = { ...e, ein: String(e.ein).trim(), z, zuletzt: z };
+  const keys = Object.keys(S.fehlerLog);
+  if (keys.length > FEHLERLOG_MAX) keys.sort((a, b) => S.fehlerLog[a].z - S.fehlerLog[b].z).slice(0, keys.length - FEHLERLOG_MAX).forEach((k) => delete S.fehlerLog[k]);
+  letzterFehlerKey = key;
+  return key;
+}
+let letzterFehlerKey = null; // für „✏️ Nur vertippt“ direkt nach der Antwort
+function vertipptSetzen(key, an) {
+  const e = S.fehlerLog && S.fehlerLog[key]; if (!e) return;
+  e.vertippt = an; e.zuletzt = Date.now(); speichern();
+}
+const vertipptKnopf = (key) => (key && S.fehlerLog && S.fehlerLog[key] ? `<button class="btn zweit klein-btn" data-vertippt="${esc(key)}" title="Nur ein Tippfehler – zählt nicht für die Fehleranalyse">${S.fehlerLog[key].vertippt ? "✓ als Tippfehler markiert" : "✏️ Nur vertippt"}</button>` : "");
+function levenshtein(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let v = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const w = [i]; for (let j = 1; j <= n; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = w; }
+  return v[n];
+}
+// Fehlerart bestimmen: Tippfehler (fließt nicht ein), Satzbau, Präposition, Artikel, Verb, Endung, fehlendes/zusätzliches Wort …
+function fehlerArten(e) {
+  if (e.vertippt) return ["Tippfehler"];
+  if (e.wahl) return [musterArt(musterNorm(e.wahl.falsch), musterNorm(e.wahl.richtig))];
+  if (e.q === "satzbau") return ["Satzbau (Wortstellung)"];
+  const Z = woerterVon(e.ziel || "").map((x) => x.n), G = woerterVon(e.ein).map((x) => x.n);
+  if (!Z.length || !G.length) return ["Wort"];
+  if (Z.join(" ") === G.join(" ")) return ["Tippfehler"]; // nur Akzente/Satzzeichen anders
+  if (Z.length === G.length && Z.slice().sort().join(" ") === G.slice().sort().join(" ")) return ["Satzbau (Wortstellung)"];
+  // Tippfehler: gleich viele Wörter, jedes abweichende Wort nur 1–2 Buchstaben daneben und kein echtes italienisches Wort
+  if (Z.length === G.length) {
+    const diff = Z.map((w, i) => [w, G[i]]).filter(([a, b]) => a !== b);
+    const bekannt = bekannteWoerter();
+    if (diff.length && diff.every(([a, b]) => levenshtein(a, b) <= (a.length <= 4 ? 1 : 2) && !bekannt.has(b))) return ["Tippfehler"];
+  }
+  const arten = [];
+  // genau ein kleines Wort zu viel oder zu wenig: Artikel / Präposition benennen
+  const einWort = (L, K) => { for (let i = 0; i < L.length; i++) if (L.filter((_, j) => j !== i).join(" ") === K.join(" ")) return L[i]; return null; };
+  const extra = G.length === Z.length + 1 ? einWort(G, Z) : null, fehlt = Z.length === G.length + 1 ? einWort(Z, G) : null;
+  if (extra) return [ARTIKEL_WOERTER.has(extra) ? "Artikel zu viel" : PRAEP_WOERTER.has(extra) ? "Präposition zu viel" : "Wort zu viel"];
+  if (fehlt) return [ARTIKEL_WOERTER.has(fehlt) ? "Artikel fehlt" : PRAEP_WOERTER.has(fehlt) ? "Präposition fehlt" : "Wort fehlt"];
+  if (G.length < Z.length) arten.push("Wort fehlt");
+  if (G.length > Z.length) arten.push("Wort zu viel");
+  // gleiche Wörter, aber umgestellt (bei unterschiedlicher Länge): Reihenfolge der gemeinsamen Wörter vergleichen
+  const gemeinsamZ = Z.filter((w) => G.includes(w)), gemeinsamG = G.filter((w) => Z.includes(w));
+  if (gemeinsamZ.length >= 3 && gemeinsamZ.join(" ") !== gemeinsamG.join(" ")) arten.push("Satzbau (Wortstellung)");
+  try {
+    const v = vergleiche(e.ziel, e.ein);
+    v.woerter.filter((w) => (w.art === "falsch" || w.art === "fast") && w.gehoert).forEach((w) => {
+      const a = musterArt(musterNorm(w.gehoert), musterNorm(w.wort));
+      arten.push(a === "Wort" && levenshtein(normWort(w.gehoert), normWort(w.wort)) <= 1 ? "Rechtschreibung" : a);
+    });
+  } catch (x) {}
+  return arten.length ? [...new Set(arten)] : ["Wort"];
+}
+const fehlerLogListe = () => Object.entries(S.fehlerLog || {}).map(([key, e]) => ({ key, ...e })).sort((a, b) => b.z - a.z);
+// ---------- 📊 Fehleranalyse: alle falschen Antworten ausgewertet ----------
+let faZeitraum = "30";
+function fehleranalyseSeite() {
+  setzeKopf("📊 Fehleranalyse", "fehler");
+  const seit = faZeitraum === "alle" ? 0 : Date.now() - (+faZeitraum) * TAG;
+  const alle = fehlerLogListe().filter((e) => e.z >= seit);
+  const frei = alle.filter((e) => e.q === "gespraech"), gesprochen = alle.filter((e) => e.gespr && e.q !== "gespraech");
+  const auswert = alle.filter((e) => !e.gespr && e.q !== "gespraech").map((e) => ({ ...e, arten: fehlerArten(e) }));
+  const tipp = auswert.filter((e) => e.arten.includes("Tippfehler")), echt = auswert.filter((e) => !e.arten.includes("Tippfehler"));
+  // 1. Fehlerarten
+  const zaehl = {}; echt.forEach((e) => e.arten.forEach((a) => (zaehl[a] = (zaehl[a] || 0) + 1)));
+  const arten = Object.entries(zaehl).sort((a, b) => b[1] - a[1]), summe = arten.reduce((s, [, n]) => s + n, 0) || 1;
+  const balken = (liste, gesamt) => liste.map(([name, n]) => `<div class="fa-zeile"><span>${esc(name)}</span><div class="fa-balken"><i style="width:${Math.round((100 * n) / gesamt)}%"></i></div><b>${n}</b><small>${Math.round((100 * n) / gesamt)} %</small></div>`).join("");
+  // 2. Verlauf: Fehler pro 100 Übungen je Woche (letzte 8 Wochen)
+  const wochen = Array.from({ length: 8 }, (_, i) => 7 - i).map((w) => {
+    const bis = startDesTages(Date.now()) + TAG - w * 7 * TAG, von = bis - 7 * TAG;
+    const fehler = fehlerLogListe().filter((e) => !e.gespr && e.q !== "gespraech" && e.z >= von && e.z < bis && !fehlerArten(e).includes("Tippfehler")).length;
+    let geuebt = 0; Object.entries(S.tage || {}).forEach(([d, n]) => { const t = Date.parse(d + "T12:00:00"); if (t >= von && t < bis) geuebt += n; });
+    return { label: new Date(von).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }), quote: geuebt ? Math.round((100 * fehler) / geuebt) : null, fehler };
+  });
+  const maxQ = Math.max(1, ...wochen.map((w) => w.quote || 0));
+  // 3. je Lernstand / Übungsart
+  const artName = (e) => e.q === "karte" ? `${RICHTUNG_SYM[e.r] || ""} Karten ${RICHTUNG_KURZ[e.r] || ""}` : e.q === "satzbau" ? "🧩 Satzbau-Übung" : e.q === "tippen" ? "⌨️ Diktat / Eintippen" : "🧷 Auswahl-Übungen";
+  const jeArt = {}; echt.forEach((e) => (jeArt[artName(e)] = (jeArt[artName(e)] || 0) + 1));
+  // 4. je Lektion
+  if (!fehleranalyseSeite.lek) { const m = {}; LEKTION_LISTE.forEach((L) => lektionKarten(L).forEach((k) => { if (!m[k.id]) m[k.id] = L.nr; })); fehleranalyseSeite.lek = m; }
+  const jeLek = {}; echt.forEach((e) => { const nr = e.id && fehleranalyseSeite.lek[e.id]; if (nr) jeLek["Lektion " + nr] = (jeLek["Lektion " + nr] || 0) + 1; });
+  const satzbau = echt.filter((e) => e.arten.includes("Satzbau (Wortstellung)")).slice(0, 8);
+  const zeile = (e) => `<div class="fa-fehler${e.vertippt || (e.arten || []).includes("Tippfehler") ? " fa-tipp" : ""}">
+      <div><small class="leise">${new Date(e.z).toLocaleDateString("de-DE")} · ${esc((e.arten || fehlerArten(e)).join(", "))}${e.gespr ? " · 🎤 gesprochen" : ""}</small></div>
+      <div>✗ <b>${esc(e.ein)}</b></div><div>✓ ${esc(e.wahl ? e.wahl.richtig + " – " + (e.ziel || "") : e.ziel || "")}</div>
+      ${e.q !== "gespraech" && !e.gespr ? vertipptKnopf(e.key) : ""}</div>`;
+  zeige(`
+    <p>Hier siehst du, <b>welche Arten von Fehlern</b> du machst – aus allen eingetippten Antworten und Auswahl-Übungen. Tippfehler erkennt die App selbst (ein, zwei Buchstaben daneben und kein echtes Wort); falls nicht, tippe bei der Antwort auf „✏️ Nur vertippt“.</p>
+    ${umschalter("faZeit", faZeitraum, [["7", "7 Tage"], ["30", "30 Tage"], ["alle", "Alle"]])}
+    <div class="statistik">
+      <div><b>${echt.length}</b><span>Fehler ausgewertet</span></div>
+      <div><b>${tipp.length}</b><span>Tippfehler (zählen nicht)</span></div>
+      <div><b>${gesprochen.length + frei.length}</b><span>gesprochen / frei (nicht gezählt)</span></div>
+    </div>
+    ${echt.length ? `
+    <h2>Deine häufigsten Fehlerarten</h2>${balken(arten.slice(0, 10), summe)}
+    <h2>Verlauf: Fehler pro 100 Übungen</h2>
+    <div class="fa-verlauf">${wochen.map((w) => `<div><i style="height:${w.quote == null ? 0 : Math.max(4, Math.round((80 * w.quote) / maxQ))}px"></i><b>${w.quote == null ? "–" : w.quote}</b><small>${w.label}</small></div>`).join("")}</div>
+    <p class="leise">Je Woche (ab dem genannten Tag). Wird die Zahl kleiner, lernst du aus deinen Fehlern.</p>
+    <h2>Wo passieren die Fehler?</h2>${balken(Object.entries(jeArt).sort((a, b) => b[1] - a[1]), echt.length)}
+    ${Object.keys(jeLek).length ? `<h2>Je Lektion</h2>${balken(Object.entries(jeLek).sort((a, b) => b[1] - a[1]).slice(0, 8), echt.length)}` : ""}
+    ${satzbau.length ? `<h2>Satzbau-Beispiele</h2>${satzbau.map(zeile).join("")}` : ""}
+    <h2>Häufigste Verwechslungen</h2>
+    ${fehlerMusterListe().slice(0, 10).map((m) => `<div class="fa-zeile"><span>${esc(m.falsch)} statt <b>${esc(m.richtig)}</b></span><b>${m.anzahl}×</b></div>`).join("") || `<p class="leise">Noch keine.</p>`}
+    <button class="btn zweit voll" data-gehe="typfehler" style="margin-top:8px">🎯 Typische Fehler üben</button>` : `<p class="meldung info">Im gewählten Zeitraum gibt es noch keine ausgewerteten Fehler. Die Aufzeichnung läuft ab Version 132 – nach ein paar Übungstagen erscheint hier die Auswertung.</p>`}
+    <button class="btn voll" id="faSenden" style="margin-top:14px" ${alle.length ? "" : "disabled"}>📨 An Claude zur Auswertung schicken</button>
+    <p class="leise">Schickt eine Zusammenfassung mit Beispielen (auch deine freien Antworten) ins Postfach. Du bekommst eine persönliche Auswertung und passende Übungen.</p>
+    <h2>Letzte Fehler</h2>
+    ${alle.slice(0, 40).map((e) => zeile(auswert.find((x) => x.key === e.key) || e)).join("") || `<p class="leise">Noch keine.</p>`}`);
+  $app.querySelectorAll("#faZeit button").forEach((b) => (b.onclick = () => { faZeitraum = b.dataset.w; ohneSprung(fehleranalyseSeite); }));
+  const fs = document.getElementById("faSenden");
+  if (fs) fs.onclick = () => {
+    const text = `📊 Bitte meine Fehler auswerten (${faZeitraum === "alle" ? "alle" : "letzte " + faZeitraum + " Tage"}): ${echt.length} Fehler, ${tipp.length} Tippfehler.\n` +
+      `Fehlerarten: ${arten.slice(0, 8).map(([a, n]) => a + " " + n).join(", ")}.\n` +
+      `Verwechslungen: ${fehlerMusterListe().slice(0, 8).map((m) => m.falsch + "→" + m.richtig + " (" + m.anzahl + ")").join(", ")}.\n` +
+      `Beispiele (falsch → richtig):\n` + echt.slice(0, 30).map((e) => `- ${e.ein} → ${e.wahl ? e.wahl.richtig : e.ziel} [${e.arten.join(", ")}]`).join("\n") +
+      (frei.length ? `\nFreie Antworten (Frage & Antwort):\n` + frei.slice(0, 15).map((e) => `- ${e.frage || ""}: ${e.ein}`).join("\n") : "");
+    if (nachrichtSenden(text)) { fs.disabled = true; fs.textContent = "📨 Gesendet – die Auswertung kommt ins Postfach"; }
+  };
+}
 // Gezielte Übung zu einem Fehler: Sätze mit BEIDEN Wörtern gemischt – mal ist „a“ richtig, mal „di“ –,
 // damit man den Unterschied lernt und nicht einfach immer das eine Wort nimmt
 function musterAufgaben(m, n = 12) {
@@ -4021,7 +4164,7 @@ function schluesselWarnung() {
 // pro Karte/Aufgabe gilt der zuletzt geübte Stand, Tage und Lektionsschritte werden vereinigt.
 const SYNC_API = "https://api.github.com/repos/StefanReinhart/italienisch", SYNC_ZWEIG = "lernstand", SYNC_DATEI = "lernstand.json";
 let syncSha = null, syncTimer = null, syncLaeuft = false, syncLetzterInhalt = null, syncStatus = "";
-const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "eigeneKarten", "postStatus", "fehlerMuster", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf"];
+const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf"];
 // Inhalt als Text mit sortierten Schlüsseln – so erkennt die App zuverlässig „nichts Neues“ und lädt nicht unnötig hoch
 const sortiert = (x) => (Array.isArray(x) ? x.map(sortiert) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => [k, sortiert(x[k])])) : x);
 const syncInhalt = (s) => JSON.stringify(sortiert(Object.fromEntries(SYNC_FELDER.map((f) => [f, s[f]]))));
@@ -4036,6 +4179,7 @@ function zusammenfuehren(lokal, fern) {
   lokal.aussprache = mische(lokal.aussprache, fern.aussprache, (a, b) => ((b.versuche || 0) > (a.versuche || 0) ? b : a));
   lokal.nuesse = mische(lokal.nuesse, fern.nuesse, juenger);
   lokal.aussortiert = mische(lokal.aussortiert || {}, fern.aussortiert || {}, juenger);
+  lokal.fehlerLog = mische(lokal.fehlerLog || {}, fern.fehlerLog || {}, juenger);
   lokal.eigeneKarten = mische(lokal.eigeneKarten, fern.eigeneKarten, juenger);
   lokal.postStatus = mische(lokal.postStatus, fern.postStatus, juenger);
   lokal.fehlerMuster = mische(lokal.fehlerMuster, fern.fehlerMuster, juenger);
@@ -4487,7 +4631,7 @@ function route(zurueck) {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: gespraechMenue, "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite
+    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle

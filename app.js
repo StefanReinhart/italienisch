@@ -754,14 +754,15 @@ $app.addEventListener("click", (e) => {
   // Kastanie antippen: Karte zu den harten Nüssen legen oder wieder herausnehmen
   const nb = e.target.closest("[data-nuss]");
   if (nb) { e.stopPropagation(); nussUmschalten(nb.dataset.nuss); }
-  // ✏️ Nur vertippt: Fehler zählt nicht für die Fehleranalyse (nochmal antippen = doch zählen)
-  const vt = e.target.closest("[data-vertippt]");
-  if (vt) {
+  // 📊 Zur Fehleranalyse: Fehler von Hand aufnehmen (nochmal antippen = wieder heraus)
+  const fl = e.target.closest("[data-flog]");
+  if (fl) {
     e.stopPropagation();
-    const key = vt.dataset.vertippt, an = !(S.fehlerLog[key] || {}).vertippt;
-    vertipptSetzen(key, an);
-    vt.textContent = an ? "✓ als Tippfehler markiert" : "✏️ Nur vertippt";
-    if (location.hash === "#fehleranalyse") ohneSprung(route);
+    const key = fl.dataset.flog, an = !fehlerGespeichert(key);
+    fehlerAufnehmen(key, an);
+    if (location.hash === "#fehleranalyse") return ohneSprung(route);
+    fl.textContent = an ? "✓ In der Fehleranalyse" : "📊 Zur Fehleranalyse"; fl.classList.toggle("an", an);
+    toast(an ? "📊 In die Fehleranalyse aufgenommen." : "Aus der Fehleranalyse genommen.", 2000);
     return;
   }
   // 🗃️ Aussortieren: in einer laufenden Karteikarten-Runde fällt die Karte sofort heraus
@@ -1344,7 +1345,7 @@ function karteZeigen() {
         : `<div class="wort">${esc(vorne)}</div>${itDe ? lautBtn(k.it) : ""}`}
       ${sitzung.aufgedeckt
         ? `<div class="trenner"></div>
-           ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b> ${ein.fehlerKey && !String(ein.eingabe).startsWith("🎤") ? vertipptKnopf(ein.fehlerKey) : ""}</div>` : ""}
+           ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b> ${ein.fehlerKey ? fehlerKnopf(ein.fehlerKey) : ""}</div>` : ""}
            ${ein && String(ein.eingabe || "").startsWith("🎤") && SR ? `<button class="btn zweit rm-karte" id="kNochmal">🔁 Nochmal sprechen</button>` : ""}
            ${ein ? `<div class="meldung ${ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info"}" style="margin:4px 0">${esc(ein.text)}</div>` : ""}
            <div class="loesung">${esc(hinten)}</div>${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
@@ -1782,6 +1783,7 @@ function satzbauZeigen() {
     <div class="reihe">
       ${geprueft ? `<button class="btn" id="neu">Nächster Satz</button>${lautBtn(s.it)}` : `<button class="btn" id="pruefen" ${fertig ? "" : "disabled"}>Prüfen</button><button class="btn zweit" id="leeren">Zurücksetzen</button>`}
     </div>
+    ${geprueft && !richtig && satz.fehlerKey ? `<div style="text-align:center;margin:6px 0">${fehlerKnopf(satz.fehlerKey)}</div>` : ""}
     ${geprueft && richtig ? (satz.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="sbSicher">🏆 Kann ich sicher <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
     <div class="reihe sprechleiste">
       <button class="btn zweit" id="sbZurueck" ${satz.verlauf.length ? "" : "disabled"}>‹ Zurück</button>
@@ -1789,7 +1791,7 @@ function satzbauZeigen() {
     </div>`);
   $app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.push(+b.dataset.k); satzbauZeigen(); }));
   $app.querySelectorAll("[data-weg]").forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.splice(+b.dataset.weg, 1); satzbauZeigen(); }));
-  const p = document.getElementById("pruefen"); if (p) p.onclick = () => { satz.geprueft = true; satz.richtig = richtig; gBewerte("satz:" + s.it, richtig); if (!richtig) fehlerLoggen({ q: "satzbau", id: "satz:" + s.it, ziel: s.it, ein: gewaehlt.map((k) => gemischt[k].w).join(" ") }); satzbauZeigen(); sprich(s.it); };
+  const p = document.getElementById("pruefen"); if (p) p.onclick = () => { satz.geprueft = true; satz.richtig = richtig; gBewerte("satz:" + s.it, richtig); if (!richtig) satz.fehlerKey = fehlerLoggen({ q: "satzbau", id: "satz:" + s.it, ziel: s.it, ein: gewaehlt.map((k) => gemischt[k].w).join(" ") }); satzbauZeigen(); sprich(s.it); };
   const l = document.getElementById("leeren"); if (l) l.onclick = () => { satz.gewaehlt = []; satzbauZeigen(); };
   const n = document.getElementById("neu"); if (n) n.onclick = satzbauWeiter;
   document.getElementById("sbWeiter").onclick = satzbauWeiter;
@@ -2007,6 +2009,7 @@ function sprechenZeigen() {
       ${e.ziel && e.ziel !== k.it && e.prozent >= 80 ? `<p class="meldung gut" style="margin:6px 0">✅ Auch richtig – du hast eine andere Variante gesagt: <b>${esc(e.ziel)}</b></p>` : ""}
       <p class="leise">Verstanden wurde: „${esc(e.text)}“</p>
       <div class="legende"><span class="l-ok">richtig</span><span class="l-fast">fast</span><span class="l-falsch">falsch</span><span class="l-fehlt">fehlt</span></div>
+      ${sprechen.fehlerKey ? `<div style="margin-top:6px">${fehlerKnopf(sprechen.fehlerKey)}</div>` : ""}
     </div>`;
   }
   zeige(`
@@ -2066,7 +2069,7 @@ function sprechenZeigen() {
         const ziele = verdeckt ? gleicheZiele(k).flatMap(zielFormen) : zielFormen(k.it);
         const beste = alternativen.flatMap((t) => ziele.map((z) => ({ t, z, v: vergleiche(z, t) }))).sort((a, b) => b.v.prozent - a.v.prozent)[0];
         sprechen.ergebnis = { ...beste.v, text: beste.t, ziel: beste.z };
-        if (verdeckt && beste.v.prozent < 100) { fehlerAusText(beste.z, beste.t, true); fehlerLoggen({ q: "sprechen", id: k.id, r: "de-it", ziel: beste.z, ein: beste.t, gespr: true }); } // z. B. „vicino di“ statt „vicino a“ merken
+        if (verdeckt && beste.v.prozent < 100) { fehlerAusText(beste.z, beste.t, true); sprechen.fehlerKey = fehlerLoggen({ q: "sprechen", id: k.id, r: "de-it", ziel: beste.z, ein: beste.t, gespr: true }); } // z. B. „vicino di“ statt „vicino a“ merken
         sprechen.status = beste.v.prozent >= 90 ? "Sehr gut! Noch einmal oder weiter." : "Hör dir die richtige Aussprache an und versuch es noch einmal.";
         const a = S.aussprache[k.id] || { versuche: 0, bester: 0, letzter: 0 };
         a.versuche++; a.letzter = beste.v.prozent; a.bester = Math.max(a.bester, beste.v.prozent);
@@ -2089,7 +2092,7 @@ function sprechenZeigen() {
       ende: () => { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; }
     });
   };
-  const wechsel = (pos) => { sprechen.pos = pos; sprechen.ergebnis = null; sprechen.status = ""; sprechen.gezeigt = false; sprechen.gewertet = false; sprechen.vorgelesen = false; sprechen.nichtGewusst = false; sprechen.nichtOk = false; sprechen.sicher = false; sprechenZeigen(); };
+  const wechsel = (pos) => { sprechen.pos = pos; sprechen.ergebnis = null; sprechen.status = ""; sprechen.gezeigt = false; sprechen.gewertet = false; sprechen.fehlerKey = null; sprechen.vorgelesen = false; sprechen.nichtGewusst = false; sprechen.nichtOk = false; sprechen.sicher = false; sprechenZeigen(); };
   // Von Hand als "nicht gewusst" markieren: zählt als Fehler für "selbst sagen" und für die Auswahl beim Sprechen
   const ng = document.getElementById("nichtGewusst");
   if (ng) ng.onclick = () => {
@@ -2226,6 +2229,7 @@ function gespraechZeigen() {
       <div class="reihe" style="justify-content:center">${lautBtn(q.b)}${langsamBtn(q.b)}</div>
       ${rueckmeldungenZu(q.key).slice(0, 1).map(rueckmeldungHtml).join("")}
       ${e.gefragt ? `<div class="meldung info">📨 Zur Prüfung geschickt – die Rückmeldung kommt ins 💬 Postfach. Ist die Antwort richtig, erkennt die App sie ab der nächsten Version.</div>` : ""}
+      ${e.fehlerKey ? `<div style="text-align:center;margin:4px 0">${fehlerKnopf(e.fehlerKey)}</div>` : ""}
       ${e.stufe !== "richtig" && !g.korrigiert ? `<button class="btn zweit voll" id="warRichtig">❓ War meine Antwort richtig?</button>` : ""}
       ${e.stufe === "richtig" && !g.nichtGewusst ? (g.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="gSicher">🏆 Kann ich sicher <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
     </div>`;
@@ -2266,7 +2270,7 @@ function gespraechZeigen() {
     const r = pruefeAntwort(q, texte);
     g.ergebnis = r;
     antwortProtokollieren(q, r);
-    if (r.stufe !== "richtig") { fehlerAusText(q.b, r.text, true); fehlerLoggen({ q: "gespraech", id: q.key, ziel: q.b, frage: q.f, ein: r.text }); } // z. B. „Abito vicino di Monaco“ → „di statt a“
+    if (r.stufe !== "richtig") { fehlerAusText(q.b, r.text, true); r.fehlerKey = fehlerLoggen({ q: "gespraech", id: q.key, ziel: q.b, frage: q.f, ein: r.text }); } // z. B. „Abito vicino di Monaco“ → „di statt a“
     if (!g.gewertet) { g.gewertet = true; g.alsRichtigGezaehlt = r.stufe === "richtig"; gBewerte(q.key, g.alsRichtigGezaehlt); } else geuebt();
     gespraechZeigen();
     setTimeout(() => sprich(r.stufe === "richtig" ? "Bravo!" : q.b), 400);
@@ -3581,26 +3585,30 @@ function fehlerAusText(loesung, eingabe, nurGrammatik) {
 }
 const fehlerMusterListe = () => Object.entries(S.fehlerMuster).filter(([, m]) => !m.geloescht).map(([key, m]) => ({ key, ...m }))
   .sort((a, b) => b.anzahl - a.anzahl || b.zuletzt - a.zuletzt);
-// ---------- Fehlerprotokoll: jede falsche Antwort wörtlich (für die 📊 Fehleranalyse) ----------
+// ---------- Fehlerprotokoll für die 📊 Fehleranalyse – nur von Hand ----------
+// Nach einer falschen Antwort wird der Fehler nur VORGEMERKT; erst der Knopf „📊 Zur Fehleranalyse“ speichert ihn.
 // S.fehlerLog[schlüssel] = { z (Zeit), q (Quelle: karte, auswahl, tippen, satzbau, gespraech, sprechen), id, r, ziel, ein,
-//   wahl ({ falsch, richtig } bei Auswahl-Aufgaben), gespr (gesprochen), vertippt (von Hand), zuletzt } – höchstens 500, auf allen Geräten
+//   wahl ({ falsch, richtig } bei Auswahl-Aufgaben), gespr (gesprochen), weg (wieder entfernt), zuletzt } – höchstens 500, auf allen Geräten
 const FEHLERLOG_MAX = 500;
+const fehlerKandidaten = {}; // vorgemerkte Fehler dieser Sitzung (noch nicht gespeichert)
 function fehlerLoggen(e) {
   if (!e || !e.ein || !String(e.ein).trim()) return null;
-  S.fehlerLog = S.fehlerLog || {};
   const z = Date.now(), key = z + "|" + (e.id || e.q) + "|" + Math.random().toString(36).slice(2, 6);
-  S.fehlerLog[key] = { ...e, ein: String(e.ein).trim(), z, zuletzt: z };
-  const keys = Object.keys(S.fehlerLog);
-  if (keys.length > FEHLERLOG_MAX) keys.sort((a, b) => S.fehlerLog[a].z - S.fehlerLog[b].z).slice(0, keys.length - FEHLERLOG_MAX).forEach((k) => delete S.fehlerLog[k]);
-  letzterFehlerKey = key;
+  fehlerKandidaten[key] = { ...e, ein: String(e.ein).trim(), z, zuletzt: z };
   return key;
 }
-let letzterFehlerKey = null; // für „✏️ Nur vertippt“ direkt nach der Antwort
-function vertipptSetzen(key, an) {
-  const e = S.fehlerLog && S.fehlerLog[key]; if (!e) return;
-  e.vertippt = an; e.zuletzt = Date.now(); speichern();
+const fehlerGespeichert = (key) => !!(S.fehlerLog && S.fehlerLog[key] && !S.fehlerLog[key].weg);
+function fehlerAufnehmen(key, an) {
+  S.fehlerLog = S.fehlerLog || {};
+  const e = S.fehlerLog[key] || fehlerKandidaten[key]; if (!e) return;
+  S.fehlerLog[key] = { ...e, weg: !an, zuletzt: Date.now() }; // „weg“ statt löschen – damit der Abgleich es nicht zurückholt
+  const keys = Object.keys(S.fehlerLog);
+  if (keys.length > FEHLERLOG_MAX) keys.sort((a, b) => S.fehlerLog[a].z - S.fehlerLog[b].z).slice(0, keys.length - FEHLERLOG_MAX).forEach((k) => delete S.fehlerLog[k]);
+  speichern();
 }
-const vertipptKnopf = (key) => (key && S.fehlerLog && S.fehlerLog[key] ? `<button class="btn zweit klein-btn" data-vertippt="${esc(key)}" title="Nur ein Tippfehler – zählt nicht für die Fehleranalyse">${S.fehlerLog[key].vertippt ? "✓ als Tippfehler markiert" : "✏️ Nur vertippt"}</button>` : "");
+const fehlerKnopf = (key) => (key && (fehlerKandidaten[key] || (S.fehlerLog && S.fehlerLog[key]))
+  ? `<button class="btn zweit klein-btn${fehlerGespeichert(key) ? " an" : ""}" data-flog="${esc(key)}" title="Diesen Fehler in die Fehleranalyse aufnehmen (nochmal antippen = wieder heraus)">${fehlerGespeichert(key) ? "✓ In der Fehleranalyse" : "📊 Zur Fehleranalyse"}</button>` : "");
+const vertipptKnopf = fehlerKnopf; // ältere Stellen
 function levenshtein(a, b) {
   const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
   let v = Array.from({ length: n + 1 }, (_, j) => j);
@@ -3642,16 +3650,16 @@ function fehlerArten(e) {
   } catch (x) {}
   return arten.length ? [...new Set(arten)] : ["Wort"];
 }
-const fehlerLogListe = () => Object.entries(S.fehlerLog || {}).map(([key, e]) => ({ key, ...e })).sort((a, b) => b.z - a.z);
+const fehlerLogListe = () => Object.entries(S.fehlerLog || {}).filter(([, e]) => !e.weg).map(([key, e]) => ({ key, ...e })).sort((a, b) => b.z - a.z);
 // ---------- 📊 Fehleranalyse: alle falschen Antworten ausgewertet ----------
 let faZeitraum = "30";
 function fehleranalyseSeite() {
   setzeKopf("📊 Fehleranalyse", "fehler");
   const seit = faZeitraum === "alle" ? 0 : Date.now() - (+faZeitraum) * TAG;
   const alle = fehlerLogListe().filter((e) => e.z >= seit);
-  const frei = alle.filter((e) => e.q === "gespraech"), gesprochen = alle.filter((e) => e.gespr && e.q !== "gespraech");
-  const auswert = alle.filter((e) => !e.gespr && e.q !== "gespraech").map((e) => ({ ...e, arten: fehlerArten(e) }));
-  const tipp = auswert.filter((e) => e.arten.includes("Tippfehler")), echt = auswert.filter((e) => !e.arten.includes("Tippfehler"));
+  const frei = alle.filter((e) => e.q === "gespraech");
+  const auswert = alle.filter((e) => e.q !== "gespraech").map((e) => ({ ...e, arten: fehlerArten(e) }));
+  const echt = auswert; // von Hand aufgenommen = zählt (auch wenn die App es als Tippfehler einordnet)
   // 1. Fehlerarten
   const zaehl = {}; echt.forEach((e) => e.arten.forEach((a) => (zaehl[a] = (zaehl[a] || 0) + 1)));
   const arten = Object.entries(zaehl).sort((a, b) => b[1] - a[1]), summe = arten.reduce((s, [, n]) => s + n, 0) || 1;
@@ -3659,7 +3667,7 @@ function fehleranalyseSeite() {
   // 2. Verlauf: Fehler pro 100 Übungen je Woche (letzte 8 Wochen)
   const wochen = Array.from({ length: 8 }, (_, i) => 7 - i).map((w) => {
     const bis = startDesTages(Date.now()) + TAG - w * 7 * TAG, von = bis - 7 * TAG;
-    const fehler = fehlerLogListe().filter((e) => !e.gespr && e.q !== "gespraech" && e.z >= von && e.z < bis && !fehlerArten(e).includes("Tippfehler")).length;
+    const fehler = fehlerLogListe().filter((e) => e.q !== "gespraech" && e.z >= von && e.z < bis).length;
     let geuebt = 0; Object.entries(S.tage || {}).forEach(([d, n]) => { const t = Date.parse(d + "T12:00:00"); if (t >= von && t < bis) geuebt += n; });
     return { label: new Date(von).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }), quote: geuebt ? Math.round((100 * fehler) / geuebt) : null, fehler };
   });
@@ -3674,14 +3682,13 @@ function fehleranalyseSeite() {
   const zeile = (e) => `<div class="fa-fehler${e.vertippt || (e.arten || []).includes("Tippfehler") ? " fa-tipp" : ""}">
       <div><small class="leise">${new Date(e.z).toLocaleDateString("de-DE")} · ${esc((e.arten || fehlerArten(e)).join(", "))}${e.gespr ? " · 🎤 gesprochen" : ""}</small></div>
       <div>✗ <b>${esc(e.ein)}</b></div><div>✓ ${esc(e.wahl ? e.wahl.richtig + " – " + (e.ziel || "") : e.ziel || "")}</div>
-      ${e.q !== "gespraech" && !e.gespr ? vertipptKnopf(e.key) : ""}</div>`;
+      <button class="btn zweit klein-btn" data-flog="${esc(e.key)}">🗑 Entfernen</button></div>`;
   zeige(`
-    <p>Hier siehst du, <b>welche Arten von Fehlern</b> du machst – aus allen eingetippten Antworten und Auswahl-Übungen. Tippfehler erkennt die App selbst (ein, zwei Buchstaben daneben und kein echtes Wort); falls nicht, tippe bei der Antwort auf „✏️ Nur vertippt“.</p>
+    <p>Hier siehst du, <b>welche Arten von Fehlern</b> du machst – ausgewertet werden nur die Fehler, die du selbst mit <b>„📊 Zur Fehleranalyse“</b> aufgenommen hast. Den Knopf gibt es nach jeder falschen Antwort (Karteikarten, Auswahl-Übungen, Diktat, Satzbau, Sprechen, Frage &amp; Antwort).</p>
     ${umschalter("faZeit", faZeitraum, [["7", "7 Tage"], ["30", "30 Tage"], ["alle", "Alle"]])}
     <div class="statistik">
       <div><b>${echt.length}</b><span>Fehler ausgewertet</span></div>
-      <div><b>${tipp.length}</b><span>Tippfehler (zählen nicht)</span></div>
-      <div><b>${gesprochen.length + frei.length}</b><span>gesprochen / frei (nicht gezählt)</span></div>
+      <div><b>${frei.length}</b><span>freie Antworten (Frage &amp; Antwort)</span></div>
     </div>
     ${echt.length ? `
     <h2>Deine häufigsten Fehlerarten</h2>${balken(arten.slice(0, 10), summe)}
@@ -3693,7 +3700,7 @@ function fehleranalyseSeite() {
     ${satzbau.length ? `<h2>Satzbau-Beispiele</h2>${satzbau.map(zeile).join("")}` : ""}
     <h2>Häufigste Verwechslungen</h2>
     ${fehlerMusterListe().slice(0, 10).map((m) => `<div class="fa-zeile"><span>${esc(m.falsch)} statt <b>${esc(m.richtig)}</b></span><b>${m.anzahl}×</b></div>`).join("") || `<p class="leise">Noch keine.</p>`}
-    <button class="btn zweit voll" data-gehe="typfehler" style="margin-top:8px">🎯 Typische Fehler üben</button>` : `<p class="meldung info">Im gewählten Zeitraum gibt es noch keine ausgewerteten Fehler. Die Aufzeichnung läuft ab Version 132 – nach ein paar Übungstagen erscheint hier die Auswertung.</p>`}
+    <button class="btn zweit voll" data-gehe="typfehler" style="margin-top:8px">🎯 Typische Fehler üben</button>` : `<p class="meldung info">Im gewählten Zeitraum hast du noch keinen Fehler aufgenommen. Tippe nach einer falschen Antwort auf „📊 Zur Fehleranalyse“ – dann erscheint er hier.</p>`}
     <button class="btn voll" id="faSenden" style="margin-top:14px" ${alle.length ? "" : "disabled"}>📨 An Claude zur Auswertung schicken</button>
     <p class="leise">Schickt eine Zusammenfassung mit Beispielen (auch deine freien Antworten) ins Postfach. Du bekommst eine persönliche Auswertung und passende Übungen.</p>
     <h2>Letzte Fehler</h2>
@@ -3701,7 +3708,7 @@ function fehleranalyseSeite() {
   $app.querySelectorAll("#faZeit button").forEach((b) => (b.onclick = () => { faZeitraum = b.dataset.w; ohneSprung(fehleranalyseSeite); }));
   const fs = document.getElementById("faSenden");
   if (fs) fs.onclick = () => {
-    const text = `📊 Bitte meine Fehler auswerten (${faZeitraum === "alle" ? "alle" : "letzte " + faZeitraum + " Tage"}): ${echt.length} Fehler, ${tipp.length} Tippfehler.\n` +
+    const text = `📊 Bitte meine Fehler auswerten (${faZeitraum === "alle" ? "alle" : "letzte " + faZeitraum + " Tage"}): ${echt.length} Fehler.\n` +
       `Fehlerarten: ${arten.slice(0, 8).map(([a, n]) => a + " " + n).join(", ")}.\n` +
       `Verwechslungen: ${fehlerMusterListe().slice(0, 8).map((m) => m.falsch + "→" + m.richtig + " (" + m.anzahl + ")").join(", ")}.\n` +
       `Beispiele (falsch → richtig):\n` + echt.slice(0, 30).map((e) => `- ${e.ein} → ${e.wahl ? e.wahl.richtig : e.ziel} [${e.arten.join(", ")}]`).join("\n") +

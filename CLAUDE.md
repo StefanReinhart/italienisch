@@ -94,3 +94,5 @@ zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, i
 ## Ergänzungen (17.12.2026)
 - Karten-Fragen in `data/wuensche.json` können ein Feld `antwort` haben (eingetippte oder gesprochene Antwort des Nutzers) – diese Antwort prüfen und in der Postfach-Antwort darauf eingehen.
 - Lückensätze (`LUECKEN`) können je Satz eine Erklärung `e` haben – sie erscheint nach der Antwort als 💡. Neue Übungen immer mit `e` und mit kniffligen Auswahlen (`o`, 4 ähnliche Formen).
+- Nachrichten, die mit „📊 Bitte meine Fehler auswerten“ beginnen, kommen von der Seite 📊 Fehleranalyse: persönliche Auswertung
+  ins Postfach schreiben (häufigste Fehlerarten, Muster, Satzbau) und – wo sinnvoll – eine gezielte neue Übung (LUECKEN mit `e`) bauen.

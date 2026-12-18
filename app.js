@@ -75,7 +75,7 @@ const STANDARD = {
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
   claudeFehler: [],    // Fehler, die Claude in Gesprächen gefunden hat: { text, zeit, genutzt }
-  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 25, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", eintippen: true, sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
+  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 25, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
   tage: {},            // Datum → Anzahl geübter Aufgaben
   neueHeute: { datum: "", anzahl: 0 }
 };
@@ -108,7 +108,9 @@ function umstellen(roh) {
   if (!s.einstellungen.neu25) { if (s.einstellungen.neueProTag === 10) s.einstellungen.neueProTag = 25; s.einstellungen.neu25 = true; }
   return s;
 }
+let datenStand = 0; // zählt jede Speicherung – Zwischenspeicher (z. B. fällige Karten) werden dann neu berechnet
 function speichern() {
+  datenStand++;
   try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(S)); } catch (e) { toast("Speichern hat nicht geklappt."); }
   if (typeof syncVormerken === "function") syncVormerken(); // Lernstand in ~1 Minute online sichern (falls GitHub-Schlüssel da)
 }
@@ -128,14 +130,14 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 // Jede Karte hat je Richtung ihren eigenen Stand:
 //  - intervall: nach wie vielen Tagen sie wiederkommt
 //  - ease: wie leicht sie dir fällt (1,3 = sehr schwer … 3,0 = sehr leicht); damit wird der Abstand jedes Mal malgenommen
-// Drei Lernstände je Karte: 👂 verstehen (it-de) · 🗣️ sprechen (de-it) · ✍️ schreiben (de-it-s)
+// Drei Lernstände je Karte: 👂 lesen (it-de) · 🗣️ sprechen (de-it) · ✍️ schreiben (de-it-s)
 const RICHTUNGEN = ["it-de", "de-it", "de-it-s", "it-de-h"]; // 👂 lesen · 🗣️ sprechen · ✍️ schreiben · 🎧 hören
 const LERN_RICHTUNGEN = ["it-de", "de-it", "de-it-s"]; // für Runden; 🎧 kommt über den Schalter „Nur hören“ und die Hörübungen dazu
 const RICHTUNG_NAME = { "it-de": "Italienisch → Deutsch (lesen)", "de-it": "Deutsch → Italienisch (sprechen)", "de-it-s": "Deutsch → Italienisch (schreiben)", "it-de-h": "Italienisch hören → Deutsch" };
 const RICHTUNG_SYM = { "it-de": "👂", "de-it": "🗣️", "de-it-s": "✍️", "it-de-h": "🎧" };
-const RICHTUNG_KURZ = { "it-de": "verstehen", "de-it": "sprechen", "de-it-s": "schreiben", "it-de-h": "hören" };
+const RICHTUNG_KURZ = { "it-de": "lesen", "de-it": "sprechen", "de-it-s": "schreiben", "it-de-h": "hören" };
 // Sehr kurze Einzelwörter (höchstens 3 Buchstaben, z. B. lì, qui, sì, già) erkennt die Spracherkennung allein kaum –
-// für sie gibt es kein 🗣️ sprechen, nur 👂 verstehen und ✍️ schreiben.
+// für sie gibt es kein 🗣️ sprechen, nur 👂 lesen und ✍️ schreiben.
 const kurzesWort = (k) => { const t = String(k.it).replace(/[!?.,;:…'’"«»¿¡()]/g, "").trim(); return !/\s/.test(t) && t.length <= 3; };
 const sprechenMoeglich = (id) => { const k = KARTE_NACH_ID[id]; return !k || !kurzesWort(k); };
 const richtungenFuerKarte = (k, richt) => richt.filter((r) => r !== "de-it" || !kurzesWort(k));
@@ -322,7 +324,7 @@ function rueckmeldung(id, r, ok) {
 const ausAn = (key) => !!(S.aussortiert && S.aussortiert[key] && S.aussortiert[key].aus);
 const istAussortiert = (id, r) => ausAn(id) || (!!r && ausAn(id + "|" + r));
 const ohneAussortierte = (liste) => liste.filter((x) => !istAussortiert((x.k || x).id, x.r));
-const aussortKnopf = (id, r) => (KARTE_NACH_ID[id] ? `<button class="btn zweit voll b-aussort" data-aussort="${esc(id)}${r ? "|" + r : ""}">🗃️ Aussortieren${r ? " – nur " + RICHTUNG_SYM[r] + " " + RICHTUNG_KURZ[r] : ""} <small>muss ich nicht mehr lernen</small></button>` : "");
+const aussortKnopf = (id, r) => (KARTE_NACH_ID[id] ? `<button class="btn zweit voll b-aussort" data-aussort="${esc(id)}${r ? "|" + r : ""}">🗃️ Aussortieren<small>${r ? "nur " + RICHTUNG_SYM[r] + " " + RICHTUNG_KURZ[r] : "muss ich nicht mehr lernen"}</small></button>` : "");
 function aussortierenSetzen(id, aus, r) {
   S.aussortiert = S.aussortiert || {};
   S.aussortiert[r ? id + "|" + r : id] = { aus, zuletzt: Date.now() };
@@ -331,6 +333,19 @@ function aussortierenSetzen(id, aus, r) {
   toast(aus ? `🗃️ Aussortiert (${was}) – bei der Karte kannst du es wieder aufnehmen.` : `↩️ Wieder aufgenommen (${was}).`, 3500);
 }
 const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null }; }).filter((x) => KARTE_NACH_ID[x.id]);
+// Zentral: Aktionsleiste nach einer Antwort – überall gleich (Karteikarten, Hören/Diktat/Quiz, Sprechen)
+// oben nebeneinander „🏆 Kann ich sicher“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ✉️ Frage
+function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true } = {}) {
+  const karte = id && KARTE_NACH_ID[id];
+  const paar = [sicher, karte && aussort ? aussortKnopf(id, r) : ""].filter(Boolean).join("");
+  const klein = [
+    karte ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : "",
+    fehlerKey && (fehlerKandidaten[fehlerKey] || (S.fehlerLog && S.fehlerLog[fehlerKey])) ? `<button class="al-btn${fehlerGespeichert(fehlerKey) ? " an" : ""}" data-flog="${esc(fehlerKey)}">📊<small>${fehlerGespeichert(fehlerKey) ? "✓ In der Analyse" : "Fehleranalyse"}</small></button>` : "",
+    karte ? `<button class="al-btn" data-wunsch="${esc(id)}">✉️<small>Frage</small></button>` : ""
+  ].filter(Boolean).join("");
+  if (!paar && !klein) return "";
+  return `<div class="aktionsleiste">${paar ? `<div class="al-paar">${paar}</div>` : ""}${klein ? `<div class="al-klein">${klein}</div>` : ""}</div>`;
+}
 // Nebenübungen (Hören, Diktat, Sprechen, Thema üben) nehmen nur Karten, die fällig sind oder noch einen kurzen Abstand haben –
 // Karten, die erst in Wochen oder Monaten wieder dran sind, bleiben in Ruhe. Bleibt nichts übrig, wird die ganze Liste genommen.
 const nebenOk = (k, r = "it-de") => { if (r === "it-de" && zustand(k.id, "it-de-h")) r = "it-de-h"; const z = zustand(k.id, r); return !z || z.faellig <= Date.now() || z.intervall < 30; };
@@ -620,7 +635,6 @@ function wasVarianten(t, karte) {
   if (vor === "che cos'" || vor === "cos'") return ["cos'" + rest, "che cos'" + rest].map(passt);
   return ["cosa " + rest, "che cosa " + rest, "che " + rest].map(passt);
 }
-const istWasFrage = (karte) => wasVarianten(karte.it, karte).length > 0;
 // „tuo / tua“: auch ohne Schrägstrich („tuo tua“, „tuo, tua“) und jede Form allein („tuo“) gilt als richtig
 function zielFormen(z) {
   if (!z.includes("/")) return [z];
@@ -766,7 +780,8 @@ $app.addEventListener("click", (e) => {
     const key = fl.dataset.flog, an = !fehlerGespeichert(key);
     fehlerAufnehmen(key, an);
     if (location.hash === "#fehleranalyse") return ohneSprung(route);
-    fl.textContent = an ? "✓ In der Fehleranalyse" : "📊 Zur Fehleranalyse"; fl.classList.toggle("an", an);
+    if (fl.classList.contains("al-btn")) fl.innerHTML = `📊<small>${an ? "✓ In der Analyse" : "Fehleranalyse"}</small>`; else fl.textContent = an ? "✓ In der Fehleranalyse" : "📊 Zur Fehleranalyse";
+    fl.classList.toggle("an", an);
     toast(an ? "📊 In die Fehleranalyse aufgenommen." : "Aus der Fehleranalyse genommen.", 2000);
     return;
   }
@@ -851,7 +866,7 @@ $app.addEventListener("click", (e) => {
     e.stopPropagation();
     const form = ws.closest(".wunschform"), text = form.querySelector("textarea").value.trim();
     wunschHinzufuegen(ws.dataset.wsenden, text);
-    form.outerHTML = `<div class="leise" style="font-size:13px">✓ ${text ? "Frage" : "Erklärungs-Wunsch"} an Claude gesendet – die Antwort steht nach der nächsten Bearbeitung hier als 💡.</div>`;
+    form.outerHTML = `<div class="leise" style="font-size:14px">✓ ${text ? "Frage" : "Erklärungs-Wunsch"} an Claude gesendet – die Antwort steht nach der nächsten Bearbeitung hier als 💡.</div>`;
   }
   const wa = e.target.closest("[data-wabbruch]");
   if (wa) { e.stopPropagation(); const f = wa.closest(".wunschform"); f.outerHTML = f.dataset.vorher; }
@@ -883,7 +898,7 @@ function standSeite(art) {
   const r = art === "sagen" ? "de-it" : art === "schreiben" ? "de-it-s" : art === "hoeren" ? "it-de-h" : "it-de";
   setzeKopf(art === "sagen" ? "Kann ich selbst sagen" : art === "schreiben" ? "Kann ich schreiben" : art === "hoeren" ? "Verstehe ich beim Hören" : "Verstehe ich", "start");
   zeige(`
-    ${r === "it-de" || r === "it-de-h" ? umschalter("standArt", art === "hoeren" ? "hoeren" : "verstehen", [["verstehen", "👂 Lesen"], ["hoeren", "🎧 Hören"]]) : umschalter("standArt", art, [["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
+    ${umschalter("standArt", r === "it-de" ? "verstehen" : art, [["verstehen", "👂 Lesen"], ["hoeren", "🎧 Hören"], ["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
     <p>Hier stehen alle Karten, die du schon gut kannst (${RICHTUNG_NAME[r]}). Sie kommen nur noch selten dran – immer dann, wenn sie wieder fällig sind.</p>
     <p class="leise">Karte antippen = Karte ansehen. Dort kannst du alles einstellen: 🏆 kann ich, ↺ nochmal lernen, ${NUSS_ICON} harte Nuss, 🗃️ aussortieren. Sortiert danach, wann die Karte wiederkommt.</p>
     <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
@@ -923,7 +938,15 @@ function verteilen(liste) {
   }
   return aus;
 }
+let faelligCache = null;
 function faelligeKarten() {
+  // Zwischenspeicher: eine Seite fragt oft mehrmals – neu gerechnet wird erst nach einer Änderung oder nach 5 Sekunden
+  const schl = datenStand + "|" + nurHoeren() + "|" + (S.einstellungen.wdhProTag || 200);
+  if (faelligCache && faelligCache.schl === schl && Date.now() - faelligCache.zeit < 5000) return faelligCache.wert.slice();
+  const wert = faelligeKartenBerechnen(); faelligCache = { schl, zeit: Date.now(), wert };
+  return wert.slice();
+}
+function faelligeKartenBerechnen() {
   const jetzt = Date.now();
   const roh = Object.entries(S.karten).filter(([key, z]) => { const [id, r] = key.split("|"); return z.faellig <= jetzt && KARTE_NACH_ID[id] && !istAussortiert(id, r) && (r !== "de-it" || sprechenMoeglich(id)); });
   const rueckstau = roh.length > 1.5 * (S.einstellungen.wdhProTag || 200);
@@ -945,8 +968,7 @@ function standFaellig() {
   const b = document.getElementById("sWdh");
   if (b) b.onclick = () => {
     const l = verteilen(liste.slice(0, Math.min(30, wdhHeuteUebrig())));
-    sitzung = { liste: l, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: l.length, fertig: 0, zurueck: "start" };
-    geheZu("karte");
+    kartenRunde(l, { zurueck: "start" });
   };
 }
 function standSerie() {
@@ -1178,27 +1200,28 @@ function startseite() {
   const la = lernAnalyse();
   const prog = la.prognose && !la.prognose.erreicht ? ` · A1 voraussichtlich ${la.prognose.datum.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}` : la.prognose ? " · A1 erreicht 🎉" : "";
   zeige(`${schluesselWarnung()}${sicherungsHinweis()}${empfehlungHinweis(la)}${neueNachrichten() ? `<button class="meldung info voll" id="startPost" style="text-align:left;width:100%;border:0;cursor:pointer">💬 <b>${neueNachrichten()} neue Nachricht${neueNachrichten() === 1 ? "" : "en"}</b> von Claude – antippen oder oben auf 💬</button>` : ""}
-    <div class="statistik">
-      <button data-gehe="stand/faellig"><b>${anzahlFaellig()}</b><span>Karten heute wiederholen</span></button>
-      <button data-gehe="stand/serie"><b>${serie()}</b><span>Tage am Stück geübt</span></button>
-      <button data-gehe="stand/verstehe"><b>${verstanden}</b><span>verstehe ich (von ${ALLE_KARTEN.length})</span></button>
-      <button data-gehe="stand/sagen"><b>${sagen}</b><span>🗣️ kann ich sagen · ✍️ ${schreiben} schreiben · 🎧 ${hoeren} hören</span></button>
-    </div>
+    <button class="start-haupt" data-gehe="heute"><b>▶ Heute üben</b>
+      <small>${hOffen ? `${hs.length - hOffen} von ${hs.length} Schritten erledigt` : "🎉 Für heute geschafft!"} · ${anzahlFaellig()} Karten fällig · ${serie()} ${serie() === 1 ? "Tag" : "Tage"} am Stück</small></button>
+    <button class="start-stand" data-gehe="stand/verstehen"><span>👂 ${verstanden}</span><span>🎧 ${hoeren}</span><span>🗣️ ${sagen}</span><span>✍️ ${schreiben}</span><small>Lernstand ›</small></button>
+    <h3 class="start-gruppe">Lernen</h3>
     <div class="kacheln">
-      <button class="kachel breit haupt" data-gehe="heute"><span class="sym">▶️</span><span><b>Heute üben</b><br><small>${hOffen ? `${hs.length - hOffen} von ${hs.length} Schritten erledigt · ca. 15–20 Minuten` : "🎉 Für heute geschafft!"}</small></span></button>
-      <button class="kachel breit" data-gehe="lektionen"><span class="sym">📚</span><span><b>Alle Lektionen</b><br><small>${gesamtGefestigt().prozent} % sitzen fest · ${LEKTION_LISTE.filter(durchgearbeitet).length} von 12 durchgearbeitet${akt ? ` · als Nächstes: Lektion ${akt.nr} – ${esc(akt.titel)}` : ""}</small></span></button>
-      <button class="kachel breit" data-gehe="lernkurve"><span class="sym">📈</span><span><b>Lernkurve</b><br><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} selbst sagen${la.tempo != null ? ` · ${la.tempo >= 0 ? "+" : ""}${la.tempo.toLocaleString("de-DE", { maximumFractionDigits: 1 })} pro Tag` : ""}${prog}</small></span></button>
-      <button class="kachel breit" data-gehe="karten"><span class="sym">🗂️</span><span><b>Karteikarten</b><br><small>Vokabeln und Phrasen lernen und wiederholen</small></span></button>
+      <button class="kachel breit" data-gehe="lektionen"><span class="sym">📚</span><span><b>Lektionen</b><br><small>${gesamtGefestigt().prozent} % sitzen fest · ${LEKTION_LISTE.filter(durchgearbeitet).length} von 12 durchgearbeitet${akt ? ` · als Nächstes: Lektion ${akt.nr} – ${esc(akt.titel)}` : ""}</small></span></button>
+      <button class="kachel" data-gehe="karten"><span class="sym">🗂️</span><b>Karteikarten</b><small>Wörter und Phrasen</small></button>
       <button class="kachel" data-gehe="grammatik"><span class="sym">📘</span><b>Grammatik</b><small>${gram ? `<b>${gram} zum Wiederholen</b>` : "Verben, Artikel, Satzbau"}</small></button>
-      <button class="kachel" data-gehe="dialoge"><span class="sym">🎧</span><b>Hör-Dialoge</b><small>Kurze Gespräche verstehen</small></button>
-      <button class="kachel" data-gehe="hoeren"><span class="sym">👂</span><b>Hören</b><small>Wörter hören und verstehen</small></button>
-      <button class="kachel" data-gehe="sprechen"><span class="sym">🎤</span><b>Sprechen</b><small>Nachsprechen mit Korrektur</small></button>
-      <button class="kachel breit" data-gehe="gespraech"><span class="sym">🗣️</span><span><b>Frage &amp; Antwort</b><br><small>${gespr ? `<b>${gespr} Fragen zum Wiederholen</b>` : "Auf italienische Fragen italienisch antworten"}</small></span></button>
-      <button class="kachel breit" data-gehe="fehler"><span class="sym">🎯</span><span><b>Fehler wiederholen</b><br><small>${fehlerZahl ? `<b>${fehlerZahl} Dinge, die oft falsch waren</b>` : "Nur das üben, was oft falsch war"}</small></span></button>
-      <button class="kachel" data-gehe="phrasen"><span class="sym">💬</span><b>Phrasen</b><small>Alltagssätze anhören</small></button>
-      <button class="kachel breit" data-gehe="claude"><span class="sym">🤖</span><span><b>Mit Claude üben</b><br><small>Rollenspiele, Korrektur, Fragen – über dein Claude-Abo</small></span></button>
+      <button class="kachel breit" data-gehe="fehler"><span class="sym">🎯</span><span><b>Fehler &amp; Fehleranalyse</b><br><small>${fehlerZahl ? `<b>${fehlerZahl} Dinge, die oft falsch waren</b>` : "Nur das üben, was oft falsch war"}</small></span></button>
+    </div>
+    <h3 class="start-gruppe">Hören &amp; sprechen</h3>
+    <div class="kacheln">
+      <button class="kachel" data-gehe="hoeren"><span class="sym">👂</span><b>Hören</b><small>Hören, Diktat</small></button>
+      <button class="kachel" data-gehe="dialoge"><span class="sym">🎧</span><b>Hör-Dialoge</b><small>Kurze Gespräche</small></button>
+      <button class="kachel" data-gehe="sprechen"><span class="sym">🎤</span><b>Sprechen</b><small>Nachsprechen, aus dem Gedächtnis</small></button>
+      <button class="kachel" data-gehe="gespraech"><span class="sym">🗣️</span><b>Frage &amp; Antwort</b><small>${gespr ? `<b>${gespr} zum Wiederholen</b>` : "Frei antworten"}</small></button>
+    </div>
+    <h3 class="start-gruppe">Werkzeuge</h3>
+    <div class="kacheln">
       <button class="kachel" data-gehe="nachschlagen"><span class="sym">🔎</span><b>Wörterbuch</b><small>Alle Wörter suchen</small></button>
-      <button class="kachel" data-gehe="einstellungen"><span class="sym">⚙️</span><b>Einstellungen</b><small>Stimme, Tempo, Sicherung</small></button>
+      <button class="kachel" data-gehe="lernkurve"><span class="sym">📈</span><b>Lernkurve</b><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></button>
+      <button class="kachel breit" data-gehe="claude"><span class="sym">🤖</span><span><b>Mit Claude üben</b><br><small>Rollenspiele, Korrektur, Fragen – über dein Claude-Abo</small></span></button>
     </div>
     ${TTS ? "" : `<div class="meldung info">Dieses Gerät kann nicht vorlesen. Bitte Chrome verwenden.</div>`}
   `);
@@ -1251,15 +1274,14 @@ function kategorieSeite(arg) {
     <button class="btn zweit voll" id="kErweitern" ${gewuenscht ? "disabled" : ""}>${gewuenscht ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (20 Karten)"}</button>
     <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 20 passende, hilfreiche Karten dazu – die Antwort steht im Postfach.</p>
     <div class="liste">${nachLernstand(g.eintraege).map(kachelMitStand).join("")}</div>
-    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 verstehen · 🗣️ selbst sagen · 🏆 antippen = „kann ich“ (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
+    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 lesen · 🗣️ selbst sagen · 🏆 antippen = „kann ich“ (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
   document.getElementById("kUeben").onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
     let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
     let frei = false;
     if (!liste.length) { frei = true; liste = mischen(ohneAussortierte(g.eintraege)).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })); }
     liste = liste.slice(0, 25);
-    sitzung = { liste, pos: 0, neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "kategorie/" + encodeURIComponent(g.id), frei };
-    geheZu("karte");
+    kartenRunde(liste, { neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), zurueck: "kategorie/" + encodeURIComponent(g.id), frei });
   };
   document.getElementById("kWahl").onclick = () => {
     const liste = S.einstellungen.themen;
@@ -1288,7 +1310,7 @@ function kartenMenue() {
     ${f + neu ? "" : `<p class="leise">Für die gewählten Themen ist heute nichts mehr zu tun. Wähle weitere Themen oder erhöhe in den Einstellungen die Zahl der neuen Karten pro Tag.</p>
       <button class="btn zweit voll" id="extra">Trotzdem üben (10 zufällige Karten, ohne Wertung)</button>`}
     <details class="hilfe" style="margin-top:12px"><summary>So funktioniert das Wiederholen</summary>
-      <p>Jedes Wort hat <b>drei Lernstände</b>: 👂 verstehen (Italienisch → Deutsch), 🗣️ sprechen und ✍️ schreiben (Deutsch → Italienisch). Alle drei werden getrennt geplant.</p>
+      <p>Jedes Wort hat <b>drei Lernstände</b>: 👂 lesen (Italienisch → Deutsch), 🗣️ sprechen und ✍️ schreiben (Deutsch → Italienisch). Alle drei werden getrennt geplant.</p>
       <p>Nach jeder Karte sagst du, wie gut es ging. Daraus berechnet die App, <b>wann die Karte wiederkommt</b>: kurz bevor du sie vergessen würdest. Was dir leicht fällt, kommt in immer größeren Abständen (Tage, Wochen, Monate), was schwer fällt, öfter.</p>
       <p>Bei „Beide“ kommt ein neues Wort zuerst als Italienisch → Deutsch und erst später auch andersherum.</p>
       <p>Beim Schreiben tippst du die Antwort ein, beim Sprechen sagst du sie ins Mikrofon – das prägt sich besser ein als nur Nachdenken.</p>
@@ -1308,16 +1330,19 @@ function kartenMenue() {
     while (d < fa.length || n < neue.length) {
       if (n < neue.length && (d >= fa.length || liste.length % 3 === 2)) liste.push(neue[n++]); else liste.push(fa[d++]);
     }
-    sitzung = { liste, pos: 0, neuKeys: new Set(neue.map((x) => schluessel(x.k.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0 };
-    geheZu("karte");
+    kartenRunde(liste, { neuKeys: new Set(neue.map((x) => schluessel(x.k.id, x.r))) });
   };
   const extra = document.getElementById("extra");
   if (extra) extra.onclick = () => {
     const richt = richtungenFuer(modus);
     const l = mischen(ohneAussortierte(karten.length ? karten : ALLE_WOERTER)).slice(0, 10).map((k) => ({ k, r: richt[Math.floor(Math.random() * richt.length)] }));
-    sitzung = { liste: l, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: l.length, fertig: 0, frei: true };
-    geheZu("karte");
+    kartenRunde(l, { frei: true });
   };
+}
+// Zentral: eine Karteikarten-Runde starten (alle Übungen benutzen diesen Baustein)
+function kartenRunde(liste, extra = {}) {
+  sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, ...extra };
+  return geheZu("karte");
 }
 function karteZeigen() {
   if (!sitzung) return abgelaufen("karten");
@@ -1337,14 +1362,14 @@ function karteZeigen() {
   const { k, r } = sitzung.liste[sitzung.pos];
   if (sitzung.startPos !== sitzung.pos) { sitzung.startPos = sitzung.pos; sitzung.start = Date.now(); } // für „schnell gewusst“ → Leicht
   const itDe = r === "it-de" || r === "it-de-h"; // 🎧 hören zeigt wie 👂 vorne Italienisch – aber erst nur zum Anhören
-  // 🙈 Nur hören: bei 👂 verstehen den italienischen Satz erst nur vorlesen – Text auf Wunsch einblenden
+  // 🙈 Nur hören: bei 👂 lesen den italienischen Satz erst nur vorlesen – Text auf Wunsch einblenden
   const hoerVerdeckt = r === "it-de-h" && !sitzung.aufgedeckt;
   const vorne = itDe ? k.it : k.de, hinten = itDe ? k.de : k.it;
   const key = schluessel(k.id, r);
   const neu = sitzung.neuKeys.has(key) && istNeu(k.id, r);
   // Antwortart (bei „Wiederholen“ wählbar): schreiben = nur tippen · sprechen = nur Mikrofon · beides
   const art = sitzung.antwortArt;
-  // ✍️ schreiben = eintippen · 🗣️ sprechen = Mikrofon (oder aufdecken) · 👂 verstehen = aufdecken (Mikro: nachsprechen)
+  // ✍️ schreiben = eintippen · 🗣️ sprechen = Mikrofon (oder aufdecken) · 👂 lesen = aufdecken (Mikro: nachsprechen)
   const schreib = r === "de-it-s";
   const tippen = schreib && !sitzung.frei && !sitzung.entdecken;
   const mikro = SR && !sitzung.entdecken && r === "de-it"; // Mikrofon nur, wenn Italienisch gesprochen wird (🗣️ sprechen)
@@ -1355,7 +1380,7 @@ function karteZeigen() {
   zeige(`
     ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
     <div class="karte" id="karte">
-      ${nussBtn(k.id)}<button class="aussort" data-aussort="${esc(k.id)}|${r}" title="Aussortieren – nur ${RICHTUNG_SYM[r]} ${RICHTUNG_KURZ[r]} (muss ich nicht mehr lernen)">🗃️</button>
+
       <span class="leise">${neu ? "✨ Neu · " : ""}${r === "it-de-h" ? "🎧 Was hörst du – was heißt das?" : itDe ? "👂 Was heißt das?" : r === "de-it-s" ? "✍️ Wie schreibt man das auf Italienisch?" : "🗣️ Wie sagt man das auf Italienisch?"}</span>
       ${lernstandHtml(k.id, r)}
       ${hoerVerdeckt
@@ -1363,7 +1388,7 @@ function karteZeigen() {
         : `<div class="wort">${esc(vorne)}</div>${itDe ? lautBtn(k.it) : ""}`}
       ${sitzung.aufgedeckt
         ? `<div class="trenner"></div>
-           ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b> ${ein.fehlerKey ? fehlerKnopf(ein.fehlerKey) : ""}</div>` : ""}
+           ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : ""}
            ${ein && String(ein.eingabe || "").startsWith("🎤") && SR ? `<button class="btn zweit rm-karte" id="kNochmal">🔁 Nochmal sprechen</button>` : ""}
            ${ein ? `<div class="meldung ${ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info"}" style="margin:4px 0">${esc(ein.text)}</div>` : ""}
            <div class="loesung">${esc(hinten)}</div>${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
@@ -1379,8 +1404,7 @@ function karteZeigen() {
       ? `<div class="bewertung">
           ${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}
         </div>
-        ${!ein || ein.stufe !== "falsch" ? `<button class="btn zweit voll b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher <small>kommt erst in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten wieder</small></button>` : ""}
-        ${aussortKnopf(k.id, r)}
+        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey })}
         ${ein ? `<p class="leise" style="text-align:center">Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten.</p>` : ""}`
       : tippen
         ? `<div class="reihe"><button class="btn" id="pruefen">Prüfen</button>${mikro ? `<button class="btn zweit" id="ksprechen" title="Antwort sprechen" style="flex:0 0 64px">🎤</button>` : ""}<button class="btn zweit" id="weissnicht">Weiß ich nicht</button></div>`
@@ -1494,6 +1518,23 @@ function karteRueckblick() {
 }
 
 // ---------- Grammatik ----------
+// Grammatik-Lückensätze nach Thema gruppiert (statt einer langen Liste)
+const GRAMMATIK_GRUPPEN = [
+  ["📍 Präpositionen und Orte", ["ortsangaben", "orte", "praep_ort", "praep_dida", "praep_artikel", "praep_zeit", "praep", "praep_mix"]],
+  ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo"]],
+  ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "vergangenheit", "aufforderung", "male"]],
+  ["🏷️ Artikel, Mehrzahl, Endungen", ["unbestimmt", "mehrzahl", "adjektiv"]],
+  ["💬 Alltag", ["fragewoerter", "uhrzeit", "wetter", "haeufigkeit"]]
+];
+function grammatikGruppenHtml(hinweis) {
+  const zeile = (id) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(LUECKEN[id].titel)}<small>Lückensätze${hinweis(gFaellig("lk:" + id + ":"))}</small></span><span class="pfeil">›</span></button>`;
+  const vergeben = new Set(GRAMMATIK_GRUPPEN.flatMap(([, ids]) => ids));
+  const rest = Object.keys(LUECKEN).filter((id) => !vergeben.has(id));
+  return GRAMMATIK_GRUPPEN.concat(rest.length ? [["Weitere", rest]] : []).map(([name, ids]) => {
+    const da = ids.filter((id) => LUECKEN[id]);
+    return da.length ? `<h3 class="start-gruppe">${name}</h3><div class="liste">${da.map(zeile).join("")}</div>` : "";
+  }).join("");
+}
 function grammatikMenue() {
   setzeKopf("Grammatik", "start");
   const fv = gFaellig("verb:"), fa = gFaellig("art:"), fs = gFaellig("satz:");
@@ -1501,7 +1542,6 @@ function grammatikMenue() {
   zeige(`
     <div class="liste">
       <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small></span><span class="pfeil">›</span></button>
-      ${Object.entries(LUECKEN).map(([id, set]) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(set.titel)}<small>Lückensätze${hinweis(gFaellig("lk:" + id + ":"))}</small></span><span class="pfeil">›</span></button>`).join("")}
       <button class="zeile" data-gehe="themaueben"><span class="sym">🎯</span><span class="mitte">Thema üben<small>Zahlen, Uhrzeit, Tage & Monate, Wetter, Familie … – gemischte Aufgaben</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="uebung/zahlen"><span class="sym">🔢</span><span class="mitte">Zahlen<small>0 bis 100 und mehr${hinweis(gFaellig("zahl:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small></span><span class="pfeil">›</span></button>
@@ -1510,6 +1550,7 @@ function grammatikMenue() {
       <button class="zeile" data-gehe="satzbau"><span class="sym">🧩</span><span class="mitte">Satzbau<small>Wörter in die richtige Reihenfolge bringen${hinweis(fs)}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="cecisono"><span class="sym">📍</span><span class="mitte">c'è / ci sono<small>„es gibt“ – Einzahl oder Mehrzahl?${hinweis(gFaellig("ce:"))}</small></span><span class="pfeil">›</span></button>
     </div>
+    ${grammatikGruppenHtml(hinweis)}
     <p class="leise">Die App merkt sich deine Fehler: Was du falsch hattest, kommt bald wieder, was sitzt, kommt seltener.</p>
     <h2>Kurz erklärt</h2>
     <details class="hilfe"><summary>Verben im Präsens</summary>${GRAMMATIK_HILFE.verben}</details>
@@ -1650,7 +1691,7 @@ function quizZeigen() {
     ? `<div class="reihe" style="flex-wrap:nowrap;margin-top:0"><input type="text" id="qtipp" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Antwort eintippen …" style="margin:0;flex:1">${SR && !a.keinMikro ? `<button class="btn zweit" id="qsprechen" title="Antwort sprechen" style="flex:none">🎤</button>` : ""}<button class="btn" id="qpruefen" style="flex:none">Prüfen</button></div><div id="qstatus" class="leise"></div>`
     : `<div class="optionen${a.zwei ? " zwei" : ""}">${a.optionen.map((o) => `<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   zeige(`${fortschrittsLeiste(quiz.pos + 1, quiz.aufgaben.length)}
-    <div class="frage">${a.karte ? nussBtn(a.karte.id) : ""}${a.frage}</div>
+    <div class="frage">${a.frage}</div>
     ${antwortHtml}
     <div id="rueck"></div>
     ${a.nichtGewusst ? `<div class="reihe"><button class="btn zweit voll" id="nichtGewusst" style="border-color:var(--rot);color:var(--rot)">🙈 Nicht gewusst – öfter üben</button></div>` : ""}
@@ -1677,7 +1718,7 @@ function quizZeigen() {
       ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="qSicher">🏆 Kann ich sicher <small>kommt erst in Monaten wieder</small></button>`)
       : "";
     document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.nachHtml || ""}
-      ${a._fk && !ok ? `<div style="text-align:center;margin:4px 0">${vertipptKnopf(a._fk)}</div>` : ""}<button class="btn voll" id="weiter">Weiter</button>${sicherKnopf}${a.karte ? aussortKnopf(a.karte.id, a.deutsch || a.tippen ? hoerR(a.karte) : undefined) : ""}`;
+      <button class="btn voll" id="weiter">Weiter</button>${aktionsLeiste({ sicher: sicherKnopf, id: a.karte && a.karte.id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, fehlerKey: !ok ? a._fk : null })}`;
     document.getElementById("weiter").onclick = () => { quiz.pos++; quizZeigen(); };
     const qs = document.getElementById("qSicher");
     if (qs) qs.onclick = () => { a.sicher(); a._erg.sicher = true; speichern(); toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen(); };
@@ -1865,7 +1906,7 @@ function diktatStart() {
 }
 // Diktat: hören und auf Italienisch eintippen (Akzente dürfen fehlen)
 // Hörübungen (Hören, Diktat, Grammatik & Hören, Thema üben) zählen für 🎧 hören – sobald die Karte einmal gelesen verstanden wurde.
-// Vorher (ganz neue Phrase) wie bisher für 👂 verstehen.
+// Vorher (ganz neue Phrase) wie bisher für 👂 lesen.
 const hoerR = (k) => (hoerBereit(k.id) ? "it-de-h" : "it-de");
 const hoerGewicht = (k) => gewicht(k.id, zustand(k.id, "it-de-h") ? "it-de-h" : "it-de");
 function hoerErgebnis(k, ok) {
@@ -1935,7 +1976,7 @@ const nochmalSprechen = (liste, zurueck, titel) =>
   sprechenStarten(liste, { modusFuer: () => "gedaechtnis", endlich: true, zurueck, titel });
 // ---------- Sätze sprechen (für „Heute üben“ und den Lektionsschritt „Sprechen“) ----------
 const istSatz = (k) => k.it.trim().split(/\s+/).length >= 3;
-const HEUTE_SAETZE = 20, LEKTION_SAETZE = 8;
+const LEKTION_SAETZE = 8;
 // Schon bekannte Sätze aus dem Gedächtnis sagen; ganz neue erst anhören und nachsprechen
 const satzModus = (k) => (istNeu(k.id, "it-de") && istNeu(k.id, "de-it") ? "hoeren" : "gedaechtnis");
 function saetzeAuswaehlen(karten, n, vorrang) {
@@ -1946,13 +1987,6 @@ function saetzeAuswaehlen(karten, n, vorrang) {
   // zu wenig bekannte Sätze: mit neuen aus den Vorrang-Karten auffüllen (die werden erst angehört)
   if (liste.length < n) liste.push(...saetze.filter((k) => !liste.includes(k) && (!vorrang || vorrang.has(k.id))).slice(0, n - liste.length));
   return liste;
-}
-function heuteSaetze() {
-  const lek = begonneneLektionen(), aktiv = aktiveLektionen().length ? aktiveLektionen() : lek;
-  const alleLek = [...new Set(lek.concat(aktiv))];
-  const quelle = alleLek.length ? alleLek.flatMap(lektionKarten) : kartenDerThemen(S.einstellungen.themen);
-  if (!quelle.some((k) => istSatz(k) && satzModus(k) === "gedaechtnis")) return []; // erst wenn schon Sätze gelernt sind
-  return saetzeAuswaehlen(quelle, HEUTE_SAETZE, aktiv.length ? new Set(aktiv.flatMap(lektionKarten).map((k) => k.id)) : null);
 }
 function sprechenFertig() {
   const d = sprechen.danach, n = new Set(sprechen.liste).size, g = sprechen.gewusst, f = sprechen.gefragt;
@@ -2028,13 +2062,11 @@ function sprechenZeigen() {
       ${e.ziel && e.ziel !== k.it && e.prozent >= 80 ? `<p class="meldung gut" style="margin:6px 0">✅ Auch richtig – du hast eine andere Variante gesagt: <b>${esc(e.ziel)}</b></p>` : ""}
       <p class="leise">Verstanden wurde: „${esc(e.text)}“</p>
       <div class="legende"><span class="l-ok">richtig</span><span class="l-fast">fast</span><span class="l-falsch">falsch</span><span class="l-fehlt">fehlt</span></div>
-      ${sprechen.fehlerKey ? `<div style="margin-top:6px">${fehlerKnopf(sprechen.fehlerKey)}</div>` : ""}
     </div>`;
   }
   zeige(`
     ${fortschrittsLeiste(sprechen.pos + 1, sprechen.liste.length)}
     <div class="karte" style="min-height:auto">
-      ${nussBtn(k.id)}
       <div class="leise">${erstes ? "" : "🔁 Noch einmal – "}${hoerVerdeckt ? "🎧 Hör zu und sprich nach:" : "Sag auf Italienisch:"}</div>
       ${hoerVerdeckt ? "" : `<div style="font-size:20px">${esc(k.de)}</div>`}
       <div class="trenner"></div>
@@ -2048,8 +2080,8 @@ function sprechenZeigen() {
       <div id="status" class="leise">${esc(sprechen.status || (verdeckt && !zeigeItalienisch ? "Tippe aufs Mikrofon und sag den Satz auf Italienisch." : "Erst anhören, dann aufs Mikrofon tippen und nachsprechen."))}</div>
     </div>
     ${ergebnisHtml}
-    ${verdeckt && e && e.prozent >= 80 && !sprechen.nichtGewusst ? (sprechen.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in einem halben Jahr wieder</button>` : `<button class="btn zweit voll b-sicher" id="sSicher">🏆 Kann ich sicher <small>kommt erst in einem halben Jahr wieder</small></button>`) : ""}
-    ${e || sprechen.gezeigt ? aussortKnopf(k.id, "de-it") : ""}
+    ${e || sprechen.gezeigt ? aktionsLeiste({ id: k.id, r: "de-it", fehlerKey: sprechen.fehlerKey,
+      sicher: verdeckt && e && e.prozent >= 80 && !sprechen.nichtGewusst ? (sprechen.sicher ? `<button class="btn zweit b-sicher" disabled>🏆 Gemerkt<small>kommt in einem halben Jahr</small></button>` : `<button class="btn zweit b-sicher" id="sSicher">🏆 Kann ich sicher<small>kommt in einem halben Jahr</small></button>`) : "" }) : ""}
     <div class="reihe">
       ${sprechen.nichtGewusst
         ? `<button class="btn zweit voll" disabled>✓ Gemerkt – kommt öfter wieder</button>`
@@ -2362,9 +2394,6 @@ const DIALOG_LISTE = DIALOGE.map((d) => {
   return { ...d, zeilen, sprecher, key: "dlg:" + d.id };
 });
 const dialogGemacht = (d) => !!S.grammatik[d.key];
-function naechsterDialog() {
-  return DIALOG_LISTE.find((d) => !dialogGemacht(d)) || gewichtetZiehen(DIALOG_LISTE, (d) => gGewicht(d.key), 1)[0];
-}
 let dialogAnsicht = { text: false, de: false, offen: new Set(), langsam: false, laeuft: false };
 function dialogeMenue() {
   setzeKopf("Hör-Dialoge", "start");
@@ -2422,7 +2451,7 @@ function dialogZeigen(id) {
     <div class="liste">${d.zeilen.map((z, i) => {
       const zeigeIt = A.text || A.offen.has(i);
       return `<div class="eintrag dialogzeile" data-zeile="${i}" style="cursor:pointer;align-items:flex-start">
-        <div class="mitte"><div class="leise" style="font-size:13px">${esc(z.wer)}</div>
+        <div class="mitte"><div class="leise" style="font-size:14px">${esc(z.wer)}</div>
         <div class="it">${zeigeIt ? esc(z.it) : nurHoeren() ? `<span class="leise">• • • (antippen = hören)</span> <button class="btn zweit klein-btn" data-zeigezeile="${i}">👁️ Text</button>` : `<span class="leise">• • • (antippen)</span>`}</div>
         ${A.de && zeigeIt ? `<div class="de">${esc(z.de)}</div>` : ""}</div></div>`;
     }).join("")}</div>
@@ -2769,7 +2798,7 @@ function lektionZeigen(id) {
       <div style="font-size:24px;font-weight:700">${L.icon} ${esc(L.titel)}</div>
       <p style="margin-bottom:0">🎯 ${esc(L.ziel)}</p>
       ${(() => { const g = lektionGefestigt(L); return `<div style="margin-top:10px"><b>📊 ${g.prozent} % sitzen fest</b> <span class="leise">· ${g.lernenProzent} % im Lernen</span>${festBalken(g)}
-        <div class="leise" style="font-size:13px;margin-top:4px">${g.teile}${durchgearbeitet(L) ? " · Lektion durchgearbeitet" : ""}<br>Fest = Karte kommt erst in ½ Jahr wieder · Grammatik/Frage sechsmal hintereinander richtig.</div></div>`; })()}
+        <div class="leise" style="font-size:14px;margin-top:4px">${g.teile}${durchgearbeitet(L) ? " · Lektion durchgearbeitet" : ""}<br>Fest = Karte kommt erst in ½ Jahr wieder · Grammatik/Frage sechsmal hintereinander richtig.</div></div>`; })()}
     </div>
     <button class="zeile" id="lGemischt" style="margin-bottom:12px"><span class="sym">🔀</span><span class="mitte"><b>Gemischt üben</b><small>${GEMISCHT_ANZAHL} gemischte Aufgaben aus der ganzen Lektion – Hören, Diktat und Grammatik. Beliebig oft, am besten immer wieder.</small></span><span class="pfeil">›</span></button>
     ${offen.length ? `<button class="btn voll" id="lWeiter" style="min-height:64px;font-size:20px;margin-bottom:12px">▶ ${st.schritte.length ? "Weiter" : "Los geht's"}: ${offen[0].sym} ${offen[0].name}</button>` : ""}
@@ -2855,8 +2884,7 @@ function lektionStarten(L, schritt) {
       frei = true;
       mischen(ohneAussortierte(lektionKarten(L))).slice(0, 10).forEach((k) => liste.push({ k, r: "it-de" }));
     }
-    sitzung = { liste, pos: 0, neuKeys: new Set(neue.map((x) => schluessel(x.k.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck, frei };
-    return geheZu("karte");
+    return kartenRunde(liste, { neuKeys: new Set(neue.map((x) => schluessel(x.k.id, x.r))), zurueck, frei });
   }
   if (schritt === "grammatik") {
     return quizStarten({ aufgaben: ausTopf(grammatikTopf(L.grammatik, L.themen), 8), pos: 0, punkte: 0, zurueck, titel: `Lektion ${L.nr}: Grammatik`, nochmal: zurueck });
@@ -2900,28 +2928,8 @@ function heuteStand() {
   if (!S.heute || S.heute.datum !== heute()) S.heute = { datum: heute(), erledigt: [] };
   return S.heute;
 }
-// Karteikarten für „Heute üben“: ALLE fälligen Wiederholungen – egal ob aus Lektion, Thema oder Phrasen –
-// plus bis zu 5 neue Karten aus den aktiven Lektionen, die älteste zuerst (sind alle Lektionen durch: aus den Themen). Bis zu 25 Wiederholungen + 5 neue.
-function heuteKartenRunde() {
-  const richt = richtungenFuer(S.einstellungen.richtung);
-  const fa = faelligeKarten().filter((x) => richt.includes(x.r));
-  const aktiv = aktiveLektionen(), frei = Math.min(5, neueHeuteUebrig());
-  let neue = [], L = null;
-  for (const A of aktiv) { // erst die Wörter der ältesten aktiven Lektion fertig machen
-    if (neue.length >= frei) break;
-    const n = rundePlanen(lektionKarten(A), S.einstellungen.richtung).neue.filter((x) => !neue.some((y) => y.k.id === x.k.id && y.r === x.r));
-    if (n.length && !L) L = A;
-    neue = neue.concat(n.slice(0, frei - neue.length));
-  }
-  if (!aktiv.length) neue = rundePlanen(kartenDerThemen(S.einstellungen.themen), S.einstellungen.richtung).neue.slice(0, frei);
-  const f = fa.slice(0, 25), liste = [];
-  let d = 0, n = 0;
-  while (d < f.length || n < neue.length) { if (n < neue.length && (d >= f.length || liste.length % 3 === 2)) liste.push(neue[n++]); else liste.push(f[d++]); }
-  return { liste, neue, faellig: fa.length, lektion: L };
-}
 // Lektionen, mit denen man schon angefangen hat (für „Gemischt“ über alle Lektionen)
 const begonneneLektionen = () => LEKTION_LISTE.filter((L) => { const st = lStand(L.id); return st.bestanden || st.schritte.length; });
-const NEUE_PRO_RUNDE = 10; // „Neue Karten kennenlernen“ in einer Lektion
 function heuteGemischtAufgaben() {
   const lek = [...new Set(begonneneLektionen().concat(aktiveLektionen()))]; if (!lek.length) return [];
   // Grammatik: reihum aus jeder begonnenen Lektion (jede Lektion = eine Gruppe), Schwaches bevorzugt
@@ -2935,27 +2943,9 @@ function heuteGemischtAufgaben() {
   const hoeren = gewichtetZiehen(nebenPool(bekannt.length >= 4 ? bekannt : karten), hoerGewicht, heuteAnzahl("gemischt") - gram.length - typ.length).map((k) => hoerAufgabe(k, karten));
   return mischen(gram.concat(hoeren, typ));
 }
-// Die zwei Lektionsschritte für heute ({ L, s }):
-//  A = Fortschritt: nächster offener Schritt der vordersten aktiven Lektion
-//  B = Nachholen: „Neue Wörter“ einer älteren aktiven Lektion, sonst der übernächste Schritt der vordersten
-// Was heute schon über diese Zeilen gemacht wurde, bleibt an seinem Platz stehen.
-function heuteLektionsSchritte() {
-  const aktiv = aktiveLektionen(); if (!aktiv.length) return [null, null];
-  const vorn = aktiv[aktiv.length - 1], st = heuteStand();
-  const gemerkt = (x) => (x && LEKTION_NACH_ID[x.lid] ? { L: LEKTION_NACH_ID[x.lid], s: LEKTION_SCHRITTE.find((s) => s.id === x.sid) } : null);
-  const offenVorn = offeneSchritte(vorn);
-  const a = gemerkt(st.lektionAMerk) || (offenVorn[0] ? { L: vorn, s: offenVorn[0] } : null);
-  let b = gemerkt(st.lektionBMerk);
-  if (!b) {
-    const aelter = aktiv.slice(0, -1).find((L) => !schrittErledigt(L, "woerter") && !(a && a.L === L && a.s.id === "woerter"));
-    const s2 = offenVorn.find((s) => !a || a.L !== vorn || s.id !== a.s.id);
-    b = aelter ? { L: aelter, s: LEKTION_SCHRITTE.find((s) => s.id === "woerter") } : s2 ? { L: vorn, s: s2 } : null;
-  }
-  return [a, b];
-}
 // ---------- „Heute üben“: 1 Wiederholen · 2 Fehler · 3 Neues entdecken · 4 Grammatik & Hören · 5 Frage & Antwort · Lektion weiter ----------
 // Anzahl je Schritt – unter ⚙️ Einstellungen änderbar (S.einstellungen.heute), 0 = Schritt ausgeschaltet
-const HEUTE_STANDARD = { wdh: 25, fehler: 15, nuesse: 8, typfehler: 8, entdecken: 10, gemischt: 10, fragen: 5, thema: 10 };
+const HEUTE_STANDARD = { wdh: 25, fehler: 15, nuesse: 8, typfehler: 8, gemischt: 10, fragen: 5, thema: 10 };
 function heuteAnzahl(k) { const v = ((S.einstellungen || {}).heute || {})[k]; return Number.isFinite(v) && v >= 0 ? v : HEUTE_STANDARD[k]; }
 // 1. Wiederholen: nur Karten, die man schon kennt und die heute fällig sind
 // 2. Fehler: oft falsch (nicht schon fällig) + harte Nüsse – danach Aufgaben zu den typischen Fehlern
@@ -3059,6 +3049,9 @@ function zurueckZuHeute() {
   const schritte = heuteTiefe === null ? 0 : heuteTiefe - tiefeJetzt();
   if (schritte < 0) history.go(schritte); else geheZu("heute");
 }
+// Optionen bei „Heute üben“ (eingeklappt) – kurze Zusammenfassung in der Überschrift
+let heuteOptionenOffen = false;
+const heuteOptionenText = () => `${{ schreiben: "✍️ Schreiben", sprechen: "🎤 Sprechen", beides: "Schreiben + Sprechen" }[S.einstellungen.wdhArt || "beides"]} · ${nurHoeren() ? "🎧 Hören" : "👂 Lesen"} · Anzahl je Schritt`;
 function heuteMenue() {
   setzeKopf("Heute üben", "start");
   heuteAktiv = null; lektionAktiv = null;
@@ -3067,24 +3060,25 @@ function heuteMenue() {
   const offen = schritte.filter((s) => !s.leer && !st.erledigt.includes(s.id));
   const fertig = schritte.length - offen.length;
   zeige(`
-    <p>Eine Runde von etwa <b>20–30 Minuten</b>: erst Bekanntes wiederholen und Fehler ausbügeln, dann Neues entdecken, Grammatik &amp; Hören und frei sprechen. Am besten jeden Tag.</p>
-    <div class="leise" style="margin:-4px 0 4px">Beim Wiederholen antworte ich mit:</div>
-    ${umschalter("wdhArt", S.einstellungen.wdhArt || "beides", [["schreiben", "✍️ Schreiben"], ["sprechen", "🎤 Sprechen"], ["beides", "Beides"]])}
-    ${nurHoerenSchalter()}
+    ${offen.length
+      ? `<button class="btn voll" id="heuteLos" style="margin-top:14px;min-height:64px;font-size:20px">▶ ${fertig ? "Weiter" : "Los geht's"}: ${offen[0].name}</button>`
+      : `<div class="meldung gut" style="margin-top:14px">🎉 <b>Bravissimo!</b> Für heute ist alles geschafft. Du kannst natürlich trotzdem weiter üben.</div>`}
     <div class="fortschritt"><span>${fertig} / ${schritte.length}</span><div class="balken"><i style="width:${(100 * fertig) / schritte.length}%"></i></div></div>
     <div class="liste">${schritte.map((s, i) => {
       const erledigt = st.erledigt.includes(s.id) || s.leer;
       return `<button class="zeile${erledigt ? " aktiv" : ""}" data-hschritt="${s.id}"><span class="sym">${s.sym}</span><span class="mitte">${i + 1}. ${s.name}<small>${esc(s.text)}</small></span><span class="haken haken-gross" data-hhaken="${s.id}" role="checkbox" aria-checked="${erledigt}" title="Abhaken">${erledigt ? "✓" : ""}</span></button>`;
     }).join("")}</div>
-    ${offen.length
-      ? `<button class="btn voll" id="heuteLos" style="margin-top:14px;min-height:64px;font-size:20px">▶ ${fertig ? "Weiter" : "Los geht's"}: ${offen[0].name}</button>`
-      : `<div class="meldung gut" style="margin-top:14px">🎉 <b>Bravissimo!</b> Für heute ist alles geschafft. Du kannst natürlich trotzdem weiter üben.</div>`}
     ${heuteAnzahl("thema") ? `<button class="zeile" data-gehe="themaueben" style="margin-top:14px;width:100%"><span class="sym">🎯</span><span class="mitte">Thema üben – zusätzlich, frei wählbar<small>Zahlen, Uhrzeit, Tage &amp; Monate, Wetter, Familie …</small></span><span class="pfeil">›</span></button>` : ""}
-    <button class="btn zweit voll" data-gehe="einstellungen/heute" style="margin-top:10px">⚙️ Anzahl der Karten je Schritt einstellen</button>`);
+    <details class="optionen"${heuteOptionenOffen ? " open" : ""}><summary>⚙️ Optionen: ${heuteOptionenText()}</summary>
+    <div class="leise" style="margin:-4px 0 4px">Beim Wiederholen antworte ich mit:</div>
+    ${umschalter("wdhArt", S.einstellungen.wdhArt || "beides", [["schreiben", "✍️ Schreiben"], ["sprechen", "🎤 Sprechen"], ["beides", "Beides"]])}
+    ${nurHoerenSchalter()}
+    <button class="btn zweit voll" data-gehe="einstellungen/heute" style="margin-top:10px">⚙️ Anzahl der Karten je Schritt einstellen</button>    </details>`);
   const los = document.getElementById("heuteLos");
   if (los) los.onclick = () => heuteStarten(offen[0].id);
-  $app.querySelectorAll("#wdhArt button").forEach((b) => (b.onclick = () => { S.einstellungen.wdhArt = b.dataset.w; speichern(); ohneSprung(heuteMenue); }));
-  nurHoerenVerdrahten(heuteMenue);
+  $app.querySelectorAll("#wdhArt button").forEach((b) => (b.onclick = () => { S.einstellungen.wdhArt = b.dataset.w; heuteOptionenOffen = true; speichern(); ohneSprung(heuteMenue); }));
+  const opt = $app.querySelector("details.optionen"); if (opt) opt.ontoggle = () => (heuteOptionenOffen = opt.open);
+  nurHoerenVerdrahten(() => { heuteOptionenOffen = true; heuteMenue(); });
   // Zeile antippen = diesen Schritt direkt starten; Kästchen antippen = von Hand abhaken / Haken wegnehmen
   $app.querySelectorAll("[data-hschritt]").forEach((b) => (b.onclick = () => {
     const s = schritte.find((x) => x.id === b.dataset.hschritt);
@@ -3101,7 +3095,7 @@ function heuteMenue() {
 }
 function heuteStarten(id) {
   heuteAktiv = id;
-  const karten = (liste, extra) => { sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "heute", ...extra }; return geheZu("karte"); };
+  const karten = (liste, extra) => kartenRunde(liste, { zurueck: "heute", ...extra });
   if (id === "wiederholen") {
     const liste = heuteWiederholenListe();
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
@@ -3129,54 +3123,11 @@ function heuteStarten(id) {
     heuteStand().lektionMerk = { lid: x.L.id, sid: x.s.id };
     return lektionStarten(x.L, x.s.id);
   }
-  if (id === "lektionA" || id === "lektionB") {
-    const x = heuteLektionsSchritte()[id === "lektionA" ? 0 : 1];
-    if (!x) { heuteAktiv = null; return heuteMenue(); }
-    heuteStand()[id + "Merk"] = { lid: x.L.id, sid: x.s.id }; // merken, welche Lektion/welcher Schritt heute dran war
-    return lektionStarten(x.L, x.s.id === "woerter" ? "woerter-neu" : x.s.id); // Wiederholungen laufen über „Karteikarten“
-  }
-  if (id === "karten") {
-    const { liste, neue } = heuteKartenRunde();
-    sitzung = { liste, pos: 0, neuKeys: new Set(neue.map((x) => schluessel(x.k.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "heute" };
-    return geheZu("karte");
-  }
-  if (id === "nuesse") {
-    const richt = richtungenFuer(S.einstellungen.richtung);
-    const liste = verteilen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).map((r) => ({ k, r })))).slice(0, heuteAnzahl("nuesse"));
-    if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
-    sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "heute" };
-    return geheZu("karte");
-  }
-  if (id === "typfehler") {
-    const ms = fehlerMusterListe().slice(0, 5);
-    const aufgaben = mischen(ms.flatMap((m) => musterAufgaben(m, 4))).slice(0, heuteAnzahl("typfehler"));
-    if (!aufgaben.length) { heuteAktiv = null; toast("Zu deinen typischen Fehlern gibt es noch keine passenden Übungssätze.", 3000); return heuteMenue(); }
-    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "heute", titel: "Typische Fehler", nochmal: "heute" });
-  }
-  if (id === "saetze") {
-    const liste = heuteSaetze();
-    if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
-    return sprechenStarten(liste, { fest: true, modusFuer: satzModus, endlich: true, zurueck: "heute", titel: "Sätze sprechen" });
-  }
   if (id === "gemischt") {
     const aufgaben = heuteGemischtAufgaben();
     if (!aufgaben.length) { heuteAktiv = null; return heuteMenue(); }
     return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "heute", titel: "Grammatik & Hören", nochmal: "heute" });
   }
-  if (id === "fehler") {
-    const liste = schwacheKarten().filter((x) => !istFaellig(x.k.id, x.r)).slice(0, 15);
-    sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "heute" };
-    return geheZu("karte");
-  }
-  if (id === "grammatik") {
-    const getippt = gewichtetZiehen(VERB_SAETZE, (x) => gGewicht("vsatz:" + x.s), 2).map(vsatzAufgabe);
-    const pool = ALLE_VERBEN.flatMap((v) => [0, 1, 2, 3, 4, 5].map((p) => ({ key: `verb:${v.inf}:${p}`, bau: () => verbAufgabe(v, p) })))
-      .concat(ARTIKEL_NOMEN.map((a) => ({ key: "art:" + a.ganz, bau: () => artikelAufgabe(a) })))
-      .concat(CE_CI_SONO.map((x) => ({ key: "ce:" + x.s, bau: () => ceAufgabe(x) })));
-    const rest = gewichtetZiehen(pool, (x) => gGewicht(x.key) * (x.key.startsWith("art:") ? 0.5 : 1), 4).map((x) => x.bau());
-    return quizStarten({ aufgaben: mischen(getippt.concat(rest)), pos: 0, punkte: 0, zurueck: "heute", titel: "Grammatik", nochmal: "heute" });
-  }
-  if (id === "dialog") return geheZu("dialog/" + naechsterDialog().id);
   if (id === "gespraech") {
     gespraech = { liste: gewichtetZiehen(ALLE_FRAGEN, (q) => gGewicht(q.key), heuteAnzahl("fragen")), pos: 0 };
     neueFrage(); return geheZu("gespraech-ueben");
@@ -3434,8 +3385,7 @@ function fehlerMenue() {
   const klick = (id, fn) => { const el = document.getElementById(id); if (el && !el.disabled) el.onclick = fn; };
   klick("fKarten", () => {
     const liste = verteilen(karten.slice(0, 20));
-    sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "fehler" };
-    geheZu("karte");
+    kartenRunde(liste, { zurueck: "fehler" });
   });
   klick("fGram", () => quizStarten({ aufgaben: mischen(gram.slice(0, 15)), pos: 0, punkte: 0, zurueck: "fehler", titel: "Grammatik-Fehler", nochmal: "fehler" }));
   klick("fSatz", () => { satz = null; geheZu("satzbau-fehler"); });
@@ -3472,10 +3422,9 @@ function nussLernen(id, ok) {
   if (!ok) { n.serie = 0; return; }
   n.serie = (n.serie || 0) + 1;
 }
-const nussGemerkt = new Set(); // auf der Nüsse-Seite abgewählt: bleibt sichtbar, bis man die Seite verlässt
 function nuesseSeite() {
   setzeKopf("Harte Nüsse", "fehler");
-  const ids = [...new Set(nussListe().map((k) => k.id).concat([...nussGemerkt]))];
+  const ids = nussListe().map((k) => k.id);
   const liste = ids.map((id) => KARTE_NACH_ID[id]).filter(Boolean)
     .sort((a, b) => (istNuss(b.id) - istNuss(a.id)) || a.it.localeCompare(b.it, "it"));
   const anzahl = nussListe().length;
@@ -3493,11 +3442,9 @@ function nuesseSeite() {
     <button class="btn zweit voll" data-gehe="schwierig" style="margin-top:10px">😬 Schwierigste Karten ansehen</button>`);
   const los = document.getElementById("nLos");
   if (los) los.onclick = () => {
-    nussGemerkt.clear();
     const richt = richtungenFuer(S.einstellungen.richtung);
     const liste = verteilen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).map((r) => ({ k, r })))).slice(0, 30);
-    sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "nuesse" };
-    geheZu("karte");
+    kartenRunde(liste, { zurueck: "nuesse" });
   };
 }
 // Die Karten, die am häufigsten falsch waren (beide Richtungen zusammen)
@@ -3628,13 +3575,6 @@ function fehlerAufnehmen(key, an) {
 }
 const fehlerKnopf = (key) => (key && (fehlerKandidaten[key] || (S.fehlerLog && S.fehlerLog[key]))
   ? `<button class="btn zweit klein-btn${fehlerGespeichert(key) ? " an" : ""}" data-flog="${esc(key)}" title="Diesen Fehler in die Fehleranalyse aufnehmen (nochmal antippen = wieder heraus)">${fehlerGespeichert(key) ? "✓ In der Fehleranalyse" : "📊 Zur Fehleranalyse"}</button>` : "");
-const vertipptKnopf = fehlerKnopf; // ältere Stellen
-function levenshtein(a, b) {
-  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
-  let v = Array.from({ length: n + 1 }, (_, j) => j);
-  for (let i = 1; i <= m; i++) { const w = [i]; for (let j = 1; j <= n; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = w; }
-  return v[n];
-}
 // Fehlerart bestimmen: Tippfehler (fließt nicht ein), Satzbau, Präposition, Artikel, Verb, Endung, fehlendes/zusätzliches Wort …
 function fehlerArten(e) {
   if (e.vertippt) return ["Tippfehler"];
@@ -3649,7 +3589,7 @@ function fehlerArten(e) {
   if (Z.length === G.length) {
     const diff = Z.map((w, i) => [w, G[i]]).filter(([a, b]) => a !== b);
     const bekannt = bekannteWoerter();
-    if (diff.length && diff.every(([a, b]) => levenshtein(a, b) <= (a.length <= 4 ? 1 : 2) && !bekannt.has(b))) return ["Tippfehler"];
+    if (diff.length && diff.every(([a, b]) => lev(a, b) <= (a.length <= 4 ? 1 : 2) && !bekannt.has(b))) return ["Tippfehler"];
   }
   const arten = [];
   // genau ein kleines Wort zu viel oder zu wenig: Artikel / Präposition benennen
@@ -3666,7 +3606,7 @@ function fehlerArten(e) {
     const v = vergleiche(e.ziel, e.ein);
     v.woerter.filter((w) => (w.art === "falsch" || w.art === "fast") && w.gehoert).forEach((w) => {
       const a = musterArt(musterNorm(w.gehoert), musterNorm(w.wort));
-      arten.push(a === "Wort" && levenshtein(normWort(w.gehoert), normWort(w.wort)) <= 1 ? "Rechtschreibung" : a);
+      arten.push(a === "Wort" && lev(normWort(w.gehoert), normWort(w.wort)) <= 1 ? "Rechtschreibung" : a);
     });
   } catch (x) {}
   return arten.length ? [...new Set(arten)] : ["Wort"];
@@ -3882,8 +3822,7 @@ function lektionFehlerSeite(id) {
   const klick = (zid, fn) => { const el = document.getElementById(zid); if (el && !el.disabled) el.onclick = fn; };
   klick("lfKarten", () => {
     const liste = verteilen(f.karten.slice(0, 20).map(({ k, r }) => ({ k, r })));
-    sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck };
-    geheZu("karte");
+    kartenRunde(liste, { zurueck });
   });
   klick("lfGram", () => quizStarten({ aufgaben: mischen(f.gram.slice(0, 15).map((x) => x.bau())), pos: 0, punkte: 0, zurueck, titel: `Lektion ${L.nr}: Grammatik-Fehler`, nochmal: zurueck }));
   klick("lfFragen", () => { gespraech = { liste: mischen(f.fragen), pos: 0, zurueck }; neueFrage(); geheZu("gespraech-ueben"); });
@@ -3894,7 +3833,6 @@ function phrasenMenue() {
   setzeKopf("Phrasen", "start");
   zeige(`<div class="liste">${PHRASEN_GRUPPEN.map((g) => `<button class="zeile" data-gehe="phrasen/${g.id}"><span class="sym">${g.icon}</span><span class="mitte">${esc(g.name)}<small>${g.eintraege.length} Sätze</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
 }
-const eintragHtml = (e) => `<div class="eintrag">${lautBtn(e.it, true)}<div class="mitte"><div class="it">${esc(e.it)}</div><div class="de">${esc(e.de)}</div>${hinweisHtml(e, true)}</div></div>`;
 
 // ---------- Hinweise 💡 zu einzelnen Karten und Wünsche nach Erklärungen ----------
 // Hinweise stehen in data/hinweise.js. Fehlt einer, kann man ihn wünschen: Die App merkt sich das
@@ -3920,7 +3858,7 @@ function wunschFormular(knopf) {
   const id = knopf.dataset.wunsch, k = wunschZiel(id);
   const div = document.createElement("div");
   div.className = "wunschform"; div.dataset.vorher = knopf.outerHTML;
-  div.innerHTML = `<div class="leise" style="font-size:13px;margin-bottom:4px">✉️ Frage an Claude zu „${esc(k ? k.it : id)}“</div>
+  div.innerHTML = `<div class="leise" style="font-size:14px;margin-bottom:4px">✉️ Frage an Claude zu „${esc(k ? k.it : id)}“</div>
     <textarea rows="2" placeholder="z. B. Was heißt po'? · Ist „Cosa fai stasera?“ auch richtig? – leer lassen = einfach eine Erklärung wünschen"></textarea>
     <div class="reihe" style="margin:6px 0 0"><button class="btn" data-wsenden="${esc(id)}">Senden</button><button class="btn zweit" data-wabbruch="1">Abbrechen</button></div>`;
   knopf.replaceWith(div);
@@ -3956,7 +3894,6 @@ function rueckmeldungHtml(r) {
 }
 const alleRueckmeldungen = () => Object.entries(window.RUECKMELDUNGEN || {}).flatMap(([key, liste]) => liste.map((r) => ({ key, ...r })))
   .sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
-const neueRueckmeldungen = () => alleRueckmeldungen().filter((r) => (r.datum || "") > (S.rueckGesehen || "")).length;
 // ---------- Postfach: Nachrichten an Claude schreiben und Claudes Antworten lesen – alles in einem Verlauf ----------
 // Ausgang: S.wuensche (freie Nachrichten, Fragen zu Karten/Fehlern, Antworten aus Frage & Antwort) → data/wuensche.json
 // Eingang: data/postfach.js (Antworten auf Nachrichten), data/rueckmeldungen.js (zu Frage & Antwort), Erklärungen (💡 bei Karten)
@@ -4136,7 +4073,7 @@ function hinweisHtmlOhne(k, klein) {
   const offen = (S.wuensche || []).filter((w) => w.id === k.id && w.typ !== "antwort" && !w.erledigt).length;
   const frage = `<button class="wunsch${klein ? " klein" : ""}" data-wunsch="${esc(k.id)}">${h ? "✉️ Frage an Claude" : String(k.id).startsWith("fehler:") ? "💡 Erklärung anfordern" : "❓ Erklärung wünschen / Frage stellen"}</button>`;
   if (h) return `<div class="hinweis${klein ? " klein" : ""}">💡 ${esc(h)}</div>${frage}`;
-  if (offen) return `<div class="leise" style="font-size:13px">✓ Schon an Claude geschickt</div>${frage}`;
+  if (offen) return `<div class="leise" style="font-size:14px">✓ Schon an Claude geschickt</div>${frage}`;
   return frage;
 }
 function wunschHinzufuegen(id, nachricht) {
@@ -4375,19 +4312,6 @@ function verbFormen(e) {
   const f = konjugiere(v);
   return { formen: refl ? f.map((x, i) => ["mi", "ti", "si", "ci", "vi", "si"][i] + " " + x) : f, unreg: !!VERBEN_UNREGELMAESSIG[inf] };
 }
-// ---------- Kachel für Wort/Phrase (Liste) und Detailseite mit allen Infos ----------
-// Kleiner Lernstand für die Liste: je Richtung 6 Punkte (oder 🏆), neue Karten ohne Anzeige
-function miniStand(id) {
-  if (!KARTE_NACH_ID[id]) return "";
-  const teil = (r, name) => {
-    const z = zustand(id, r);
-    if (!z || !z.wdh) return "";
-    const st = stufeVon(z); if (st === 4) return `${name} 🏆`;
-    return `${name} <span class="punkte">${"●".repeat(Math.min(3, st))}<i>${"○".repeat(3 - Math.min(3, st))}</i></span>`;
-  };
-  const t = [teil("it-de", "verstehen"), teil("de-it", "sprechen"), teil("de-it-s", "schreiben")].filter(Boolean);
-  return t.length ? `<div class="ministand">${t.join(" · ")}</div>` : "";
-}
 let letzteSuche = "";
 function kachelHtml(e, gesucht) {
   const vf = gesucht ? verbFormen(e) : null;
@@ -4421,7 +4345,7 @@ function standWert(id) {
 const fehlerZahl = (id) => RICHTUNGEN.reduce((s, r) => s + ((zustand(id, r) || {}).falsch || 0), 0);
 const nachLernstand = (liste) => liste.slice().sort((a, b) => standWert(a.id) - standWert(b.id) || fehlerZahl(b.id) - fehlerZahl(a.id));
 function lernstandZeile(id, r) {
-  const z = zustand(id, r), name = { "it-de": "👂 verstehen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" }[r];
+  const z = zustand(id, r), name = { "it-de": "👂 lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" }[r];
   const sicher = istSicher(id, r);
   const ausR = ausAn(id + "|" + r);
   const knoepfe = `<div class="ls-knoepfe"><button class="btn zweit klein-btn${ausR ? " an" : ""}" data-austoggle="${esc(id)}|${r}">${ausR ? "🗃️ aussortiert ✓" : "🗃️ Aussortieren"}</button><button class="btn zweit klein-btn${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}">🏆 Kann ich${sicher ? " ✓" : ""}</button>${z && (z.wdh || z.S) && !istLernstatus(fsrsBereit(z)) ? `<button class="btn zweit klein-btn" data-neulernen="${esc(id)}|${r}">↺ Nochmal lernen</button>` : ""}</div>`;
@@ -4468,8 +4392,7 @@ function wortSeite(arg) {
   const u = document.getElementById("wUeben");
   if (u) u.onclick = () => {
     const liste = richtungenFuerKarte(e, richtungenFuer(S.einstellungen.richtung)).map((r) => ({ k: e, r }));
-    sitzung = { liste, pos: 0, neuKeys: new Set(liste.filter((x) => istNeu(e.id, x.r)).map((x) => schluessel(e.id, x.r))), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, zurueck: "wort/" + arg };
-    geheZu("karte");
+    kartenRunde(liste, { neuKeys: new Set(liste.filter((x) => istNeu(e.id, x.r)).map((x) => schluessel(e.id, x.r))), zurueck: "wort/" + arg });
   };
 }
 function nachschlagen() {
@@ -4546,7 +4469,7 @@ function einstellungen(arg) {
     <div class="einstellung schalter"><span><b>Nach einem Fehler ganz von vorn</b><br><small class="leise">Aus (empfohlen): Eine vergessene Karte verliert einen Teil ihres Abstands und kommt bald wieder. An: Sie fängt wie eine neue Karte von vorn an.</small></span><input type="checkbox" id="vonVorn" ${E.fehlerVonVorn ? "checked" : ""}></div>
     <div class="einstellung schalter"><span><b>Automatisch vorlesen</b><br><small class="leise">bei Karteikarten</small></span><input type="checkbox" id="auto" ${E.automatischVorlesen ? "checked" : ""}></div>
     <div class="einstellung schalter"><span><b>🎧 Nur hören</b><br><small class="leise">Bekannte Karten werden gehört statt gelesen und zählen für den eigenen Lernstand 🎧 hören. Auch bei Sprechen und Hör-Dialogen erst nur vorlesen – Text mit „👁️ Text einblenden“.</small></span><input type="checkbox" id="nurHoerenE" ${E.nurHoeren ? "checked" : ""}></div>
-    <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👂 verstehen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
+    <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👂 lesen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
     <h2>☁️ Lernstand sichern &amp; abgleichen</h2>
     ${githubSchluessel()
       ? `<p class="leise">Mit deinem GitHub-Schlüssel wird der Lernstand <b>automatisch online gesichert</b> und zwischen Handy und PC <b>abgeglichen</b> – beim Öffnen der App und etwa eine Minute nach dem Üben. Pro Karte gilt der zuletzt geübte Stand.<br>${esc(syncStatus || (S.letzteSicherung ? "Zuletzt gesichert: " + new Date(S.letzteSicherung).toLocaleString("de-DE") : "Noch nicht abgeglichen."))}</p>
@@ -4597,7 +4520,6 @@ function einstellungen(arg) {
   }));
   const haS = document.getElementById("haStandard"); if (haS) haS.onclick = () => { delete E.heute; speichern(); ohneSprung(einstellungen); toast("Übliche Werte eingestellt ✓"); };
   if (arg === "heute") { const h = document.getElementById("einstHeute"); if (h) h.scrollIntoView(); }
-  const tp = document.getElementById("tippen"); if (tp) tp.onchange = (e) => { E.eintippen = e.target.checked; speichern(); };
   document.getElementById("ghSpeichern").onclick = () => {
     const roh = document.getElementById("ghSchluessel").value.replace(/[^\x21-\x7E]/g, ""), m = roh.match(/(?:github_pat_|gh[pousr]_)[A-Za-z0-9_\-]+/), s = m ? m[0] : roh;
     if (s.length < 30) return toast("Das ist zu kurz für einen GitHub-Schlüssel – bitte vollständig kopieren.", 4000);

@@ -45,8 +45,8 @@
 .chart .saeule { fill: var(--gruen); cursor: pointer; } .chart .saeule.negativ { fill: var(--rot); }
 .chart .saeule.aktiv { opacity: .7; }
 .chart .ziellinie { stroke: var(--grau); stroke-width: 1; stroke-dasharray: 3 3; }
-.diagramm-tipp { min-height: 1.3em; font-size: 13px; padding: 2px 4px; }
-.legende { display: flex; gap: 14px; font-size: 13px; margin: 0 0 4px 4px; }
+.diagramm-tipp { min-height: 1.3em; font-size: 14px; padding: 2px 4px; }
+.legende { display: flex; gap: 14px; font-size: 14px; margin: 0 0 4px 4px; }
 .legende .s1 { color: var(--gruen); } .legende .s2 { color: var(--blau); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; }
@@ -95,7 +95,7 @@ p { margin: 8px 0; }
 .vformen tr.treffer td { background: var(--gruen-hell); }
 .wunschform { margin-top: 8px; text-align: left; }
 .wunschform textarea, #freiNachricht { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px; border-radius: 10px; border: 1px solid var(--rand); background: var(--karte); color: var(--text); }
-.wunsch.klein { margin-top: 4px; padding: 3px 8px; font-size: 13px; }
+.wunsch.klein { margin-top: 4px; padding: 3px 8px; font-size: 14px; }
 .kachel.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; }
 .kachel.haupt small { color: rgba(255,255,255,.9); }
 .eintrag.aktiv { border-color: var(--gruen); background: var(--gruen-hell); }
@@ -106,13 +106,13 @@ p { margin: 8px 0; }
 .statistik > button:active { transform: scale(.97); }
 /* Übungskalender (Tage am Stück) */
 .kalender { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; margin: 10px 0; }
-.kalender b { font-size: 13px; color: var(--grau); }
+.kalender b { font-size: 14px; color: var(--grau); }
 .ktag { padding: 8px 0; border-radius: 10px; background: var(--karte); border: 1px solid var(--rand); font-size: 15px; }
 .ktag.geuebt { background: var(--gruen); border-color: var(--gruen); color: #fff; font-weight: bold; }
 .ktag.heute { outline: 2px solid var(--gruen); outline-offset: 1px; }
 .ktag.zukunft { opacity: .35; }
 .statistik b { display: block; font-size: 26px; color: var(--gruen); }
-.statistik span { font-size: 13px; color: var(--grau); }
+.statistik span { font-size: 14px; color: var(--grau); }
 
 /* Listen */
 .liste { display: flex; flex-direction: column; gap: 8px; }
@@ -134,7 +134,7 @@ p { margin: 8px 0; }
 .balken i { display: block; height: 100%; background: var(--gruen); flex: none; }
 .balken i.lernen { opacity: .4; } /* zweiter Abschnitt: „im Lernen“ */
 /* Lernstand-Punkte auf der Karteikarte */
-.lernstand { font-size: 13px; color: var(--gruen); letter-spacing: 2px; margin-top: 2px; }
+.lernstand { font-size: 14px; color: var(--gruen); letter-spacing: 2px; margin-top: 2px; }
 .lernstand span { color: var(--rand); }
 
 /* Knöpfe */
@@ -169,10 +169,10 @@ p { margin: 8px 0; }
 .lautsprecher.klein { width: 44px; height: 44px; font-size: 21px; }
 .bewertung { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
 .bewertung button { min-height: 64px; border-radius: 14px; border: 0; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; color: #fff; line-height: 1.2; }
-.bewertung small { display: block; font-weight: 400; font-size: 12px; opacity: .9; }
+.bewertung small { display: block; font-weight: 400; font-size: 13px; opacity: .9; }
 .b-sicher { margin-top: 10px; min-height: 48px; }
 .b-sicher { flex-direction: column; gap: 2px; }
-.b-sicher small { display: block; font-weight: 400; font-size: 13px; opacity: .8; }
+.b-sicher small { display: block; font-weight: 400; font-size: 14px; opacity: .8; }
 .bewertung button.vorschlag { outline: 4px solid var(--text); outline-offset: 2px; }
 .verdeckt-it { color: var(--grau); font-style: italic; font-weight: 400; }
 .b-nochmal { background: #c62a3a; } .b-schwer { background: #c77700; } .b-gut { background: #0f7a52; } .b-leicht { background: #2563a8; }
@@ -213,9 +213,9 @@ p { margin: 8px 0; }
 .w-fast { background: var(--orange-hell); color: var(--orange); }
 .w-falsch { background: var(--rot-hell); color: var(--rot); }
 .w-fehlt { background: transparent; color: var(--grau); text-decoration: line-through; border: 1px dashed var(--grau); }
-.woerter span small { display: block; font-size: 12px; text-align: center; text-decoration: none; }
+.woerter span small { display: block; font-size: 13px; text-align: center; text-decoration: none; }
 .punkte { font-size: 40px; font-weight: 800; }
-.legende { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 13px; color: var(--grau); }
+.legende { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 14px; color: var(--grau); }
 .legende span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
 .legende .l-ok::before { background: var(--gruen); } .legende .l-fast::before { background: var(--orange); }
 .legende .l-falsch::before { background: var(--rot); } .legende .l-fehlt::before { border: 1px dashed var(--grau); }
@@ -229,7 +229,7 @@ p { margin: 8px 0; }
 .kachel-wort { cursor: pointer; }
 .kachel-wort:active { transform: scale(.99); }
 .kachel-wort .pfeil { color: var(--grau); font-size: 22px; }
-.ministand { font-size: 12px; color: var(--grau); margin-top: 2px; }
+.ministand { font-size: 13px; color: var(--grau); margin-top: 2px; }
 .ministand .punkte { color: var(--gruen); letter-spacing: 1px; }
 .ministand .punkte i { color: var(--rand); font-style: normal; }
 .lernstand-tab td, .vformen-tab td { vertical-align: middle; padding: 6px 8px 6px 0; }
@@ -263,7 +263,7 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .walnuss { width: 1.1em; height: 1.1em; vertical-align: -0.18em; display: inline-block; }
 .nuss { font-size: 28px; }
 .auchrichtig { font-size: 14px; color: var(--gruen); margin: 2px 0; }
-.wastipp { font-size: 13px; color: var(--grau); margin: 0 0 4px; }
+.wastipp { font-size: 14px; color: var(--grau); margin: 0 0 4px; }
 /* Sprechen: Zurück / Nochmal / Weiter bleiben unten immer sichtbar, auch wenn das Ergebnis lang ist */
 .sprechleiste { position: sticky; bottom: 0; z-index: 5; background: var(--hinter); margin: 8px -4px 0; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); flex-wrap: nowrap; }
 .sprechleiste > .btn { min-width: 0; padding-left: 8px; padding-right: 8px; }
@@ -314,12 +314,12 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .lk-karten { cursor: default; align-items: flex-start; }
 .kachelpaar { display: flex; gap: 8px; margin-top: 8px; }
 .kachel-klein { flex: 1; border: 1px solid var(--rand); background: var(--karte); color: var(--text); border-radius: 12px; padding: 10px 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
-.kachel-klein small { display: block; font-weight: 400; color: var(--grau); font-size: 13px; margin-top: 2px; }
+.kachel-klein small { display: block; font-weight: 400; color: var(--grau); font-size: 14px; margin-top: 2px; }
 .kachel-klein.haupt { background: var(--gruen); color: #fff; border-color: var(--gruen); }
 .kachel-klein.haupt small { color: rgba(255,255,255,.85); }
 .kachel-klein:disabled { opacity: .45; cursor: default; }
 /* Mini-Lernstand in der Kartenliste einer Kategorie */
-.ministufen { flex: none; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.2; color: var(--gruen); white-space: nowrap; }
+.ministufen { flex: none; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.2; color: var(--gruen); white-space: nowrap; }
 .ms-zeile { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
 .ms-leer { color: var(--rand); }
 .ms-fest { color: var(--gruen); }
@@ -345,3 +345,30 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .fa-verlauf small { color: var(--grau); }
 .fa-fehler { border: 1px solid var(--rand); border-radius: 10px; padding: 8px 10px; margin: 6px 0; background: var(--karte); font-size: 15px; }
 .fa-fehler.fa-tipp { opacity: .55; }
+/* Aktionsleiste nach einer Antwort */
+.aktionsleiste { margin-top: 10px; display: grid; gap: 8px; }
+.al-paar { display: flex; gap: 8px; }
+.al-paar > .btn { flex: 1; width: auto; margin: 0; min-height: 48px; font-size: 15px; padding: 6px 8px; }
+.al-paar small { display: block; font-size: 13px; font-weight: 400; color: var(--grau); }
+.al-klein { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.al-klein > button { flex: 1; max-width: 140px; }
+.al-btn { background: none; border: 1px solid var(--rand); border-radius: 10px; padding: 6px 8px; font: inherit; font-size: 20px; line-height: 1.1; cursor: pointer; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.al-btn small { font-size: 13px; color: var(--grau); }
+.al-btn.nuss { opacity: 1; filter: none; }
+.al-btn.nuss:not(.an) { color: var(--grau); }
+.al-btn.nuss.an { border-color: var(--orange); }
+/* Startseite: ein Hauptknopf, Lernstand-Zeile, Gruppen */
+.start-haupt { width: 100%; background: var(--gruen); color: #fff; border: 0; border-radius: 16px; padding: 16px 18px; text-align: left; font: inherit; cursor: pointer; display: block; margin-bottom: 10px; }
+.start-haupt b { font-size: 22px; display: block; }
+.start-haupt small { color: rgba(255,255,255,.9); font-size: 15px; }
+.start-stand { width: 100%; display: flex; align-items: center; gap: 14px; background: var(--karte); border: 1px solid var(--rand); border-radius: 14px; padding: 10px 14px; font: inherit; font-size: 17px; color: var(--text); cursor: pointer; margin-bottom: 6px; }
+.start-stand small { margin-left: auto; color: var(--grau); font-size: 14px; }
+.start-gruppe { margin: 16px 2px 8px; font-size: 15px; color: var(--grau); font-weight: 600; text-transform: none; }
+/* Heute üben: Optionen eingeklappt */
+details.optionen { margin-top: 14px; border: 1px solid var(--rand); border-radius: 12px; padding: 8px 12px; background: var(--karte); }
+details.optionen > summary { cursor: pointer; color: var(--grau); font-size: 15px; padding: 4px 0; }
+details.optionen[open] > summary { margin-bottom: 8px; }
+.al-btn.an { border-color: var(--gruen); background: var(--gruen-hell); }
+/* Zurück / Überspringen: dezent, wie im Entwurf */
+.reihe.sprechleiste .btn { min-height: 40px; font-size: 15px; background: none; border-color: transparent; color: var(--grau); }
+.al-paar > .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.2; }

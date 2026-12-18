@@ -3,6 +3,9 @@
 // Format je Zeile:  italienisch | deutsch
 // Verben (Grundform auf -are/-ere/-ire, rückbezüglich auf -arsi/-ersi/-irsi) bekommen im Wörterbuch automatisch ihre Formen.
 window.WOERTERBUCH = `
+la mamma | die Mama (mit Artikel: la mia mamma)
+il papà | der Papa (mit Artikel: il mio papà)
+la sorellina | die kleine Schwester (la mia sorellina)
 valere la pena | sich lohnen (vale la pena = es lohnt sich)
 soprattutto | vor allem
 antico | alt (bei Dingen und Gebäuden; weiblich: antica)

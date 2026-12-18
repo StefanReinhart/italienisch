@@ -298,6 +298,12 @@ Come si chiama tuo figlio? | Wie heißt dein Sohn?
 Sua madre è italiana. | Seine (oder: ihre) Mutter ist Italienerin.
 Le mie figlie sono grandi. | Meine Töchter sind erwachsen.
 Questa è la mia famiglia. | Das ist meine Familie.
+i parenti | die Verwandten
+I miei fratelli abitano a Roma. | Meine Brüder wohnen in Rom.
+Le mie sorelle sono simpatiche. | Meine Schwestern sind sympathisch.
+La loro madre è italiana. | Ihre Mutter (die Mutter der beiden) ist Italienerin.
+il mio fratellino | mein kleiner Bruder
+la mia mamma | meine Mama
 I nonni hanno un grande giardino. | Die Großeltern haben einen großen Garten.
 `,
   grammatikPlus: [{ luecke: "possessiv2" }, { luecke: "adjektiv" }],

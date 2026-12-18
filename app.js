@@ -3991,6 +3991,10 @@ function postEintraege() {
   const aus = [], eingang = postEingang(), g = S.rueckGesehen || "";
   // Antwort gehört zu einer Nachricht: gleicher Text (und bei Fragen zu einer Karte dieselbe Kennung)
   const beantwortet = new Set(eingang.filter((p) => p.bezug).map((p) => (p.id || "") + "|" + p.bezug.trim()));
+  // „…“ im Bezug = Platzhalter (z. B. ein Ortsname, der nicht öffentlich in den Daten stehen soll)
+  const platzhalter = eingang.filter((p) => p.bezug && p.bezug.includes("…")).map((p) => ({ id: p.id || "",
+    re: new RegExp("^" + p.bezug.trim().split("…").map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+") + "$") }));
+  const istBeantwortet = (id, text) => beantwortet.has(id + "|" + text) || platzhalter.some((p) => p.id === id && p.re.test(text));
   // Claudes Antworten auf Nachrichten
   eingang.forEach((p) => aus.push({ key: "p|" + p.datum + "|" + (p.bezug || ""), zeit: p.datum, neu: (p.datum || "") > g, du: p.bezug ? p.bezug + (p.id && wunschZiel(p.id) ? ` – zu „${wunschZiel(p.id).it}“` : "") : "", claude: postAntwortHtml(p) }));
   // Rückmeldungen zu Frage & Antwort
@@ -4002,7 +4006,7 @@ function postEintraege() {
   let offeneAntworten = 0;
   (S.wuensche || []).forEach((w) => {
     if (w.typ === "gespraech" || w.typ === "antwort") { if (!alleRueckmeldungen().some((r) => r.key === w.id && (musterNorm(r.antwort) === musterNorm(w.antwort) || (r.datum || "") >= (w.zeit || "")))) offeneAntworten++; return; } // beantwortet: Rückmeldung zu dieser Frage von diesem Tag oder später
-    if (w.nachricht && (beantwortet.has((w.typ === "nachricht" ? "" : w.id) + "|" + w.nachricht.trim()) || beantwortet.has("|" + w.nachricht.trim()))) return; // Antwort steht schon oben
+    if (w.nachricht && (istBeantwortet(w.typ === "nachricht" ? "" : w.id, w.nachricht.trim()) || istBeantwortet("", w.nachricht.trim()))) return; // Antwort steht schon oben
     const z = w.typ === "nachricht" ? null : wunschZiel(w.id);
     const du = w.typ === "nachricht" ? w.nachricht : `${w.nachricht ? w.nachricht : "Erklärung gewünscht"} – zu „${z ? z.it : w.it || w.id}“`;
     const h = !w.typ && !w.nachricht && hinweisZu(w.id);

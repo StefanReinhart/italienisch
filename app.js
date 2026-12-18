@@ -334,13 +334,17 @@ function aussortierenSetzen(id, aus, r) {
 }
 const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null }; }).filter((x) => KARTE_NACH_ID[x.id]);
 // Zentral: Aktionsleiste nach einer Antwort – überall gleich (Karteikarten, Hören/Diktat/Quiz, Sprechen)
-// oben nebeneinander „🏆 Kann ich sicher“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ✉️ Frage
-function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true } = {}) {
+// oben nebeneinander „🏆 Kann ich sicher“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ❓ War richtig? · ✉️ Frage
+// pruefen = eigene (als falsch bewertete) Antwort → Knopf „War meine Antwort richtig?“ schickt sie zur Prüfung an Claude
+function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true, pruefen = null, nochmal = null } = {}) {
+  // nochmal = Kennung (id) eines „🔁 Nochmal sprechen“-Knopfs – steht als Symbol neben der harten Nuss
   const karte = id && KARTE_NACH_ID[id];
   const paar = [sicher, karte && aussort ? aussortKnopf(id, r) : ""].filter(Boolean).join("");
   const klein = [
     karte ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : "",
+    nochmal ? `<button class="al-btn" id="${nochmal}">🔁<small>Nochmal sprechen</small></button>` : "",
     fehlerKey && (fehlerKandidaten[fehlerKey] || (S.fehlerLog && S.fehlerLog[fehlerKey])) ? `<button class="al-btn${fehlerGespeichert(fehlerKey) ? " an" : ""}" data-flog="${esc(fehlerKey)}">📊<small>${fehlerGespeichert(fehlerKey) ? "✓ In der Analyse" : "Fehleranalyse"}</small></button>` : "",
+    karte && pruefen ? `<button class="al-btn" data-pruefen="${esc(id)}" data-antwort="${esc(String(pruefen).replace(/^🎤 /, ""))}">❓<small>Antwort richtig?</small></button>` : "",
     karte ? `<button class="al-btn" data-wunsch="${esc(id)}">✉️<small>Frage</small></button>` : ""
   ].filter(Boolean).join("");
   if (!paar && !klein) return "";
@@ -901,6 +905,9 @@ $app.addEventListener("click", (e) => {
   if (g) geheZu(g.dataset.gehe);
   if (e.target.closest("[data-heute-weiter]")) zurueckZuHeute();
   if (e.target.closest("[data-lektion-weiter]")) zurueckZuLektion();
+  const pb = e.target.closest("[data-pruefen]");
+  // „War meine Antwort richtig?“: eigene Antwort mit der Frage an Claude schicken – Rückmeldung kommt ins Postfach
+  if (pb) { e.stopPropagation(); wunschHinzufuegen(pb.dataset.pruefen, "War meine Antwort richtig?", pb.dataset.antwort); pb.outerHTML = `<span class="al-btn an">✓<small>Zur Prüfung geschickt</small></span>`; return; }
   const wb = e.target.closest("[data-wunsch]");
   // „Frage an Claude“: erst ein kleines Eingabefeld öffnen, dann senden
   if (wb) { e.stopPropagation(); wunschFormular(wb); }
@@ -1183,7 +1190,7 @@ function diagrammeKlickbar() {
 // ---------- Statistik: Listen hinter den Zahlen ----------
 // verstehen/sagen: alle gelernten Karten mit ihrer Wahrscheinlichkeit · sicher: über 90 % (beides ohne Aussortierte)
 function statKarten(art) {
-  const r = art === "sagen" ? "de-it" : "it-de", aus = [];
+  const r = { sagen: "de-it", schreiben: "de-it-s", hoeren: "it-de-h" }[art] || "it-de", aus = [];
   for (const key in S.karten) {
     const [id, rr] = key.split("|"), z = S.karten[key], k = KARTE_NACH_ID[id];
     if (rr !== r || !k || !z.wdh || istAussortiert(id, rr)) continue;
@@ -1205,18 +1212,21 @@ function statProtokoll(art) {
   });
   return aus;
 }
+const statSummeP = (art) => Math.round(statKarten(art).reduce((s, x) => s + x.p, 0));
 let statSuche = "";
 function statistikListe(art) {
-  const titel = { verstehen: "Verstehe ich gerade", sicher: "Sicher gewusst (über 90 %)", sagen: "Kann ich gerade selbst sagen", quote: "Wiederholungen der letzten 7 Tage", neu: "Neu gelernt (letzte 7 Tage)" }[art];
+  const titel = { verstehen: "Verstehe ich gerade", sicher: "Sicher gewusst (über 90 %)", sagen: "Kann ich gerade selbst sagen", schreiben: "Kann ich gerade schreiben", hoeren: "Verstehe ich gerade beim Hören", quote: "Wiederholungen der letzten 7 Tage", neu: "Neu gelernt (letzte 7 Tage)" }[art];
   if (!titel) return lernkurveSeite();
   setzeKopf("📈 " + titel, "statistik");
-  const karten = ["verstehen", "sicher", "sagen"].includes(art);
+  const karten = ["verstehen", "sicher", "sagen", "schreiben", "hoeren"].includes(art);
   const liste = karten ? statKarten(art) : statProtokoll(art);
   const datum = (z) => new Date(z).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
   const erklaer = {
     verstehen: "Alle Karten, die du schon gelernt hast (👂 lesen), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente – deshalb ist sie kleiner als die Länge der Liste.",
     sicher: "Karten (👂 lesen), die du gerade mit über 90 % Wahrscheinlichkeit weißt.",
     sagen: "Alle Karten, die du schon selbst sagen gelernt hast (🗣️), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente.",
+    schreiben: "Alle Karten, die du schon schreiben gelernt hast (✍️), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente.",
+    hoeren: "Alle Karten, die du schon beim Hören gelernt hast (🎧), mit der Wahrscheinlichkeit, dass du sie gerade verstehst. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente.",
     quote: "Jede Wiederholung einer schon gelernten Karte: ✓ gewusst, ✗ nicht gewusst. Neueste zuerst.",
     neu: "Karten, die du in den letzten 7 Tagen zum ersten Mal gelernt hast. Neueste zuerst."
   }[art];
@@ -1259,6 +1269,8 @@ function lernkurveSeite() {
       <button data-gehe="statistik/verstehen"><b>${a.jetzt.itde}</b><span>Wörter & Sätze verstehst du gerade (erwartet) ›</span></button>
       <button data-gehe="statistik/sicher"><b>${statKarten("sicher").length}</b><span>jetzt sicher gewusst (über 90 %) ›</span></button>
       <button data-gehe="statistik/sagen"><b>${a.jetzt.deit}</b><span>kannst du gerade selbst sagen ›</span></button>
+      <button data-gehe="statistik/schreiben"><b>${statSummeP("schreiben")}</b><span>kannst du gerade schreiben ›</span></button>
+      <button data-gehe="statistik/hoeren"><b>${statSummeP("hoeren")}</b><span>verstehst du gerade beim Hören ›</span></button>
       <button data-gehe="statistik/quote"><b>${a.w7.quote == null ? "–" : a.w7.quote + " %"}</b><span>Behaltensquote (7 Tage) ›</span></button>
       <button data-gehe="statistik/neu"><b>${a.tempo == null ? "–" : (a.tempo >= 0 ? "+" : "") + a.tempo.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Zuwachs pro Tag${a.spanne ? ` (${a.spanne} ${a.spanne === 1 ? "Tag" : "Tage"})` : ""} ›</span></button>
     </div>
@@ -1508,7 +1520,6 @@ function karteZeigen() {
       ${sitzung.aufgedeckt
         ? `<div class="trenner"></div>
            ${ein && ein.eingabe && !markiert ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : ""}
-           ${ein && String(ein.eingabe || "").startsWith("🎤") && SR ? `<button class="btn zweit rm-karte" id="kNochmal">🔁 Nochmal sprechen</button>` : ""}
            ${ein ? `<div class="meldung ${ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info"}" style="margin:4px 0">${esc(ein.text)}</div>` : ""}
            ${markiert ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(ein.ziel || k.it, String(ein.eingabe).replace(/^🎤 /, ""))}</div>` : `<div class="loesung">${esc(hinten)}</div>`}${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
         : tippen
@@ -1523,7 +1534,7 @@ function karteZeigen() {
       ? `<div class="bewertung">
           ${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}
         </div>
-        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey })}
+        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey, pruefen: ein && ein.eingabe && !["richtig", "akzent"].includes(ein.stufe) ? ein.eingabe : null, nochmal: ein && String(ein.eingabe || "").startsWith("🎤") && SR ? "kNochmal" : null })}
         ${ein ? `<p class="leise" style="text-align:center">Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten.</p>` : ""}`
       : tippen
         ? `<div class="reihe"><button class="btn" id="pruefen">Prüfen</button>${mikro ? `<button class="btn zweit" id="ksprechen" title="Antwort sprechen" style="flex:0 0 64px">🎤</button>` : ""}<button class="btn zweit" id="weissnicht">Weiß ich nicht</button></div>`
@@ -1837,7 +1848,7 @@ function quizZeigen() {
       ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="qSicher">🏆 Kann ich sicher <small>kommt erst in Monaten wieder</small></button>`)
       : "";
     document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.tippen && !ok && a._erg && a._erg.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, a._erg.eingabe)}</div>` : ""}${a.nachHtml || ""}
-      <button class="btn voll" id="weiter">Weiter</button>${aktionsLeiste({ sicher: sicherKnopf, id: a.karte && a.karte.id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, fehlerKey: !ok ? a._fk : null })}`;
+      <button class="btn voll" id="weiter">Weiter</button>${aktionsLeiste({ sicher: sicherKnopf, id: a.karte && a.karte.id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, fehlerKey: !ok ? a._fk : null, pruefen: !ok && a._erg && a._erg.eingabe ? a._erg.eingabe : null })}`;
     document.getElementById("weiter").onclick = () => { quiz.pos++; quizZeigen(); };
     const qs = document.getElementById("qSicher");
     if (qs) qs.onclick = () => { a.sicher(); a._erg.sicher = true; speichern(); toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen(); };
@@ -2199,7 +2210,7 @@ function sprechenZeigen() {
       <div id="status" class="leise">${esc(sprechen.status || (verdeckt && !zeigeItalienisch ? "Tippe aufs Mikrofon und sag den Satz auf Italienisch." : "Erst anhören, dann aufs Mikrofon tippen und nachsprechen."))}</div>
     </div>
     ${ergebnisHtml}
-    ${e || sprechen.gezeigt ? aktionsLeiste({ id: k.id, r: "de-it", fehlerKey: sprechen.fehlerKey,
+    ${e || sprechen.gezeigt ? aktionsLeiste({ id: k.id, r: "de-it", fehlerKey: sprechen.fehlerKey, pruefen: e && e.prozent < 100 ? e.text : null, nochmal: e ? "nochmalS" : null,
       sicher: verdeckt && e && e.prozent >= 80 && !sprechen.nichtGewusst ? (sprechen.sicher ? `<button class="btn zweit b-sicher" disabled>🏆 Gemerkt<small>kommt in einem halben Jahr</small></button>` : `<button class="btn zweit b-sicher" id="sSicher">🏆 Kann ich sicher<small>kommt in einem halben Jahr</small></button>`) : "" }) : ""}
     <div class="reihe">
       ${sprechen.nichtGewusst
@@ -2208,7 +2219,6 @@ function sprechenZeigen() {
     </div>
     <div class="reihe sprechleiste">
       <button class="btn zweit" id="zurueckK" ${sprechen.pos ? "" : "disabled"}>‹ Zurück</button>
-      ${e ? `<button class="btn zweit" id="nochmalS">🔁 Nochmal</button>` : ""}
       <button class="btn" id="weiterK">${letzter ? "Fertig ✓" : "Weiter ›"}</button>
     </div>`);
   // Nochmal sprechen: Ergebnis wegräumen und gleich wieder zuhören (zählt nicht noch einmal für den Lernstand)
@@ -4207,7 +4217,7 @@ function hinweisHtmlOhne(k, klein) {
   if (offen) return `<div class="leise" style="font-size:14px">✓ Schon an Claude geschickt</div>${frage}`;
   return frage;
 }
-function wunschHinzufuegen(id, nachricht) {
+function wunschHinzufuegen(id, nachricht, antwort) {
   const k = wunschZiel(id); if (!k) return;
   nachricht = (nachricht || "").trim();
   if (!nachricht && gewuenscht(id)) return;
@@ -4215,7 +4225,8 @@ function wunschHinzufuegen(id, nachricht) {
   if (nachricht) w.nachricht = nachricht;
   // eigene Antwort zur Karte mitschicken (Karteikarte: eingetippt/gesprochen · Sprechen: verstanden), damit Claude sie prüfen kann
   const kAkt = sitzung && sitzung.liste && sitzung.liste[sitzung.pos], ein = sitzung && sitzung.eingabe;
-  if (kAkt && kAkt.k.id === id && ein && ein.eingabe) w.antwort = String(ein.eingabe).replace(/^🎤 /, "");
+  if (antwort) w.antwort = String(antwort);
+  else if (kAkt && kAkt.k.id === id && ein && ein.eingabe) w.antwort = String(ein.eingabe).replace(/^🎤 /, "");
   else if (sprechen && sprechen.liste && sprechen.liste[sprechen.pos] && sprechen.liste[sprechen.pos].id === id && sprechen.ergebnis) w.antwort = sprechen.ergebnis.text;
   if ((S.wuensche || []).some((x) => wunschSchluessel(x) === wunschSchluessel(w))) return;
   S.wuensche = (S.wuensche || []).concat(w);

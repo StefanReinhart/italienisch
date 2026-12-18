@@ -160,5 +160,12 @@ window.POSTFACH = [
     text: "Wörtlich: „Mich entschuldigen Sie!“ – also „Entschuldigen Sie mich!“ (scusare = entschuldigen, mi = mich). Sie-Aufforderung: -are-Verben enden hier auf -i (scusi, nicht scusa). Zu Freunden: Scusa! / Scusami!" },
   { datum: "2026-12-18 17:00", id: "wb:la ragione", bezug: "Auch das Recht?",
     text: "Nein – „das Recht“ (Gesetz, Anspruch) heißt il diritto: Ho il diritto di sapere (Ich habe das Recht, es zu wissen). ragione bedeutet „recht“ nur in recht haben / recht geben: Hai ragione! (Du hast recht), dare ragione a qualcuno (jemandem recht geben). Sonst: la ragione = der Grund (per questa ragione = aus diesem Grund) oder die Vernunft. Die Erklärung steht auch beim Wort im Wörterbuch.",
-    karten: [{ it: "il diritto", de: "das Recht (Anspruch, Gesetz)" }, { it: "Hai ragione, scusa.", de: "Du hast recht, entschuldige." }], gruppe: "p_reaktionen", lektion: "l2" }
+    karten: [{ it: "il diritto", de: "das Recht (Anspruch, Gesetz)" }, { it: "Hai ragione, scusa.", de: "Du hast recht, entschuldige." }], gruppe: "p_reaktionen", lektion: "l2" },
+  { datum: "2026-12-18 18:00", id: "eigen:C'è da vedere il duomo.", bezug: "War meine Antwort richtig? Dafür gab es einen butto5 der soll wieder rein",
+    text: "Ja, „C'è il duomo da vedere“ ist richtig – die Wortstellung ist hier frei, beides klingt natürlich. Die App erkennt deine Version ab jetzt als richtig. Den Knopf gibt es wieder: Nach einer als falsch bewerteten Antwort steht unten neben 🌰 Harte Nuss „❓ War meine Antwort richtig?“ – bei Karteikarten, Diktat und Sprechen. Er schickt deine Antwort automatisch mit.",
+    karten: [{ it: "C'è molto da fare.", de: "Es gibt viel zu tun." }], gruppe: "p_alltag", lektion: "l7" },
+  { datum: "2026-12-18 18:00", bezug: "Bei der Statistik fehlt kannst du sicher schreiben",
+    text: "Ist ergänzt: Auf der Statistik-Seite gibt es jetzt auch „kannst du gerade schreiben“ (✍️) – und gleich dazu „verstehst du gerade beim Hören“ (🎧), damit alle vier Lernstände da sind. Antippen zeigt wie bei den anderen die Liste der Karten mit Prozent." },
+  { datum: "2026-12-18 18:00", bezug: "Wiederholung Button als Symbol neben die harte Nuss",
+    text: "Erledigt: „🔁 Nochmal sprechen“ steht jetzt als kleines Symbol direkt neben 🌰 Harte Nuss – beim Sprechen und bei den Karteikarten (wenn du die Antwort gesprochen hast). Falls du einen anderen Knopf gemeint hast, schreib mir kurz, welchen." }
 ];

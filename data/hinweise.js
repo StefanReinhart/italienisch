@@ -11,6 +11,7 @@ window.ABGELEHNTE_ANTWORTEN = {
 // KARTEN_ALTERNATIVEN: italienische Antworten (Deutsch → Italienisch), KARTEN_ALTERNATIVEN_DE: deutsche (Italienisch → Deutsch).
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
+  "eigen:C'è da vedere il duomo.": ["C'è il duomo da vedere."],
   "lk_l1:Cos'è?": ["Cos'è questo?", "Che cos'è questo?", "Che cos'è?"],
   "lk_l1:Loro sono amici.": ["Sono amici."],
   "lk_l1:Come va?": ["Come stai?"],
@@ -373,6 +374,7 @@ window.HINWEISE = {
   "lk_l12:Guarisci presto!": "guarire = gesund werden (mit -isc-: guarisco, guarisci). Wörtlich: Werde schnell gesund!",
   "lk_l12:la farmacia di turno": "Apotheke mit Notdienst – nachts und am Wochenende. Steht an jeder Apothekentür angeschlagen.",
   "lk_l1:Benissimo!": "Auch richtig: Molto bene! – beides heißt „sehr gut“. Benissimo ist etwas stärker (≈ ausgezeichnet, super). Genauso: bello → bellissimo, grazie → grazie mille.",
+  "eigen:C'è da vedere il duomo.": "c'è da + Grundform = es gibt … zu …: c'è da vedere = es gibt zu sehen. Die Wortstellung ist frei: C'è da vedere il duomo oder C'è il duomo da vedere – beides richtig. Genauso: C'è molto da fare (es gibt viel zu tun).",
   "eigen:abita vicino a me": "abita passt für er, sie UND Sie: lui abita (er wohnt), lei abita (sie wohnt), Lei abita (Sie wohnen). Ich: abito vicino a te (ich wohne in deiner Nähe), du: abiti, wir: abitiamo.",
   "eigen:Oggi fa bel tempo: c'è il sole e fa caldo.": "Wetter meist mit fare: fa caldo, fa freddo, fa bel tempo. Was es gibt, mit c'è: c'è il sole, c'è vento. Wie etwas ist, mit è: il cielo è nuvoloso. Zum Üben: Grammatik → „Wetter: fa · c'è · è“ oder Thema üben → Wetter.",
   "lk_l1:Abbastanza bene.": "Antwort auf Come stai? / Come va? – „ganz gut, geht so gut“: positiv, aber zurückhaltender als bene oder benissimo. Auch als Urteil: Com'era il film? – Abbastanza bene. abbastanza = ziemlich / genug (abbastanza tempo = genug Zeit).",

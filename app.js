@@ -3568,8 +3568,8 @@ function fehlerMerken(falsch, richtig, beispiel) {
   const f = musterNorm(falsch), r = musterNorm(richtig);
   if (!f || !r || f === r || ohneAkzente(f) === ohneAkzente(r)) return; // gleich oder nur Akzent
   if (f.split(" ").length > 3 || r.split(" ").length > 3) return;       // nur einzelne Wörter / kurze Wendungen
-  // Tippfehler nicht sammeln: ein Wort, nur 1–2 Buchstaben daneben und kein echtes italienisches Wort (z. B. „grazei“ statt „grazie“)
-  if (!f.includes(" ") && !r.includes(" ") && lev(normWort(f), normWort(r)) <= (normWort(r).length <= 4 ? 1 : 2) && !bekannteWoerter().has(normWort(f))) return;
+  // Kein Tippfehler-Filter: Es kommen nur Fehler hierher, die man selbst per „📊 Zur Fehleranalyse“ aufgenommen hat –
+  // Tippfehler und echte Fehler lassen sich nicht sicher unterscheiden, das entscheidet man selbst.
   const key = f + "→" + r, alt = S.fehlerMuster[key];
   const m = alt && !alt.geloescht ? alt : { falsch: f, richtig: r, anzahl: 0, beispiele: [], serie: 0 };
   m.anzahl++; m.zuletzt = Date.now(); m.geloescht = false; m.serie = 0;
@@ -3628,21 +3628,21 @@ function fehlerAufnehmen(key, an) {
 }
 const fehlerKnopf = (key) => (key && (fehlerKandidaten[key] || (S.fehlerLog && S.fehlerLog[key]))
   ? `<button class="btn zweit klein-btn${fehlerGespeichert(key) ? " an" : ""}" data-flog="${esc(key)}" title="Diesen Fehler in die Fehleranalyse aufnehmen (nochmal antippen = wieder heraus)">${fehlerGespeichert(key) ? "✓ In der Fehleranalyse" : "📊 Zur Fehleranalyse"}</button>` : "");
-// Fehlerart bestimmen: Tippfehler (fließt nicht ein), Satzbau, Präposition, Artikel, Verb, Endung, fehlendes/zusätzliches Wort …
+// Fehlerart bestimmen (alle von Hand aufgenommenen Fehler zählen – es wird nichts als „nur Tippfehler“ aussortiert): Rechtschreibung, Satzbau, Präposition, Artikel, Verb, Endung, fehlendes/zusätzliches Wort …
 function fehlerArten(e) {
-  if (e.vertippt) return ["Tippfehler"];
+  if (e.vertippt) return ["Rechtschreibung"];
   if (e.q === "hoeren") return ["Hörverstehen"];
   if (e.wahl) return [musterArt(musterNorm(e.wahl.falsch), musterNorm(e.wahl.richtig))];
   if (e.q === "satzbau") return ["Satzbau (Wortstellung)"];
   const Z = woerterVon(e.ziel || "").map((x) => x.n), G = woerterVon(e.ein).map((x) => x.n);
   if (!Z.length || !G.length) return ["Wort"];
-  if (Z.join(" ") === G.join(" ")) return ["Tippfehler"]; // nur Akzente/Satzzeichen anders
+  if (Z.join(" ") === G.join(" ")) return ["Akzente / Satzzeichen"]; // nur Akzente/Satzzeichen anders
   if (Z.length === G.length && Z.slice().sort().join(" ") === G.slice().sort().join(" ")) return ["Satzbau (Wortstellung)"];
-  // Tippfehler: gleich viele Wörter, jedes abweichende Wort nur 1–2 Buchstaben daneben und kein echtes italienisches Wort
+  // Rechtschreibung: gleich viele Wörter, jedes abweichende Wort nur 1–2 Buchstaben daneben und kein echtes italienisches Wort
   if (Z.length === G.length) {
     const diff = Z.map((w, i) => [w, G[i]]).filter(([a, b]) => a !== b);
     const bekannt = bekannteWoerter();
-    if (diff.length && diff.every(([a, b]) => lev(a, b) <= (a.length <= 4 ? 1 : 2) && !bekannt.has(b))) return ["Tippfehler"];
+    if (diff.length && diff.every(([a, b]) => lev(a, b) <= (a.length <= 4 ? 1 : 2) && !bekannt.has(b))) return ["Rechtschreibung"];
   }
   const arten = [];
   // genau ein kleines Wort zu viel oder zu wenig: Artikel / Präposition benennen
@@ -3673,7 +3673,7 @@ function fehleranalyseSeite() {
   const alle = fehlerLogListe().filter((e) => e.z >= seit);
   const frei = alle.filter((e) => e.q === "gespraech");
   const auswert = alle.filter((e) => e.q !== "gespraech").map((e) => ({ ...e, arten: fehlerArten(e) }));
-  const echt = auswert; // von Hand aufgenommen = zählt (auch wenn die App es als Tippfehler einordnet)
+  const echt = auswert; // von Hand aufgenommen = zählt immer
   // 1. Fehlerarten
   const zaehl = {}; echt.forEach((e) => e.arten.forEach((a) => (zaehl[a] = (zaehl[a] || 0) + 1)));
   const arten = Object.entries(zaehl).sort((a, b) => b[1] - a[1]), summe = arten.reduce((s, [, n]) => s + n, 0) || 1;
@@ -3693,7 +3693,7 @@ function fehleranalyseSeite() {
   if (!fehleranalyseSeite.lek) { const m = {}; LEKTION_LISTE.forEach((L) => lektionKarten(L).forEach((k) => { if (!m[k.id]) m[k.id] = L.nr; })); fehleranalyseSeite.lek = m; }
   const jeLek = {}; echt.forEach((e) => { const nr = e.id && fehleranalyseSeite.lek[e.id]; if (nr) jeLek["Lektion " + nr] = (jeLek["Lektion " + nr] || 0) + 1; });
   const satzbau = echt.filter((e) => e.arten.includes("Satzbau (Wortstellung)")).slice(0, 8);
-  const zeile = (e) => `<div class="fa-fehler${e.vertippt || (e.arten || []).includes("Tippfehler") ? " fa-tipp" : ""}">
+  const zeile = (e) => `<div class="fa-fehler">
       <div><small class="leise">${new Date(e.z).toLocaleDateString("de-DE")} · ${esc((e.arten || fehlerArten(e)).join(", "))}${e.gespr ? " · 🎤 gesprochen" : ""}</small></div>
       <div>✗ <b>${esc(e.ein)}</b></div><div>✓ ${esc(e.wahl ? e.wahl.richtig + " – " + (e.ziel || "") : e.ziel || "")}</div>
       <button class="btn zweit klein-btn" data-flog="${esc(e.key)}">🗑 Entfernen</button></div>`;

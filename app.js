@@ -1054,17 +1054,27 @@ function abrufWDamals(z, zeitpunkt) {
   return 0; // damals noch nicht gelernt
 }
 let A1_IDS = null;
+// Aussortierte Karten einer Richtung (ganz aussortiert oder nur für diese Richtung) – gelten als gewusst
+function aussortiertGewusst(r) {
+  const ids = new Set();
+  Object.entries(S.aussortiert || {}).forEach(([key, x]) => { if (!x || !x.aus) return; const [id, rr] = key.split("|"); if (KARTE_NACH_ID[id] && (!rr || rr === r)) ids.add(id); });
+  return [...ids];
+}
 const a1Ids = () => A1_IDS || (A1_IDS = new Set(LEKTION_LISTE.flatMap(lektionKarten).map((k) => k.id)));
 // Wie viele Karten könntest du zu diesem Zeitpunkt abrufen? (Summe der Wahrscheinlichkeiten)
 function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   const f = damals ? abrufWDamals : abrufW, a1 = a1Ids();
   let itde = 0, deit = 0, inA1 = 0;
   for (const key in S.karten) {
-    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r)) continue; // aussortierte zählen nicht mit
+    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r)) continue; // aussortierte: unten mit 100 %
     const p = f(S.karten[key], zeitpunkt);
     if (r === "it-de") itde += p; else if (r === "de-it") deit += p; // ✍️ schreiben zählt nicht doppelt als „sagen“
     if (a1.has(id)) inA1 += p;
   }
+  // Aussortiertes weiß man – zählt voll mit (auch ohne Wiederholen)
+  const aIt = aussortiertGewusst("it-de"), aDe = aussortiertGewusst("de-it");
+  itde += aIt.length; deit += aDe.length;
+  inA1 += aIt.filter((id) => a1.has(id)).length + aDe.filter((id) => a1.has(id)).length;
   return { itde: Math.round(itde), deit: Math.round(deit), a1: Math.round(inA1) };
 }
 // A1 gilt als erreicht, wenn 90 % des Lektionsstoffs (Karten in den geübten Richtungen) abrufbar sind
@@ -1181,6 +1191,7 @@ function statKarten(art) {
     if (art === "sicher" && p < ZIELQUOTE) continue;
     aus.push({ k, r, p });
   }
+  aussortiertGewusst(r).forEach((id) => aus.push({ k: KARTE_NACH_ID[id], r, p: 1, aussortiert: true }));
   return aus.sort((a, b) => b.p - a.p || a.k.it.localeCompare(b.k.it, "it"));
 }
 // Behaltensquote / neu gelernt: aus dem Übungsprotokoll dieses Geräts (letzte 7 Tage)
@@ -1188,7 +1199,7 @@ function statProtokoll(art) {
   const seit = startDesTages(Date.now()) - 6 * TAG, aus = [], schon = new Set();
   (S.protokoll || []).slice().reverse().forEach(([z, key, g, abstand, R]) => {
     if (z < seit) return;
-    const [id, r] = String(key).split("|"), k = KARTE_NACH_ID[id]; if (!k || istAussortiert(id, r)) return;
+    const [id, r] = String(key).split("|"), k = KARTE_NACH_ID[id]; if (!k) return;
     if (art === "quote" && R != null) aus.push({ k, r, z, ok: g > 1 });
     if (art === "neu" && abstand == null && !schon.has(key)) { schon.add(key); aus.push({ k, r, z }); }
   });
@@ -1214,7 +1225,7 @@ function statistikListe(art) {
     <p>${erklaer}</p>
     ${art === "quote" && liste.length ? `<p><b>${ok} von ${liste.length}</b> gewusst (${Math.round((100 * ok) / liste.length)} %).</p>` : ""}
     ${karten ? "" : `<p class="leise">Gezählt wird, was auf diesem Gerät geübt wurde.</p>`}
-    <p class="leise">${liste.length} ${liste.length === 1 ? "Eintrag" : "Einträge"} · Karte antippen = Karte ansehen. Aussortierte Karten sind nicht dabei.</p>
+    <p class="leise">${liste.length} ${liste.length === 1 ? "Eintrag" : "Einträge"} · Karte antippen = Karte ansehen.${karten ? " Aussortierte Karten zählen als gewusst (🗃️, 100 %)." : ""}</p>
     <input type="search" id="stsuche" placeholder="Suchen …" autocomplete="off" value="${esc(statSuche)}">
     <div class="liste" id="stliste"></div>`);
   const feld = document.getElementById("stsuche"), ziel = document.getElementById("stliste");
@@ -1222,7 +1233,7 @@ function statistikListe(art) {
   const zeile = (x) => {
     const vorne = x.r === "it-de" || x.r === "it-de-h" ? x.k.it : x.k.de, hinten = x.r === "it-de" || x.r === "it-de-h" ? x.k.de : x.k.it;
     const links = karten ? `${Math.round(100 * x.p)} %` : art === "quote" ? (x.ok ? "✓" : "✗") : "";
-    const unten = karten ? `${RICHTUNG_SYM[x.r]} ${STUFEN_NAMEN[stufeVon(zustand(x.k.id, x.r))] || ""}` : `${RICHTUNG_SYM[x.r] || ""} ${datum(x.z)}`;
+    const unten = karten ? `${RICHTUNG_SYM[x.r]} ${x.aussortiert ? "🗃️ aussortiert" : STUFEN_NAMEN[stufeVon(zustand(x.k.id, x.r))] || ""}` : `${RICHTUNG_SYM[x.r] || ""} ${datum(x.z)}`;
     return `<button class="zeile" data-gehe="wort/${encodeURIComponent(x.k.id)}"><span class="stat-links${art === "quote" ? (x.ok ? " gut" : " schlecht") : ""}">${links}</span><span class="mitte">${esc(vorne)}<small>${esc(hinten)} · ${unten}</small></span><span class="pfeil">›</span></button>`;
   };
   const zeichnen = () => {
@@ -1251,7 +1262,7 @@ function lernkurveSeite() {
       <button data-gehe="statistik/quote"><b>${a.w7.quote == null ? "–" : a.w7.quote + " %"}</b><span>Behaltensquote (7 Tage) ›</span></button>
       <button data-gehe="statistik/neu"><b>${a.tempo == null ? "–" : (a.tempo >= 0 ? "+" : "") + a.tempo.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Zuwachs pro Tag${a.spanne ? ` (${a.spanne} ${a.spanne === 1 ? "Tag" : "Tage"})` : ""} ›</span></button>
     </div>
-    <p class="leise" style="margin-top:-6px">Zahl antippen = Liste der Karten. Aussortierte Karten zählen nicht mit.</p>
+    <p class="leise" style="margin-top:-6px">Zahl antippen = Liste der Karten. Aussortierte Karten zählen als gewusst (100 %).</p>
     <div class="meldung info">🎯 ${prognoseText(a.prognose)}<br><small>A1 = 90 % des Lektionsstoffs abrufbar: Ziel ${a.ziel}, jetzt ${a.jetzt.a1}.</small></div>
     <div class="meldung ${empfFarbe === "warnung" ? "schlecht" : empfFarbe}">💡 <b>Empfehlung: ${e.art === "weniger" ? "weniger neue Karten" : e.art === "mehr" ? "mehr neue Karten" : e.art === "passt" ? "weiter so" : "noch zu früh"}</b><br>${e.text}
       ${e.wert !== S.einstellungen.neueProTag ? `<br><button class="btn" id="empfJa" style="margin-top:8px">Übernehmen: ${e.wert} neue Karten pro Tag (bisher ${S.einstellungen.neueProTag})</button>` : ""}</div>

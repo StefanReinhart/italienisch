@@ -605,6 +605,49 @@ function vergleiche(ziel, gesagt) {
   return { woerter: ergebnis, extra, prozent };
 }
 
+// ---------- Markierte Lösung: zeigt im richtigen Satz, was an der eigenen Antwort falsch war ----------
+// grün = richtig ergänzt/korrigiert · rot durchgestrichen = deine falschen/zusätzlichen Wörter · orange = einzelne Buchstaben · lila = Wortstellung
+function buchstabenDiff(ein, ziel) { // markiert in beiden Wörtern die Buchstaben, die nicht zusammenpassen (längste gemeinsame Folge)
+  const a = ein.toLowerCase(), b = ziel.toLowerCase(), m = a.length, n = b.length;
+  const L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const okA = new Set(), okB = new Set();
+  for (let i = 0, j = 0; i < m && j < n;) { if (a[i] === b[j]) { okA.add(i); okB.add(j); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  const mal = (s, ok, cls) => [...s].map((c, i) => (ok.has(i) ? esc(c) : `<mark class="${cls}">${esc(c)}</mark>`)).join("");
+  return { ein: mal(ein, okA, "am-rot"), ziel: mal(ziel, okB, "am-gruen") };
+}
+function antwortMarkiertHtml(ziel, eingabe) {
+  const Z = woerterVon(ziel), G = woerterVon(eingabe || "");
+  if (!G.length) return `<div class="am-satz">${esc(ziel)}</div>`;
+  // Nur die Reihenfolge falsch?
+  const zs = Z.map((x) => x.n), gs = G.map((x) => x.n);
+  if (zs.length === gs.length && zs.join(" ") !== gs.join(" ") && zs.slice().sort().join(" ") === gs.slice().sort().join(" ")) {
+    return `<div class="am-hinweis">🔀 Wörter richtig, aber die <b>Wortstellung</b> stimmt nicht:</div>
+      <div class="am-satz">${Z.map((w, i) => (w.n === gs[i] ? esc(w.zeigen) : `<span class="am-w am-stellung">${esc(w.zeigen)}</span>`)).join(" ")}</div>
+      <div class="am-dein">deine Reihenfolge: ${G.map((w, i) => (w.n === zs[i] ? esc(w.zeigen) : `<s>${esc(w.zeigen)}</s>`)).join(" ")}</div>`;
+  }
+  // Wort für Wort ausrichten (wie beim Sprechen), zusätzliche Wörter an ihrer Stelle behalten
+  const m = Z.length, n = G.length, kosten = (i, j) => (1 - aehnlich(Z[i].n, G[j].n)) * 1.2;
+  const D = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + kosten(i - 1, j - 1));
+  const teile = []; let i = m, j = n;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && Math.abs(D[i][j] - (D[i - 1][j - 1] + kosten(i - 1, j - 1))) < 1e-9) { teile.unshift({ z: Z[i - 1], g: G[j - 1] }); i--; j--; }
+    else if (i > 0 && (j === 0 || Math.abs(D[i][j] - (D[i - 1][j] + 1)) < 1e-9)) { teile.unshift({ z: Z[i - 1] }); i--; }
+    else { teile.unshift({ g: G[j - 1] }); j--; }
+  }
+  const html = teile.map(({ z, g }) => {
+    if (z && g) {
+      if (z.n === g.n) return esc(z.zeigen); // gleich (Akzente/Großschreibung zählen nicht)
+      // nur Buchstaben daneben (und kein anderes echtes Wort): einzelne Buchstaben markieren
+      if (aehnlich(z.n, g.n) >= 0.6 && !bekannteWoerter().has(g.n)) { const d = buchstabenDiff(g.zeigen, z.zeigen); return `<span class="am-w am-tipp" title="Buchstaben"><span>${d.ziel}</span><small>${d.ein}</small></span>`; }
+      return `<span class="am-w am-falsch"><span>${esc(z.zeigen)}</span><small><s>${esc(g.zeigen)}</s></small></span>`;
+    }
+    if (z) return `<span class="am-w am-fehlt"><span>${esc(z.zeigen)}</span><small>fehlte</small></span>`;
+    return `<span class="am-w am-zuviel"><span><s>${esc(g.zeigen)}</s></span><small>zu viel</small></span>`;
+  }).join(" ");
+  return `<div class="am-satz">${html}</div>`;
+}
 // ---------- Eingetippte Antwort prüfen (Deutsch → Italienisch) ----------
 const ohneAkzente = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 const saeubern = (s) => zahlenAlsWorte(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»()…]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
@@ -668,7 +711,7 @@ function pruefeEingabe(eingabe, karte) {
     richtig: "✅ Richtig!",
     akzent: "✅ Richtig – achte noch auf die Akzente.",
     artikel: "🟠 Fast – der Artikel fehlt.",
-    fast: "🟠 Fast richtig – kleiner Tippfehler.",
+    fast: "🟠 Fast richtig – die Abweichungen sind unten markiert.",
     falsch: "❌ Leider falsch."
   };
   return { stufe: best.stufe, text: texte[best.stufe], ziel: best.ziel || karte.it };
@@ -1374,6 +1417,8 @@ function karteZeigen() {
   const tippen = schreib && !sitzung.frei && !sitzung.entdecken;
   const mikro = SR && !sitzung.entdecken && r === "de-it"; // Mikrofon nur, wenn Italienisch gesprochen wird (🗣️ sprechen)
   const ein = sitzung.eingabe;
+  // nach einer falschen Antwort: statt „Deine Antwort“ + Lösung die Lösung mit markierten Fehlern zeigen
+  const markiert = !!(ein && ein.eingabe && !itDe && !["richtig", "akzent"].includes(ein.stufe));
   // richtig und schnell (unter ~2,5 s + Zeit fürs Tippen) → Vorschlag „Leicht“
   const vorschlag = ein ? (ein.stufe === "richtig" && ein.dauer && ein.dauer < 2500 + 250 * k.it.length ? 3 : VORSCHLAG[ein.stufe]) : -1;
   const knopf = (n, cls, name) => `<button class="${cls}${n === vorschlag ? " vorschlag" : ""}" data-n="${n}">${name}<small>${abstandText(zustand(k.id, r), n)}</small></button>`;
@@ -1388,10 +1433,10 @@ function karteZeigen() {
         : `<div class="wort">${esc(vorne)}</div>${itDe ? lautBtn(k.it) : ""}`}
       ${sitzung.aufgedeckt
         ? `<div class="trenner"></div>
-           ${ein && ein.eingabe ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : ""}
+           ${ein && ein.eingabe && !markiert ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : ""}
            ${ein && String(ein.eingabe || "").startsWith("🎤") && SR ? `<button class="btn zweit rm-karte" id="kNochmal">🔁 Nochmal sprechen</button>` : ""}
            ${ein ? `<div class="meldung ${ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info"}" style="margin:4px 0">${esc(ein.text)}</div>` : ""}
-           <div class="loesung">${esc(hinten)}</div>${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
+           ${markiert ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(ein.ziel || k.it, String(ein.eingabe).replace(/^🎤 /, ""))}</div>` : `<div class="loesung">${esc(hinten)}</div>`}${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
         : tippen
           ? `<input type="text" id="antwort" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Italienisch eintippen …" style="text-align:center;margin:6px 0 0">`
           : `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>`}
@@ -1717,7 +1762,7 @@ function quizZeigen() {
     const sicherKnopf = ok && a.sicher && !(a._erg && a._erg.ng)
       ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="qSicher">🏆 Kann ich sicher <small>kommt erst in Monaten wieder</small></button>`)
       : "";
-    document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.nachHtml || ""}
+    document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.tippen && !ok && a._erg && a._erg.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, a._erg.eingabe)}</div>` : ""}${a.nachHtml || ""}
       <button class="btn voll" id="weiter">Weiter</button>${aktionsLeiste({ sicher: sicherKnopf, id: a.karte && a.karte.id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, fehlerKey: !ok ? a._fk : null })}`;
     document.getElementById("weiter").onclick = () => { quiz.pos++; quizZeigen(); };
     const qs = document.getElementById("qSicher");
@@ -3509,7 +3554,12 @@ function verbFormenSet() {
   return verbFormenSet.s;
 }
 const musterNorm = (s) => String(s || "").toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»()]/g, "").replace(/\s+/g, " ").trim();
+// Typische Fehler entstehen nur noch von Hand: aus Fehlern, die man mit „📊 Zur Fehleranalyse“ aufnimmt, oder direkt eingetragen.
+// Die automatischen Aufrufe beim Antworten bleiben stehen, werden aber übergangen, solange musterVonHand nicht gesetzt ist.
+let musterVonHand = false;
+const musterAusEintrag = (e) => { musterVonHand = true; try { if (e.wahl) { if (e.q !== "hoeren") fehlerMerken(e.wahl.falsch, e.wahl.richtig, e.ziel); } else fehlerAusText(e.ziel, e.ein, !!e.gespr); } finally { musterVonHand = false; } };
 function fehlerMerken(falsch, richtig, beispiel) {
+  if (!musterVonHand) return;
   // zwei Lücken („a … in“ statt „in … a“): jede Lücke einzeln
   if (String(falsch).includes(" … ") && String(richtig).includes(" … ")) {
     const fs = String(falsch).split(" … "), rs = String(richtig).split(" … ");
@@ -3518,6 +3568,8 @@ function fehlerMerken(falsch, richtig, beispiel) {
   const f = musterNorm(falsch), r = musterNorm(richtig);
   if (!f || !r || f === r || ohneAkzente(f) === ohneAkzente(r)) return; // gleich oder nur Akzent
   if (f.split(" ").length > 3 || r.split(" ").length > 3) return;       // nur einzelne Wörter / kurze Wendungen
+  // Tippfehler nicht sammeln: ein Wort, nur 1–2 Buchstaben daneben und kein echtes italienisches Wort (z. B. „grazei“ statt „grazie“)
+  if (!f.includes(" ") && !r.includes(" ") && lev(normWort(f), normWort(r)) <= (normWort(r).length <= 4 ? 1 : 2) && !bekannteWoerter().has(normWort(f))) return;
   const key = f + "→" + r, alt = S.fehlerMuster[key];
   const m = alt && !alt.geloescht ? alt : { falsch: f, richtig: r, anzahl: 0, beispiele: [], serie: 0 };
   m.anzahl++; m.zuletzt = Date.now(); m.geloescht = false; m.serie = 0;
@@ -3569,6 +3621,7 @@ function fehlerAufnehmen(key, an) {
   S.fehlerLog = S.fehlerLog || {};
   const e = S.fehlerLog[key] || fehlerKandidaten[key]; if (!e) return;
   S.fehlerLog[key] = { ...e, weg: !an, zuletzt: Date.now() }; // „weg“ statt löschen – damit der Abgleich es nicht zurückholt
+  if (an && !e.musterDa) { musterAusEintrag(e); S.fehlerLog[key].musterDa = true; } // daraus auch die „Typischen Fehler“
   const keys = Object.keys(S.fehlerLog);
   if (keys.length > FEHLERLOG_MAX) keys.sort((a, b) => S.fehlerLog[a].z - S.fehlerLog[b].z).slice(0, keys.length - FEHLERLOG_MAX).forEach((k) => delete S.fehlerLog[k]);
   speichern();
@@ -3750,7 +3803,7 @@ function typFehlerSeite(arg) {
   document.getElementById("tfDazu").onclick = () => {
     const f = document.getElementById("tfF").value, r = document.getElementById("tfR").value;
     if (!musterNorm(f) || !musterNorm(r) || musterNorm(f) === musterNorm(r)) return toast("Bitte beide Felder ausfüllen (falsch und richtig).");
-    fehlerMerken(f, r, ""); speichern(); toast("Eingetragen."); ohneSprung(() => typFehlerSeite());
+    musterVonHand = true; fehlerMerken(f, r, ""); musterVonHand = false; speichern(); toast("Eingetragen."); ohneSprung(() => typFehlerSeite());
   };
 }
 // Ein paar Aufgaben zu den häufigsten typischen Fehlern – zum Einstreuen in „Gemischt“

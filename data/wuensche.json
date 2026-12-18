@@ -19,5 +19,11 @@
   "id": "allgemein",
   "nachricht": "Aussortiert soll gelten für das wo man es gerade anwendet, zb beim hören.",
   "zeit": "2026-12-18 08:20"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Wenn ich aussortieren beim lernen anclicke, landen die kart3n dann auch dort? \nAussortieren steht nicht überall zur Verfügung",
+  "zeit": "2026-12-18 08:23"
  }
 ]

@@ -6,5 +6,11 @@
   "nachricht": "War meine Antwort richtig? Dafür gab es einen butto5 der soll wieder rein",
   "antwort": "c'è il duomo da vedere",
   "zeit": "2026-12-18"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Bei der Statistik fehlt kannst du sicher schreiben",
+  "zeit": "2026-12-18 16:54"
  }
 ]

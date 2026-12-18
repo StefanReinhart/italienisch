@@ -337,12 +337,12 @@ const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausA
 // oben nebeneinander „🏆 Kann ich sicher“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ❓ War richtig? · ✉️ Frage
 // pruefen = eigene (als falsch bewertete) Antwort → Knopf „War meine Antwort richtig?“ schickt sie zur Prüfung an Claude
 function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true, pruefen = null, nochmal = null } = {}) {
-  // nochmal = Kennung (id) eines „🔁 Nochmal sprechen“-Knopfs – steht als Symbol neben der harten Nuss
+  // nochmal = Kennung (id) des „🔁 Nochmal“-Knopfs (dieselbe Aufgabe noch einmal) – steht als Symbol neben der harten Nuss
   const karte = id && KARTE_NACH_ID[id];
   const paar = [sicher, karte && aussort ? aussortKnopf(id, r) : ""].filter(Boolean).join("");
   const klein = [
     karte ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : "",
-    nochmal ? `<button class="al-btn" id="${nochmal}">🔁<small>Nochmal sprechen</small></button>` : "",
+    nochmal ? `<button class="al-btn" id="${nochmal}">🔁<small>Nochmal</small></button>` : "",
     fehlerKey && (fehlerKandidaten[fehlerKey] || (S.fehlerLog && S.fehlerLog[fehlerKey])) ? `<button class="al-btn${fehlerGespeichert(fehlerKey) ? " an" : ""}" data-flog="${esc(fehlerKey)}">📊<small>${fehlerGespeichert(fehlerKey) ? "✓ In der Analyse" : "Fehleranalyse"}</small></button>` : "",
     karte && pruefen ? `<button class="al-btn" data-pruefen="${esc(id)}" data-antwort="${esc(String(pruefen).replace(/^🎤 /, ""))}">❓<small>Antwort richtig?</small></button>` : "",
     karte ? `<button class="al-btn" data-wunsch="${esc(id)}">✉️<small>Frage</small></button>` : ""
@@ -1534,7 +1534,7 @@ function karteZeigen() {
       ? `<div class="bewertung">
           ${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}
         </div>
-        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey, pruefen: ein && ein.eingabe && !["richtig", "akzent"].includes(ein.stufe) ? ein.eingabe : null, nochmal: ein && String(ein.eingabe || "").startsWith("🎤") && SR ? "kNochmal" : null })}
+        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey, pruefen: ein && ein.eingabe && !["richtig", "akzent"].includes(ein.stufe) ? ein.eingabe : null, nochmal: "kNochmal" })}
         ${ein ? `<p class="leise" style="text-align:center">Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten.</p>` : ""}`
       : tippen
         ? `<div class="reihe"><button class="btn" id="pruefen">Prüfen</button>${mikro ? `<button class="btn zweit" id="ksprechen" title="Antwort sprechen" style="flex:0 0 64px">🎤</button>` : ""}<button class="btn zweit" id="weissnicht">Weiß ich nicht</button></div>`
@@ -1558,7 +1558,8 @@ function karteZeigen() {
   if (auf) auf.onclick = () => { sitzung.aufgedeckt = true; karteZeigen(); };
   // Gesprochene Antwort: nochmal sprechen – Karte wieder zudecken und gleich zuhören
   const kn = document.getElementById("kNochmal");
-  if (kn) kn.onclick = () => { sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen(); const m = document.getElementById("ksprechen"); if (m) m.click(); };
+  // Nochmal: dieselbe Karte noch einmal beantworten (bewertet wird erst mit den Knöpfen darunter); gesprochen → gleich wieder zuhören
+  if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); sitzung.aufgedeckt = false; sitzung.eingabe = null; sitzung.start = Date.now(); karteZeigen(); const m = gespr && document.getElementById("ksprechen"); if (m) m.click(); };
   const feld = document.getElementById("antwort");
   if (feld) {
     const pruefen = () => {
@@ -1848,28 +1849,13 @@ function quizZeigen() {
       ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="qSicher">🏆 Kann ich sicher <small>kommt erst in Monaten wieder</small></button>`)
       : "";
     document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.tippen && !ok && a._erg && a._erg.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, a._erg.eingabe)}</div>` : ""}${a.nachHtml || ""}
-      <button class="btn voll" id="weiter">Weiter</button>${aktionsLeiste({ sicher: sicherKnopf, id: a.karte && a.karte.id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, fehlerKey: !ok ? a._fk : null, pruefen: !ok && a._erg && a._erg.eingabe ? a._erg.eingabe : null })}`;
+      <button class="btn voll" id="weiter">Weiter</button>${aktionsLeiste({ sicher: sicherKnopf, id: a.karte && a.karte.id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, fehlerKey: !ok ? a._fk : null, pruefen: !ok && a._erg && a._erg.eingabe ? a._erg.eingabe : null, nochmal: "qNochmal" })}`;
     document.getElementById("weiter").onclick = () => { quiz.pos++; quizZeigen(); };
+    // 🔁 Nochmal: dieselbe Aufgabe noch einmal lösen – als Übung, zählt nicht noch einmal
+    document.getElementById("qNochmal").onclick = () => { a._uebung = true; a._erg = null; a._gesprochen = false; quizZeigen(); };
     const qs = document.getElementById("qSicher");
     if (qs) qs.onclick = () => { a.sicher(); a._erg.sicher = true; speichern(); toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen(); };
     const qw = document.getElementById("qWeiter"); if (qw) { qw.disabled = false; qw.textContent = "Weiter ›"; }
-    // Mit dem Mikrofon geantwortet: nochmal sprechen zum Üben (zählt nicht noch einmal)
-    if (a._gesprochen || (a._erg && a._erg.gesprochen)) {
-      if (a._erg) a._erg.gesprochen = true;
-      const r = document.getElementById("rueck"), b = document.createElement("button");
-      b.className = "btn zweit voll"; b.id = "qNochmal"; b.textContent = "🔁 Nochmal sprechen"; b.style.marginTop = "8px";
-      const st = document.createElement("div"); st.className = "leise"; st.style.textAlign = "center";
-      r.appendChild(b); r.appendChild(st);
-      b.onclick = () => zuhoeren({
-        start: () => { b.classList.add("hoert"); st.textContent = "Ich höre zu …"; },
-        ergebnis: (alt) => {
-          const z = zielFormen(a.richtig).map((x) => ohneAkzente(saeubern(x)));
-          const gut = alt.some((t) => { const e = ohneAkzente(saeubern(t)); return z.some((y) => e === y || (" " + e + " ").includes(" " + y + " ")); });
-          st.innerHTML = `${gut ? "✅ Richtig" : "❌ Noch nicht"} – verstanden: „${esc(alt[0])}“`; if (a.sprechen) sprich(a.sprechen);
-        },
-        fehler: (t) => { st.textContent = t; }, ende: () => b.classList.remove("hoert")
-      });
-    }
   };
   const feldWert = () => { const f = document.getElementById("qtipp"); return f ? f.value : null; };
   // Schon beantwortete Aufgabe (über „Zurück“): Ergebnis wieder anzeigen, nichts neu werten
@@ -1884,6 +1870,7 @@ function quizZeigen() {
   $app.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
     if (beantwortet) return; beantwortet = true;
     const ok = b.dataset.o === a.richtig;
+    if (a._uebung) return aufloesen(ok, (ok ? "✅ Richtig!" : "❌ Leider falsch.") + " <small>(Übung – zählt nicht)</small>", b);
     if (!ok && !a.deutsch) { fehlerMerken(b.dataset.o, a.richtig, a.erklaerung); speichern(); } // typische Verwechslung merken
     if (!ok) a._fk = fehlerLoggen({ q: a.deutsch ? "hoeren" : "auswahl", id: a.karte && a.karte.id, r: a.deutsch ? "it-de-h" : undefined, ziel: a.erklaerung, ein: b.dataset.o, wahl: { falsch: b.dataset.o, richtig: a.richtig } }); // für „📊 Zur Fehleranalyse“
     if (ok) { quiz.punkte++; richtigGezaehlt = true; }
@@ -1902,6 +1889,7 @@ function quizZeigen() {
       const genau = formen.some((z) => z === e || wasGleich(e, z));
       const ok = genau || formen.some((z) => ohneAkzente(e) === ohneAkzente(z) || wasGleich(ohneAkzente(e), ohneAkzente(z)));
       const z = genau ? e : formen[0];
+      if (a._uebung) return aufloesen(ok, (ok ? "✅ Richtig!" : `❌ Leider falsch (du: „${esc(feld.value.trim())}“). Richtig:`) + " <small>(Übung – zählt nicht)</small>");
       if (!ok && !a.deutsch) { if (a.richtig.split(" ").length <= 3) fehlerMerken(feld.value, a.richtig, a.erklaerung); else fehlerAusText(a.richtig, feld.value); a._fk = fehlerLoggen({ q: "tippen", id: a.karte && a.karte.id, ziel: a.richtig, ein: feld.value }); }
       if (ok) { quiz.punkte++; richtigGezaehlt = true; }
       if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
@@ -1971,7 +1959,7 @@ function satzbauZeigen() {
     <div class="bausteine">${gemischt.map((x, k) => `<button class="baustein${benutzt.has(k) ? " weg" : ""}" data-k="${k}">${esc(x.w)}</button>`).join("")}</div>
     <div id="rueck">${geprueft ? `<div class="meldung ${richtig ? "gut" : "schlecht"}">${richtig ? "✅ Richtig!" : "❌ Nicht ganz. Richtig ist:"}<br><b>${esc(s.it)}</b></div>` : ""}</div>
     <div class="reihe">
-      ${geprueft ? `<button class="btn" id="neu">Nächster Satz</button>${lautBtn(s.it)}` : `<button class="btn" id="pruefen" ${fertig ? "" : "disabled"}>Prüfen</button><button class="btn zweit" id="leeren">Zurücksetzen</button>`}
+      ${geprueft ? `<button class="btn" id="neu">Nächster Satz</button><button class="btn zweit" id="sbNochmal" title="Denselben Satz noch einmal bauen (zählt nicht)">🔁 Nochmal</button>${lautBtn(s.it)}` : `<button class="btn" id="pruefen" ${fertig ? "" : "disabled"}>Prüfen</button><button class="btn zweit" id="leeren">Zurücksetzen</button>`}
     </div>
     ${geprueft && !richtig && satz.fehlerKey ? `<div style="text-align:center;margin:6px 0">${fehlerKnopf(satz.fehlerKey)}</div>` : ""}
     ${geprueft && richtig ? (satz.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="sbSicher">🏆 Kann ich sicher <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
@@ -1981,7 +1969,8 @@ function satzbauZeigen() {
     </div>`);
   $app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.push(+b.dataset.k); satzbauZeigen(); }));
   $app.querySelectorAll("[data-weg]").forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.splice(+b.dataset.weg, 1); satzbauZeigen(); }));
-  const p = document.getElementById("pruefen"); if (p) p.onclick = () => { satz.geprueft = true; satz.richtig = richtig; gBewerte("satz:" + s.it, richtig); if (!richtig) satz.fehlerKey = fehlerLoggen({ q: "satzbau", id: "satz:" + s.it, ziel: s.it, ein: gewaehlt.map((k) => gemischt[k].w).join(" ") }); satzbauZeigen(); sprich(s.it); };
+  const sbn = document.getElementById("sbNochmal"); if (sbn) sbn.onclick = () => { satz.geprueft = false; satz.gewaehlt = []; satz.uebung = true; satzbauZeigen(); };
+  const p = document.getElementById("pruefen"); if (p) p.onclick = () => { if (satz.uebung) { satz.geprueft = true; satzbauZeigen(); sprich(s.it); return; } satz.geprueft = true; satz.richtig = richtig; gBewerte("satz:" + s.it, richtig); if (!richtig) satz.fehlerKey = fehlerLoggen({ q: "satzbau", id: "satz:" + s.it, ziel: s.it, ein: gewaehlt.map((k) => gemischt[k].w).join(" ") }); satzbauZeigen(); sprich(s.it); };
   const l = document.getElementById("leeren"); if (l) l.onclick = () => { satz.gewaehlt = []; satzbauZeigen(); };
   const n = document.getElementById("neu"); if (n) n.onclick = satzbauWeiter;
   document.getElementById("sbWeiter").onclick = satzbauWeiter;

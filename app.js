@@ -1324,9 +1324,14 @@ function karteZeigen() {
   setzeKopf("Karteikarten", sitzung.zurueck || "karten");
   if (sitzung.pos >= sitzung.liste.length) {
     if (sitzung.danach) { const d = sitzung.danach; sitzung = null; return d(); } // z. B. nach den Fehler-Karten die typischen Fehler
-    zeige(`<div class="karte"><div class="wort">🎉 Geschafft!</div><p>Du hast ${sitzung.gesamt} Karten geübt.</p></div>
+    // „Heute üben → Wiederholen“: gleich die nächsten fälligen Karten anbieten (baut einen Rückstand schneller ab)
+    const naechste = sitzung.wdhRunde && wdhHeuteUebrig() ? heuteWiederholenListe().length : 0;
+    const nochRunde = naechste ? `<button class="btn voll" id="nochRunde" style="min-height:56px;font-size:18px">🔁 Noch eine Runde (${naechste} Karten · insgesamt ${anzahlFaellig()} fällig)</button>` : "";
+    zeige(`<div class="karte"><div class="wort">🎉 Geschafft!</div><p>Du hast ${sitzung.gesamt} Karten geübt.</p></div>${nochRunde}
       ${schrittFertig() ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" data-zurueck="${sitzung.zurueck || "karten"}">Zurück</button><button class="btn zweit" data-heim="1">Startseite</button></div>`}`);
-    sitzung = null; return;
+    sitzung = null;
+    const nr = document.getElementById("nochRunde"); if (nr) nr.onclick = () => heuteStarten("wiederholen");
+    return;
   }
   if (sitzung.rueck != null) return karteRueckblick();
   const { k, r } = sitzung.liste[sitzung.pos];
@@ -3009,7 +3014,7 @@ function heuteSchritte() {
   // in ⚙️ Einstellungen auf 0 gestellt = Schritt ausgeschaltet
   const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), gemischt: !heuteAnzahl("gemischt"), gespraech: !heuteAnzahl("fragen") };
   return [
-    { id: "wiederholen", sym: "🔁", name: "Wiederholen", leer: !nWdh, text: nWdh ? `${nWdh} bekannte Karten, die heute fällig sind – ${art}` : !wdhHeuteUebrig() && anzahlFaellig() ? `Höchstzahl für heute erreicht (${S.einstellungen.wdhProTag} Wiederholungen – änderbar unter ⚙️)` : "heute nichts fällig" },
+    { id: "wiederholen", sym: "🔁", name: "Wiederholen", leer: !nWdh, text: nWdh ? `${st.erledigt.includes("wiederholen") ? "🔁 Weitere Runde möglich: " : ""}${nWdh} bekannte Karten, die heute fällig sind – ${art}` : !wdhHeuteUebrig() && anzahlFaellig() ? `Höchstzahl für heute erreicht (${S.einstellungen.wdhProTag} Wiederholungen – änderbar unter ⚙️)` : "heute nichts fällig" },
     { id: "fehler", sym: "🎯", name: "Fehler wiederholen", leer: !nFehler && !nTyp,
       text: nFehler || nTyp ? [nFehler ? `${nFehler} Karten (oft falsch und ${NUSS_ICON} harte Nüsse)` : "", nTyp ? `${nTyp} Aufgaben zu typischen Fehlern` : ""].filter(Boolean).join(" + ") : "keine Fehler offen – sehr gut!" },
     { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu, extra: !nNeu && !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length > 0,
@@ -3100,7 +3105,7 @@ function heuteStarten(id) {
   if (id === "wiederholen") {
     const liste = heuteWiederholenListe();
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
-    return karten(liste, { antwortArt: S.einstellungen.wdhArt || "beides" });
+    return karten(liste, { antwortArt: S.einstellungen.wdhArt || "beides", wdhRunde: true });
   }
   if (id === "fehler") {
     const liste = heuteFehlerKarten(), typ = () => {

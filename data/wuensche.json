@@ -13,5 +13,11 @@
   "de": "Ziemlich gut.",
   "nachricht": "In welchem Kontext sagt man das",
   "zeit": "2026-12-18"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Aussortiert soll gelten für das wo man es gerade anwendet, zb beim hören.",
+  "zeit": "2026-12-18 08:20"
  }
 ]

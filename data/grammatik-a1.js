@@ -480,7 +480,7 @@ Object.assign(window.LUECKEN, {
     { s: "Abbiamo ___ un viaggio in Sicilia.", e: "Perfekt: abbiamo fatto (mit avere bleibt fatto unverändert).", o: ["fatto", "fatti", "facciamo", "fato"], a: "fatto", de: "Wir haben eine Reise nach Sizilien gemacht." },
     { s: "Lei che cosa ___ di bello? (Sie, höflich)", e: "Lei (Sie, höflich) → wie er / sie: fa.", o: ["fa", "fai", "fate", "faccia"], a: "fa", de: "Was machen Sie Schönes?" },
     { s: "Che cosa stai ___?", e: "gerade tun → stare + Gerundium: stai facendo.", o: ["facendo", "fando", "fatto", "faccendo"], a: "facendo", de: "Was machst du gerade?" },
-    { s: "Domani ___ la spesa io.", e: "io → faccio. Gegenwart geht auch für die nahe Zukunft.", o: ["faccio", "fa", "fai", "fanno"], a: "faccio", de: "Morgen kaufe ich ein." },
+    { s: "Domani ___ la spesa io.", e: "io → faccio. Das „io“ am Ende betont: ICH (und nicht du). Ohne Betonung lässt man io weg: Domani faccio la spesa.", o: ["faccio", "fa", "fai", "fanno"], a: "faccio", de: "Morgen kaufe ICH ein (nicht du)." },
     { s: "___ attenzione! (du)", e: "Aufforderung an du: Fai attenzione! (auch: Fa'!)", o: ["Fai", "Faccio", "Fanno", "Facciamo"], a: "Fai", de: "Pass auf!" },
     { s: "Non ___ niente!", e: "Das macht nichts = Non fa niente (es → fa).", o: ["fa", "fai", "faccio", "fanno"], a: "fa", de: "Das macht nichts!" }
   ]},
@@ -637,7 +637,7 @@ const PRAEP_VERWECHSLUNG = {
   fa: ["da", "per", "tra"], il: ["al", "nel", "di"], più: ["sopra", "oltre", "meno"]
 };
 const FARE_VERWECHSLUNG = {
-  fa: ["è", "ha", "c'è"], faccio: ["ho", "sono", "sto"], fai: ["hai", "sei", "stai"], facciamo: ["abbiamo", "siamo", "stiamo"], fare: ["dare", "prendere", "avere"],
+  fa: ["è", "ha", "c'è"], faccio: ["ho", "sono", "sto"], fai: ["hai", "sei", "stai"], facciamo: ["abbiamo", "siamo", "stiamo"], fare: ["dare", "prendere", "avere", "essere"],
   fatto: ["avuto", "stato", "preso"], facendo: ["avendo", "essendo", "stando"],
   ho: ["sono", "faccio", "sto"], sono: ["ho", "sto", "faccio"], sto: ["sono", "ho", "faccio"], stare: ["fare", "avere", "dare"],
   è: ["fa", "ha", "sta"], "c'è": ["fa", "è", "ha"], fanno: ["fa", "hanno", "sono"]

@@ -1609,7 +1609,9 @@ function karteZeigen() {
     });
   };
   // „Neues entdecken“: Kannte ich schon → wie „Gut“ · Neu für mich → kommt bald zum Wiederholen, ohne als Fehler zu zählen
+  const vorher = () => (S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null);
   $app.querySelectorAll("[data-ent]").forEach((b) => (b.onclick = () => {
+    const v = vorher();
     if (istNeu(k.id, r)) { neueHeuteUebrig(); S.neueHeute.anzahl++; }
     if (b.dataset.ent === "kannte") bewerte(k.id, r, 2);
     else {
@@ -1617,18 +1619,18 @@ function karteZeigen() {
       S.karten[key] = { ease: 2.5, intervall: 0, wdh: 0, faellig: Date.now() + 10 * 60 * 1000, richtig: 0, falsch: 0, vergessen: 0, zuletzt: Date.now(), status: "lernen", S: FSRS_START_S[0], D: 5, letzte: Date.now(), fehler: 0 };
       geuebt();
     }
-    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: b.dataset.ent === "kannte" ? 2 : 0, eingabe: null });
+    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: b.dataset.ent === "kannte" ? 2 : 0, eingabe: null, vorher: v });
     sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern(); karteZeigen();
   }));
   $app.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => {
-    const n = +b.dataset.n;
+    const n = +b.dataset.n, v = vorher();
     if (!sitzung.frei || n === 4) {
       // "Kann ich sicher" bei einer neuen Karte verbraucht keinen Platz bei den neuen Karten des Tages
       if (n !== 4 && sitzung.neuKeys.has(key) && istNeu(k.id, r)) { neueHeuteUebrig(); S.neueHeute.anzahl++; }
       bewerte(k.id, r, n);
       if (n === 4) toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder.");
     } else geuebt();
-    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n, eingabe: sitzung.eingabe && sitzung.eingabe.eingabe });
+    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n, eingabe: sitzung.eingabe && sitzung.eingabe.eingabe, vorher: v });
     if (n === 0) sitzung.liste.push({ k, r }); else sitzung.fertig++;
     sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
   }));
@@ -1636,25 +1638,40 @@ function karteZeigen() {
 
 // Schon bewertete Karte noch einmal ansehen (nur anschauen – die Bewertung bleibt, wie sie war)
 function karteRueckblick() {
-  const i = sitzung.rueck, { k, r, n, eingabe } = sitzung.verlauf[i], itDe = r === "it-de" || r === "it-de-h";
-  const namen = ["🔁 Nochmal", "Schwer", "Gut", "Leicht", "🏆 Kann ich sicher"];
+  const i = sitzung.rueck, eintrag = sitzung.verlauf[i], { k, r, n, eingabe } = eintrag, itDe = r === "it-de" || r === "it-de-h";
+  const namen = ["✗ Nicht gewusst", "Schwer", "Gut", "Leicht", "🏆 Kann ich sicher"];
+  const knopf = (m, cls, name) => `<button class="${cls}${m === n ? " vorschlag" : ""}" data-neu="${m}">${name}</button>`;
   zeige(`
     ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
     <div class="karte">
-      ${nussBtn(k.id)}
-      <span class="leise">Schon bewertet: <b>${namen[n]}</b></span>
+      <span class="leise">Rückblick · bewertet mit <b>${namen[n]}</b></span>
       <div class="wort">${esc(itDe ? k.it : k.de)}</div>
       <div class="trenner"></div>
       ${eingabe ? `<div class="leise">Deine Antwort: <b>${esc(eingabe)}</b></div>` : ""}
       <div class="loesung">${esc(itDe ? k.de : k.it)}</div>${lautBtn(k.it)}${hinweisHtml(k)}
     </div>
-    <p class="leise" style="text-align:center">Rückblick – mit „Weiter“ geht es zurück zur aktuellen Karte.</p>
+    <p class="leise" style="text-align:center;margin:6px 0 2px">Anders bewerten (ersetzt die erste Bewertung):</p>
+    <div class="bewertung">${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}</div>
+    ${aktionsLeiste({ sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">🏆 Kann ich sicher</button>`, id: k.id, r })}
     <div class="reihe sprechleiste">
       <button class="btn zweit" id="kZurueck" ${i ? "" : "disabled"}>‹ Zurück</button>
       <button class="btn" id="kWeiter">Weiter ›</button>
     </div>`);
   document.getElementById("kZurueck").onclick = () => { sitzung.rueck = i - 1; karteZeigen(); };
   document.getElementById("kWeiter").onclick = () => { sitzung.rueck = i + 1 < sitzung.verlauf.length ? i + 1 : null; karteZeigen(); };
+  // Neu bewerten: Stand von vor der ersten Bewertung wiederherstellen, dann neu bewerten
+  $app.querySelectorAll("[data-neu]").forEach((b) => (b.onclick = () => {
+    const m = +b.dataset.neu; if (m === n) return;
+    const key = schluessel(k.id, r);
+    if (eintrag.vorher) S.karten[key] = JSON.parse(JSON.stringify(eintrag.vorher)); else delete S.karten[key];
+    bewerte(k.id, r, m);
+    // „Nicht gewusst“ kommt in dieser Runde nochmal dran – beim Umbewerten entsprechend anpassen
+    if (n === 0 && m !== 0) { const j = sitzung.liste.findIndex((x, idx) => idx >= sitzung.pos && x.k.id === k.id && x.r === r); if (j >= 0) sitzung.liste.splice(j, 1); sitzung.fertig++; }
+    if (n !== 0 && m === 0) { sitzung.liste.push({ k, r }); sitzung.fertig = Math.max(0, sitzung.fertig - 1); }
+    eintrag.n = m; speichern();
+    toast(`Neu bewertet: ${namen[m]}`, 2000);
+    karteZeigen();
+  }));
 }
 
 // ---------- Grammatik ----------

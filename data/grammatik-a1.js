@@ -577,6 +577,16 @@ Object.assign(window.LUECKEN, {
 // wendungen = italienischer Text der Karten (meist Gruppe „📌 Präpositionen: feste Wendungen“).
 // quer = Unterscheidungs-Übungen quer über mehrere Bausteine (nur aus Bausteinen, die schon begonnen sind).
 Object.assign(window.LUECKEN, {
+  praep_a_fest: { titel: "a ohne Artikel: die feste Liste", saetze: [
+    { s: "___ colazione mangio pane e marmellata.", e: "Mahlzeiten ohne Artikel: a colazione (zum Frühstück), a pranzo, a cena.", o: ["A", "In", "Da", "Su"], a: "A", de: "Zum Frühstück esse ich Brot mit Marmelade." },
+    { s: "___ pranzo mangiamo sempre insieme.", e: "a pranzo = zum Mittagessen, beim Mittagessen (ohne Artikel).", o: ["A", "In", "Con", "Su"], a: "A", de: "Zum Mittagessen essen wir immer zusammen." },
+    { s: "Che cosa mangiamo ___ cena?", e: "a cena = zum Abendessen, beim Abendessen (ohne Artikel).", o: ["a", "in", "da", "su"], a: "a", de: "Was essen wir zum Abendessen?" },
+    { s: "Domenica andiamo ___ messa.", e: "a messa = zur Messe (ohne Artikel). Aber: in chiesa = in der Kirche.", o: ["a", "in", "da", "su"], a: "a", de: "Sonntag gehen wir zur Messe." },
+    { s: "Oggi non vado ___ lezione.", e: "a lezione = zum Unterricht (ohne Artikel): vado a lezione.", o: ["a", "in", "da", "su"], a: "a", de: "Heute gehe ich nicht zum Unterricht." },
+    { s: "Mi piace andare ___ cavallo.", e: "a cavallo = zu Pferd (ohne Artikel), genau wie a piedi = zu Fuß.", o: ["a", "in", "da", "su"], a: "a", de: "Ich reite gern (wörtlich: ich gehe gern zu Pferd)." },
+    { s: "I miei amici lavorano ___ scuola di mio figlio.", e: "Mit Zusatz (di mio figlio) kommt der Artikel: alla scuola di mio figlio. Ohne Zusatz: a scuola.", o: ["alla", "a", "da", "su"], a: "alla", de: "Meine Freunde arbeiten an der Schule meines Sohnes." },
+    { s: "Vado ___ lavoro in bicicletta.", e: "al lavoro = zur Arbeit – hier mit Artikel (üblich). Aber: a scuola, a casa, a letto.", o: ["al", "in", "da", "su"], a: "al", de: "Ich fahre mit dem Fahrrad zur Arbeit." }
+  ]},
   praep_trafra: { titel: "tra und fra: zwischen, in, unter", saetze: [
     { s: "Il divano è ___ la libreria e la poltrona.", e: "tra / fra = zwischen. Beide Wörter bedeuten dasselbe: tra la libreria e la poltrona.", o: ["tra", "da", "su", "per"], a: "tra", auch: ["fra"], de: "Das Sofa steht zwischen dem Bücherregal und dem Sessel." },
     { s: "Parto ___ una settimana.", e: "tra / fra + Zeitraum = in (Zukunft): tra una settimana. Dauer wäre per: parto per una settimana = ich fahre für eine Woche weg.", o: ["tra", "da", "di", "su"], a: "tra", auch: ["fra"], de: "Ich reise in einer Woche ab." },
@@ -605,8 +615,8 @@ window.PRAEP_KURS = [
     saetze: [praepNr("praep_ort", praepBis(0, 6)), praepNr("ortsangaben", praepBis(15, 19)), praepNr("praep_mix", 24, 25)],
     wendungen: ["a Roma", "in Italia", "Abito in Germania, a Berlino.", "a Capri", "in Sicilia", "in Toscana", "negli Stati Uniti"] },
   { id: "orte", sym: "📍", name: "Orte im Alltag: a, in oder al?", text: "a casa, al bar, in banca, in treno – und wann der Artikel kommt",
-    saetze: [praepNr("praep_ort", praepBis(7, 30)), praepNr("ortsangaben", praepBis(20, 23)), praepNr("praep_mix", 1, 2)],
-    wendungen: ["a casa", "in centro", "in città", "in campagna", "in montagna", "al mare", "in vacanza", "in ufficio", "in banca", "in farmacia", "a scuola", "a letto", "a teatro", "al cinema", "al bar", "al ristorante", "alla stazione", "all'aeroporto", "in macchina", "in treno", "in autobus", "in aereo", "in bicicletta", "in posta", "in chiesa", "in biblioteca", "in palestra", "in piscina", "in piazza", "al supermercato", "al parco", "allo stadio", "a tavola", "a piedi", "in mare", "Sono in acqua.", "fare il bagno", "a messa", "a lezione", "a colazione", "a pranzo", "a cena", "a cavallo"] },
+    saetze: [praepNr("praep_ort", praepBis(7, 30)), praepNr("ortsangaben", praepBis(20, 23)), praepNr("praep_mix", 1, 2), "praep_a_fest"],
+    wendungen: ["a casa", "in centro", "in città", "in campagna", "in montagna", "al mare", "in vacanza", "in ufficio", "in banca", "in farmacia", "a scuola", "a letto", "a teatro", "al cinema", "al bar", "al ristorante", "alla stazione", "all'aeroporto", "in macchina", "in treno", "in autobus", "in aereo", "in bicicletta", "in posta", "in chiesa", "in biblioteca", "in palestra", "in piscina", "in piazza", "al supermercato", "al parco", "allo stadio", "a tavola", "a piedi", "in mare", "Sono in acqua.", "fare il bagno", "a messa", "a lezione", "a colazione", "a pranzo", "a cena", "a cavallo", "alla scuola di mio figlio", "al lavoro"] },
   { id: "personen", sym: "🏪", name: "Läden, Haushalt und Personen", text: "in farmacia, in cucina, in frigo, dal medico – in oder da?",
     saetze: ["praep_laden", praepNr("ortsangaben", 9, 10, 11), praepNr("praep_mix", 0, 3), praepNr("praep_dida", 8, 9)],
     wendungen: ["dal medico", "da Marco", "Vado dal medico.", "Stasera sono da Marco.", "in libreria", "in pizzeria", "in panetteria", "in macelleria", "in gelateria", "in negozio", "dal macellaio", "dal dentista", "dal parrucchiere", "da me", "da te", "dormo da un amico", "in cucina", "in bagno", "in camera", "in giardino", "in frigo", "nel mio frigo", "in forno", "in tasca", "in borsa", "nel cassetto", "nell'armadio", "nella banca di mio padre"] },

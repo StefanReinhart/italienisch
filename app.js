@@ -1847,7 +1847,7 @@ function karteRueckblick() {
 // ---------- Grammatik ----------
 // Grammatik-Lückensätze nach Thema gruppiert (statt einer langen Liste)
 const GRAMMATIK_GRUPPEN = [
-  ["📍 Präpositionen", ["praep_ort", "praep_laden", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix", "praep_conper", "praep_trafra"], "praep"],
+  ["📍 Präpositionen", ["praep_ort", "praep_laden", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix", "praep_conper", "praep_trafra", "praep_a_fest"], "praep"],
   ["🔨 fare, avere, essere, stare", ["fare_formen", "fare_statt", "fare_ueblich", "fare_wetter", "fare_abgrenzung", "fare_mix"], "fare"],
   ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo"]],
   ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "vergangenheit", "aufforderung", "male"]],

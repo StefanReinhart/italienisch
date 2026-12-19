@@ -139,8 +139,17 @@ const RICHTUNG_KURZ = { "it-de": "lesen", "de-it": "sprechen", "de-it-s": "schre
 // Sehr kurze Einzelwörter (höchstens 3 Buchstaben, z. B. lì, qui, sì, già) erkennt die Spracherkennung allein kaum –
 // für sie gibt es kein 🗣️ sprechen, nur 👂 lesen und ✍️ schreiben.
 const kurzesWort = (k) => { const t = String(k.it).replace(/[!?.,;:…'’"«»¿¡()]/g, "").trim(); return !/\s/.test(t) && t.length <= 3; };
-const sprechenMoeglich = (id) => { const k = KARTE_NACH_ID[id]; return !k || !kurzesWort(k); };
-const richtungenFuerKarte = (k, richt) => richt.filter((r) => r !== "de-it" || !kurzesWort(k));
+// Lange Sätze nur verstehen (👂 lesen, 🎧 hören) – selbst sagen (🗣️) und schreiben (✍️) nur bis zu einer Wortzahl.
+// Kurze Wendungen lassen sich aktiv viel besser lernen; bei langen Sätzen macht ein Fehler die ganze Karte falsch.
+// Einstellbar unter ⚙️ (0 = keine Grenze). Der Lernstand der langen Sätze bleibt erhalten.
+const MAX_AKTIV_STANDARD = 6;
+const maxAktivWoerter = () => { const v = ((S && S.einstellungen) || {}).maxAktivWoerter; return Number.isFinite(v) ? v : MAX_AKTIV_STANDARD; };
+const wortZahl = (t) => String(t).replace(/[!?.,;:…"«»¿¡()]/g, " ").trim().split(/\s+/).filter(Boolean).length;
+const langerSatz = (k) => !!k && maxAktivWoerter() > 0 && wortZahl(k.it) > maxAktivWoerter();
+const richtungOk = (k, r) => !k || !((r === "de-it" && kurzesWort(k)) || ((r === "de-it" || r === "de-it-s") && langerSatz(k)));
+const sprechenMoeglich = (id) => richtungOk(KARTE_NACH_ID[id], "de-it");
+const schreibenMoeglich = (id) => richtungOk(KARTE_NACH_ID[id], "de-it-s");
+const richtungenFuerKarte = (k, richt) => richt.filter((r) => richtungOk(k, r));
 const schluessel = (id, r) => id + "|" + r;
 const zustand = (id, r) => S.karten[schluessel(id, r)];
 const istFaellig = (id, r) => { const k = zustand(id, r); return !!k && k.faellig <= Date.now(); };
@@ -957,7 +966,7 @@ function standSeite(art) {
   const n = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const zeichnen = () => {
     standSuche = feld.value; const q = n(feld.value.trim());
-    const liste = ALLE_KARTEN.filter((k) => istGelernt(k.id, r) && !istAussortiert(k.id))
+    const liste = ALLE_KARTEN.filter((k) => istGelernt(k.id, r) && !istAussortiert(k.id) && richtungOk(k, r))
       .filter((k) => !q || n(k.it).includes(q) || n(k.de).includes(q))
       .sort((a, b) => zustand(a.id, r).faellig - zustand(b.id, r).faellig || a.it.localeCompare(b.it, "it"));
     aus.innerHTML = liste.length ? liste.map((k) => standZeile(k, r)).join("")
@@ -998,7 +1007,7 @@ function faelligeKarten() {
 }
 function faelligeKartenBerechnen() {
   const jetzt = Date.now();
-  const roh = Object.entries(S.karten).filter(([key, z]) => { const [id, r] = key.split("|"); return z.faellig <= jetzt && KARTE_NACH_ID[id] && !istAussortiert(id, r) && (r !== "de-it" || sprechenMoeglich(id)); });
+  const roh = Object.entries(S.karten).filter(([key, z]) => { const [id, r] = key.split("|"); return z.faellig <= jetzt && KARTE_NACH_ID[id] && !istAussortiert(id, r) && richtungOk(KARTE_NACH_ID[id], r); });
   const rueckstau = roh.length > 1.5 * (S.einstellungen.wdhProTag || 200);
   const sortiert = roh
     // zuerst Karten im Lernen (nach Zeit), dann Wiederholungen: Wackeligstes zuerst (kleinste Wahrscheinlichkeit R);
@@ -1073,7 +1082,7 @@ function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   const f = damals ? abrufWDamals : abrufW, a1 = a1Ids();
   let itde = 0, deit = 0, inA1 = 0;
   for (const key in S.karten) {
-    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r)) continue; // aussortierte: unten mit 100 %
+    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r) || !richtungOk(KARTE_NACH_ID[id], r)) continue; // aussortierte: unten mit 100 % · lange Sätze nicht für sagen
     const p = f(S.karten[key], zeitpunkt);
     if (r === "it-de") itde += p; else if (r === "de-it") deit += p; // ✍️ schreiben zählt nicht doppelt als „sagen“
     if (a1.has(id)) inA1 += p;
@@ -1193,7 +1202,7 @@ function statKarten(art) {
   const r = { sagen: "de-it", schreiben: "de-it-s", hoeren: "it-de-h" }[art] || "it-de", aus = [];
   for (const key in S.karten) {
     const [id, rr] = key.split("|"), z = S.karten[key], k = KARTE_NACH_ID[id];
-    if (rr !== r || !k || !z.wdh || istAussortiert(id, rr)) continue;
+    if (rr !== r || !k || !z.wdh || istAussortiert(id, rr) || !richtungOk(k, rr)) continue;
     const p = abrufR(z);
     if (art === "sicher" && p < ZIELQUOTE) continue;
     aus.push({ k, r, p });
@@ -1320,8 +1329,8 @@ function startseite() {
   const hs = heuteSchritte(), hst = heuteStand();
   const hOffen = hs.filter((s) => !s.leer && !hst.erledigt.includes(s.id)).length;
   const verstanden = ALLE_KARTEN.filter((k) => istGelernt(k.id, "it-de")).length;
-  const sagen = ALLE_KARTEN.filter((k) => istGelernt(k.id, "de-it")).length;
-  const schreiben = ALLE_KARTEN.filter((k) => istGelernt(k.id, "de-it-s")).length;
+  const sagen = ALLE_KARTEN.filter((k) => istGelernt(k.id, "de-it") && richtungOk(k, "de-it")).length;
+  const schreiben = ALLE_KARTEN.filter((k) => istGelernt(k.id, "de-it-s") && richtungOk(k, "de-it-s")).length;
   const hoeren = ALLE_KARTEN.filter((k) => istGelernt(k.id, "it-de-h")).length;
   const gram = gFaellig("verb:") + gFaellig("art:") + gFaellig("satz:") + gFaellig("ce:") + gFaellig("vsatz:") + gFaellig("lk:") + gFaellig("zahl:");
   const gespr = gFaellig("dialog:");
@@ -1772,6 +1781,7 @@ function praepAufgaben(bausteine, n, schwerpunkt) {
     const k = x.k;
     if (istNeu(k.id, "it-de")) return aufgaben.push(i % 2 ? hoerAufgabe(k, kPool) : praepLeseAufgabe(k, kPool));
     const art = arten[i % arten.length];
+    if ((art === "sagen" || art === "schreiben") && langerSatz(k)) return aufgaben.push(praepLeseAufgabe(k, kPool));
     aufgaben.push(art === "sagen" ? (SR ? praepDeItAufgabe(k, true) : praepDeItAufgabe(k, false)) : art === "schreiben" ? praepDeItAufgabe(k, false)
       : art === "diktat" ? diktatAufgabe(k) : art === "hoeren" ? hoerAufgabe(k, kPool) : praepLeseAufgabe(k, kPool));
   });
@@ -1872,7 +1882,7 @@ function praepBausteinSeite(B) {
   if (pk) pk.onclick = () => {
     heuteAktiv = null; lektionAktiv = null;
     const bekannt = karten.filter((k) => !istNeu(k.id, "it-de")), basis = bekannt.length >= 5 ? bekannt : karten;
-    const liste = ohneAussortierte(mischen(basis).slice(0, 15).flatMap((k) => LERN_RICHTUNGEN.filter((r) => r === "it-de" || !istNeu(k.id, "it-de")).map((r) => ({ k, r }))));
+    const liste = ohneAussortierte(mischen(basis).slice(0, 15).flatMap((k) => richtungenFuerKarte(k, LERN_RICHTUNGEN).filter((r) => r === "it-de" || !istNeu(k.id, "it-de")).map((r) => ({ k, r }))));
     kartenRunde(verteilen(liste).slice(0, 20), { zurueck: "praepkurs/" + B.id });
   };
 }
@@ -2319,7 +2329,7 @@ const nochmalSprechen = (liste, zurueck, titel) =>
 const istSatz = (k) => k.it.trim().split(/\s+/).length >= 3;
 const LEKTION_SAETZE = 8;
 // Schon bekannte Sätze aus dem Gedächtnis sagen; ganz neue erst anhören und nachsprechen
-const satzModus = (k) => (istNeu(k.id, "it-de") && istNeu(k.id, "de-it") ? "hoeren" : "gedaechtnis");
+const satzModus = (k) => (istNeu(k.id, "it-de") && istNeu(k.id, "de-it") ? "hoeren" : langerSatz(k) ? "zeigen" : "gedaechtnis");
 function saetzeAuswaehlen(karten, n, vorrang) {
   const saetze = [...new Map(karten.filter(istSatz).map((k) => [k.id, k])).values()];
   const bekannt = saetze.filter((k) => satzModus(k) === "gedaechtnis");
@@ -2382,7 +2392,8 @@ function sprechenZeigen() {
   setzeKopf(sprechen.titel || "Sprechen", sprechen.zurueck || "sprechen");
   const k = sprechen.liste[sprechen.pos];
   const e = sprechen.ergebnis;
-  const modus = sprechen.modi ? sprechen.modi[sprechen.pos] : S.einstellungen.sprechenModus;
+  let modus = sprechen.modi ? sprechen.modi[sprechen.pos] : S.einstellungen.sprechenModus;
+  if (modus === "gedaechtnis" && langerSatz(k)) modus = "zeigen"; // lange Sätze: mit Text nachsprechen statt aus dem Gedächtnis
   // nicht gewusst → kommt am Ende der Runde nochmal (höchstens zweimal zusätzlich)
   const nochmal = sprechen.endlich && sprechen.nichtOk && (sprechen.wieder[k.id] || 0) < 2;
   const erstes = !sprechen.wieder || !sprechen.wieder[k.id]; // nur das erste Mal zählt für „aus dem Gedächtnis richtig“
@@ -3684,7 +3695,7 @@ const kartenSchwach = (k) => !!k && k.falsch > 0 && (k.intervall || 0) < 21 && (
 const gSchwach = (g) => !!g && g.falsch > 0 && g.falsch * 2 >= g.richtig;
 const schwaecheWert = (st) => st.falsch * 2 - st.richtig + (st.vergessen || 0) * 2;
 function schwacheKarten() {
-  return hoerUmwandeln(Object.entries(S.karten).filter(([key, k]) => kartenSchwach(k) && KARTE_NACH_ID[key.split("|")[0]] && !istAussortiert(key.split("|")[0], key.split("|")[1]))
+  return hoerUmwandeln(Object.entries(S.karten).filter(([key, k]) => kartenSchwach(k) && KARTE_NACH_ID[key.split("|")[0]] && !istAussortiert(key.split("|")[0], key.split("|")[1]) && richtungOk(KARTE_NACH_ID[key.split("|")[0]], key.split("|")[1]))
     .sort((a, b) => schwaecheWert(b[1]) - schwaecheWert(a[1]))
     .map(([key]) => { const [id, r] = key.split("|"); return { k: KARTE_NACH_ID[id], r }; }));
 }
@@ -4689,7 +4700,7 @@ function miniStandHtml(id) {
     return `<div class="ms-zeile">${sym} ${punkte}</div>`;
   };
   if (istAussortiert(id)) return `<div class="ministufen"><span class="aussortiert-hinweis">🗃️ aussortiert</span></div>`;
-  return `<div class="ministufen">${zeile("it-de", "👂")}${sprechenMoeglich(id) ? zeile("de-it", "🗣️") : ""}${zeile("de-it-s", "✍️")}${zustand(id, "it-de-h") ? zeile("it-de-h", "🎧") : ""}</div>`;
+  return `<div class="ministufen">${zeile("it-de", "👂")}${sprechenMoeglich(id) ? zeile("de-it", "🗣️") : ""}${schreibenMoeglich(id) ? zeile("de-it-s", "✍️") : ""}${zustand(id, "it-de-h") ? zeile("it-de-h", "🎧") : ""}</div>`;
 }
 const kachelMitStand = (e) => kachelHtml(e).replace('<span class="pfeil">›</span>', miniStandHtml(e.id));
 // Sortierung nach Lernstand: schwach gelernte oben, gemeisterte (🏆) unten; bei Gleichstand die mit mehr Fehlern zuerst
@@ -4739,7 +4750,7 @@ function wortSeite(arg) {
     </div>
     ${tabelle}
     <h2>Lernstand</h2>
-    ${istKarte ? `<table class="tab lernstand-tab">${lernstandZeile(id, "it-de")}${sprechenMoeglich(id) ? lernstandZeile(id, "de-it") : ""}${lernstandZeile(id, "de-it-s")}${lernstandZeile(id, "it-de-h")}</table>${sprechenMoeglich(id) ? "" : `<p class="leise">🗣️ Sprechen entfällt bei so kurzen Wörtern – das Handy erkennt sie allein kaum.</p>`}
+    ${istKarte ? `<table class="tab lernstand-tab">${lernstandZeile(id, "it-de")}${sprechenMoeglich(id) ? lernstandZeile(id, "de-it") : ""}${schreibenMoeglich(id) ? lernstandZeile(id, "de-it-s") : ""}${lernstandZeile(id, "it-de-h")}</table>${langerSatz(KARTE_NACH_ID[id]) ? `<p class="leise">🗣️ Sprechen und ✍️ Schreiben entfallen: Der Satz ist länger als ${maxAktivWoerter()} Wörter – er kommt nur zum Lesen und Hören dran (einstellbar unter ⚙️). Dein bisheriger Lernstand bleibt gespeichert.</p>` : sprechenMoeglich(id) ? "" : `<p class="leise">🗣️ Sprechen entfällt bei so kurzen Wörtern – das Handy erkennt sie allein kaum.</p>`}
       ${RICHTUNGEN.every((r) => istNeu(id, r)) ? `<button class="btn voll" id="wLernen" style="margin-top:10px">➕ Zum Lernen hinzufügen</button><p class="leise">Kommt dann beim „Wiederholen“ in „Heute üben“ dran.</p>` : `<p class="leise" style="margin:8px 0 0">✓ Ist schon in deinem Lernplan – kommt beim Wiederholen dran, wenn sie fällig ist.</p>`}
       <button class="btn zweit voll" id="wUeben" style="margin-top:10px">🗂️ Diese Karte jetzt üben</button>
       ${istAussortiert(id) ? `<p class="meldung info" style="margin-top:10px">🗃️ Diese Karte ist aussortiert und kommt nicht mehr dran.</p><button class="btn voll" id="wAussort">↩️ Wieder aufnehmen</button>` : `<button class="btn zweit voll" id="wAussort" style="margin-top:10px">🗃️ Ganz aussortieren (alle Lernstände)</button><p class="leise">Nur einen Lernstand aussortieren: oben in der Tabelle beim jeweiligen Lernstand.</p>`}`
@@ -4823,6 +4834,9 @@ function einstellungen(arg) {
     <div class="einstellung"><label>Neue Karten pro Tag: <span id="neuWert">${E.neueProTag}</span></label>
       <input type="range" id="neu" min="5" max="40" step="5" value="${E.neueProTag}">
       <p class="leise">Die eine Zahl für alles Neue: „Neues entdecken“, „Neue kennenlernen“ in den Lektionen und gemischte Runden zählen zusammen. Ist sie erreicht, fragt die App, ob du trotzdem 10 weitere möchtest – keine harte Sperre. Gezählt wird jede Richtung einzeln.</p></div>
+    <div class="einstellung"><label>Selbst sagen und schreiben bis: <span id="maxAWert">${maxAktivWoerter() ? maxAktivWoerter() + " Wörter" : "keine Grenze"}</span></label>
+      <input type="range" id="maxA" min="0" max="15" step="1" value="${maxAktivWoerter()}">
+      <p class="leise">Längere Sätze kommen nur noch zum 👂 Lesen und 🎧 Hören dran, nicht zum 🗣️ Sprechen und ✍️ Schreiben – kurze Wendungen lassen sich aktiv viel besser lernen. 0 = keine Grenze. Dein Lernstand bleibt erhalten.</p></div>
     <div class="einstellung"><label>Wiederholungen pro Tag höchstens: <span id="wdhPTWert">${E.wdhProTag || 200}</span></label>
       <input type="range" id="wdhPT" min="50" max="500" step="25" value="${E.wdhProTag || 200}">
       <p class="leise">Danach ist für heute Schluss mit Wiederholen. Gilt für alle Karteikarten-Runden zusammen.</p></div>
@@ -4869,6 +4883,7 @@ function einstellungen(arg) {
   document.getElementById("tempo").oninput = (e) => { E.tempo = +e.target.value; document.getElementById("tempoWert").textContent = Math.round(E.tempo * 100) + " %"; speichern(); };
   document.getElementById("tempo").onchange = () => sprich("Buongiorno, come sta?");
   document.getElementById("neu").oninput = (e) => { E.neueProTag = +e.target.value; document.getElementById("neuWert").textContent = E.neueProTag; speichern(); };
+  document.getElementById("maxA").oninput = (e) => { E.maxAktivWoerter = +e.target.value; document.getElementById("maxAWert").textContent = E.maxAktivWoerter ? E.maxAktivWoerter + " Wörter" : "keine Grenze"; speichern(); };
   document.getElementById("wdhPT").oninput = (e) => { E.wdhProTag = +e.target.value; document.getElementById("wdhPTWert").textContent = E.wdhProTag; speichern(); };
   document.getElementById("vonVorn").onchange = (e) => { E.fehlerVonVorn = e.target.checked; speichern(); };
   document.getElementById("auto").onchange = (e) => { E.automatischVorlesen = e.target.checked; speichern(); };

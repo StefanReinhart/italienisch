@@ -1389,6 +1389,93 @@ function empfehlungHinweis(a) {
     <div class="reihe" style="margin:8px 0 0"><button class="btn" id="hEmpfJa">${e.wert} neue Karten pro Tag</button><button class="btn zweit" id="hEmpfNein">Später</button></div></div>`;
 }
 
+// ---------- 🛤️ Lernweg: Meilensteine je Strang – ist einer erreicht (80 %), schlägt die Startseite den nächsten Schritt vor ----------
+// Nur Vorschläge: nichts wird gesperrt. S.lernweg = { gemeldet: { Schritt: Datum }, spaeter: { Schritt: Datum } } (wird abgeglichen)
+const LERNWEG_AB = 80;
+const pz = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
+const verbeProzent = (filter) => { const vs = ALLE_VERBEN.filter(filter); return vs.length ? Math.round(vs.reduce((s, v) => s + verbStand(v).prozent, 0) / vs.length) : 0; };
+const lueckenProzent = (id) => (LUECKEN[id] ? gStandSumme(LUECKEN[id].saetze.map((x) => "lk:" + id + ":" + x.s)).prozent : 0);
+// große Übungen (Artikel, Fragen): Anteil der sitzenden – gemessen an mindestens „min“ geübten
+const poolProzent = (prefix, min) => { const keys = Object.keys(S.grammatik).filter((k) => k.startsWith(prefix)); return pz(keys.filter((k) => gStand(k).art === "sitzt").length, Math.max(keys.length, min)); };
+const verstandenZahl = () => ALLE_KARTEN.filter((k) => istGelernt(k.id, "it-de")).length;
+function lernwegStraenge() {
+  const istRegel = (end) => (v) => !v.unreg && v.inf.endsWith(end);
+  const straenge = [
+    { id: "verben", sym: "🔤", name: "Verben", schritte: [
+      { id: "v_ea", name: "essere und avere", ziel: "sein und haben – alle Formen", los: "verben/essere-avere", messen: () => verbeProzent((v) => ["essere", "avere"].includes(v.inf)) },
+      { id: "v_are", name: "Regelmäßige Verben auf -are", ziel: "parlare, abitare, lavorare …", los: "verben/are", messen: () => verbeProzent(istRegel("are")) },
+      { id: "v_ereire", name: "Regelmäßige Verben auf -ere / -ire", ziel: "vendere, dormire, capire …", los: "verben/ereire", messen: () => verbeProzent((v) => !v.unreg && !v.inf.endsWith("are")) },
+      { id: "v_unreg", name: "Unregelmäßige Verben", ziel: "andare, fare, venire, volere, potere, dovere …", los: "verben/unreg", messen: () => verbeProzent((v) => v.unreg && !["essere", "avere"].includes(v.inf)) },
+      { id: "v_reflexiv", name: "Reflexive Verben", ziel: "mi chiamo, mi alzo, ti svegli …", los: "uebung/reflexiv", messen: () => lueckenProzent("reflexiv") },
+      { id: "v_vergangenheit", name: "Vergangenheit (Passato prossimo)", ziel: "ho mangiato, sono andato – das Ende von A1", los: "uebung/vergangenheit", messen: () => lueckenProzent("vergangenheit") }
+    ] },
+    { id: "grammatik", sym: "📘", name: "Grammatik", schritte: [
+      { id: "g_artikel", name: "Artikel", ziel: "il, lo, la, l', i, gli, le", los: "artikel", messen: () => poolProzent("art:", 30) },
+      { id: "g_unbestimmt", name: "un / uno / una / un'", ziel: "ein, eine", los: "uebung/unbestimmt", messen: () => lueckenProzent("unbestimmt") },
+      { id: "g_mehrzahl", name: "Mehrzahl", ziel: "il figlio → i figli", los: "uebung/mehrzahl", messen: () => lueckenProzent("mehrzahl") },
+      { id: "g_possessiv", name: "mio / mia / miei / mie", ziel: "mein, meine", los: "uebung/possessiv", messen: () => lueckenProzent("possessiv") },
+      { id: "g_ce", name: "c'è / ci sono", ziel: "es gibt", los: "cecisono", messen: () => gStandSumme(CE_CI_SONO.map((x) => "ce:" + x.s)).prozent },
+      { id: "g_fragen", name: "Fragewörter", ziel: "chi, che cosa, dove, quando, come, perché …", los: "uebung/fragewoerter", messen: () => lueckenProzent("fragewoerter") },
+      { id: "g_gespraech", name: "Frage & Antwort", ziel: "Fragen frei auf Italienisch beantworten", los: "gespraech", messen: () => poolProzent("dialog:", 20) }
+    ] },
+    ...KURSE().map((K) => ({ id: "kurs_" + K.id, sym: K.sym, name: K.titel, schritte: K.bausteine.map((B, i) => ({ id: `k_${K.id}_${B.id}`, name: `${i + 1}. ${B.name}`, ziel: K.titel, los: `kurs/${K.id}:${B.id}`, messen: () => kursStand(K, B).prozent })) })),
+    { id: "themen", sym: "📚", name: "Themen (80 % der Karten kennengelernt)", schritte: THEMEN_LISTE.map((Th) => ({ id: "t_" + Th.id, name: Th.name, ziel: "alle Karten und 🧭 Thema üben", los: "thema/" + Th.id, messen: () => { const k = themaAlleKarten(Th); return pz(k.filter((x) => !istNeu(x.id, "it-de") || istAussortiert(x.id, "it-de")).length, k.length); } })) },
+    { id: "wortschatz", sym: "📈", name: "Wortschatz & Sprechen", schritte: [
+      { id: "w_300", name: "300 Wörter und Sätze verstehen", ziel: "danach: Hör-Dialoge", los: "dialoge", ab: 100, messen: () => pz(verstandenZahl(), 300),
+        danach: { name: "Hör-Dialoge", ziel: "kurze Gespräche verstehen", los: "dialoge" } },
+      { id: "w_500", name: "500 Wörter und Sätze verstehen", ziel: "danach: Rollenspiele mit Claude", los: "claude", ab: 100, messen: () => pz(verstandenZahl(), 500),
+        danach: { name: "Rollenspiele mit Claude", ziel: "bestellen, nach dem Weg fragen, plaudern", los: "claude" } },
+      { id: "w_a1", name: "Niveau A1", ziel: "90 % des A1-Stoffs abrufbar – danach: A2", los: "statistik", ab: 100, messen: () => { const a = lernAnalyse(); return a.ziel ? pz(a.jetzt.a1, a.ziel) : 0; },
+        danach: { name: "Weiter mit A2", ziel: "Futuro, Imperfetto, lo/la, Vergleiche – Claude baut den Stoff auf", los: () => { if (nachrichtSenden("🛤️ Lernweg: A1 ist erreicht – bitte den A2-Stoff aufbauen (Futuro, Imperfetto, lo/la/li, Vergleiche).")) toast("📨 An Claude geschickt – der A2-Stoff kommt mit einer der nächsten Versionen.", 4000); } } }
+    ] }
+  ];
+  // Stand je Schritt: erreicht / jetzt dran (erster nicht erreichter) / später
+  straenge.forEach((St) => {
+    let dran = null;
+    St.schritte.forEach((s) => { s.prozent = s.messen(); s.erreicht = s.prozent >= (s.ab || LERNWEG_AB); if (!s.erreicht && !dran) dran = s; });
+    St.dran = dran;
+  });
+  return straenge;
+}
+// Vorschlag für die Startseite: ein frisch erreichter Schritt, dazu der nächste – höchstens einer auf einmal
+function lernwegVorschlag() {
+  const lw = S.lernweg || {}, gemeldet = lw.gemeldet || {}, spaeter = lw.spaeter || {};
+  for (const St of lernwegStraenge()) {
+    const i = St.dran ? St.schritte.indexOf(St.dran) : St.schritte.length;
+    const fertig = St.schritte[i - 1];
+    if (!fertig || !fertig.erreicht || gemeldet[fertig.id]) continue;
+    if (spaeter[fertig.id] && spaeter[fertig.id] > tagMinus(3)) continue;
+    return { St, fertig, naechster: fertig.danach || St.dran };
+  }
+  return null;
+}
+function lernwegMerken(art, id) { S.lernweg = S.lernweg || {}; S.lernweg[art] = S.lernweg[art] || {}; S.lernweg[art][id] = heute(); speichern(); }
+const lernwegLos = (s) => (typeof s.los === "function" ? s.los() : geheZu(s.los));
+function lernwegHinweis(v) {
+  if (!v) return "";
+  return `<div class="meldung gut">🎉 <b>${esc(v.fertig.name)}: ${v.fertig.prozent} % erreicht!</b><br>${v.naechster ? `Sinnvoll wäre jetzt: <b>${esc(v.naechster.name)}</b> – ${esc(v.naechster.ziel)}${/[.…]$/.test(v.naechster.ziel) ? "" : "."}` : `Damit ist der Bereich „${esc(v.St.name)}“ geschafft.`}
+    <div class="reihe" style="margin:8px 0 0">${v.naechster ? `<button class="btn" id="lwLos">▶ Los geht's</button>` : ""}<button class="btn zweit" id="lwSpaeter">Später</button><button class="btn zweit" id="lwOk">✓ Gelesen</button></div>
+    <small><a href="#lernweg">🛤️ Ganzer Lernweg ›</a></small></div>`;
+}
+function lernwegVerdrahten(v, neu) {
+  if (!v) return;
+  const k = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
+  k("lwLos", () => { lernwegMerken("gemeldet", v.fertig.id); lernwegLos(v.naechster); });
+  k("lwSpaeter", () => { lernwegMerken("spaeter", v.fertig.id); toast("Kommt in ein paar Tagen wieder.", 2500); ohneSprung(neu); });
+  k("lwOk", () => { lernwegMerken("gemeldet", v.fertig.id); ohneSprung(neu); });
+}
+function lernwegSeite() {
+  setzeKopf("🛤️ Lernweg", "start");
+  const straenge = lernwegStraenge();
+  zeige(`
+    <p>Was als Nächstes sinnvoll ist – Strang für Strang. Ein Schritt gilt als erreicht, wenn ${LERNWEG_AB} % sitzen. Das sind nur Vorschläge: Du kannst jederzeit alles öffnen.</p>
+    <p class="leise">✓ erreicht · ▶ jetzt dran · ○ später – Zeile antippen = dorthin.</p>
+    ${straenge.map((St) => `<h2>${St.sym} ${esc(St.name)}</h2><div class="liste">${St.schritte.map((s, i) => {
+      const zeichen = s.erreicht ? "✓" : s === St.dran ? "▶" : "○";
+      return `<button class="zeile${s.erreicht ? " aktiv" : ""}" data-lw="${St.id}:${i}"><span class="sym">${zeichen}</span><span class="mitte">${s === St.dran ? `<b>${esc(s.name)}</b>` : esc(s.name)}<small>${esc(s.ziel)} · ${s.prozent} %</small>${kursBalken(s.prozent)}</span><span class="pfeil">›</span></button>`;
+    }).join("")}</div>`).join("")}`);
+  $app.querySelectorAll("[data-lw]").forEach((b) => (b.onclick = () => { const [sid, i] = b.dataset.lw.split(":"); lernwegLos(straenge.find((x) => x.id === sid).schritte[+i]); }));
+}
 // ---------- Startseite ----------
 function startseite() {
   setzeKopf("Italienisch lernen", null);
@@ -1405,7 +1492,8 @@ function startseite() {
   const fehlerZahl = anzahlFehler();
   const la = lernAnalyse();
   const prog = la.prognose && !la.prognose.erreicht ? ` · A1 voraussichtlich ${la.prognose.datum.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}` : la.prognose ? " · A1 erreicht 🎉" : "";
-  zeige(`${schluesselWarnung()}${sicherungsHinweis()}${empfehlungHinweis(la)}${neueNachrichten() ? `<button class="meldung info voll" id="startPost" style="text-align:left;width:100%;border:0;cursor:pointer">💬 <b>${neueNachrichten()} neue Nachricht${neueNachrichten() === 1 ? "" : "en"}</b> von Claude – antippen oder oben auf 💬</button>` : ""}
+  const lwv = lernwegVorschlag();
+  zeige(`${schluesselWarnung()}${sicherungsHinweis()}${empfehlungHinweis(la)}${lernwegHinweis(lwv)}${neueNachrichten() ? `<button class="meldung info voll" id="startPost" style="text-align:left;width:100%;border:0;cursor:pointer">💬 <b>${neueNachrichten()} neue Nachricht${neueNachrichten() === 1 ? "" : "en"}</b> von Claude – antippen oder oben auf 💬</button>` : ""}
     <button class="start-haupt" data-gehe="heute"><b>▶ Heute üben</b>
       <small>${hOffen ? `${hs.length - hOffen} von ${hs.length} Schritten erledigt` : "🎉 Für heute geschafft!"} · ${anzahlFaellig()} Karten fällig · ${serie()} ${serie() === 1 ? "Tag" : "Tage"} am Stück</small></button>
     <button class="start-stand" data-gehe="stand/verstehen"><span>👂 ${verstanden}</span><span>🎧 ${hoeren}</span><span>🗣️ ${sagen}</span><span>✍️ ${schreiben}</span><small>Lernstand ›</small></button>
@@ -1425,12 +1513,14 @@ function startseite() {
     </div>
     <h3 class="start-gruppe">Werkzeuge</h3>
     <div class="kacheln">
+      <button class="kachel" data-gehe="lernweg"><span class="sym">🛤️</span><b>Lernweg</b><small>Was als Nächstes sinnvoll ist</small></button>
       <button class="kachel" data-gehe="nachschlagen"><span class="sym">🔎</span><b>Wörterbuch</b><small>Alle Wörter suchen</small></button>
       <button class="kachel" data-gehe="statistik"><span class="sym">📈</span><b>Statistik</b><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></button>
       <button class="kachel breit" data-gehe="claude"><span class="sym">🤖</span><span><b>Mit Claude üben</b><br><small>Rollenspiele, Korrektur, Fragen – über dein Claude-Abo</small></span></button>
     </div>
     ${TTS ? "" : `<div class="meldung info">Dieses Gerät kann nicht vorlesen. Bitte Chrome verwenden.</div>`}
   `);
+  lernwegVerdrahten(lwv, startseite);
   // Empfehlung aus der Lern-Analyse annehmen oder auf später verschieben
   const ej = document.getElementById("hEmpfJa"), en = document.getElementById("hEmpfNein");
   if (ej) ej.onclick = () => { S.einstellungen.neueProTag = la.empfehlung.wert; S.empfehlungAntwort = { datum: heute(), art: la.empfehlung.art }; speichern(); toast(`Gespeichert: ${la.empfehlung.wert} neue Karten pro Tag.`); ohneSprung(startseite); };
@@ -2135,6 +2225,8 @@ const verbStandText = (st) => st.neu === 6 ? "noch nicht geübt" : `${st.sitzt} 
 const VERB_GRUPPEN = [
   { id: "essere-avere", sym: "⭐", name: "essere und avere", text: "sein und haben – die wichtigsten", filter: (v) => ["essere", "avere"].includes(v.inf) },
   { id: "regel", sym: "✅", name: "Regelmäßige Verben", text: "-are, -ere, -ire", filter: (v) => !v.unreg },
+  { id: "are", sym: "✅", name: "Regelmäßige auf -are", text: "parlare, abitare, lavorare …", filter: (v) => !v.unreg && v.inf.endsWith("are") },
+  { id: "ereire", sym: "☑️", name: "Regelmäßige auf -ere / -ire", text: "vendere, dormire, capire …", filter: (v) => !v.unreg && !v.inf.endsWith("are") },
   { id: "unreg", sym: "⚡", name: "Unregelmäßige Verben", text: "andare, fare, volere, potere …", filter: (v) => v.unreg && !["essere", "avere"].includes(v.inf) },
   { id: "alle", sym: "🎲", name: "Alles gemischt", text: "alle Verben durcheinander", filter: () => true }
 ];
@@ -4803,7 +4895,7 @@ function schluesselWarnung() {
 // pro Karte/Aufgabe gilt der zuletzt geübte Stand, Tage und Lektionsschritte werden vereinigt.
 const SYNC_API = "https://api.github.com/repos/StefanReinhart/italienisch", SYNC_ZWEIG = "lernstand", SYNC_DATEI = "lernstand.json";
 let syncSha = null, syncTimer = null, syncLaeuft = false, syncLetzterInhalt = null, syncStatus = "";
-const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt"];
+const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt", "lernweg"];
 // Inhalt als Text mit sortierten Schlüsseln – so erkennt die App zuverlässig „nichts Neues“ und lädt nicht unnötig hoch
 const sortiert = (x) => (Array.isArray(x) ? x.map(sortiert) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => [k, sortiert(x[k])])) : x);
 const syncInhalt = (s) => JSON.stringify(sortiert(Object.fromEntries(SYNC_FELDER.map((f) => [f, s[f]]))));
@@ -4835,6 +4927,7 @@ function zusammenfuehren(lokal, fern) {
   if (fern.neueHeute && tag(fern.neueHeute) === tag(lokal.neueHeute)) lokal.neueHeute.anzahl = Math.max(lokal.neueHeute.anzahl, fern.neueHeute.anzahl);
   else if (tag(fern.neueHeute) > tag(lokal.neueHeute)) lokal.neueHeute = fern.neueHeute;
   lokal.themenGeuebt = mische(lokal.themenGeuebt, fern.themenGeuebt, (a, b) => Math.max(a || 0, b || 0)); // zuletzt geübte Themen
+  { const a = lokal.lernweg || {}, b = fern.lernweg || {}, gr = (x, y) => (String(x || "") > String(y || "") ? x : y); lokal.lernweg = { gemeldet: mische(a.gemeldet, b.gemeldet, gr), spaeter: mische(a.spaeter, b.spaeter, gr) }; }
   if (fern.heute && lokal.heute && tag(fern.heute) === tag(lokal.heute)) lokal.heute.erledigt = [...new Set([...lokal.heute.erledigt, ...fern.heute.erledigt])];
   else if (tag(fern.heute) > tag(lokal.heute)) lokal.heute = fern.heute;
   return lokal;
@@ -5263,7 +5356,7 @@ function route(zurueck) {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite())
+    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle

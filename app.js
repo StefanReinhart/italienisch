@@ -224,6 +224,7 @@ function bewerte(id, r, note) {
   const R = alt && k.status === "wdh" ? abrufR(k, jetzt) : null;
   // Für die Lernkurve: neue Karte oder echte Wiederholung (Karte war schon einmal gekonnt)?
   if (!alt) statZaehlen("neu"); else if (alt.wdh > 0) statZaehlen("wdh", note > 0);
+  tagesZaehlen(key, alt ? "wdh" : "neu", note > 0);
   if (alt && k.status === "wdh") { wdhHeuteUebrig(); S.wdhHeute.anzahl++; }
   protokoll(key, note === 4 ? 5 : g, alt ? k : null, R);
   let wiederholen = null; // Minuten bis zum nächsten Lernschritt (Karte bleibt im Lernen)
@@ -305,11 +306,24 @@ function statZaehlen(art, ok) {
   const g = (tag[GERAET] = tag[GERAET] || { w: 0, wOk: 0, n: 0 });
   if (art === "neu") g.n++; else { g.w++; if (ok) g.wOk++; }
 }
+// Tagesstatistik (wird abgeglichen): je Übungsart geübt / Fehler / neu, Liste der Karten mit Fehlern, Grammatik-Aufgaben
+// d[r] = [geübt, Fehler, neu] · fl = Karten mit Fehler ("id|r") · g/gF = Grammatik & Fragen geübt / falsch
+function tagesZaehlen(key, art, ok) {
+  S.statistik = S.statistik || {};
+  const tag = (S.statistik[heute()] = S.statistik[heute()] || {});
+  const g = (tag[GERAET] = tag[GERAET] || { w: 0, wOk: 0, n: 0 });
+  if (art === "gram") { g.g = (g.g || 0) + 1; if (!ok) g.gF = (g.gF || 0) + 1; return; }
+  const r = String(key).split("|")[1]; if (!RICHTUNG_SYM[r]) return;
+  g.a = (g.a || 0) + 1; // nur für den Abgleich: welcher Stand ist weiter
+  const d = (g.d = g.d || {}), z = (d[r] = d[r] || [0, 0, 0]);
+  if (art === "neu") z[2]++; else { z[0]++; if (!ok) { z[1]++; g.fl = g.fl || []; if (!g.fl.includes(key) && g.fl.length < 300) g.fl.push(key); } }
+}
 // Ergebnisse aus Nebenübungen (Hören, Diktat, Sprechen …) fließen vorsichtig ein
 function rueckmeldung(id, r, ok) {
   const key = schluessel(id, r), k = fsrsBereit(S.karten[key]);
   if (!k) return; // neue Wörter werden nur über die Karteikarten eingeführt
   if (ok && k.faellig <= Date.now()) { bewerte(id, r, 2); return; } // fällige Karte richtig = zählt als Wiederholung („Gut“)
+  tagesZaehlen(key, "wdh", ok);
   nussLernen(id, ok);
   k.zuletzt = Date.now(); // für den Abgleich zwischen Geräten: der zuletzt geübte Stand gewinnt
   if (ok) k.richtig++;
@@ -417,6 +431,7 @@ function rundePlanen(karten, modus) {
 
 // ---------- Lernplan für Grammatik ----------
 function gBewerte(key, ok) {
+  tagesZaehlen(key, "gram", ok);
   const g = S.grammatik[key] || { intervall: 0, faellig: 0, richtig: 0, falsch: 0 };
   g.zuletzt = Date.now(); // für den Abgleich zwischen Geräten
   if (ok) { g.richtig++; g.intervall = g.intervall ? Math.min(120, Math.round(g.intervall * 2.5)) : 1; g.faellig = startDesTages(Date.now() + g.intervall * TAG); }
@@ -1225,6 +1240,7 @@ const statSummeP = (art) => Math.round(statKarten(art).reduce((s, x) => s + x.p,
 let statSuche = "";
 function statistikListe(art) {
   const titel = { verstehen: "Verstehe ich gerade", sicher: "Sicher gewusst (über 90 %)", sagen: "Kann ich gerade selbst sagen", schreiben: "Kann ich gerade schreiben", hoeren: "Verstehe ich gerade beim Hören", quote: "Wiederholungen der letzten 7 Tage", neu: "Neu gelernt (letzte 7 Tage)" }[art];
+  if (art === "tag") return tagesStatistik();
   if (!titel) return lernkurveSeite();
   setzeKopf("📈 " + titel, "statistik");
   const karten = ["verstehen", "sicher", "sagen", "schreiben", "hoeren"].includes(art);
@@ -1262,8 +1278,59 @@ function statistikListe(art) {
   };
   feld.oninput = zeichnen; zeichnen();
 }
+// ---------- Tagesstatistik: Fehler je Übungsart, neu entdeckte Karten, Grammatik – für einen Tag (alle Geräte zusammen) ----------
+let statTagWahl = null;
+function tagesDaten(tag) {
+  const aus = { r: {}, fl: [], g: 0, gF: 0, w: 0, wOk: 0, n: 0, mitDetails: false };
+  RICHTUNGEN.forEach((r) => (aus.r[r] = [0, 0, 0]));
+  Object.values((S.statistik || {})[tag] || {}).forEach((g) => {
+    aus.w += g.w || 0; aus.wOk += g.wOk || 0; aus.n += g.n || 0; aus.g += g.g || 0; aus.gF += g.gF || 0;
+    if (g.d) { aus.mitDetails = true; Object.entries(g.d).forEach(([r, z]) => { if (aus.r[r]) z.forEach((v, i) => (aus.r[r][i] += v)); }); }
+    (g.fl || []).forEach((k) => aus.fl.includes(k) || aus.fl.push(k));
+  });
+  if (aus.g) aus.mitDetails = true;
+  return aus;
+}
+function tagesStatistik() {
+  const tag = statTagWahl || heute(), d = tagesDaten(tag), istHeute = tag === heute();
+  setzeKopf("📅 Tagesstatistik", "statistik");
+  const datum = new Date(tag + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const NAME = { "it-de": "👂 lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" };
+  const pz = (ok, ges) => (ges ? Math.round((100 * ok) / ges) + " %" : "–");
+  const kGeuebt = RICHTUNGEN.reduce((s, r) => s + d.r[r][0], 0), kFehler = RICHTUNGEN.reduce((s, r) => s + d.r[r][1], 0), kNeu = RICHTUNGEN.reduce((s, r) => s + d.r[r][2], 0);
+  const geuebt = kGeuebt + d.g, fehler = kFehler + d.gF;
+  // Vergleich: Fehlerquote der 7 Tage davor (nur Tage mit Aufzeichnung)
+  let vG = 0, vF = 0;
+  for (let i = 1; i <= 7; i++) { const t = new Date(new Date(tag + "T12:00:00").getTime() - i * TAG).toISOString().slice(0, 10), x = tagesDaten(t); if (!x.mitDetails) continue; RICHTUNGEN.forEach((r) => { vG += x.r[r][0]; vF += x.r[r][1]; }); vG += x.g; vF += x.gF; }
+  const quote = geuebt ? Math.round((100 * (geuebt - fehler)) / geuebt) : null, vQuote = vG ? Math.round((100 * (vG - vF)) / vG) : null;
+  const zeilen = RICHTUNGEN.map((r) => `<tr><td>${NAME[r]}</td><td>${d.r[r][0]}</td><td>${d.r[r][1] ? `<b>${d.r[r][1]}</b>` : 0}</td><td>${pz(d.r[r][0] - d.r[r][1], d.r[r][0])}</td><td>${d.r[r][2]}</td></tr>`).join("")
+    + `<tr><td>📘 Grammatik &amp; Fragen</td><td>${d.g}</td><td>${d.gF ? `<b>${d.gF}</b>` : 0}</td><td>${pz(d.g - d.gF, d.g)}</td><td>–</td></tr>`;
+  const fk = d.fl.map((key) => { const [id, r] = key.split("|"); return { k: KARTE_NACH_ID[id], r }; }).filter((x) => x.k);
+  const hs = istHeute ? heuteSchritte() : null, hst = istHeute ? heuteStand() : null;
+  const hFertig = hs ? hs.filter((s) => s.leer || hst.erledigt.includes(s.id)).length : 0;
+  zeige(`
+    <div class="reihe" style="align-items:center;justify-content:space-between">
+      <button class="btn zweit" id="tagVor">‹</button><b style="text-align:center;flex:1">${datum}</b><button class="btn zweit" id="tagNach" ${istHeute ? "disabled" : ""}>›</button></div>
+    ${!d.mitDetails ? `<div class="meldung info">${d.w + d.n ? `An diesem Tag gab es nur die Grundzählung: ${d.w} Wiederholungen (${d.wOk} gewusst), ${d.n} neue Karten. Die genaue Aufteilung nach Übungsart wird erst seit dem 19.12.2026 aufgezeichnet.` : "An diesem Tag ist nichts aufgezeichnet."}</div>` : `
+    <div class="statistik">
+      <div><b>${geuebt}</b><span>Aufgaben und Karten geübt</span></div>
+      <div><b>${fehler}</b><span>davon nicht gewusst</span></div>
+      <div><b>${quote == null ? "–" : quote + " %"}</b><span>richtig${vQuote != null ? ` (7 Tage davor: ${vQuote} %)` : ""}</span></div>
+      <div><b>${kNeu}</b><span>neu entdeckt</span></div>
+    </div>
+    ${hs ? `<p>Heute üben: <b>${hFertig} von ${hs.length}</b> Schritten erledigt · ${serie()} ${serie() === 1 ? "Tag" : "Tage"} am Stück.</p>` : ""}
+    <h2>Nach Übungsart</h2>
+    <table class="tab"><tr><th></th><th>geübt</th><th>Fehler</th><th>richtig</th><th>neu</th></tr>${zeilen}</table>
+    <p class="leise">Geübt = jede Bewertung einer Karte (auch beim Hören, Diktat, im Kurs …). Neu = Karte bzw. Übungsart zum ersten Mal gelernt. Fehler bei ganz neuen Karten zählen nicht.</p>
+    <h2>Karten mit Fehlern (${fk.length})</h2>
+    ${fk.length ? `<div class="liste">${fk.map((x) => `<button class="zeile" data-gehe="wort/${encodeURIComponent(x.k.id)}"><span class="sym">${RICHTUNG_SYM[x.r]}</span><span class="mitte">${esc(x.k.it)}<small>${esc(x.k.de)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>` : `<p class="leise">Keine – ${geuebt ? "alles gewusst! 🎉" : "an diesem Tag nichts geübt."}</p>`}`}`);
+  const schieben = (n) => { const t = new Date(new Date(tag + "T12:00:00").getTime() + n * TAG).toISOString().slice(0, 10); statTagWahl = t >= heute() ? null : t; ohneSprung(tagesStatistik); };
+  document.getElementById("tagVor").onclick = () => schieben(-1);
+  document.getElementById("tagNach").onclick = () => schieben(1);
+}
 function lernkurveSeite() {
   setzeKopf("📈 Statistik", "start");
+  statTagWahl = null;
   const a = lernAnalyse(), e = a.empfehlung;
   const tage = Object.keys(S.verlauf).sort().slice(-30);
   const v = tage.map((d) => S.verlauf[d]);
@@ -1274,6 +1341,7 @@ function lernkurveSeite() {
   const zuwachs = tage.slice(1).map((d, i) => (v[i + 1].itde + v[i + 1].deit) - (v[i].itde + v[i].deit));
   const empfFarbe = e.art === "weniger" ? "warnung" : e.art === "mehr" ? "gut" : "info";
   zeige(`
+    <button class="btn voll" data-gehe="statistik/tag" style="margin-bottom:10px">📅 Tagesstatistik: Fehler je Übungsart, neu entdeckte Karten …</button>
     <div class="statistik">
       <button data-gehe="statistik/verstehen"><b>${a.jetzt.itde}</b><span>Wörter & Sätze verstehst du gerade (erwartet) ›</span></button>
       <button data-gehe="statistik/sicher"><b>${statKarten("sicher").length}</b><span>jetzt sicher gewusst (über 90 %) ›</span></button>
@@ -1343,10 +1411,9 @@ function startseite() {
     <button class="start-stand" data-gehe="stand/verstehen"><span>👂 ${verstanden}</span><span>🎧 ${hoeren}</span><span>🗣️ ${sagen}</span><span>✍️ ${schreiben}</span><small>Lernstand ›</small></button>
     <h3 class="start-gruppe">Lernen</h3>
     <div class="kacheln">
-      <button class="kachel breit" data-gehe="lektionen"><span class="sym">📚</span><span><b>Lektionen</b><br><small>${gesamtGefestigt().prozent} % sitzen fest · ${LEKTION_LISTE.filter(durchgearbeitet).length} von 12 durchgearbeitet${akt ? ` · als Nächstes: Lektion ${akt.nr} – ${esc(akt.titel)}` : ""}</small></span></button>
+      <button class="kachel breit" data-gehe="themen"><span class="sym">📚</span><span><b>Themen</b><br><small>${gesamtGefestigt().prozent} % sitzen fest · ${themenAktiv().size} für neue Karten angehakt · je Thema: alle Karten + 🧭 Thema üben</small></span></button>
       <button class="kachel" data-gehe="karten"><span class="sym">🗂️</span><b>Karteikarten</b><small>Wörter und Phrasen</small></button>
       <button class="kachel" data-gehe="grammatik"><span class="sym">📘</span><b>Grammatik</b><small>${gram ? `<b>${gram} zum Wiederholen</b>` : "Verben, Artikel, Satzbau"}</small></button>
-      <button class="kachel breit" data-gehe="themaueben"><span class="sym">🧭</span><span><b>Thema üben</b><br><small>Zahlen, Uhrzeit, Tage &amp; Monate, Wetter, Familie … – gemischt, über alle Lektionen</small></span></button>
       <button class="kachel breit" data-gehe="fehler"><span class="sym">🎯</span><span><b>Fehler &amp; Fehleranalyse</b><br><small>${fehlerZahl ? `<b>${fehlerZahl} Dinge, die oft falsch waren</b>` : "Nur das üben, was oft falsch war"}</small></span></button>
     </div>
     <h3 class="start-gruppe">Hören &amp; sprechen</h3>
@@ -1979,7 +2046,7 @@ function grammatikMenue() {
   zeige(`
     <div class="liste">
       <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="themaueben"><span class="sym">🧭</span><span class="mitte">Thema üben<small>Zahlen, Uhrzeit, Tage & Monate, Wetter, Familie … – gemischte Aufgaben</small></span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="themen"><span class="sym">📚</span><span class="mitte">Themen<small>Zahlen, Uhrzeit, Familie, Essen … – je Thema alle Karten und 🧭 Thema üben</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="uebung/zahlen"><span class="sym">🔢</span><span class="mitte">Zahlen<small>0 bis 100 und mehr${hinweis(gFaellig("zahl:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="tabellen"><span class="sym">📋</span><span class="mitte">Verbtabellen nachschlagen<small>Alle Formen zum Anhören</small></span><span class="pfeil">›</span></button>
@@ -3004,44 +3071,130 @@ function uhrAufgabe(h, m) {
 }
 const UHR_ZEITEN = [];
 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 0].forEach((h) => [0, 15, 30, 45, 10, 20].forEach((m) => UHR_ZEITEN.push([h, m])));
-function themaKarten(T) {
-  const gesehen = new Set();
-  const lk = (T.lektionen || []).flatMap((id) => (LEKTION_NACH_ID[id] ? lektionKarten(LEKTION_NACH_ID[id]) : []));
-  return ohneAussortierte(kartenDerThemen(T.gruppen).concat(lk)).filter((k) => k && k.it && !gesehen.has(k.id) && gesehen.add(k.id) && (!T.filter || T.filter.test(k.it)));
-}
-function themaAufgaben(T) {
-  const n = heuteAnzahl("thema") || 10, karten = themaKarten(T);
-  const topf = grammatikTopf(T.specs || []);
-  if (T.uhr) UHR_ZEITEN.forEach(([h, m]) => topf.push({ gruppe: 99, key: `uhr:${h}:${m}`, bau: () => uhrAufgabe(h, m) }));
-  // ungefähr die Hälfte Grammatik/Zahlen/Uhrzeit, der Rest Hören und Diktat mit den Karten des Themas (Schwaches zuerst)
-  const nGram = topf.length ? Math.min(topf.length, karten.length >= 4 ? Math.ceil(n / 2) : n) : 0;
-  const gram = nGram ? ausTopf(topf, nGram) : [];
-  const gezogen = karten.length ? gewichtetZiehen(nebenPool(karten), (k) => hoerGewicht(k) + (istNeu(k.id, "it-de") ? 1 : 0), Math.min(karten.length, n - gram.length)) : [];
-  const kurz = (k) => k.it.split(/\s+/).length <= 5;
-  const kartenAuf = gezogen.map((k, i) => (i % 2 && kurz(k) ? diktatAufgabe(k) : hoerAufgabe(k, karten.length >= 4 ? karten : ALLE_KARTEN)));
-  return mischen(gram.concat(kartenAuf));
-}
+// 🧭 Thema üben starten (themaueben/<Thema>) – ohne Thema: zur Themenliste
 function themaUebenSeite(arg) {
-  const T = THEMEN_UEBEN.find((t) => t.id === arg);
-  if (T) {
-    const aufgaben = themaAufgaben(T);
-    if (!aufgaben.length) { toast("Zu diesem Thema gibt es noch keine Aufgaben.", 3000); return ersetzeDurch("themaueben"); }
-    heuteAktiv = null; lektionAktiv = null;
-    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "themaueben", titel: T.sym + " " + T.name, nochmal: "themaueben/" + T.id });
-  }
-  setzeKopf("Thema üben", "start");
-  zeige(`
-    <p>Wähle ein Thema – du bekommst ${heuteAnzahl("thema") || 10} gemischte Aufgaben: Hören, Diktat, Lückensätze und je nach Thema Zahlen oder Uhrzeiten. Schwaches kommt öfter dran.</p>
-    <div class="liste">${THEMEN_UEBEN.map((t) => {
-      const k = themaKarten(t), schwach = k.filter((x) => { const z = zustand(x.id, "it-de"); return z && z.faellig <= Date.now(); }).length;
-      return `<button class="zeile" data-gehe="themaueben/${t.id}"><span class="sym">${t.sym}</span><span class="mitte">${esc(t.name)}<small>${k.length} Karten${t.specs ? " + Lückensätze" : ""}${t.uhr ? " + Uhrzeiten" : ""}${t.specs && t.specs.some((s) => s.zahlen) ? " + Zahlen" : ""}${schwach ? ` · <b>${schwach} fällig</b>` : ""}</small></span><span class="pfeil">›</span></button>`;
-    }).join("")}</div>
-    <p class="leise">Die Anzahl der Aufgaben stellst du unter ⚙️ Einstellungen ein.</p>`);
+  const Th = arg && themaFinden(arg);
+  if (!Th) return ersetzeDurch("themen");
+  const aufgaben = themaUebenAufgaben(Th);
+  if (!aufgaben.length) { toast("Zu diesem Thema gibt es noch keine Aufgaben.", 3000); return ersetzeDurch("thema/" + Th.id); }
+  heuteAktiv = null; lektionAktiv = null;
+  return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "thema/" + Th.id, titel: Th.sym + " " + Th.name, nochmal: "themaueben/" + Th.id });
 }
 
 // ---------- Lektionen: aufbauender Lernpfad ----------
 const LEKTION_LISTE = LEKTIONEN.map((l, i) => ({ ...l, nr: i + 1 }));
 const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
+
+// ---------- Themen: die 12 Lektionen + die früheren „Thema üben“-Themen in einer Liste ----------
+// Jedes Thema: alle zugehörigen Karten, „🧭 Thema üben“ (nur dieses Thema, auch neue Karten – zählen zum Tageslimit)
+// und ein Häkchen: angehakte Themen liefern bei „Heute üben“ die neuen Karten (✨ Neues entdecken).
+const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l5", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
+const THEMA_NAMEN = { l2: "Zahlen, Alter & Preise", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
+const THEMA_DANACH = { l2: ["fragen"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
+const THEMEN_LISTE = (() => {
+  const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
+  const zuL = Object.fromEntries(Object.entries(THEMA_ZU_LEKTION).map(([t, l]) => [l, tNach[t]]));
+  const aus = [];
+  LEKTION_LISTE.forEach((L) => {
+    aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L, T: zuL[L.id] || null });
+    (THEMA_DANACH[L.id] || []).forEach((t) => tNach[t] && aus.push({ id: t, sym: tNach[t].sym, name: tNach[t].name, L: null, T: tNach[t] }));
+  });
+  return aus;
+})();
+const THEMA_NACH_ID = Object.fromEntries(THEMEN_LISTE.map((t) => [t.id, t]));
+// alte „Thema üben“-Kennungen (zahlen, essen …) → Thema
+const themaFinden = (id) => THEMA_NACH_ID[id] || (THEMA_ZU_LEKTION[id] && THEMA_NACH_ID[THEMA_ZU_LEKTION[id]]) || null;
+// alle Karten eines Themas (auch aussortierte – fürs Üben werden sie herausgefiltert), Lektionskarten zuerst
+function themaAlleKarten(Th) {
+  const T = Th.T, tk = T ? kartenDerThemen(T.gruppen).filter((k) => !T.filter || T.filter.test(k.it)) : [];
+  return [...new Map((Th.L ? lektionKarten(Th.L) : []).concat(tk).filter((k) => k && k.it).map((k) => [k.id, k])).values()];
+}
+function themaTopf(Th) {
+  const gesehen = new Set();
+  return (Th.L ? grammatikTopf(Th.L.grammatik, Th.L.themen) : []).concat(Th.T && Th.T.specs ? grammatikTopf(Th.T.specs) : []).filter((x) => !gesehen.has(x.key) && gesehen.add(x.key));
+}
+function themaStand(Th) {
+  const karten = themaAlleKarten(Th);
+  const g = lektionGefestigt({ _karten: karten, _gram: themaTopf(Th).map((x) => x.key), _fragen: Th.L ? lektionFragen(Th.L).map((q) => q.key) : [] });
+  return { gesamt: karten.length, kennen: karten.filter((k) => !istNeu(k.id, "it-de") || istAussortiert(k.id, "it-de")).length, prozent: g.prozent };
+}
+// Häkchen: welche Themen neue Karten liefern. Beim ersten Mal = die bisher aktiven Lektionen.
+function themenAktiv() {
+  if (!S.themenAktiv) S.themenAktiv = { liste: aktiveLektionen().map((L) => L.id), zuletzt: 0 };
+  return new Set(S.themenAktiv.liste.filter((id) => THEMA_NACH_ID[id]));
+}
+function themenAktivSetzen(set) { S.themenAktiv = { liste: THEMEN_LISTE.map((t) => t.id).filter((id) => set.has(id)), zuletzt: Date.now() }; speichern(); }
+const aktiveThemen = () => { const an = themenAktiv(); return THEMEN_LISTE.filter((t) => an.has(t.id)); };
+function themaHakenVerdrahten(neuZeichnen) {
+  $app.querySelectorAll("[data-themahaken]").forEach((x) => (x.onclick = (ev) => {
+    ev.stopPropagation();
+    const id = x.dataset.themahaken, an = themenAktiv(), Th = THEMA_NACH_ID[id];
+    if (an.has(id)) an.delete(id); else an.add(id);
+    themenAktivSetzen(an);
+    toast(an.has(id) ? `✓ ${Th.name}: neue Karten kommen bei „Heute üben“` : `${Th.name}: keine neuen Karten mehr bei „Heute üben“`, 2800);
+    ohneSprung(neuZeichnen);
+  }));
+}
+const themaHaken = (id, an) => `<span class="haken haken-gross" data-themahaken="${id}" role="checkbox" aria-checked="${an}" title="Neue Karten bei „Heute üben“">${an ? "✓" : ""}</span>`;
+function themenSeite() {
+  setzeKopf("📚 Themen", "start");
+  heuteAktiv = null; lektionAktiv = null;
+  const an = themenAktiv(), faellig = new Set(faelligeKarten().map((x) => x.k.id));
+  zeige(`
+    <p>Thema antippen = alle Karten des Themas und <b>🧭 Thema üben</b>.<br>
+    <b>Häkchen</b> = aus diesem Thema kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken).</p>
+    <div class="liste">${THEMEN_LISTE.map((Th) => {
+      const st = themaStand(Th), dabei = an.has(Th.id), f = themaAlleKarten(Th).filter((k) => faellig.has(k.id)).length;
+      return `<button class="zeile pk-zeile${dabei ? " aktiv" : ""}" data-gehe="thema/${Th.id}">${themaHaken(Th.id, dabei)}<span class="sym">${Th.sym}</span><span class="mitte">${esc(Th.name)}<small>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest${f ? ` · <b>${f} fällig</b>` : ""}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
+    }).join("")}</div>
+    <p class="leise">${an.size ? `${an.size} ${an.size === 1 ? "Thema" : "Themen"} angehakt.` : "Kein Thema angehakt – „Heute üben“ bringt dann keine neuen Karten."} Fällige Wiederholungen kommen bei „Heute üben“ immer aus allen Themen.</p>`);
+  themaHakenVerdrahten(themenSeite);
+}
+function themaSeite(id) {
+  const Th = themaFinden(id); if (!Th) return geheZu("themen");
+  setzeKopf(`${Th.sym} ${Th.name}`, "themen");
+  heuteAktiv = null; lektionAktiv = null;
+  const an = themenAktiv().has(Th.id), st = themaStand(Th), karten = themaAlleKarten(Th);
+  const neuFrei = Math.min(neueHeuteUebrig(), karten.filter((k) => istNeu(k.id, "it-de") && !istAussortiert(k.id, "it-de")).length, THEMA_NEU_MAX);
+  const zust = (k) => {
+    if (istAussortiert(k.id)) return "🗃️ aussortiert";
+    return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
+  };
+  zeige(`
+    <button class="btn voll" id="thUeben" style="min-height:60px;font-size:19px">🧭 Thema üben</button>
+    <p class="leise" style="margin-top:4px">${heuteAnzahl("thema") || 10} gemischte Aufgaben nur aus diesem Thema: Hören, Diktat, Lückensätze${Th.T && Th.T.uhr ? ", Uhrzeiten" : ""}${neuFrei ? ` – dazu bis zu ${neuFrei} neue Karten (zählen zu deinen neuen Karten pro Tag)` : neueHeuteUebrig() ? "" : " – keine neuen Karten mehr, dein Tagesziel ist erreicht"}.</p>
+    <div class="liste"><button class="zeile pk-zeile${an ? " aktiv" : ""}" id="thHakenZeile">${themaHaken(Th.id, an)}<span class="mitte">Neue Karten bei „Heute üben“<small>${an ? "Ja – neue Karten aus diesem Thema kommen bei ✨ Neues entdecken" : "Nein – Häkchen setzen, damit neue Karten von hier kommen"}</small></span></button></div>
+    <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
+    ${Th.L ? `<details class="hilfe"><summary>📖 Kurz erklärt</summary><p><b>Ziel:</b> ${esc(Th.L.ziel)}</p>${Th.L.erklaerung || ""}</details>` : ""}
+    ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px"><button class="zeile" data-gehe="dialog/${Th.L.dialog}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button></div>` : ""}
+    <h2>Alle Karten (${karten.length})</h2>
+    <div class="liste">${karten.map((k) => `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
+  document.getElementById("thUeben").onclick = () => geheZu("themaueben/" + Th.id);
+  const hz = document.getElementById("thHakenZeile"); hz.onclick = () => hz.querySelector("[data-themahaken]").click();
+  themaHakenVerdrahten(() => themaSeite(Th.id));
+}
+// 🧭 Thema üben: nur dieses Thema. Neue Karten (höchstens THEMA_NEU_MAX, bis zur Tagesgrenze) als „Was bedeutet das?“ – zählen als neu gelernt.
+const THEMA_NEU_MAX = 3;
+function themaNeuAufgabe(k, pool) {
+  const a = kursLeseAufgabe(k, pool);
+  const lernen = (ok) => { if (istNeu(k.id, "it-de")) { bewerte(k.id, "it-de", ok ? 2 : 0); neueHeuteUebrig(); S.neueHeute.anzahl++; speichern(); } };
+  return { ...a, frage: a.frage.replace("👂 Was bedeutet das?", "✨ Neue Karte · Was bedeutet das?"), beiAntwort: (ok) => { lernen(ok); geuebt(); }, nichtGewusst: () => lernen(false) };
+}
+function themaUebenAufgaben(Th) {
+  const n = heuteAnzahl("thema") || 10, alle = ohneAussortierte(themaAlleKarten(Th));
+  const neu = alle.filter((k) => istNeu(k.id, "it-de") && !istAussortiert(k.id, "it-de")).slice(0, Math.min(neueHeuteUebrig(), THEMA_NEU_MAX, Math.ceil(n * 0.3)));
+  const bekannt = alle.filter((k) => !istNeu(k.id, "it-de"));
+  const topf = themaTopf(Th);
+  if (Th.T && Th.T.uhr) UHR_ZEITEN.forEach(([h, m]) => topf.push({ gruppe: 99, key: `uhr:${h}:${m}`, bau: () => uhrAufgabe(h, m) }));
+  const rest = n - neu.length;
+  // ungefähr die Hälfte Grammatik/Zahlen/Uhrzeit, der Rest Hören und Diktat mit bekannten Karten des Themas (Schwaches zuerst)
+  const nGram = topf.length ? Math.min(topf.length, bekannt.length >= 4 ? Math.ceil(rest / 2) : rest) : 0;
+  const gram = nGram ? ausTopf(topf, nGram) : [];
+  const gezogen = bekannt.length ? gewichtetZiehen(nebenPool(bekannt), hoerGewicht, Math.min(bekannt.length, rest - gram.length)) : [];
+  const pool = alle.length >= 4 ? alle : ALLE_KARTEN, kurz = (k) => k.it.split(/\s+/).length <= 5;
+  const kartenAuf = gezogen.map((k, i) => (i % 2 && kurz(k) ? diktatAufgabe(k) : hoerAufgabe(k, pool)));
+  return mischen(gram.concat(kartenAuf, neu.map((k) => themaNeuAufgabe(k, pool))));
+}
 const LEKTION_SCHRITTE = [
   { id: "erkl", sym: "📖", name: "Kurz erklärt", text: "Worum es geht, die Grammatik in einfachen Worten" },
   { id: "woerter", sym: "🗂️", name: "Karten", text: "Neue Karten der Lektion kennenlernen und fällige wiederholen" },
@@ -3355,14 +3508,16 @@ function heuteStand() {
 }
 // Lektionen, mit denen man schon angefangen hat (für „Gemischt“ über alle Lektionen)
 const begonneneLektionen = () => LEKTION_LISTE.filter((L) => { const st = lStand(L.id); return st.bestanden || st.schritte.length; });
+// Themen für „Grammatik & Hören“: angehakte und solche, von denen man schon mindestens ein Viertel der Karten kennt
+const gemischtThemen = () => { const an = themenAktiv(); return THEMEN_LISTE.filter((Th) => { if (an.has(Th.id)) return true; const st = themaStand(Th); return st.gesamt && st.kennen >= st.gesamt / 4; }); };
 function heuteGemischtAufgaben() {
-  const lek = [...new Set(begonneneLektionen().concat(aktiveLektionen()))]; if (!lek.length) return [];
-  // Grammatik: reihum aus jeder begonnenen Lektion (jede Lektion = eine Gruppe), Schwaches bevorzugt
+  const lek = gemischtThemen(); if (!lek.length) return [];
+  // Grammatik: reihum aus jedem dieser Themen (jedes Thema = eine Gruppe), Schwaches bevorzugt
   const gesehen = new Set();
-  const topf = lek.flatMap((L, i) => grammatikTopf(L.grammatik, L.themen).map((x) => ({ ...x, gruppe: i }))).filter((x) => !gesehen.has(x.key) && gesehen.add(x.key));
+  const topf = lek.flatMap((Th, i) => themaTopf(Th).map((x) => ({ ...x, gruppe: i }))).filter((x) => !gesehen.has(x.key) && gesehen.add(x.key));
   const gram = ausTopf(topf, Math.ceil(heuteAnzahl("gemischt") / 2));
-  // Hören: Wörter dieser Lektionen, die schon einmal dran waren – fällige und schwache bevorzugt
-  const karten = [...new Map(lek.flatMap(lektionKarten).map((k) => [k.id, k])).values()];
+  // Hören: Wörter dieser Themen, die schon einmal dran waren – fällige und schwache bevorzugt
+  const karten = [...new Map(lek.flatMap(themaAlleKarten).map((k) => [k.id, k])).values()];
   const bekannt = karten.filter((k) => !istNeu(k.id, "it-de"));
   const typ = typFehlerEinstreuen(1); // eine Aufgabe zu den eigenen typischen Fehlern
   const hoeren = gewichtetZiehen(nebenPool(bekannt.length >= 4 ? bekannt : karten), hoerGewicht, heuteAnzahl("gemischt") - gram.length - typ.length).map((k) => hoerAufgabe(k, karten));
@@ -3391,9 +3546,9 @@ function heuteWiederholenListe() {
 }
 function heuteEntdeckenListe(anzahl = neueHeuteUebrig()) {
   // bis zur Tagesgrenze „Neue Karten pro Tag“ – danach auf Nachfrage 10 weitere (keine harte Sperre)
-  const frei = anzahl, aktiv = aktiveLektionen();
+  const frei = anzahl;
   const richt = richtungenFuer(S.einstellungen.richtung);
-  const quelle = ohneAussortierte(aktiv.length ? aktiv.flatMap(lektionKarten) : kartenDerThemen(S.einstellungen.themen));
+  const quelle = ohneAussortierte(aktiveThemen().flatMap(themaAlleKarten)); // angehakte Themen (📚 Themen), in ihrer Reihenfolge
   const gesehen = new Set(), woerter = [], weiter = [];
   quelle.forEach((k) => {
     if (gesehen.has(k.id)) return; gesehen.add(k.id);
@@ -3423,8 +3578,8 @@ function heuteLektionWeiter() {
 function heuteSchritte() {
   const st = heuteStand();
   const nWdh = heuteWiederholenListe().length, nFehler = heuteFehlerKarten().length, nTyp = fehlerMusterListe().length ? Math.min(heuteAnzahl("typfehler"), heuteTypfehlerAufgaben().length) : 0;
-  const nNeu = heuteEntdeckenListe().length, lw = heuteLektionWeiter();
-  const lek = [...new Set(begonneneLektionen().concat(aktiveLektionen()))];
+  const nNeu = heuteEntdeckenListe().length;
+  const lek = gemischtThemen();
   const art = { schreiben: "schreiben", sprechen: "sprechen", beides: "schreiben oder sprechen" }[S.einstellungen.wdhArt || "beides"];
   // in ⚙️ Einstellungen auf 0 gestellt = Schritt ausgeschaltet
   const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), gemischt: !heuteAnzahl("gemischt"), praep: !heuteAnzahl("praep"), fare: !heuteAnzahl("fare"), gespraech: !heuteAnzahl("fragen") };
@@ -3434,13 +3589,11 @@ function heuteSchritte() {
       text: nFehler || nTyp ? [nFehler ? `${nFehler} Karten (oft falsch und ${NUSS_ICON} harte Nüsse)` : "", nTyp ? `${nTyp} Aufgaben zu typischen Fehlern` : ""].filter(Boolean).join(" + ") : "keine Fehler offen – sehr gut!" },
     { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu, extra: !nNeu && !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length > 0,
       text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler${anzahlFaellig() > RUECKSTAU_HINWEIS ? ` · Hinweis: ${anzahlFaellig()} Wiederholungen sind fällig – lieber erst wiederholen?` : ""}`
-        : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten der aktiven Lektionen kennengelernt" },
+        : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : themenAktiv().size ? "alle Karten der angehakten Themen kennengelernt – unter 📚 Themen weitere anhaken" : "kein Thema angehakt – unter 📚 Themen anhaken" },
     { id: "gemischt", sym: "🧩", name: "Grammatik & Hören", leer: !lek.length,
-      text: lek.length ? `${heuteAnzahl("gemischt")} Aufgaben – Lückensätze, Hören, Diktat aus ${lek.length === 1 ? "Lektion " + lek[0].nr : lek.length + " Lektionen"}` : "ab der ersten Lektion" },
+      text: lek.length ? `${heuteAnzahl("gemischt")} Aufgaben – Lückensätze, Hören, Diktat aus ${lek.length === 1 ? lek[0].name : lek.length + " Themen"}` : "ab dem ersten Thema" },
     ...KURSE().map((K) => { const n = kursAktivListe(K).length, sp = kursSchwerpunkt(K); return { id: K.id, sym: K.sym, name: K.mixTitel + " üben", text: `${heuteAnzahl(K.id)} Aufgaben aus ${n === 1 ? "1 Baustein" : n + " Bausteinen"}${sp ? ` – Schwerpunkt: ${sp.name}` : ""}` }; }),
-    { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` },
-    { id: "lektion", sym: lw ? lw.s.sym : "📚", name: lw ? `Lektion ${lw.L.nr}: ${lw.s.name}` : "Lektion weiter", leer: !lw,
-      text: st.erledigt.includes("lektion") ? "heute erledigt" : lw ? lw.s.text : "nichts offen – neue Karten kommen über „Neues entdecken“" }
+    { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` }
   ].map((s) => (aus[s.id] ? { ...s, leer: true, text: "ausgeschaltet (⚙️ Einstellungen)" } : s));
 }
 let letzterKontext = null, letzteLektion = null;
@@ -3494,7 +3647,7 @@ function heuteMenue() {
       const erledigt = st.erledigt.includes(s.id) || s.leer;
       return `<button class="zeile${erledigt ? " aktiv" : ""}" data-hschritt="${s.id}"><span class="sym">${s.sym}</span><span class="mitte">${i + 1}. ${s.name}<small>${esc(s.text)}</small></span><span class="haken haken-gross" data-hhaken="${s.id}" role="checkbox" aria-checked="${erledigt}" title="Abhaken">${erledigt ? "✓" : ""}</span></button>`;
     }).join("")}</div>
-    ${heuteAnzahl("thema") ? `<button class="zeile" data-gehe="themaueben" style="margin-top:14px;width:100%"><span class="sym">🧭</span><span class="mitte">Thema üben – zusätzlich, frei wählbar<small>Zahlen, Uhrzeit, Tage &amp; Monate, Wetter, Familie …</small></span><span class="pfeil">›</span></button>` : ""}
+    ${heuteAnzahl("thema") ? `<button class="zeile" data-gehe="themen" style="margin-top:14px;width:100%"><span class="sym">🧭</span><span class="mitte">Thema üben – zusätzlich, frei wählbar<small>Themen: Zahlen, Uhrzeit, Familie, Essen …</small></span><span class="pfeil">›</span></button>` : ""}
     <details class="optionen"${heuteOptionenOffen ? " open" : ""}><summary>⚙️ Optionen: ${heuteOptionenText()}</summary>
     <div class="leise" style="margin:-4px 0 4px">Beim Wiederholen antworte ich mit:</div>
     ${umschalter("wdhArt", S.einstellungen.wdhArt || "beides", [["schreiben", "✍️ Schreiben"], ["sprechen", "🎤 Sprechen"], ["beides", "Beides"]])}
@@ -4573,7 +4726,7 @@ function schluesselWarnung() {
 // pro Karte/Aufgabe gilt der zuletzt geübte Stand, Tage und Lektionsschritte werden vereinigt.
 const SYNC_API = "https://api.github.com/repos/StefanReinhart/italienisch", SYNC_ZWEIG = "lernstand", SYNC_DATEI = "lernstand.json";
 let syncSha = null, syncTimer = null, syncLaeuft = false, syncLetzterInhalt = null, syncStatus = "";
-const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf"];
+const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenAktiv"];
 // Inhalt als Text mit sortierten Schlüsseln – so erkennt die App zuverlässig „nichts Neues“ und lädt nicht unnötig hoch
 const sortiert = (x) => (Array.isArray(x) ? x.map(sortiert) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => [k, sortiert(x[k])])) : x);
 const syncInhalt = (s) => JSON.stringify(sortiert(Object.fromEntries(SYNC_FELDER.map((f) => [f, s[f]]))));
@@ -4595,7 +4748,7 @@ function zusammenfuehren(lokal, fern) {
   if ((fern.rueckGesehen || "") > (lokal.rueckGesehen || "")) lokal.rueckGesehen = fern.rueckGesehen; // gelesene Rückmeldungen
   lokal.tage = mische(lokal.tage, fern.tage, (a, b) => Math.max(a || 0, b || 0));
   // Statistik: je Tag und Gerät – vom selben Gerät gilt der weitere Stand
-  lokal.statistik = mische(lokal.statistik, fern.statistik, (a, b) => mische(a, b, (x, y) => (y.w + y.n > x.w + x.n ? y : x)));
+  lokal.statistik = mische(lokal.statistik, fern.statistik, (a, b) => mische(a, b, (x, y) => (y.w + y.n + (y.g || 0) + (y.a || 0) > x.w + x.n + (x.g || 0) + (x.a || 0) ? y : x)));
   // Verlauf (geschätzter Wortschatz je Tag): echter Messwert schlägt nachträgliche Schätzung, sonst der spätere
   lokal.verlauf = mische(lokal.verlauf, fern.verlauf, (a, b) => (a.geschaetzt && !b.geschaetzt ? b : b.geschaetzt && !a.geschaetzt ? a : (b.zeit || 0) > (a.zeit || 0) ? b : a));
   lokal.lektionen = mische(lokal.lektionen, fern.lektionen, (a, b) => ({ ...a, ...b, schritte: [...new Set([...(a.schritte || []), ...(b.schritte || [])])], bestanden: a.bestanden || b.bestanden }));
@@ -4604,6 +4757,8 @@ function zusammenfuehren(lokal, fern) {
   const tag = (x) => (x && x.datum) || "";
   if (fern.neueHeute && tag(fern.neueHeute) === tag(lokal.neueHeute)) lokal.neueHeute.anzahl = Math.max(lokal.neueHeute.anzahl, fern.neueHeute.anzahl);
   else if (tag(fern.neueHeute) > tag(lokal.neueHeute)) lokal.neueHeute = fern.neueHeute;
+  // Themen-Häkchen: die zuletzt geänderte Auswahl gilt
+  if (fern.themenAktiv && (!lokal.themenAktiv || (fern.themenAktiv.zuletzt || 0) > (lokal.themenAktiv.zuletzt || 0))) lokal.themenAktiv = fern.themenAktiv;
   if (fern.heute && lokal.heute && tag(fern.heute) === tag(lokal.heute)) lokal.heute.erledigt = [...new Set([...lokal.heute.erledigt, ...fern.heute.erledigt])];
   else if (tag(fern.heute) > tag(lokal.heute)) lokal.heute = fern.heute;
   return lokal;
@@ -5027,7 +5182,7 @@ function route(zurueck) {
     start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: verbenMenue,
     tabellen: verbTabellen, regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
     heute: heuteMenue, dialoge: dialogeMenue, dialog: () => dialogZeigen(arg), claude: claudeMenue,
-    lektionen: lektionenMenue, lektion: () => lektionZeigen(arg), lerkl: () => lektionErklaerung(arg),
+    lektionen: () => ersetzeDurch("themen"), lektion: () => ersetzeDurch(arg ? "thema/" + arg : "themen"), themen: themenSeite, thema: () => themaSeite(arg), lerkl: () => lektionErklaerung(arg),
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? uebungStarten(LUECKEN[arg].titel, [{ luecke: arg }], "grammatik", "uebung/" + arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: gespraechMenue, "gespraech-ueben": gespraechZeigen,

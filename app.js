@@ -2109,29 +2109,100 @@ function konjugiere(v) {
 const ALLE_VERBEN = Object.entries(VERBEN_UNREGELMAESSIG).map(([inf, v]) => ({ inf, de: v.de, unreg: true }))
   .concat(VERBEN_REGELMAESSIG.map((v) => ({ ...v, unreg: false })));
 let quiz = null;
-function verbenMenue() {
+// ---------- Verben konjugieren: Gruppen → Liste der Verben mit Stand → einzelnes Verb (6 Formen) ----------
+// Stand einer Form (verb:<inf>:<Person>): sitzt = kommt erst in 7 Tagen oder später wieder · fällig · im Lernen · noch nicht geübt
+const VERB_SITZT_AB = 7;
+function verbFormStand(v, p) { const s = gStand(`verb:${v.inf}:${p}`); return { ...s, text: s.art === "faellig" ? "zum Wiederholen" : s.text }; }
+function verbStand(v) {
+  const s = [0, 1, 2, 3, 4, 5].map((p) => verbFormStand(v, p).art), n = (a) => s.filter((x) => x === a).length;
+  return { sitzt: n("sitzt"), faellig: n("faellig"), neu: n("neu"), prozent: Math.round((100 * n("sitzt")) / 6) };
+}
+const verbStandText = (st) => st.neu === 6 ? "noch nicht geübt" : `${st.sitzt} von 6 Formen sitzen${st.faellig ? ` · <b>${st.faellig} zum Wiederholen</b>` : ""}${st.neu ? ` · ${st.neu} noch nicht geübt` : ""}`;
+const VERB_GRUPPEN = [
+  { id: "essere-avere", sym: "⭐", name: "essere und avere", text: "sein und haben – die wichtigsten", filter: (v) => ["essere", "avere"].includes(v.inf) },
+  { id: "regel", sym: "✅", name: "Regelmäßige Verben", text: "-are, -ere, -ire", filter: (v) => !v.unreg },
+  { id: "unreg", sym: "⚡", name: "Unregelmäßige Verben", text: "andare, fare, volere, potere …", filter: (v) => v.unreg && !["essere", "avere"].includes(v.inf) },
+  { id: "alle", sym: "🎲", name: "Alles gemischt", text: "alle Verben durcheinander", filter: () => true }
+];
+let verbGruppeZuletzt = "alle";
+function verbenUeben(verben, zurueck, titel, anzahl = 10) {
+  const pool = verben.flatMap((v) => [0, 1, 2, 3, 4, 5].map((p) => ({ v, p, key: `verb:${v.inf}:${p}` })));
+  const aufgaben = gewichtetZiehen(pool, (x) => gGewicht(x.key), Math.min(anzahl, pool.length)).map(({ v, p }) => verbAufgabe(v, p));
+  quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck, titel, nochmal: () => verbenUeben(verben, zurueck, titel, anzahl) });
+}
+function verbenMenue(arg) {
+  if (arg) return verbGruppeSeite(arg);
   setzeKopf("Verben konjugieren", "grammatik");
-  const zaehle = (pool) => pool.reduce((s, v) => s + [0, 1, 2, 3, 4, 5].filter((p) => { const g = S.grammatik[`verb:${v.inf}:${p}`]; return g && g.faellig <= Date.now(); }).length, 0);
-  const gruppen = {
-    "essere-avere": ALLE_VERBEN.filter((v) => ["essere", "avere"].includes(v.inf)),
-    regel: ALLE_VERBEN.filter((v) => !v.unreg),
-    unreg: ALLE_VERBEN.filter((v) => v.unreg && !["essere", "avere"].includes(v.inf)),
-    alle: ALLE_VERBEN
-  };
-  const z = (n) => (n ? ` · <b>${n} zum Wiederholen</b>` : "");
   zeige(`
-    <p>Welche Verben möchtest du üben? Formen, die du falsch hattest, kommen bevorzugt dran.</p>
-    <div class="liste">
-      <button class="zeile" data-art="essere-avere"><span class="sym">⭐</span><span class="mitte">essere und avere<small>sein und haben – die wichtigsten${z(zaehle(gruppen["essere-avere"]))}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-art="regel"><span class="sym">✅</span><span class="mitte">Regelmäßige Verben<small>-are, -ere, -ire${z(zaehle(gruppen.regel))}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-art="unreg"><span class="sym">⚡</span><span class="mitte">Unregelmäßige Verben<small>andare, fare, volere, potere …${z(zaehle(gruppen.unreg))}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-art="alle"><span class="sym">🎲</span><span class="mitte">Alles gemischt<small>alle Verben durcheinander${z(zaehle(gruppen.alle))}</small></span><span class="pfeil">›</span></button>
-    </div>`);
-  $app.querySelectorAll("[data-art]").forEach((b) => (b.onclick = () => {
-    const pool = gruppen[b.dataset.art].flatMap((v) => [0, 1, 2, 3, 4, 5].map((p) => ({ v, p, key: `verb:${v.inf}:${p}` })));
-    const aufgaben = gewichtetZiehen(pool, (x) => gGewicht(x.key), 10).map(({ v, p }) => verbAufgabe(v, p));
-    quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "verben", titel: "Verben konjugieren" });
-  }));
+    <p>Gruppe antippen = alle Verben mit ihrem Stand, oben der Knopf zum Üben. Formen, die du falsch hattest, kommen bevorzugt dran.</p>
+    <div class="liste">${VERB_GRUPPEN.map((G) => {
+      const vs = ALLE_VERBEN.filter(G.filter), st = vs.map(verbStand);
+      const sitzt = st.filter((x) => x.sitzt === 6).length, f = st.reduce((s, x) => s + x.faellig, 0), p = Math.round(st.reduce((s, x) => s + x.prozent, 0) / (st.length || 1));
+      return `<button class="zeile" data-gehe="verben/${G.id}"><span class="sym">${G.sym}</span><span class="mitte">${esc(G.name)}<small>${esc(G.text)} · ${sitzt} von ${vs.length} Verben sitzen ganz${f ? ` · <b>${f} Formen zum Wiederholen</b>` : ""}</small>${kursBalken(p)}</span><span class="pfeil">›</span></button>`;
+    }).join("")}</div>
+    <p class="leise">„Sitzt“ = die Form kommt erst in einer Woche oder später wieder dran (etwa dreimal hintereinander richtig).</p>`);
+}
+function verbGruppeSeite(gid) {
+  const G = VERB_GRUPPEN.find((g) => g.id === gid); if (!G) return geheZu("verben");
+  verbGruppeZuletzt = G.id;
+  setzeKopf(`${G.sym} ${G.name}`, "verben");
+  const vs = ALLE_VERBEN.filter(G.filter);
+  zeige(`
+    <button class="btn voll" id="vgUeben" style="min-height:60px;font-size:19px">▶ 10 Aufgaben üben</button>
+    <p class="leise" style="margin-top:4px">Aus allen Verben dieser Gruppe – Schwaches und Fälliges zuerst. Verb antippen = seine 6 Formen und nur dieses Verb üben.</p>
+    <div class="liste">${vs.map((v) => { const st = verbStand(v); return `<button class="zeile" data-gehe="verb/${encodeURIComponent(v.inf)}"><span class="mitte">${esc(v.inf)} – ${esc(v.de)}${v.unreg ? " ⚡" : ""}<small>${verbStandText(st)}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`; }).join("")}</div>`);
+  document.getElementById("vgUeben").onclick = () => verbenUeben(vs, "verben/" + G.id, "Verben: " + G.name);
+}
+function verbSeite(inf) {
+  const v = ALLE_VERBEN.find((x) => x.inf === decodeURIComponent(inf || "")); if (!v) return geheZu("verben");
+  setzeKopf(`${v.inf} – ${v.de}`, "verben/" + verbGruppeZuletzt);
+  const f = konjugiere(v), st = verbStand(v);
+  zeige(`
+    <button class="btn voll" id="vUeben" style="min-height:60px;font-size:19px">▶ Nur dieses Verb üben</button>
+    <div class="fortschritt"><span>${verbStandText(st)}</span>${kursBalken(st.prozent)}</div>
+    <table class="tab">${f.map((x, p) => { const s = verbFormStand(v, p); return `<tr><td>${PERSONEN[p]}</td><td><b>${esc(x)}</b></td><td style="width:50px">${lautBtn(PERSONEN[p].split("/")[0] + " " + x, true)}</td><td>${s.art === "faellig" ? `<b>${s.text}</b>` : s.text}</td></tr>`; }).join("")}</table>
+    <p class="leise">${v.unreg ? "⚡ unregelmäßig – die Formen muss man auswendig lernen." : "Regelmäßig – die Endungen gelten für alle Verben dieser Art."}</p>`);
+  document.getElementById("vUeben").onclick = () => verbenUeben([v], "verb/" + encodeURIComponent(v.inf), v.inf, 6);
+}
+// ---------- Übersichtslisten: erst die Liste mit Stand, oben der Knopf zum Üben ----------
+// Stand einer Grammatik-Aufgabe/Frage (S.grammatik[key]): sitzt = kommt erst in 7 Tagen oder später wieder
+function gStand(key) {
+  const g = S.grammatik[key];
+  if (!g || !(g.richtig + g.falsch)) return { art: "neu", text: "noch nicht geübt" };
+  if (g.faellig <= Date.now()) return { art: "faellig", text: "<b>zum Wiederholen</b>" };
+  if (g.intervall >= VERB_SITZT_AB) return { art: "sitzt", text: "✓ sitzt" };
+  return { art: "lernen", text: "im Lernen" };
+}
+function gStandSumme(keys) {
+  const s = keys.map((k) => gStand(k).art), n = (a) => s.filter((x) => x === a).length;
+  return { sitzt: n("sitzt"), faellig: n("faellig"), neu: n("neu"), gesamt: s.length, prozent: s.length ? Math.round((100 * n("sitzt")) / s.length) : 0 };
+}
+const gStandText = (st, was) => `${st.sitzt} von ${st.gesamt} ${was} sitzen${st.faellig ? ` · <b>${st.faellig} zum Wiederholen</b>` : ""}${st.neu ? ` · ${st.neu} noch nicht geübt` : ""}`;
+// Lückensatz mit fett eingesetzter Lösung (jede Lücke an ihrer Stelle)
+function lueckeFett(s, a) { const teile = String(a).split(" … "); let i = 0; return String(s).split("___").map((t) => esc(t)).reduce((aus, t, j) => (j ? aus + "<b>" + esc(teile[Math.min(i++, teile.length - 1)]) + "</b>" + t : t), ""); }
+// Lückensätze einer Übung (uebung/<Satz-Set>)
+function lueckenSeite(setId) {
+  const set = LUECKEN[setId]; if (!set) return geheZu("grammatik");
+  setzeKopf("🧷 " + set.titel, "grammatik");
+  const keys = set.saetze.map((x) => "lk:" + setId + ":" + x.s), st = gStandSumme(keys);
+  zeige(`
+    <button class="btn voll" id="lkUeben" style="min-height:60px;font-size:19px">▶ 10 Lückensätze üben</button>
+    <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
+    <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
+    <div class="liste">${set.saetze.map((x, i) => `<div class="zeile" style="cursor:default"><span class="mitte">${lueckeFett(x.s, x.a)}<small>${x.de ? esc(x.de) + " · " : ""}${gStand(keys[i]).text}</small></span></div>`).join("")}</div>`);
+  document.getElementById("lkUeben").onclick = () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId, () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId));
+}
+// Frage & Antwort: Fragen eines Themas (gespraech/<Thema>)
+function gespraechThemaSeite(id) {
+  const t = GESPRAECH_THEMEN.find((x) => x.id === id); if (!t) return geheZu("gespraech");
+  setzeKopf("💬 " + t.thema, "gespraech");
+  const st = gStandSumme(t.fragen.map((q) => q.key));
+  zeige(`
+    <button class="btn voll" id="gtUeben" style="min-height:60px;font-size:19px">▶ Alle ${t.fragen.length} Fragen üben</button>
+    <p class="leise" style="margin-top:4px">Fällige und schwierige Fragen kommen zuerst.</p>
+    <div class="fortschritt"><span>${gStandText(st, "Fragen")}</span>${kursBalken(st.prozent)}</div>
+    <div class="liste">${t.fragen.map((q) => `<div class="zeile" style="cursor:default"><span class="mitte">${esc(q.f)} ${lautBtn(q.f, true)}<small>${esc(q.de || "")}${q.b ? ` · z. B. <i>${esc(q.b)}</i>` : ""} · ${gStand(q.key).text}</small></span></div>`).join("")}</div>`);
+  document.getElementById("gtUeben").onclick = () => { gespraech = { liste: gewichtetZiehen(t.fragen, (q) => gGewicht(q.key), t.fragen.length), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); };
 }
 function verbTabellen() {
   setzeKopf("Verbtabellen", "grammatik");
@@ -2171,7 +2242,7 @@ function artikelStart() {
 function quizStarten(q) {
   quiz = q;
   if (location.hash === "#quiz") quizZeigen();
-  else if (["#artikel", "#cecisono", "#verbsatz"].includes(location.hash) || location.hash.startsWith("#uebung/") || location.hash.startsWith("#themaueben/")) ersetzeDurch("quiz"); // sonst startet "Zurück" sofort ein neues Quiz
+  else if (["#artikel", "#cecisono", "#verbsatz"].includes(location.hash) || location.hash === "#uebung/zahlen" || location.hash.startsWith("#themaueben/")) ersetzeDurch("quiz"); // sonst startet "Zurück" sofort ein neues Quiz
   else geheZu("quiz");
 }
 function quizZeigen() {
@@ -2187,7 +2258,7 @@ function quizZeigen() {
       ${quiz.endeHinweis ? quiz.endeHinweis(p, n) : ""}
       ${ausHeute ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" id="nochmal">Nochmal</button><button class="btn zweit" data-zurueck="${quiz.zurueck}">Zurück</button></div>`}`);
     const nm = document.getElementById("nochmal");
-    if (nm) nm.onclick = () => { const z = quiz.nochmal || quiz.zurueck; quiz = null; z === "artikel" ? artikelStart() : z === "cecisono" ? ceStart() : z === "verbsatz" ? vsatzStart() : z === "hoeren-neu" ? hoerenStart() : geheZu(z); };
+    if (nm) nm.onclick = () => { const z = quiz.nochmal || quiz.zurueck; quiz = null; if (typeof z === "function") return z(); z === "artikel" ? artikelStart() : z === "cecisono" ? ceStart() : z === "verbsatz" ? vsatzStart() : z === "hoeren-neu" ? hoerenStart() : geheZu(z); };
     return;
   }
   const a = quiz.aufgaben[quiz.pos];
@@ -2740,7 +2811,7 @@ function gespraechMenue() {
     <button class="btn zweit voll" data-gehe="rueckmeldungen" style="margin-bottom:10px">📬 Postfach – Rückmeldungen von Claude${neueNachrichten() ? ` – <b>${neueNachrichten()} neu</b>` : ""}</button>
     <button class="btn voll" id="alle">🎲 10 Fragen aus allen Themen</button>
     <h2>Themen</h2>
-    <div class="liste">${GESPRAECH_THEMEN.map((t) => `<button class="zeile" data-gthema="${t.id}"><span class="sym">💬</span><span class="mitte">${esc(t.thema)}<small>${t.fragen.length} Fragen${z(f(t.fragen))}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
+    <div class="liste">${GESPRAECH_THEMEN.map((t) => `<button class="zeile" data-gehe="gespraech/${t.id}"><span class="sym">💬</span><span class="mitte">${esc(t.thema)}<small>${t.fragen.length} Fragen${z(f(t.fragen))}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   $app.querySelectorAll("#gtext button").forEach((b) => (b.onclick = () => { S.einstellungen.gespraechText = b.dataset.w === "ja"; speichern(); ohneSprung(gespraechMenue); }));
   const starten = (fragen, n) => {
     gespraech = { liste: gewichtetZiehen(fragen, (q) => gGewicht(q.key), n), pos: 0 };
@@ -5170,13 +5241,13 @@ function route(zurueck) {
   const h = location.hash.replace(/^#/, "") || "start";
   const [teil, arg] = h.split("/");
   const seiten = {
-    start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: verbenMenue,
-    tabellen: verbTabellen, regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
+    start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: () => verbenMenue(arg),
+    tabellen: verbTabellen, verb: () => verbSeite(arg), regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
     heute: heuteMenue, dialoge: dialogeMenue, dialog: () => dialogZeigen(arg), claude: claudeMenue,
     lektionen: () => ersetzeDurch("themen"), lektion: () => ersetzeDurch(arg ? "thema/" + arg : "themen"), themen: themenSeite, thema: () => themaSeite(arg), lerkl: () => lektionErklaerung(arg),
-    uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? uebungStarten(LUECKEN[arg].titel, [{ luecke: arg }], "grammatik", "uebung/" + arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
+    uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? lueckenSeite(arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
-    gespraech: gespraechMenue, "gespraech-ueben": gespraechZeigen,
+    gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
     phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite())
   };

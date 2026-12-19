@@ -2307,11 +2307,14 @@ const gStandText = (st, was) => `${st.sitzt} von ${st.gesamt} ${was} sitzen${st.
 function gNurOffen(liste, keyFn) { const o = liste.filter((x) => gGewicht(keyFn(x)) > 0); return o.length ? o : liste.filter((x) => !ausAn(keyFn(x))); }
 const gZiehen = (liste, keyFn, n, faktor) => gewichtetZiehen(gNurOffen(liste, keyFn), (x) => gGewicht(keyFn(x)) * (faktor ? faktor(x) : 1) || 0.3, n);
 // ✓ sitzt (Häkchen): an = „kann ich“ (120 Tage, beim nächsten Mal 1 Jahr) · aus = gleich wieder normal üben
+// „sitzt“ und „aussortiert“ schließen sich aus: Häkchen setzen holt Aussortiertes zurück (und umgekehrt)
+const gSitztEcht = (k) => !ausAn(k) && gStand(k).art === "sitzt";
 function gSitztUmschalten(keys) {
-  const an = keys.every((k) => ["sitzt", "aus"].includes(gStand(k).art));
+  const an = keys.every(gSitztEcht);
   keys.forEach((k) => {
-    if (an) { const g = S.grammatik[k]; if (g) { g.intervall = 0; g.faellig = Date.now(); g.zuletzt = Date.now(); } }
-    else if (!ausAn(k)) gSicher(k);
+    if (an) { const g = S.grammatik[k]; if (g) { g.intervall = 0; g.faellig = Date.now(); g.zuletzt = Date.now(); } return; }
+    if (ausAn(k)) { S.aussortiert[k] = { aus: false, zuletzt: Date.now() }; }
+    if (!gSitztEcht(k)) gSicher(k);
   });
   speichern(); toast(an ? "Haken weg – wird wieder normal geübt." : "✓ Sitzt – kommt erst in 120 Tagen zur Kontrolle wieder.", 2800);
 }
@@ -2323,13 +2326,13 @@ function gAusUmschalten(keys) {
   speichern(); toast(aus ? "🗃️ Aussortiert – kommt nicht mehr dran. Nochmal 🗃️ antippen = wieder aufnehmen." : "Wieder aufgenommen.", 3000);
 }
 const gKeysAttr = (keys) => esc(keys.join("|||"));
-const gHaken = (keys) => { const an = keys.every((k) => ["sitzt", "aus"].includes(gStand(k).art)); return `<span class="haken haken-gross" data-gsitzt="${gKeysAttr(keys)}" role="checkbox" aria-checked="${an}" title="Sitzt">${an ? "✓" : ""}</span>`; };
+const gHaken = (keys) => { const an = keys.every(gSitztEcht); return `<span class="haken haken-gross" data-gsitzt="${gKeysAttr(keys)}" role="checkbox" aria-checked="${an}" title="Sitzt">${an ? "✓" : ""}</span>`; };
 const gAusKnopf = (keys) => `<span class="g-aus${keys.every(ausAn) ? " an" : ""}" data-gaus="${gKeysAttr(keys)}" role="button" title="${keys.every(ausAn) ? "Wieder aufnehmen" : "Aussortieren – kommt nie wieder"}">🗃️</span>`;
 // eine Listenzeile für eine Grammatik-Aufgabe: Häkchen · Text · 🗃️
 const gZeile = (key, haupt, klein) => { const st = gStand(key), stand = ["sitzt", "aus"].includes(st.art) ? "" : st.text; return `<div class="zeile g-zeile">${gHaken([key])}<span class="mitte">${haupt}<small>${[klein, stand].filter(Boolean).join(" · ")}</small></span>${gAusKnopf([key])}</div>`; };
 // Karten: ein Häkchen für alle Lernstände (👂 🗣️ ✍️ und 🎧, falls begonnen) – „Kann ich sicher“ (½ Jahr)
 const karteRichtungen = (k) => LERN_RICHTUNGEN.filter((r) => richtungOk(k, r)).concat(zustand(k.id, "it-de-h") ? ["it-de-h"] : []);
-const karteSitzt = (k) => istAussortiert(k.id) || karteRichtungen(k).every((r) => istSicher(k.id, r) || istAussortiert(k.id, r));
+const karteSitzt = (k) => !istAussortiert(k.id) && karteRichtungen(k).every((r) => istSicher(k.id, r) || istAussortiert(k.id, r));
 function richtungSicherSetzen(id, r, an) {
   const key = schluessel(id, r);
   if (!an) {
@@ -2345,7 +2348,8 @@ function richtungSicherSetzen(id, r, an) {
   }
 }
 function karteSitztUmschalten(id) {
-  const k = KARTE_NACH_ID[id]; if (!k || istAussortiert(id)) return;
+  const k = KARTE_NACH_ID[id]; if (!k) return;
+  if (istAussortiert(id)) S.aussortiert[id] = { aus: false, zuletzt: Date.now() }; // Häkchen holt eine aussortierte Karte zurück
   const an = !karteSitzt(k);
   karteRichtungen(k).forEach((r) => richtungSicherSetzen(id, r, an));
   speichern(); toast(an ? "🏆 Sitzt – kommt erst in einem halben Jahr wieder." : "Haken weg – die Karte wird wieder normal geübt.", 2800);
@@ -3267,8 +3271,8 @@ const nurAuswaehlenSchalter = () => `${umschalter("nurausw", S.einstellungen.nur
   <p class="leise" style="margin-top:-4px">${S.einstellungen.nurAuswaehlen ? "Alle Aufgaben zum Auswählen – praktisch unterwegs." : "Neues und zuletzt Falsches: auswählen · schon Gewusstes: selbst eintippen oder den ganzen Satz sagen."}</p>`;
 // in der Übung: ✓ Sitzt und 🗃️ Aussortieren als Schalter (an und wieder aus)
 function gQuizKnoepfe(key) {
-  const st = gStand(key).art, sitzt = st === "sitzt" || st === "aus", aus = st === "aus";
-  return `<button class="btn zweit b-sicher${sitzt ? " an" : ""}" data-qgsitzt="${esc(key)}" ${aus ? "disabled" : ""}>${sitzt ? "✓ Sitzt" : "☐ Sitzt"}<small>${sitzt ? "antippen = wieder normal üben" : "kommt erst in 120 Tagen wieder"}</small></button><button class="btn zweit b-aussort${aus ? " an" : ""}" data-qgaus="${esc(key)}">🗃️ ${aus ? "Aussortiert" : "Aussortieren"}<small>${aus ? "antippen = wieder aufnehmen" : "kommt nie wieder"}</small></button>`;
+  const st = gStand(key).art, sitzt = st === "sitzt", aus = st === "aus";
+  return `<button class="btn zweit b-sicher${sitzt ? " an" : ""}" data-qgsitzt="${esc(key)}">${sitzt ? "✓ Sitzt" : "☐ Sitzt"}<small>${sitzt ? "antippen = wieder normal üben" : "kommt erst in 120 Tagen wieder"}</small></button><button class="btn zweit b-aussort${aus ? " an" : ""}" data-qgaus="${esc(key)}">🗃️ ${aus ? "Aussortiert" : "Aussortieren"}<small>${aus ? "antippen = wieder aufnehmen" : "kommt nie wieder"}</small></button>`;
 }
 function grammatikTopf(specs, themen) {
   const topf = [];

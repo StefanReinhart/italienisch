@@ -341,6 +341,32 @@ Parto fra una settimana. | Ich reise in einer Woche ab. | p_praep:partofrasettim
 Il divano è tra la libreria e la poltrona. | Das Sofa steht zwischen dem Bücherregal und dem Sessel. | p_praep:divanotra
 alla scuola di mio figlio | an der Schule meines Sohnes | p_praep:allascuolafiglio
 al lavoro | zur Arbeit | p_praep:allavoro
+allo zoo | im Zoo / in den Zoo | p_praep:allozoo
+all'università | an der Uni / zur Uni | p_praep:alluniversita
+Telefono ai miei genitori. | Ich rufe meine Eltern an. | p_praep:telefonoaigenitori
+il prezzo dello zaino | der Preis des Rucksacks | p_praep:dellozaino
+i prezzi dei biglietti | die Preise der Fahrkarten | p_praep:deibiglietti
+i libri degli studenti | die Bücher der Studenten | p_praep:deglistudenti
+le chiavi delle camere | die Schlüssel der Zimmer | p_praep:dellecamere
+dal panettiere | beim Bäcker | p_praep:dalpanettiere
+dallo stadio | vom Stadion | p_praep:dallostadio
+Vengo dalla Germania. | Ich komme aus Deutschland. | p_praep:vengodallagermania
+dall'aeroporto | vom Flughafen | p_praep:dallaeroporto
+dai miei genitori | bei meinen Eltern | p_praep:daimieigenitori
+dagli amici | bei den Freunden | p_praep:dagliamici
+dalle finestre | aus den Fenstern | p_praep:dallefinestre
+nel giardino di mia nonna | im Garten meiner Oma | p_praep:nelgiardinononna
+nello zaino | im Rucksack | p_praep:nellozaino
+nell'ufficio di mio padre | im Büro meines Vaters | p_praep:nellufficiopadre
+nei negozi | in den Geschäften | p_praep:neinegozi
+negli ultimi anni | in den letzten Jahren | p_praep:negliultimianni
+nelle borse | in den Taschen | p_praep:nelleborse
+sullo scaffale | auf dem Regal | p_praep:sulloscaffale
+sulla sedia | auf dem Stuhl | p_praep:sullasedia
+sull'armadio | auf dem Schrank | p_praep:sullarmadio
+sui tavoli | auf den Tischen | p_praep:suitavoli
+sugli scaffali | auf den Regalen | p_praep:sugliscaffali
+sulle sedie | auf den Stühlen | p_praep:sullesedie
 ` },
 { id: "p_fare", name: "fare, avere, stare: feste Wendungen", icon: "🔨", liste: `
 Che cosa fai? | Was machst du? | p_fare:checosafai

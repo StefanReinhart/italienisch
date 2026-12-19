@@ -1854,7 +1854,7 @@ const GRAMMATIK_GRUPPEN = [
   ["💬 Alltag", ["fragewoerter", "uhrzeit", "wetter", "haeufigkeit"]]
 ];
 function grammatikGruppenHtml(hinweis) {
-  const zeile = (id) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(LUECKEN[id].titel)}<small>Lückensätze${hinweis(gFaellig("lk:" + id + ":"))}</small></span><span class="pfeil">›</span></button>`;
+  const zeile = (id) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(LUECKEN[id].titel)}<small>Lückensätze${hinweis(gFaellig("lk:" + id + ":"))}</small>${kursBalken(lueckenProzent(id))}</span><span class="pfeil">›</span></button>`;
   const vergeben = new Set(GRAMMATIK_GRUPPEN.flatMap(([, ids]) => ids));
   const rest = Object.keys(LUECKEN).filter((id) => !vergeben.has(id));
   // drittes Feld = Regelseite zum Thema (📖 oben in der Gruppe); gibt es dazu einen Kurs, steht er ganz oben
@@ -1862,7 +1862,7 @@ function grammatikGruppenHtml(hinweis) {
   return GRAMMATIK_GRUPPEN.concat(rest.length ? [["Weitere", rest]] : []).map(([name, ids, regelId]) => {
     const da = ids.filter((id) => LUECKEN[id]);
     const K = regelId && kursZurRegel(regelId);
-    const kurs = K ? `<button class="zeile" data-gehe="kurs/${K.id}"><span class="sym">${K.sym}</span><span class="mitte">${esc(K.titel)}<small>${K.bausteine.length} Bausteine nacheinander – alle Übungsarten gemischt · ${kursAktivListe(K).length} von ${K.bausteine.length} dabei</small></span><span class="pfeil">›</span></button>` : "";
+    const kurs = K ? `<button class="zeile" data-gehe="kurs/${K.id}"><span class="sym">${K.sym}</span><span class="mitte">${esc(K.titel)}<small>${K.bausteine.length} Bausteine nacheinander – alle Übungsarten gemischt · ${kursAktivListe(K).length} von ${K.bausteine.length} dabei</small>${kursBalken(Math.round(K.bausteine.reduce((s, B) => s + kursStand(K, B).prozent, 0) / K.bausteine.length))}</span><span class="pfeil">›</span></button>` : "";
     return da.length ? `<h3 class="start-gruppe">${name}</h3><div class="liste">${kurs}${regelId ? regel(regelId) : ""}${da.map(zeile).join("")}</div>` : "";
   }).join("");
 }
@@ -2146,17 +2146,17 @@ function grammatikMenue() {
   const hinweis = (n) => (n ? ` · <b>${n} zum Wiederholen</b>` : "");
   zeige(`
     <div class="liste">
-      <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="themen"><span class="sym">📚</span><span class="mitte">Themen<small>Zahlen, Uhrzeit, Familie, Essen … – je Thema alle Karten und 🧭 Thema üben</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="uebung/zahlen"><span class="sym">🔢</span><span class="mitte">Zahlen<small>0 bis 100 und mehr${hinweis(gFaellig("zahl:"))}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small></span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small>${kursBalken(verbeProzent(() => true))}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="themen"><span class="sym">📚</span><span class="mitte">Themen<small>Zahlen, Uhrzeit, Familie, Essen … – je Thema alle Karten und 🧭 Thema üben</small>${kursBalken(gesamtGefestigt().prozent)}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="uebung/zahlen"><span class="sym">🔢</span><span class="mitte">Zahlen<small>0 bis 100 und mehr${hinweis(gFaellig("zahl:"))}</small>${kursBalken(poolProzent("zahl:", 20))}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small>${kursBalken(gStandSumme(VERB_SAETZE.map((x) => "vsatz:" + x.s)).prozent)}</span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="tabellen"><span class="sym">📋</span><span class="mitte">Verbtabellen nachschlagen<small>Alle Formen zum Anhören</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="artikel"><span class="sym">🏷️</span><span class="mitte">Artikel üben<small>il, lo, la, l', i, gli, le${hinweis(fa)}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="satzliste"><span class="sym">🧩</span><span class="mitte">Satzbau<small>Wörter in die richtige Reihenfolge bringen${hinweis(fs)}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="cecisono"><span class="sym">📍</span><span class="mitte">c'è / ci sono<small>„es gibt“ – Einzahl oder Mehrzahl?${hinweis(gFaellig("ce:"))}</small></span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="artikel"><span class="sym">🏷️</span><span class="mitte">Artikel üben<small>il, lo, la, l', i, gli, le${hinweis(fa)}</small>${kursBalken(poolProzent("art:", 30))}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="satzliste"><span class="sym">🧩</span><span class="mitte">Satzbau<small>Wörter in die richtige Reihenfolge bringen${hinweis(fs)}</small>${kursBalken(gStandSumme(SAETZE_LISTE.map((x) => "satz:" + x.it)).prozent)}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="cecisono"><span class="sym">📍</span><span class="mitte">c'è / ci sono<small>„es gibt“ – Einzahl oder Mehrzahl?${hinweis(gFaellig("ce:"))}</small>${kursBalken(gStandSumme(CE_CI_SONO.map((x) => "ce:" + x.s)).prozent)}</span><span class="pfeil">›</span></button>
     </div>
     ${grammatikGruppenHtml(hinweis)}
-    <p class="leise">Die App merkt sich deine Fehler: Was du falsch hattest, kommt bald wieder, was sitzt, kommt seltener.</p>
+    <p class="leise">Die App merkt sich deine Fehler: Was du falsch hattest, kommt bald wieder, was sitzt, erst zum nächsten Termin. Balken = Anteil, der sitzt.</p>
     <h2>Kurz erklärt</h2>
     <details class="hilfe"><summary>Verben im Präsens</summary>${GRAMMATIK_HILFE.verben}</details>
     <details class="hilfe" style="margin-top:8px"><summary>Artikel</summary>${GRAMMATIK_HILFE.artikel}</details>

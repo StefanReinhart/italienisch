@@ -418,3 +418,5 @@ div.g-zeile { cursor: default; }
 .sitzt-zelle { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .sitzt-zelle .haken { margin: 0; }
 .sitzt-zelle [data-gsitzt]:not(.haken) { cursor: pointer; }
+/* Listenzeile, die noch nicht verfügbar ist (z. B. Unterscheidungs-Übung ohne begonnenen Baustein) */
+.zeile.gedimmt { opacity: .55; }

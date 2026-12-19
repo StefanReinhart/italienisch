@@ -679,7 +679,7 @@ function antwortMarkiertHtml(ziel, eingabe) {
 }
 // ---------- Eingetippte Antwort prüfen (Deutsch → Italienisch) ----------
 const ohneAkzente = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-const saeubern = (s) => zahlenAlsWorte(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»()…]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
+const saeubern = (s) => zahlenAlsWorte(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»„“”()…]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
 const ARTIKEL_RE = /^(il |lo |la |i |gli |le |l')/;
 // „Was?“ gibt es dreimal: che cosa / cosa / che (Cos'è = Che cos'è). Steht auf einer Seite cosa oder che cosa am Anfang,
 // gelten alle drei Formen als gleich. Nur dann – sonst könnte „che“ auch „welche“ heißen (Che ore sono?).
@@ -1847,7 +1847,7 @@ function karteRueckblick() {
 // ---------- Grammatik ----------
 // Grammatik-Lückensätze nach Thema gruppiert (statt einer langen Liste)
 const GRAMMATIK_GRUPPEN = [
-  ["📍 Präpositionen und Orte", ["praep_ort", "praep_laden", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix"], "praep"],
+  ["📍 Präpositionen", ["praep_ort", "praep_laden", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix", "praep_conper"], "praep"],
   ["🔨 fare, avere, essere, stare", ["fare_formen", "fare_statt", "fare_ueblich", "fare_wetter", "fare_abgrenzung", "fare_mix"], "fare"],
   ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo"]],
   ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "vergangenheit", "aufforderung", "male"]],
@@ -1864,6 +1864,7 @@ function grammatikGruppenHtml(hinweis) {
     const da = ids.filter((id) => LUECKEN[id]);
     const K = regelId && kursZurRegel(regelId);
     const kurs = K ? `<button class="zeile" data-gehe="kurs/${K.id}"><span class="sym">${K.sym}</span><span class="mitte">${esc(K.titel)}<small>${K.bausteine.length} Bausteine nacheinander – alle Übungsarten gemischt · ${kursAktivListe(K).length} von ${K.bausteine.length} dabei</small>${kursBalken(Math.round(K.bausteine.reduce((s, B) => s + kursStand(K, B).prozent, 0) / K.bausteine.length))}</span><span class="pfeil">›</span></button>` : "";
+    if (K && K.einEbene) return `<h3 class="start-gruppe">${name}</h3><div class="liste"><button class="zeile" data-gehe="kurs/${K.id}"><span class="sym">${K.sym}</span><span class="mitte">${esc(K.titel)}<small>${K.bausteine.length} Bausteine einzeln üben · ${K.bausteine.filter((b) => kursBegonnen(K, b)).length} begonnen · dazu Unterscheidungs-Übungen</small>${kursBalken(Math.round(K.bausteine.reduce((s, B) => s + kursStand(K, B).prozent, 0) / K.bausteine.length))}</span><span class="pfeil">›</span></button></div>`;
     return da.length ? `<h3 class="start-gruppe">${name}</h3><div class="liste">${kurs}${regelId ? regel(regelId) : ""}${da.map(zeile).join("")}</div>` : "";
   }).join("");
 }
@@ -1886,7 +1887,11 @@ function kursKarte(K, it) { // Karte zu einem italienischen Text – zuerst aus 
   return kursCache[K.id][it] || null;
 }
 function kursTeile(K, B) {
-  const saetze = B.saetze.filter((id) => LUECKEN[id]).flatMap((set) => LUECKEN[set].saetze.map((x) => ({ set, x, key: "lk:" + set + ":" + x.s })));
+  // eine Eintragung = ganze Satz-Gruppe (Kennung) oder { set, nr: [Nummern] } = nur diese Sätze der Gruppe
+  const saetze = B.saetze.flatMap((e) => {
+    const set = typeof e === "string" ? e : e.set; if (!LUECKEN[set]) return [];
+    return LUECKEN[set].saetze.map((x, i) => ({ set, x, i, key: "lk:" + set + ":" + x.s })).filter((y) => typeof e === "string" || e.nr.includes(y.i));
+  });
   const texte = B.id === "mix" ? K.bausteine.flatMap((b) => b.wendungen) : B.wendungen;
   const gesehen = new Set(), karten = [];
   texte.forEach((t) => { const k = kursKarte(K, t); if (k && !gesehen.has(k.id)) { gesehen.add(k.id); karten.push(k); } });
@@ -1927,9 +1932,19 @@ function kursAktivSetzen(K, an) {
   S.grammatik[kursAktivKey(K)] = { an: [...an], auto: kursAuto(K), zuletzt: Date.now(), richtig: 0, falsch: 0, intervall: 0, faellig: 8.64e15 };
   speichern();
 }
-const kursAktivListe = (K) => { const an = kursAktiv(K); return K.bausteine.filter((b) => an.has(b.id)); };
-// Schwerpunkt = der hinterste angehakte Baustein (außer „Alles gemischt“)
-const kursSchwerpunkt = (K) => kursAktivListe(K).filter((b) => b.id !== "mix").pop() || null;
+// Kurse mit „einEbene“ (Präpositionen) haben keine Häkchen: Ein Baustein ist „begonnen“, sobald ein Lückensatz daraus geübt wurde.
+// Die gemischte Übung nimmt alle begonnenen Bausteine; Schwerpunkt = der zuletzt geübte.
+const kursBegonnen = (K, B) => kursTeile(K, B).saetze.some((x) => { const g = S.grammatik[x.key]; return !!g && g.richtig + g.falsch > 0; });
+const kursZuletzt = (K, B) => Math.max(0, ...kursTeile(K, B).saetze.map((x) => (S.grammatik[x.key] || {}).zuletzt || 0));
+const kursAktivListe = (K) => {
+  if (K.einEbene) { const b = K.bausteine.filter((x) => kursBegonnen(K, x)); return b.length ? b : K.bausteine.slice(0, 1); }
+  const an = kursAktiv(K); return K.bausteine.filter((b) => an.has(b.id));
+};
+// Schwerpunkt = der hinterste angehakte Baustein (außer „Alles gemischt“) · ohne Häkchen: der zuletzt geübte
+const kursSchwerpunkt = (K) => {
+  if (K.einEbene) { const l = kursAktivListe(K); return l.slice().sort((a, b) => kursZuletzt(K, b) - kursZuletzt(K, a))[0] || null; }
+  return kursAktivListe(K).filter((b) => b.id !== "mix").pop() || null;
+};
 
 // Lückensatz zum Eintippen (✍️): dieselbe Aufgabe, nur ohne Auswahl
 function kursTippAufgabe(set, x) {
@@ -2041,6 +2056,65 @@ function kursUebungStarten(K, B) {
   const ziel = "kurs/" + K.id + (B ? ":" + B.id : "");
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: ziel, titel: B ? B.sym + " " + B.name : K.sym + " " + K.mixTitel, nochmal: ziel });
 }
+// ---------- Präpositionen & Co.: eine Ebene – gemischt üben, Bausteine, Unterscheidungs-Übungen ----------
+function kursEinEbeneSeite(K) {
+  setzeKopf(K.sym + " " + K.titel, "grammatik");
+  const liste = kursAktivListe(K), sp = kursSchwerpunkt(K), quer = K.quer || [];
+  const begonnen = K.bausteine.filter((b) => kursBegonnen(K, b));
+  zeige(`
+    <p>${K.intro}</p>
+    <button class="btn voll" id="pkLos" style="min-height:56px;font-size:18px">▶ ${esc(K.mixTitel)} üben (${heuteAnzahl(K.id) || 12} Aufgaben)</button>
+    <p class="leise" style="text-align:center;margin-top:4px">${begonnen.length ? `Aus ${begonnen.length === 1 ? "1 begonnenem Baustein" : begonnen.length + " begonnenen Bausteinen"}${sp && begonnen.length > 1 ? `, Schwerpunkt: ${esc(sp.name)} (zuletzt geübt)` : ""}` : `Noch kein Baustein begonnen – es geht mit „${esc(liste[0].name)}“ los. Übe einen Baustein, dann kommt er hier automatisch dazu.`}</p>
+    <h2>Bausteine</h2>
+    ${kursListeHtml(K, false)}
+    ${quer.length ? `<h2>Unterscheidungs-Übungen</h2><p class="leise" style="margin-top:-6px">Verwechslungen gezielt üben – aus Bausteinen, die du schon begonnen hast.</p>
+    <div class="liste">${quer.map((q) => { const n = q.bausteine.filter((id) => kursBegonnen(K, K.bausteine.find((b) => b.id === id))).length; return `<button class="zeile${n ? "" : " gedimmt"}" data-gehe="kursquer/${K.id}:${q.id}"><span class="sym">${q.sym}</span><span class="mitte">${esc(q.name)}<small>${esc(q.text)} · ${n ? `aus ${n} von ${q.bausteine.length} Bausteinen` : "noch kein Baustein davon begonnen"}</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
+    <details class="leise" style="margin-top:12px"><summary>So funktioniert es</summary>
+      <p>Jeder <b>Baustein</b> ist klein und einzeln übbar: Regeln, neue Wendungen, Lückensätze und Karteikarten. Ein Baustein gilt als <b>begonnen</b>, sobald du einen seiner Lückensätze geübt hast.</p>
+      <p><b>${esc(K.mixTitel)}</b> mischt alle begonnenen Bausteine, der zuletzt geübte kommt doppelt so oft dran. Dasselbe passiert bei „Heute üben“.</p>
+      <p>Die <b>Unterscheidungs-Übungen</b> greifen genau die Wörter heraus, die man verwechselt (zum Beispiel a, in oder da?).</p>
+      <p>Ein <b>Lückensatz sitzt</b>, wenn du ihn zweimal hintereinander richtig hattest. Eine <b>Wendung sitzt</b>, wenn sie in einer Richtung (lesen, sprechen oder schreiben) gefestigt ist – oder aussortiert.</p></details>`);
+  document.getElementById("pkLos").onclick = () => kursUebungStarten(K, null);
+}
+// Lückensätze eines Bausteins: erst die Liste mit Stand (Häkchen „sitzt“, 🗃️ aussortieren), oben der Knopf zum Üben
+function kursSaetzeSeite(arg) {
+  const [kid, bid] = String(arg || "").split(":"), K = kursNach(kid), B = K && K.bausteine.find((b) => b.id === bid);
+  if (!B) return geheZu("grammatik");
+  setzeKopf("🧷 " + B.name, "kurs/" + K.id + ":" + B.id);
+  const { saetze } = kursTeile(K, B), keys = saetze.map((x) => x.key), st = gStandSumme(keys);
+  zeige(`
+    <button class="btn voll" id="ksUeben" style="min-height:60px;font-size:19px">▶ ${Math.min(10, saetze.length)} Lückensätze üben</button>
+    <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
+    ${nurAuswaehlenSchalter()}
+    <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
+    <div class="liste">${saetze.map((x, i) => gZeile(keys[i], lueckeFett(x.x.s, x.x.a), x.x.de ? esc(x.x.de) : "")).join("")}</div>`);
+  const los = () => {
+    const aufgaben = gZiehen(saetze, (x) => x.key, Math.min(10, saetze.length)).map((x) => gStufe(lueckeAufgabe(x.set, x.x), x.key, "satz"));
+    quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "kurssaetze/" + arg, titel: B.sym + " " + B.name, nochmal: los });
+  };
+  document.getElementById("ksUeben").onclick = los;
+}
+// Unterscheidungs-Übung: Lückensätze und Wendungen aus den schon begonnenen Bausteinen, dazu die passende Regel
+function kursQuerSeite(arg) {
+  const [kid, qid] = String(arg || "").split(":"), K = kursNach(kid), q = K && (K.quer || []).find((x) => x.id === qid);
+  if (!q) return geheZu(K ? "kurs/" + K.id : "grammatik");
+  setzeKopf(q.sym + " " + q.name, "kurs/" + K.id);
+  const bs = q.bausteine.map((id) => K.bausteine.find((b) => b.id === id)).filter(Boolean), da = bs.filter((b) => kursBegonnen(K, b));
+  const n = heuteAnzahl(K.id) || 12;
+  zeige(`
+    <p>${esc(q.text)}</p>
+    <button class="btn voll" id="kqLos" style="min-height:56px;font-size:18px" ${da.length ? "" : "disabled"}>▶ ${n} Aufgaben üben</button>
+    <p class="leise" style="text-align:center;margin-top:4px">${da.length ? `Aus ${da.length === 1 ? "1 Baustein" : da.length + " Bausteinen"}, die du schon begonnen hast.` : "Übe zuerst einen dieser Bausteine – dann gibt es hier Aufgaben."}</p>
+    <div class="liste">${bs.map((b) => { const st = kursStand(K, b), ok = da.includes(b); return `<button class="zeile${ok ? "" : " gedimmt"}" data-gehe="kurs/${K.id}:${b.id}"><span class="sym">${ok ? "✓" : "○"}</span><span class="mitte">${esc(b.name)}<small>${ok ? st.prozent + " % sitzen" : "noch nicht begonnen"}</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>
+    ${(q.regeln || []).length ? `<h2>Zum Nachlesen</h2><div class="hilfe regeln">${kursRegelHtml(K, q.regeln)}</div>` : ""}`);
+  const los = () => {
+    heuteAktiv = null; lektionAktiv = null;
+    const aufgaben = kursAufgaben(K, da, n, null);
+    if (!aufgaben.length) return toast("Noch keine Aufgaben.", 2500);
+    quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "kursquer/" + arg, titel: q.sym + " " + q.name, nochmal: los });
+  };
+  const b = document.getElementById("kqLos"); if (b) b.onclick = los;
+}
 // Regeln je Baustein: die passenden Teile der Regelseite (<h3 data-teil="…">)
 function kursRegelHtml(K, teile) {
   const stuecke = String((window.GRAMMATIK_HILFE || {})[K.regel] || "").split(/(?=<h3 data-teil=")/);
@@ -2051,16 +2125,17 @@ function kursRegelnSeite(arg) {
   if (!B) return geheZu(K ? "kurs/" + K.id : "grammatik");
   setzeKopf("📖 Regeln: " + B.name, "kurs/" + K.id + ":" + B.id);
   zeige(`<div class="hilfe regeln">${kursRegelHtml(K, B.regeln || [])}</div>
-    <div class="liste" style="margin-top:10px">
+    ${K.einEbene ? "" : `<div class="liste" style="margin-top:10px">
       <button class="zeile" data-gehe="regeln/${K.regel}"><span class="sym">📖</span><span class="mitte">Alle ${esc(K.regelTitel)}<small>Die ganze Übersicht</small></span><span class="pfeil">›</span></button>
-    </div>`);
+    </div>`}`);
 }
 const kursBalken = (p) => `<div class="balken-reihe"><div class="balken"><i style="width:${p}%"></i></div><span>${p} %</span></div>`;
 // Überblick über alle Bausteine (Kurs-Seite und Regelseite): Häkchen = in der gemischten Übung dabei
 function kursListeHtml(K, klein) {
   const an = kursAktiv(K);
   return `<div class="liste">${K.bausteine.map((B, i) => {
-    const st = kursStand(K, B), dabei = an.has(B.id);
+    const st = kursStand(K, B), dabei = K.einEbene ? kursBegonnen(K, B) : an.has(B.id);
+    if (K.einEbene) return `<button class="zeile" data-gehe="kurs/${K.id}:${B.id}"><span class="sym">${B.sym}</span><span class="mitte">${i + 1}. ${esc(B.name)}<small>${dabei ? `${st.s}/${st.sGesamt} Sätze · ${st.k}/${st.kGesamt} Wendungen sitzen` : `noch nicht begonnen · ${st.sGesamt} Sätze, ${st.kGesamt} Wendungen`}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
     return `<button class="zeile pk-zeile${dabei ? " aktiv" : ""}" data-gehe="kurs/${K.id}:${B.id}"><span class="haken haken-gross" data-kurshaken="${K.id}:${B.id}" role="checkbox" aria-checked="${dabei}" title="In der gemischten Übung dabei">${dabei ? "✓" : ""}</span><span class="sym">${B.sym}</span><span class="mitte">${i + 1}. ${esc(B.name)}<small>${st.prozent} % sitzen${klein ? "" : ` · ${st.s}/${st.sGesamt} Sätze · ${st.k}/${st.kGesamt} Wendungen`}${dabei ? "" : " · nicht dabei"}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
   }).join("")}</div>`;
 }
@@ -2080,6 +2155,7 @@ function kursSeite(arg) {
   if (!K) return geheZu("grammatik");
   const B = bid && K.bausteine.find((b) => b.id === bid);
   if (B) return kursBausteinSeite(K, B);
+  if (K.einEbene) return kursEinEbeneSeite(K);
   setzeKopf(K.sym + " " + K.titel, "grammatik");
   const liste = kursAktivListe(K), sp = kursSchwerpunkt(K), alle = K.bausteine.length;
   zeige(`
@@ -2112,9 +2188,9 @@ function kursBausteinSeite(K, B) {
     <h2>Einzeln üben</h2>
     <p class="leise">In dieser Reihenfolge aufgebaut: erst die Regel verstehen, dann die Wendungen kennenlernen, die Regel in Lückensätzen anwenden und zum Schluss die Wendungen selbst sagen und schreiben.</p>
     <div class="liste">
-      ${(B.regeln || []).length ? `<button class="zeile" data-gehe="kursregeln/${K.id}:${B.id}"><span class="sym">📖</span><span class="mitte">1. Regeln zu diesem Baustein<small>Der passende Teil aus den ${esc(K.regelTitel)}</small></span><span class="pfeil">›</span></button>` : ""}
+      ${(B.regeln || []).length ? `<button class="zeile" data-gehe="kursregeln/${K.id}:${B.id}"><span class="sym">📖</span><span class="mitte">1. Regeln zu diesem Baustein<small>${K.einEbene ? "Nur die Regeln für diesen Baustein" : "Der passende Teil aus den " + esc(K.regelTitel)}</small></span><span class="pfeil">›</span></button>` : ""}
       ${neu.length ? `<button class="zeile" id="pbNeu"><span class="sym">✨</span><span class="mitte">2. Neue Wendungen kennenlernen<small>${Math.min(15, neu.length)} von ${neu.length} als Karteikarten</small></span><span class="pfeil">›</span></button>` : ""}
-      ${B.saetze.filter((id) => LUECKEN[id]).map((id, j) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${neu.length ? 3 : 2}${B.saetze.length > 1 ? String.fromCharCode(97 + j) : ""}. ${esc(LUECKEN[id].titel)}<small>${LUECKEN[id].saetze.length} Lückensätze</small></span><span class="pfeil">›</span></button>`).join("")}
+      ${K.einEbene ? `<button class="zeile" data-gehe="kurssaetze/${K.id}:${B.id}"><span class="sym">🧷</span><span class="mitte">${neu.length ? 3 : 2}. Lückensätze<small>${st.sGesamt} Sätze – Liste mit Stand, dann üben</small></span><span class="pfeil">›</span></button>` : B.saetze.filter((id) => LUECKEN[id]).map((id, j) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${neu.length ? 3 : 2}${B.saetze.length > 1 ? String.fromCharCode(97 + j) : ""}. ${esc(LUECKEN[id].titel)}<small>${LUECKEN[id].saetze.length} Lückensätze</small></span><span class="pfeil">›</span></button>`).join("")}
       ${karten.length ? `<button class="zeile" id="pbKarten"><span class="sym">🗂️</span><span class="mitte">${neu.length ? 4 : 3}. Wendungen als Karteikarten<small>${karten.length} Karten – lesen, sprechen, schreiben</small></span><span class="pfeil">›</span></button>` : ""}
     </div>`);
   document.getElementById("pbLos").onclick = () => kursUebungStarten(K, B);
@@ -2164,7 +2240,7 @@ function grammatikMenue() {
     <details class="hilfe" style="margin-top:8px"><summary>Artikel</summary>${GRAMMATIK_HILFE.artikel}</details>
     <details class="hilfe" style="margin-top:8px"><summary>Satzbau und Verneinung</summary>${GRAMMATIK_HILFE.satz}</details>
     <details class="hilfe" style="margin-top:8px"><summary>c'è / ci sono – „es gibt“</summary>${GRAMMATIK_HILFE.ce}</details>
-    <div class="liste" style="margin-top:8px"><button class="zeile" data-gehe="regeln/praep"><span class="sym">📖</span><span class="mitte">Präpositionen – a, in, di, da, al, nel …<small>Alle Regeln auf einer Seite</small></span><span class="pfeil">›</span></button><button class="zeile" data-gehe="regeln/fare"><span class="sym">📖</span><span class="mitte">fare, avere, essere, stare<small>Wann welches Verb – alle Regeln auf einer Seite</small></span><span class="pfeil">›</span></button></div>
+    <div class="liste" style="margin-top:8px"><button class="zeile" data-gehe="regeln/fare"><span class="sym">📖</span><span class="mitte">fare, avere, essere, stare<small>Wann welches Verb – alle Regeln auf einer Seite</small></span><span class="pfeil">›</span></button></div>
   `);
 }
 // Übung c'è / ci sono
@@ -5454,7 +5530,7 @@ function route(zurueck) {
   const [teil, arg] = h.split("/");
   const seiten = {
     start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: () => verbenMenue(arg),
-    tabellen: verbTabellen, verb: () => verbSeite(arg), regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceListe, verbsatz: vsatzListe, satzliste: satzbauListe,
+    tabellen: verbTabellen, verb: () => verbSeite(arg), regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), kurssaetze: () => kursSaetzeSeite(arg), kursquer: () => kursQuerSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceListe, verbsatz: vsatzListe, satzliste: satzbauListe,
     heute: heuteMenue, dialoge: dialogeMenue, dialog: () => dialogZeigen(arg), claude: claudeMenue,
     lektionen: () => ersetzeDurch("themen"), lektion: () => ersetzeDurch(arg ? "thema/" + arg : "themen"), themen: themenSeite, thema: () => themaSeite(arg), lerkl: () => lektionErklaerung(arg),
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? lueckenSeite(arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,

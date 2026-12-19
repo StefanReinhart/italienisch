@@ -323,6 +323,19 @@ a colazione | zum Frühstück / beim Frühstück | p_praep:acolazione
 a pranzo | zum Mittagessen / beim Mittagessen | p_praep:apranzo
 a cena | zum Abendessen / beim Abendessen | p_praep:acena
 a cavallo | zu Pferd, auf dem Pferd | p_praep:acavallo
+Parto per Roma. | Ich fahre nach Rom ab. | p_praep:partoroma
+Per me un cappuccino. | Für mich einen Cappuccino. | p_praep:permecappuccino
+con la mia famiglia | mit meiner Familie | p_praep:conlafamiglia
+Studio per parlare. | Ich lerne, um zu sprechen. | p_praep:studioperparlare
+su internet | im Internet | p_praep:suinternet
+Salgo sulla metro. | Ich steige in die U-Bahn ein. | p_praep:salgometro
+Scendo dalla metro. | Ich steige aus der U-Bahn aus. | p_praep:scendometro
+esco dall'ufficio | ich verlasse das Büro | p_praep:escoufficio
+dormo da un amico | ich schlafe bei einem Freund | p_praep:dormodaamico
+A dopo! | Bis später! | p_praep:adopo
+A giovedì! | Bis Donnerstag! | p_praep:agiovedi
+da venerdì a domenica | von Freitag bis Sonntag | p_praep:davenerdi
+dal 15 al 20 luglio | vom 15. bis 20. Juli | p_praep:dal15al20
 ` },
 { id: "p_fare", name: "fare, avere, stare: feste Wendungen", icon: "🔨", liste: `
 Che cosa fai? | Was machst du? | p_fare:checosafai

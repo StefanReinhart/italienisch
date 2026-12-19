@@ -571,31 +571,63 @@ Object.assign(window.LUECKEN, {
   ]},
 });
 
-// ---------- Präpositionen-Kurs: Bausteine in fester Reihenfolge ----------
-// saetze = Lückensatz-Übungen (LUECKEN), wendungen = italienischer Text der Karten (meist Gruppe „📌 Präpositionen: feste Wendungen“).
-// Baustein „mix“ nimmt alle Wendungen. Der nächste Baustein wird frei, wenn der vorige zu 85 % sitzt (oder von Hand).
+// ---------- Präpositionen: 10 Bausteine in fester Reihenfolge (eine Ebene) ----------
+// saetze = Lückensätze: eine Satz-Gruppe (LUECKEN-Kennung = alle Sätze) oder { set, nr: [Nummern] } = nur diese Sätze der Gruppe.
+//   Jeder Satz gehört zu genau einem Baustein; der Lernstand hängt am Satz selbst (Schlüssel lk:<Gruppe>:<Satz>) und bleibt beim Umbau erhalten.
+// wendungen = italienischer Text der Karten (meist Gruppe „📌 Präpositionen: feste Wendungen“).
+// quer = Unterscheidungs-Übungen quer über mehrere Bausteine (nur aus Bausteinen, die schon begonnen sind).
+Object.assign(window.LUECKEN, {
+  praep_conper: { titel: "con, per, su: mit, für, auf", saetze: [
+    { s: "___ me un cappuccino, per favore.", e: "Beim Bestellen: per me = für mich. per = für (eine Person): Per me un caffè, per lui un tè.", o: ["Per", "Con", "Su", "Tra"], a: "Per", de: "Für mich einen Cappuccino, bitte." },
+    { s: "Domani parto ___ Roma.", e: "Nach partire steht für das Reiseziel immer per: partire per Roma, per l'Italia, per le vacanze.", o: ["per", "in", "su", "con"], a: "per", de: "Morgen fahre ich nach Rom ab." },
+    { s: "Studio italiano ___ parlare con gli italiani.", e: "per + Grundform = um zu: Studio per parlare.", o: ["per", "di", "a", "su"], a: "per", de: "Ich lerne Italienisch, um mit Italienern zu sprechen." },
+    { s: "Vado in vacanza ___ la mia famiglia.", e: "con = mit: con la mia famiglia, con Marco, con calma.", o: ["con", "da", "di", "su"], a: "con", de: "Ich fahre mit meiner Familie in den Urlaub." },
+    { s: "Il gatto è ___ tavolo.", e: "su = auf; su + il = sul: sul tavolo.", o: ["sul", "nel", "dal", "dello"], a: "sul", de: "Die Katze ist auf dem Tisch." },
+    { s: "Ogni mattina salgo ___ metro.", e: "salire su = einsteigen, hinaufsteigen: salgo sulla metro (su + la = sulla).", o: ["sulla", "dalla", "della", "sopra"], a: "sulla", de: "Jeden Morgen steige ich in die U-Bahn ein." },
+    { s: "Scendo ___ metro alla stazione centrale.", e: "scendere da = aussteigen: scendo dalla metro (da + la = dalla).", o: ["dalla", "sulla", "della", "colla"], a: "dalla", de: "Ich steige an der Hauptstation aus der U-Bahn aus." },
+    { s: "Vorrei un libro ___ Roma.", e: "su = über (Thema): un libro su Roma. Ein Buch von einem Autor wäre: un libro di Dante.", o: ["su", "con", "in", "tra"], a: "su", de: "Ich hätte gern ein Buch über Rom." }
+  ]}
+});
+const praepNr = (set, ...teile) => ({ set, nr: teile.flat() });
+const praepBis = (von, bisZahl) => Array.from({ length: bisZahl - von + 1 }, (_, i) => von + i);
 window.PRAEP_KURS = [
-  { id: "orte", sym: "📍", name: "Orte: a, in oder da?", text: "Städte, Länder, Läden, Räume, Haushalt, Personen – und wann der Artikel kommt",
-    saetze: ["praep_ort", "praep_laden"],
-    wendungen: ["a casa", "a Roma", "in Italia", "in centro", "in città", "in campagna", "in montagna", "al mare", "in vacanza", "in ufficio", "in banca", "in farmacia", "a scuola", "a letto", "a teatro", "al cinema", "al bar", "al ristorante", "alla stazione", "all'aeroporto", "dal medico", "da Marco", "in macchina", "in treno", "in autobus", "in aereo", "in bicicletta", "Vado dal medico.", "Stasera sono da Marco.", "Abito in Germania, a Berlino.", "in libreria", "in pizzeria", "in panetteria", "in macelleria", "in gelateria", "in negozio", "dal macellaio", "dal dentista", "dal parrucchiere", "da me", "da te", "in cucina", "in bagno", "in camera", "in giardino", "in frigo", "nel mio frigo", "in forno", "in tasca", "in borsa", "nel cassetto", "nell'armadio", "in posta", "in chiesa", "in biblioteca", "in palestra", "in piscina", "in piazza", "al supermercato", "al parco", "allo stadio", "a tavola", "nella banca di mio padre", "a Capri", "in Sicilia", "in Toscana", "negli Stati Uniti", "a piedi", "in mare", "Sono in acqua.", "fare il bagno", "a messa", "a lezione", "a colazione", "a pranzo", "a cena", "a cavallo"] },
-  { id: "dida", sym: "🔀", name: "di, da, con, per, su", text: "Herkunft, Besitz, Inhalt, Zweck – di oder da?",
-    saetze: ["praep_dida", "praep"],
-    wendungen: ["una tazza di tè", "la crema di pistacchio", "qualcosa da bere", "qualcosa da mangiare", "gli occhiali da sole", "un libro su Roma", "più di dieci euro", "Sono di Roma.", "Vengo da Roma.", "la macchina di Paolo", "un bicchiere di vino", "un bicchiere da vino", "un chilo di pane", "di legno", "la camera da letto", "il costume da bagno", "un biglietto da dieci euro", "da bambino", "uscire di casa", "con calma", "per te", "per lavoro", "il treno per Napoli", "il treno da Milano"] },
+  { id: "staedte", sym: "🏙️", name: "Städte und Länder: a oder in?", text: "a Roma, in Italia – Stadt = a, Land = in",
+    saetze: [praepNr("praep_ort", praepBis(0, 6)), praepNr("ortsangaben", praepBis(15, 19)), praepNr("praep_mix", 24, 25)],
+    wendungen: ["a Roma", "in Italia", "Abito in Germania, a Berlino.", "a Capri", "in Sicilia", "in Toscana", "negli Stati Uniti"] },
+  { id: "orte", sym: "📍", name: "Orte im Alltag: a, in oder al?", text: "a casa, al bar, in banca, in treno – und wann der Artikel kommt",
+    saetze: [praepNr("praep_ort", praepBis(7, 30)), praepNr("ortsangaben", praepBis(20, 23)), praepNr("praep_mix", 1, 2)],
+    wendungen: ["a casa", "in centro", "in città", "in campagna", "in montagna", "al mare", "in vacanza", "in ufficio", "in banca", "in farmacia", "a scuola", "a letto", "a teatro", "al cinema", "al bar", "al ristorante", "alla stazione", "all'aeroporto", "in macchina", "in treno", "in autobus", "in aereo", "in bicicletta", "in posta", "in chiesa", "in biblioteca", "in palestra", "in piscina", "in piazza", "al supermercato", "al parco", "allo stadio", "a tavola", "a piedi", "in mare", "Sono in acqua.", "fare il bagno", "a messa", "a lezione", "a colazione", "a pranzo", "a cena", "a cavallo"] },
+  { id: "personen", sym: "🏪", name: "Läden, Haushalt und Personen", text: "in farmacia, in cucina, in frigo, dal medico – in oder da?",
+    saetze: ["praep_laden", praepNr("ortsangaben", 9, 10, 11), praepNr("praep_mix", 0, 3), praepNr("praep_dida", 8, 9)],
+    wendungen: ["dal medico", "da Marco", "Vado dal medico.", "Stasera sono da Marco.", "in libreria", "in pizzeria", "in panetteria", "in macelleria", "in gelateria", "in negozio", "dal macellaio", "dal dentista", "dal parrucchiere", "da me", "da te", "dormo da un amico", "in cucina", "in bagno", "in camera", "in giardino", "in frigo", "nel mio frigo", "in forno", "in tasca", "in borsa", "nel cassetto", "nell'armadio", "nella banca di mio padre"] },
+  { id: "di", sym: "🔀", name: "di oder da?", text: "Herkunft, Besitz, Inhalt, Zweck",
+    saetze: [praepNr("praep_dida", praepBis(0, 7), praepBis(12, 23)), praepNr("praep", 0, 1, 4, 5), praepNr("ortsangaben", 26, 27)],
+    wendungen: ["Sono di Roma.", "Vengo da Roma.", "la macchina di Paolo", "una tazza di tè", "la crema di pistacchio", "un bicchiere di vino", "un bicchiere da vino", "un chilo di pane", "di legno", "qualcosa da bere", "qualcosa da mangiare", "gli occhiali da sole", "la camera da letto", "il costume da bagno", "un biglietto da dieci euro", "da bambino", "uscire di casa", "esco dall'ufficio", "il treno da Milano", "più di dieci euro"] },
+  { id: "conper", sym: "🧩", name: "con, per und su", text: "mit, für, um zu, nach (Reiseziel), auf, über",
+    saetze: [praepNr("praep", 2, 3, 6, 7, 8), praepNr("praep_mix", praepBis(4, 10)), "praep_conper"],
+    wendungen: ["con calma", "con la mia famiglia", "per te", "Per me un cappuccino.", "per lavoro", "Studio per parlare.", "Parto per Roma.", "il treno per Napoli", "un libro su Roma", "su internet", "Salgo sulla metro.", "Scendo dalla metro."] },
   { id: "artikel", sym: "🔗", name: "Verschmelzung: al, nel, dal, del, sul", text: "Präposition + Artikel = ein Wort",
     saetze: ["praep_artikel"],
     wendungen: ["il gelato al cioccolato", "gli spaghetti alle vongole", "il panino al prosciutto", "Il libro è sul tavolo.", "Le chiavi sono nella borsa.", "sul letto", "del pane", "dell'acqua", "alla fermata", "Scrivo agli amici.", "il centro della città"] },
-  { id: "zeit", sym: "🕐", name: "Zeit: da, per, tra, fa …", text: "seit, lang, in, vor, um, von … bis",
-    saetze: ["praep_zeit"],
-    wendungen: ["alle otto", "dalle nove alle cinque", "dal lunedì al venerdì", "a maggio", "in estate", "di mattina", "di notte", "fra due giorni", "tra poco", "da tre anni", "per una settimana", "in ritardo", "in anticipo", "in tempo", "Torno fra un'ora.", "Studio italiano da un mese.", "tre anni fa", "per tre anni", "in due ore", "a mezzogiorno", "verso le otto", "il lunedì", "di sera", "in inverno", "nel 2020", "a giugno", "prima di cena", "dopo cena", "fino a domani", "da ieri", "in orario", "fra un'ora"] },
+  { id: "zeit1", sym: "🕐", name: "Zeit: wann?", text: "alle otto, a maggio, di sera, in ritardo, A domani!",
+    saetze: [praepNr("praep_zeit", 0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 19, 20, 21, 22, 23)],
+    wendungen: ["alle otto", "a mezzogiorno", "verso le otto", "a maggio", "a giugno", "in estate", "in inverno", "nel 2020", "il lunedì", "di mattina", "di notte", "di sera", "in ritardo", "in anticipo", "in tempo", "in orario", "A domani!", "A dopo!", "A giovedì!"] },
+  { id: "zeit2", sym: "⏳", name: "Zeit: seit wann, wie lange, bis wann?", text: "da, per, tra/fra, fa, in … · dalle … alle",
+    saetze: [praepNr("praep_zeit", 3, 4, 12, 13, 14, 15, 16, 17, 18, 24), praepNr("praep_dida", 10, 11), praepNr("praep", 9)],
+    wendungen: ["dalle nove alle cinque", "dal lunedì al venerdì", "da venerdì a domenica", "dal 15 al 20 luglio", "fra due giorni", "tra poco", "da tre anni", "per una settimana", "Torno fra un'ora.", "Studio italiano da un mese.", "tre anni fa", "per tre anni", "in due ore", "prima di cena", "dopo cena", "fino a domani", "da ieri", "fra un'ora"] },
   { id: "lage", sym: "🧭", name: "Lage und Richtung", text: "vicino a, accanto a, davanti a, a destra, a cinque minuti …",
-    saetze: ["ortsangaben"],
+    saetze: [praepNr("ortsangaben", praepBis(0, 8), 12, 13, 14, 24, 25), praepNr("praep_mix", praepBis(18, 23))],
     wendungen: ["sopra il tavolo", "vicino a casa mia", "accanto alla porta", "davanti al bar", "di fronte alla chiesa", "dietro la casa", "sotto il tavolo", "lontano da qui", "a destra", "a sinistra", "a cinque minuti", "a due chilometri", "in fondo", "tra la banca e la posta"] },
   { id: "verben", sym: "🔤", name: "Verben mit Präposition", text: "cominciare a, finire di, pensare a, credere in …",
-    saetze: ["praep_verben"],
-    wendungen: ["pensare a", "parlare di", "telefonare a", "cominciare a", "smettere di", "Penso spesso a te.", "finire di", "cercare di", "provare a", "imparare a", "riuscire a", "decidere di", "aiutare a", "continuare a", "avere bisogno di", "avere voglia di", "ricordarsi di", "credere in", "contare su", "giocare a", "rispondere a", "andare a dormire", "contento di", "pronto a", "stanco di", "gentile con"] },
-  { id: "mix", sym: "🎲", name: "Alles gemischt", text: "alle Bausteine zusammen",
-    saetze: ["praep_mix"],
-    wendungen: [] }
+    saetze: ["praep_verben", praepNr("praep_mix", praepBis(11, 17))],
+    wendungen: ["pensare a", "parlare di", "telefonare a", "cominciare a", "smettere di", "Penso spesso a te.", "finire di", "cercare di", "provare a", "imparare a", "riuscire a", "decidere di", "aiutare a", "continuare a", "avere bisogno di", "avere voglia di", "ricordarsi di", "credere in", "contare su", "giocare a", "rispondere a", "andare a dormire", "contento di", "pronto a", "stanco di", "gentile con"] }
+];
+// Unterscheidungs-Übungen quer über mehrere Bausteine – gezogen nur aus Bausteinen, die schon begonnen sind
+window.PRAEP_QUER = [
+  { id: "a_in_da", sym: "🅰️", name: "a, in oder da?", text: "Stadt, Land, Laden, Person – die häufigste Verwechslung", bausteine: ["staedte", "orte", "personen"], regeln: ["verwechslung"] },
+  { id: "di_da", sym: "🔀", name: "di oder da?", text: "Herkunft, Besitz, Inhalt, Zweck, seit", bausteine: ["di", "personen", "zeit2"], regeln: ["verwechslung"] },
+  { id: "zeitwoerter", sym: "🕑", name: "Zeit: a, in, da, per, tra, fa", text: "um, im, seit, lang, in, vor", bausteine: ["zeit1", "zeit2"], regeln: ["verwechslung"] },
+  { id: "kurz_artikel", sym: "📏", name: "Kurzform oder Artikel?", text: "in banca ↔ nella banca di mio padre · al bar · nel cassetto", bausteine: ["orte", "personen", "artikel"], regeln: ["verwechslung"] }
 ];
 
 // ---------- fare-Kurs: Bausteine ----------
@@ -645,10 +677,11 @@ const FARE_VERWECHSLUNG = {
 
 // ---------- Alle Kurse (gemeinsame Lernlogik in app.js: „Kurse“) ----------
 // regeln je Baustein = Teile der Regelseite (<h3 data-teil="…"> in GRAMMATIK_HILFE[regel])
-const PRAEP_REGEL_TEILE = { orte: ["grund", "orte"], dida: ["einzeln"], artikel: ["artikel"], zeit: ["zeit"], lage: ["lage"], verben: ["verben"], mix: ["verwechslung"] };
+const PRAEP_REGEL_TEILE = { staedte: ["staedte"], orte: ["orte"], personen: ["personen"], di: ["di"], conper: ["conper"], artikel: ["artikel"], zeit1: ["zeit1"], zeit2: ["zeit2"], lage: ["lage"], verben: ["verben"] };
 window.KURSE_LISTE = [
-  { id: "praep", titel: "Präpositionen-Kurs", sym: "🎓", mixTitel: "Präpositionen gemischt", intro: "Die Präpositionen Schritt für Schritt:",
+  { id: "praep", titel: "Präpositionen", sym: "📍", mixTitel: "Präpositionen gemischt", intro: "Die Präpositionen in 10 kleinen Bausteinen – jeder einzeln übbar:",
     gruppe: "p_praep", regel: "praep", regelTitel: "Regeln der Präpositionen", verwechslung: PRAEP_VERWECHSLUNG, verwechslungZuletzt: ["il"],
+    einEbene: true, quer: window.PRAEP_QUER,
     bausteine: window.PRAEP_KURS.map((b) => ({ ...b, regeln: PRAEP_REGEL_TEILE[b.id] || [] })) },
   { id: "fare", titel: "fare-Kurs", sym: "🔨", mixTitel: "fare & Co. gemischt", intro: "Wann sagt man fare – und wann avere, essere oder stare? Schritt für Schritt:",
     gruppe: "p_fare", regel: "fare", regelTitel: "Regeln: fare, avere, essere, stare", verwechslung: FARE_VERWECHSLUNG,

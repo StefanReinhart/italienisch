@@ -414,3 +414,7 @@ div.g-zeile { cursor: default; }
 .b-sicher.an, .b-aussort.an { background: var(--rand); font-weight: 650; }
 [data-qgaus] { flex-direction: column; gap: 2px; }
 [data-qgaus] small { display: block; font-weight: 400; font-size: 14px; opacity: .8; }
+/* Verbformen: Häkchen „sitzt“ hinter dem Lautsprecher */
+.sitzt-zelle { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sitzt-zelle .haken { margin: 0; }
+.sitzt-zelle [data-gsitzt]:not(.haken) { cursor: pointer; }

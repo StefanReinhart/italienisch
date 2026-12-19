@@ -2283,7 +2283,7 @@ function verbSeite(inf) {
     <button class="btn voll" id="vUeben" style="min-height:60px;font-size:19px">▶ Nur dieses Verb üben</button>
     ${nurAuswaehlenSchalter()}
     <div class="fortschritt"><span>${verbStandText(st)}</span>${kursBalken(st.prozent)}</div>
-    <table class="tab">${f.map((x, p) => { const s = verbFormStand(v, p); const key = `verb:${v.inf}:${p}`; return `<tr><td style="width:44px">${gHaken([key])}</td><td>${PERSONEN[p]}</td><td><b>${esc(x)}</b></td><td style="width:50px">${lautBtn(PERSONEN[p].split("/")[0] + " " + x, true)}</td><td>${s.art === "faellig" ? `<b>${s.text}</b>` : s.text}</td><td style="width:40px">${gAusKnopf([key])}</td></tr>`; }).join("")}</table>
+    <table class="tab">${f.map((x, p) => { const s = verbFormStand(v, p); const key = `verb:${v.inf}:${p}`; return `<tr><td>${PERSONEN[p]}</td><td><b>${esc(x)}</b></td><td style="width:50px">${lautBtn(PERSONEN[p].split("/")[0] + " " + x, true)}</td><td><span class="sitzt-zelle">${gHaken([key])}<span data-gsitzt="${esc(key)}">sitzt</span>${s.art === "faellig" ? " <b>· fällig</b>" : ""}</span></td><td style="width:40px">${gAusKnopf([key])}</td></tr>`; }).join("")}</table>
     <p class="leise">${v.unreg ? "⚡ unregelmäßig – die Formen muss man auswendig lernen." : "Regelmäßig – die Endungen gelten für alle Verben dieser Art."}</p>`);
   document.getElementById("vUeben").onclick = () => verbenUeben([v], "verb/" + encodeURIComponent(v.inf), v.inf, 6);
 }
@@ -2326,7 +2326,7 @@ const gKeysAttr = (keys) => esc(keys.join("|||"));
 const gHaken = (keys) => { const an = keys.every((k) => ["sitzt", "aus"].includes(gStand(k).art)); return `<span class="haken haken-gross" data-gsitzt="${gKeysAttr(keys)}" role="checkbox" aria-checked="${an}" title="Sitzt">${an ? "✓" : ""}</span>`; };
 const gAusKnopf = (keys) => `<span class="g-aus${keys.every(ausAn) ? " an" : ""}" data-gaus="${gKeysAttr(keys)}" role="button" title="${keys.every(ausAn) ? "Wieder aufnehmen" : "Aussortieren – kommt nie wieder"}">🗃️</span>`;
 // eine Listenzeile für eine Grammatik-Aufgabe: Häkchen · Text · 🗃️
-const gZeile = (key, haupt, klein) => `<div class="zeile g-zeile">${gHaken([key])}<span class="mitte">${haupt}<small>${klein ? klein + " · " : ""}${gStand(key).text}</small></span>${gAusKnopf([key])}</div>`;
+const gZeile = (key, haupt, klein) => { const st = gStand(key), stand = ["sitzt", "aus"].includes(st.art) ? "" : st.text; return `<div class="zeile g-zeile">${gHaken([key])}<span class="mitte">${haupt}<small>${[klein, stand].filter(Boolean).join(" · ")}</small></span>${gAusKnopf([key])}</div>`; };
 // Karten: ein Häkchen für alle Lernstände (👂 🗣️ ✍️ und 🎧, falls begonnen) – „Kann ich sicher“ (½ Jahr)
 const karteRichtungen = (k) => LERN_RICHTUNGEN.filter((r) => richtungOk(k, r)).concat(zustand(k.id, "it-de-h") ? ["it-de-h"] : []);
 const karteSitzt = (k) => istAussortiert(k.id) || karteRichtungen(k).every((r) => istSicher(k.id, r) || istAussortiert(k.id, r));

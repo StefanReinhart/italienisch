@@ -1,7 +1,7 @@
 // Weitere Lückensätze für das volle A1-Niveau (ergänzt LUECKEN aus grammatik.js).
 // optionen = Auswahl für alle Sätze des Sets · o = eigene Auswahl für einen Satz · a = richtige Antwort
 Object.assign(window.LUECKEN, {
-  praep_ort: { titel: "Präpositionen 1: a oder in? (Orte)", optionen: ["a", "in"], saetze: [
+  praep_ort: { titel: "Grundregel: a oder in? (Orte)", optionen: ["a", "in"], saetze: [
     { s: "Abito ___ Roma.", e: "Städte → a: a Roma, a Milano.", o: ["a", "in", "ad", "alla"], a: "a", de: "Ich wohne in Rom." },
     { s: "Abito ___ Italia.", e: "Länder → in: in Italia.", o: ["in", "a", "nell'", "all'"], a: "in", de: "Ich wohne in Italien." },
     { s: "Vado ___ Milano.", e: "Städte → a – auch bei „nach“: Vado a Milano.", o: ["a", "in", "per", "da"], a: "a", de: "Ich fahre nach Mailand." },
@@ -27,7 +27,12 @@ Object.assign(window.LUECKEN, {
     { s: "Siamo ___ vacanza.", e: "in vacanza – feste Wendung.", o: ["in", "a", "per", "di"], a: "in", de: "Wir sind im Urlaub." },
     { s: "Mangiamo ___ giardino.", e: "Garten und Räume → in ohne Artikel (nel giardino geht auch).", o: ["in", "a", "al", "sul"], a: "in", de: "Wir essen im Garten." },
     { s: "La mamma è ___ cucina.", e: "Räume der Wohnung → in: in cucina, in bagno, in camera.", o: ["in", "a", "alla", "sulla"], a: "in", de: "Mama ist in der Küche." },
-    { s: "Abito ___ città, non ___ campagna.", e: "in città, in campagna – beide mit in.", o: ["in", "a", "alla", "nella"], a: "in", de: "Ich wohne in der Stadt, nicht auf dem Land." }
+    { s: "Abito ___ città, non ___ campagna.", e: "in città, in campagna – beide mit in.", o: ["in", "a", "alla", "nella"], a: "in", de: "Ich wohne in der Stadt, nicht auf dem Land." },
+    { s: "Vado ___ mare.", e: "al mare (am Meer / ans Meer) – fester Ort mit a + Artikel. Aber: in montagna.", o: ["al", "in", "a", "nel"], a: "al", de: "Ich fahre ans Meer." },
+    { s: "Vado ___ stazione.", e: "Bahnhof mit a + Artikel: a + la = alla stazione.", o: ["alla", "in", "a", "nella"], a: "alla", de: "Ich gehe zum Bahnhof." },
+    { s: "Il museo è vicino ___ chiesa.", e: "vicino a + Artikel: a + la = alla chiesa.", o: ["alla", "a", "della", "nella"], a: "alla", de: "Das Museum ist nahe bei der Kirche." },
+    { s: "Stasera vado ___ cinema.", e: "al cinema – Kino mit a + Artikel (auswendig lernen).", o: ["al", "in", "a", "nel"], a: "al", de: "Heute Abend gehe ich ins Kino." },
+    { s: "Mangiamo ___ ristorante.", e: "al ristorante – a + Artikel (wie al bar, al cinema).", o: ["al", "in", "a", "dal"], a: "al", de: "Wir essen im Restaurant." }
   ]},
   praep_dida: { titel: "Präpositionen 2: di oder da?", optionen: ["di", "da"], saetze: [
     { s: "Marco è ___ Napoli.", e: "Herkunft mit essere → di: È di Napoli.", o: ["di", "da", "a", "in"], a: "di", de: "Marco ist aus Neapel." },
@@ -139,7 +144,7 @@ Object.assign(window.LUECKEN, {
     { s: "Vado ___ Roma ___ treno.", e: "Stadt → a, Verkehrsmittel → in (in treno).", o: ["a … in", "in … a", "a … con", "in … in"], a: "a … in", de: "Ich fahre mit dem Zug nach Rom." }
   ]},
   // Präpositionen-Kurs, Baustein 1: Läden, Räume, Haushalt, Personen – und die Zusatz-Regel (in banca → nella banca di mio padre)
-  praep_laden: { titel: "Läden, Räume, Personen: in, da, a + Artikel", saetze: [
+  praep_laden: { titel: "Feinheiten: Läden, Haushalt, Personen (in, da, mit oder ohne Artikel)", saetze: [
     { s: "Compro le medicine ___ farmacia.", e: "Geschäfte auf -ia → in ohne Artikel: in farmacia, in libreria, in pizzeria.", o: ["in", "nella", "alla", "dalla"], a: "in", de: "Ich kaufe die Medikamente in der Apotheke." },
     { s: "Il pane lo compro ___ panetteria.", e: "Geschäfte auf -ia → in: in panetteria (in der Bäckerei).", o: ["in", "alla", "dalla", "a"], a: "in", de: "Das Brot kaufe ich in der Bäckerei." },
     { s: "Ho trovato questo libro ___ libreria.", e: "Geschäfte auf -ia → in: in libreria (in der Buchhandlung).", o: ["in", "alla", "a", "dalla"], a: "in", de: "Ich habe dieses Buch in der Buchhandlung gefunden." },
@@ -469,7 +474,7 @@ Object.assign(window.LUECKEN, {
 // Baustein „mix“ nimmt alle Wendungen. Der nächste Baustein wird frei, wenn der vorige zu 85 % sitzt (oder von Hand).
 window.PRAEP_KURS = [
   { id: "orte", sym: "📍", name: "Orte: a, in oder da?", text: "Städte, Länder, Läden, Räume, Haushalt, Personen – und wann der Artikel kommt",
-    saetze: ["praep_ort", "praep_laden", "orte"],
+    saetze: ["praep_ort", "praep_laden"],
     wendungen: ["a casa", "a Roma", "in Italia", "in centro", "in città", "in campagna", "in montagna", "al mare", "in vacanza", "in ufficio", "in banca", "in farmacia", "a scuola", "a letto", "a teatro", "al cinema", "al bar", "al ristorante", "alla stazione", "all'aeroporto", "dal medico", "da Marco", "in macchina", "in treno", "in autobus", "in aereo", "in bicicletta", "Vado dal medico.", "Stasera sono da Marco.", "Abito in Germania, a Berlino.", "in libreria", "in pizzeria", "in panetteria", "in macelleria", "in gelateria", "in negozio", "dal macellaio", "dal dentista", "dal parrucchiere", "da me", "da te", "in cucina", "in bagno", "in camera", "in giardino", "in frigo", "nel mio frigo", "in forno", "in tasca", "in borsa", "nel cassetto", "nell'armadio", "in posta", "in chiesa", "in biblioteca", "in palestra", "in piscina", "in piazza", "al supermercato", "al parco", "allo stadio", "a tavola", "nella banca di mio padre", "a Capri", "in Sicilia", "in Toscana", "negli Stati Uniti", "a piedi", "in mare", "Sono in acqua.", "fare il bagno", "a messa", "a lezione", "a colazione", "a pranzo", "a cena", "a cavallo"] },
   { id: "dida", sym: "🔀", name: "di, da, con, per, su", text: "Herkunft, Besitz, Inhalt, Zweck – di oder da?",
     saetze: ["praep_dida", "praep"],

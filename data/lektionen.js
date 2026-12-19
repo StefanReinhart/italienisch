@@ -67,7 +67,7 @@ Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, vent
 <p><b>Farben</b> passen sich an wie andere Eigenschaftswörter: <i>la giacca ross<b>a</b>, il cappello ross<b>o</b></i>. Sie stehen <b>hinter</b> dem Hauptwort.</p>` },
 
 { id: "l7", titel: "In der Stadt", icon: "🧭", ziel: "Du kannst nach dem Weg fragen und Wegbeschreibungen verstehen.",
-  themen: ["stadt", "weg", "p_weg", "p_esgibt"], grammatik: [{ luecke: "orte" }, { luecke: "ortsangaben" }, { ce: true }], dialog: "strada", szene: "weg",
+  themen: ["stadt", "weg", "p_weg", "p_esgibt"], grammatik: [{ luecke: "praep_ort" }, { luecke: "ortsangaben" }, { ce: true }], dialog: "strada", szene: "weg",
   fragen: ["Scusi, dov'è la stazione?", "Che cosa c'è da vedere nella tua città?", "Ci sono molti turisti nella tua città?", "Dove vai adesso?"],
   erklaerung: `<p><b>Nach dem Weg fragen:</b> <i>Scusi, dov'è la stazione?</i> · <i>C'è una farmacia qui vicino?</i> · <i>È lontano?</i></p>
 <p><b>Wohin / wo:</b></p>
@@ -87,7 +87,7 @@ Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, vent
 <b>Um</b> … Uhr: <i>alle otto</i>, <i>all'una</i>.</p>` },
 
 { id: "l9", titel: "Unterwegs", icon: "🚆", ziel: "Du kannst Fahrkarten kaufen und sagen, wohin du fährst.",
-  themen: ["verkehr"], grammatik: [{ verben: ["andare", "venire"] }, { luecke: "orte" }], dialog: "stazione", szene: "bahnhof",
+  themen: ["verkehr"], grammatik: [{ verben: ["andare", "venire"] }, { luecke: "praep_ort" }], dialog: "stazione", szene: "bahnhof",
   fragen: ["Come vai al lavoro?", "Dove vai in vacanza?", "Sei mai stato in Italia?", "Dove vai adesso?"],
   erklaerung: `<p><b>andare = gehen/fahren</b> und <b>venire = kommen</b> sind unregelmäßig:</p>
 <table class="tab"><tr><th></th><th>andare</th><th>venire</th></tr><tr><td>io</td><td><b>vado</b></td><td><b>vengo</b></td></tr>

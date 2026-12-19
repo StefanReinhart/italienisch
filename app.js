@@ -1660,7 +1660,7 @@ function karteRueckblick() {
 // ---------- Grammatik ----------
 // Grammatik-Lückensätze nach Thema gruppiert (statt einer langen Liste)
 const GRAMMATIK_GRUPPEN = [
-  ["📍 Präpositionen und Orte", ["praep_ort", "praep_laden", "orte", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix"], "praep"],
+  ["📍 Präpositionen und Orte", ["praep_ort", "praep_laden", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix"], "praep"],
   ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo"]],
   ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "vergangenheit", "aufforderung", "male"]],
   ["🏷️ Artikel, Mehrzahl, Endungen", ["unbestimmt", "mehrzahl", "adjektiv"]],
@@ -2905,7 +2905,7 @@ const THEMEN_UEBEN = [
   { id: "fragen", sym: "❓", name: "Fragewörter", gruppen: ["fragen"], specs: [{ luecke: "fragewoerter" }] },
   { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["essen", "trinken", "restaurant", "p_restaurant"], specs: [{ luecke: "piacere" }] },
   { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"], specs: [{ luecke: "questo" }] },
-  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg"], specs: [{ luecke: "ortsangaben" }, { luecke: "orte" }, { luecke: "praep_ort" }] },
+  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg"], specs: [{ luecke: "ortsangaben" }, { luecke: "praep_ort" }, { luecke: "praep_laden" }] },
   { id: "reisen", sym: "🧳", name: "Reisen & Hotel", gruppen: ["verkehr", "p_reisen"] },
   { id: "gesundheit", sym: "🩺", name: "Körper & Gesundheit", gruppen: ["koerper", "p_alltag"], specs: [{ luecke: "male" }] },
   { id: "verben", sym: "🔤", name: "Wichtige Verben", gruppen: ["verben"], specs: [{ luecke: "infinitiv" }] }

@@ -70,7 +70,7 @@ window.GRAMMATIK_HILFE = {
 <tr><td><b>Viele öffentliche Orte → in</b></td><td>in banca, in posta, in ufficio, in chiesa, in biblioteca, in palestra, in piscina, in piazza, in centro, in città, in campagna, in montagna, in vacanza</td></tr>
 <tr><td><b>Zu / bei einer Person → da</b></td><td>da Marco, da me, dal medico, dal dentista, dal parrucchiere</td></tr>
 <tr><td><b>a + Artikel</b> (auswendig lernen)</td><td>al bar, al ristorante, al cinema, al supermercato, al mare, al parco, alla stazione, all'aeroporto, allo stadio</td></tr>
-<tr><td><b>a ohne Artikel</b> (kleine feste Liste)</td><td>a casa, a scuola, a letto, a teatro, a tavola</td></tr></table>
+<tr><td><b>a ohne Artikel</b> (kleine feste Liste – vollständig lernbar)</td><td><b>Orte:</b> a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione · <b>Mahlzeiten:</b> a colazione, a pranzo, a cena · <b>Fortbewegung:</b> a piedi, a cavallo. Mit Zusatz kommt der Artikel: alla scuola di mio figlio. Achtung: a teatro, aber al cinema · üblich: al lavoro.</td></tr></table>
 <p>Gleicher Laden, zwei Sichtweisen: <i><b>in</b> macelleria</i> (im Laden) ↔ <i><b>dal</b> macellaio</i> (beim Metzger) · <i>in farmacia</i> ↔ <i>dal farmacista</i>.</p>
 <p><b>Kurzform oder mit Artikel?</b> Der Artikel ist der Normalfall; die Kurzform ohne Artikel gibt es nur bei bestimmten häufigen Orten. <b>Mit Zusatz</b> (Besitzwort, Eigenschaftswort, „von …“) gilt nur noch die Form mit Artikel:</p>
 <table class="tab"><tr><th></th><th>ohne Zusatz</th><th>mit Zusatz</th></tr>

@@ -269,18 +269,18 @@ window.LUECKEN = {
     { s: "I ___ genitori abitano a Monaco.", a: "miei", de: "Meine Eltern wohnen in München." }
   ]},
   orte: { titel: "a / in / al / alla", optionen: ["a", "in", "al", "alla"], saetze: [
-    { s: "Abito ___ Monaco.", a: "a", de: "Ich wohne in München." },
-    { s: "Vado ___ Italia.", a: "in", de: "Ich fahre nach Italien." },
-    { s: "Vado ___ mare.", a: "al", de: "Ich fahre ans Meer." },
-    { s: "Vado ___ stazione.", a: "alla", de: "Ich gehe zum Bahnhof." },
-    { s: "Sono ___ Roma.", a: "a", de: "Ich bin in Rom." },
-    { s: "Andiamo ___ Germania.", a: "in", de: "Wir fahren nach Deutschland." },
-    { s: "Il museo è vicino ___ chiesa.", a: "alla", de: "Das Museum ist nahe bei der Kirche." },
-    { s: "Stasera vado ___ cinema.", a: "al", de: "Heute Abend gehe ich ins Kino." },
-    { s: "Lavoro ___ ufficio.", a: "in", de: "Ich arbeite im Büro." },
-    { s: "Mangiamo ___ ristorante.", a: "al", de: "Wir essen im Restaurant." },
-    { s: "Vado ___ casa.", a: "a", de: "Ich gehe nach Hause." },
-    { s: "Andiamo ___ piedi.", a: "a", de: "Wir gehen zu Fuß." }
+    { s: "Abito ___ Torino.", e: "Städte → a: a Torino, a Roma.", o: ["a", "in", "al", "alla"], a: "a", de: "Ich wohne in Turin." },
+    { s: "Vado ___ Italia.", e: "Länder → in: in Italia, in Germania – „in“ und „nach“ sind gleich.", o: ["in", "a", "nell'", "all'"], a: "in", de: "Ich fahre nach Italien." },
+    { s: "Vado ___ mare.", e: "al mare (am Meer / ans Meer) – fester Ort mit a + Artikel. Aber: in montagna.", o: ["al", "in", "a", "nel"], a: "al", de: "Ich fahre ans Meer." },
+    { s: "Vado ___ stazione.", e: "Bahnhof mit a + Artikel: a + la = alla stazione.", o: ["alla", "in", "a", "nella"], a: "alla", de: "Ich gehe zum Bahnhof." },
+    { s: "Sono ___ Roma.", e: "Städte → a – auch für „in“: Sono a Roma.", o: ["a", "in", "al", "ad"], a: "a", de: "Ich bin in Rom." },
+    { s: "Andiamo ___ Germania.", e: "Länder → in: in Germania.", o: ["in", "a", "nella", "alla"], a: "in", de: "Wir fahren nach Deutschland." },
+    { s: "Il museo è vicino ___ chiesa.", e: "vicino a + Artikel: a + la = alla chiesa.", o: ["alla", "a", "della", "nella"], a: "alla", de: "Das Museum ist nahe bei der Kirche." },
+    { s: "Stasera vado ___ cinema.", e: "al cinema – Kino mit a + Artikel (auswendig lernen).", o: ["al", "in", "a", "nel"], a: "al", de: "Heute Abend gehe ich ins Kino." },
+    { s: "Lavoro ___ ufficio.", e: "in ufficio – viele Alltagsorte stehen mit in ohne Artikel.", o: ["in", "a", "all'", "dall'"], a: "in", de: "Ich arbeite im Büro." },
+    { s: "Mangiamo ___ ristorante.", e: "al ristorante – a + Artikel (wie al bar, al cinema).", o: ["al", "in", "a", "dal"], a: "al", de: "Wir essen im Restaurant." },
+    { s: "Vado ___ casa.", e: "a casa (nach Hause / zu Hause) – ohne Artikel.", o: ["a", "in", "alla", "da"], a: "a", de: "Ich gehe nach Hause." },
+    { s: "Andiamo ___ piedi.", e: "a piedi (zu Fuß) – die Ausnahme: Verkehrsmittel sonst mit in.", o: ["a", "in", "con", "per"], a: "a", de: "Wir gehen zu Fuß." }
   ]},
   male: { titel: "mi fa male / mi fanno male", optionen: ["mi fa male", "mi fanno male"], saetze: [
     { s: "___ la testa.", a: "Mi fa male", de: "Mir tut der Kopf weh." },

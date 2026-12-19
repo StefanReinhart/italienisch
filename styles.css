@@ -395,3 +395,6 @@ mark.am-rot { background: none; color: var(--rot); font-weight: 700; }
 /* Regelseiten: Zwischenüberschriften */
 .hilfe.regeln h3 { margin: 18px 0 6px; font-size: 17px; color: var(--gruen); }
 .hilfe.regeln h3:first-of-type { margin-top: 10px; }
+/* Präpositionen-Kurs: gesperrte Bausteine */
+.zeile.gesperrt { opacity: .5; cursor: default; }
+.zeile .mitte .balken { max-width: 220px; }

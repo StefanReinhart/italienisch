@@ -204,12 +204,116 @@ cominciare a | anfangen zu | p_praep:cominciarea
 smettere di | aufhören zu | p_praep:smetteredi
 Vado dal medico. | Ich gehe zum Arzt. | p_praep:vadodalmedico
 Stasera sono da Marco. | Heute Abend bin ich bei Marco. | p_praep:sonodamarco
-Abito in Germania, a Monaco. | Ich wohne in Deutschland, in München. | p_praep:abitoingermania
+Abito in Germania, a Berlino. | Ich wohne in Deutschland, in Berlin. | p_praep:abitoingermania
 Il libro è sul tavolo. | Das Buch liegt auf dem Tisch. | p_praep:sultavolo
 Le chiavi sono nella borsa. | Die Schlüssel sind in der Tasche. | p_praep:nellaborsa
 Torno fra un'ora. | Ich bin in einer Stunde zurück. | p_praep:tornofraunora
 Studio italiano da un mese. | Ich lerne seit einem Monat Italienisch. | p_praep:studiodaunmese
 Penso spesso a te. | Ich denke oft an dich. | p_praep:pensoate
+in libreria | in der Buchhandlung / in die Buchhandlung | p_praep:inlibreria
+in pizzeria | in der Pizzeria / in die Pizzeria | p_praep:inpizzeria
+in panetteria | in der Bäckerei / in die Bäckerei | p_praep:inpanetteria
+in macelleria | in der Metzgerei / in die Metzgerei | p_praep:inmacelleria
+in gelateria | in der Eisdiele / in die Eisdiele | p_praep:ingelateria
+in negozio | im Geschäft / ins Geschäft | p_praep:innegozio
+dal macellaio | beim Metzger / zum Metzger | p_praep:dalmacellaio
+dal dentista | beim Zahnarzt / zum Zahnarzt | p_praep:daldentista
+dal parrucchiere | beim Friseur / zum Friseur | p_praep:dalparrucchiere
+da me | bei mir / zu mir | p_praep:dame
+da te | bei dir / zu dir | p_praep:date
+in cucina | in der Küche / in die Küche | p_praep:incucina
+in bagno | im Bad / ins Bad | p_praep:inbagno
+in camera | im Zimmer / ins Zimmer | p_praep:incamera
+in giardino | im Garten / in den Garten | p_praep:ingiardino
+in frigo | im Kühlschrank / in den Kühlschrank | p_praep:infrigo
+nel mio frigo | in meinem Kühlschrank | p_praep:nelmiofrigo
+in forno | im Ofen / in den Ofen | p_praep:inforno
+in tasca | in der (Hosen-)Tasche | p_praep:intasca
+in borsa | in der (Hand-)Tasche | p_praep:inborsa
+nel cassetto | in der Schublade | p_praep:nelcassetto
+nell'armadio | im Schrank | p_praep:nellarmadio
+in posta | auf der Post / zur Post | p_praep:inposta
+in chiesa | in der Kirche / in die Kirche | p_praep:inchiesa
+in biblioteca | in der Bibliothek / in die Bibliothek | p_praep:inbiblioteca
+in palestra | im Fitnessstudio / ins Fitnessstudio | p_praep:inpalestra
+in piscina | im Schwimmbad / ins Schwimmbad | p_praep:inpiscina
+in piazza | auf dem Platz / auf den Platz | p_praep:inpiazza
+al supermercato | im Supermarkt / in den Supermarkt | p_praep:alsupermercato
+al parco | im Park / in den Park | p_praep:alparco
+allo stadio | im Stadion / ins Stadion | p_praep:allostadio
+a tavola | bei Tisch / zu Tisch | p_praep:atavola
+nella banca di mio padre | in der Bank meines Vaters | p_praep:nellabancadimiopadre
+a Capri | auf Capri / nach Capri | p_praep:acapri
+in Sicilia | auf Sizilien / nach Sizilien | p_praep:insicilia
+in Toscana | in der Toskana / in die Toskana | p_praep:intoscana
+negli Stati Uniti | in den USA / in die USA | p_praep:neglistatiuniti
+Sono di Roma. | Ich bin aus Rom. (Herkunft) | p_praep:sonodiroma
+Vengo da Roma. | Ich komme (gerade) aus Rom. | p_praep:vengodaroma
+la macchina di Paolo | Paolos Auto | p_praep:macchinadipaolo
+un bicchiere di vino | ein Glas Wein | p_praep:bicchieredivino
+un bicchiere da vino | ein Weinglas | p_praep:bicchieredavino
+un chilo di pane | ein Kilo Brot | p_praep:chilodipane
+di legno | aus Holz | p_praep:dilegno
+il costume da bagno | der Badeanzug | p_praep:costumedabagno
+un biglietto da dieci euro | ein Zehn-Euro-Schein | p_praep:bigliettodadieci
+da bambino | als Kind | p_praep:dabambino
+uscire di casa | aus dem Haus gehen | p_praep:usciredicasa
+con calma | in Ruhe, ohne Eile | p_praep:concalma
+per te | für dich | p_praep:perte
+per lavoro | beruflich | p_praep:perlavoro
+il treno per Napoli | der Zug nach Neapel | p_praep:trenopernapoli
+il treno da Milano | der Zug aus Mailand | p_praep:trenodamilano
+sul letto | auf dem Bett | p_praep:sulletto
+del pane | (etwas) Brot | p_praep:delpane
+dell'acqua | (etwas) Wasser | p_praep:dellacqua
+alla fermata | an der Haltestelle | p_praep:allafermata
+Scrivo agli amici. | Ich schreibe den Freunden. | p_praep:scrivoagliamici
+il centro della città | das Stadtzentrum | p_praep:centrodellacitta
+tre anni fa | vor drei Jahren | p_praep:treannifa
+per tre anni | drei Jahre lang | p_praep:pertreanni
+in due ore | in (innerhalb von) zwei Stunden | p_praep:induore
+a mezzogiorno | um zwölf Uhr mittags | p_praep:amezzogiorno
+verso le otto | gegen acht (Uhr) | p_praep:versoleotto
+il lunedì | montags | p_praep:illunedi
+di sera | abends | p_praep:disera
+in inverno | im Winter | p_praep:ininverno
+nel 2020 | im Jahr 2020 | p_praep:nel2020
+a giugno | im Juni | p_praep:agiugno
+prima di cena | vor dem Abendessen | p_praep:primadicena
+dopo cena | nach dem Abendessen | p_praep:dopocena
+fino a domani | bis morgen | p_praep:finoadomani
+da ieri | seit gestern | p_praep:daieri
+fra un'ora | in einer Stunde | p_praep:fraunora
+vicino a casa mia | in der Nähe meiner Wohnung | p_praep:vicinoacasamia
+accanto alla porta | neben der Tür | p_praep:accantoallaporta
+davanti al bar | vor der Bar | p_praep:davantialbar
+di fronte alla chiesa | gegenüber der Kirche | p_praep:difronteallachiesa
+dietro la casa | hinter dem Haus | p_praep:dietrolacasa
+sotto il tavolo | unter dem Tisch | p_praep:sottoiltavolo
+lontano da qui | weit weg von hier | p_praep:lontanodaqui
+a cinque minuti | fünf Minuten entfernt | p_praep:acinqueminuti
+a due chilometri | zwei Kilometer entfernt | p_praep:aduechilometri
+tra la banca e la posta | zwischen der Bank und der Post | p_praep:tralabanca
+finire di | fertig sein mit, aufhören | p_praep:finiredi
+cercare di | versuchen zu | p_praep:cercaredi
+provare a | (es) versuchen, ausprobieren | p_praep:provarea
+imparare a | lernen zu | p_praep:impararea
+riuscire a | schaffen zu | p_praep:riuscirea
+decidere di | beschließen zu | p_praep:deciderdi
+aiutare a | helfen zu | p_praep:aiutarea
+continuare a | weitermachen mit | p_praep:continuarea
+avere bisogno di | brauchen | p_praep:averebisognodi
+avere voglia di | Lust haben auf / zu | p_praep:averevogliadi
+ricordarsi di | sich erinnern an | p_praep:ricordarsidi
+credere in | glauben an | p_praep:crederein
+contare su | zählen auf | p_praep:contaresu
+giocare a | spielen (Sport, Spiel) | p_praep:giocarea
+rispondere a | antworten (jemandem) | p_praep:risponderea
+andare a dormire | schlafen gehen | p_praep:andareadormire
+contento di | froh über / froh zu | p_praep:contentodi
+pronto a | bereit zu | p_praep:prontoa
+stanco di | es satt haben zu | p_praep:stancodi
+gentile con | nett zu | p_praep:gentilecon
 ` },
 { id: "p_reaktionen", name: "Reaktionen im Gespräch", icon: "💬", verweise: ["grundwoerter:Sì, certo!", "grundwoerter:certo", "lk_l2:Hai ragione.", "lk_l1:Benissimo!", "lk_l1:Così così.", "lk_l1:Non fa niente.", "lk_l5:Salute!"], liste: `
 Davvero? | Wirklich? | p_reaktionen:davvero

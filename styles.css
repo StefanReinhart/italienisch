@@ -392,3 +392,6 @@ mark.am-rot { background: none; color: var(--rot); font-weight: 700; }
 /* Statistik-Listen: Prozent bzw. ✓/✗ links */
 .stat-links { min-width: 46px; font-weight: 700; color: var(--gruen); font-size: 15px; }
 .stat-links.schlecht { color: var(--rot, #c0392b); }
+/* Regelseiten: Zwischenüberschriften */
+.hilfe.regeln h3 { margin: 18px 0 6px; font-size: 17px; color: var(--gruen); }
+.hilfe.regeln h3:first-of-type { margin-top: 10px; }

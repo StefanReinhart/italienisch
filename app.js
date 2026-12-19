@@ -1651,7 +1651,7 @@ function karteRueckblick() {
 // ---------- Grammatik ----------
 // Grammatik-Lückensätze nach Thema gruppiert (statt einer langen Liste)
 const GRAMMATIK_GRUPPEN = [
-  ["📍 Präpositionen und Orte", ["ortsangaben", "orte", "praep_ort", "praep_dida", "praep_artikel", "praep_zeit", "praep", "praep_mix"]],
+  ["📍 Präpositionen und Orte", ["ortsangaben", "orte", "praep_ort", "praep_dida", "praep_artikel", "praep_zeit", "praep", "praep_mix"], "praep"],
   ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo"]],
   ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "vergangenheit", "aufforderung", "male"]],
   ["🏷️ Artikel, Mehrzahl, Endungen", ["unbestimmt", "mehrzahl", "adjektiv"]],
@@ -1661,10 +1661,22 @@ function grammatikGruppenHtml(hinweis) {
   const zeile = (id) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(LUECKEN[id].titel)}<small>Lückensätze${hinweis(gFaellig("lk:" + id + ":"))}</small></span><span class="pfeil">›</span></button>`;
   const vergeben = new Set(GRAMMATIK_GRUPPEN.flatMap(([, ids]) => ids));
   const rest = Object.keys(LUECKEN).filter((id) => !vergeben.has(id));
-  return GRAMMATIK_GRUPPEN.concat(rest.length ? [["Weitere", rest]] : []).map(([name, ids]) => {
+  // drittes Feld = Regelseite zum Thema (📖 oben in der Gruppe)
+  const regel = (id) => `<button class="zeile" data-gehe="regeln/${id}"><span class="sym">📖</span><span class="mitte">${esc(REGEL_TITEL[id] || "Regeln")}<small>Übersicht zum Nachschlagen</small></span><span class="pfeil">›</span></button>`;
+  return GRAMMATIK_GRUPPEN.concat(rest.length ? [["Weitere", rest]] : []).map(([name, ids, regelId]) => {
     const da = ids.filter((id) => LUECKEN[id]);
-    return da.length ? `<h3 class="start-gruppe">${name}</h3><div class="liste">${da.map(zeile).join("")}</div>` : "";
+    return da.length ? `<h3 class="start-gruppe">${name}</h3><div class="liste">${regelId ? regel(regelId) : ""}${da.map(zeile).join("")}</div>` : "";
   }).join("");
+}
+// 📖 Regelseiten (Text in data/grammatik.js → GRAMMATIK_HILFE), darunter die passenden Übungen
+const REGEL_TITEL = { praep: "Regeln der Präpositionen" };
+function regelnSeite(id) {
+  if (!(window.GRAMMATIK_HILFE || {})[id]) return geheZu("grammatik");
+  setzeKopf("📖 " + (REGEL_TITEL[id] || "Regeln"), "grammatik");
+  const gruppe = GRAMMATIK_GRUPPEN.find((g) => g[2] === id);
+  const uebungen = gruppe ? gruppe[1].filter((x) => LUECKEN[x]) : [];
+  zeige(`<div class="hilfe regeln">${GRAMMATIK_HILFE[id]}</div>
+    ${uebungen.length ? `<h2>Dazu üben</h2><div class="liste">${uebungen.map((x) => `<button class="zeile" data-gehe="uebung/${x}"><span class="sym">🧷</span><span class="mitte">${esc(LUECKEN[x].titel)}<small>Lückensätze</small></span><span class="pfeil">›</span></button>`).join("")}</div>` : ""}`);
 }
 function grammatikMenue() {
   setzeKopf("Grammatik", "start");
@@ -1688,7 +1700,7 @@ function grammatikMenue() {
     <details class="hilfe" style="margin-top:8px"><summary>Artikel</summary>${GRAMMATIK_HILFE.artikel}</details>
     <details class="hilfe" style="margin-top:8px"><summary>Satzbau und Verneinung</summary>${GRAMMATIK_HILFE.satz}</details>
     <details class="hilfe" style="margin-top:8px"><summary>c'è / ci sono – „es gibt“</summary>${GRAMMATIK_HILFE.ce}</details>
-    <details class="hilfe" style="margin-top:8px"><summary>Präpositionen – a, in, di, da, al, nel …</summary>${GRAMMATIK_HILFE.praep}</details>
+    <div class="liste" style="margin-top:8px"><button class="zeile" data-gehe="regeln/praep"><span class="sym">📖</span><span class="mitte">Präpositionen – a, in, di, da, al, nel …<small>Alle Regeln auf einer Seite</small></span><span class="pfeil">›</span></button></div>
   `);
 }
 // Übung c'è / ci sono
@@ -4706,7 +4718,7 @@ function route(zurueck) {
   const [teil, arg] = h.split("/");
   const seiten = {
     start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: verbenMenue,
-    tabellen: verbTabellen, artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
+    tabellen: verbTabellen, regeln: () => regelnSeite(arg), artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
     heute: heuteMenue, dialoge: dialogeMenue, dialog: () => dialogZeigen(arg), claude: claudeMenue,
     lektionen: lektionenMenue, lektion: () => lektionZeigen(arg), lerkl: () => lektionErklaerung(arg),
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? uebungStarten(LUECKEN[arg].titel, [{ luecke: arg }], "grammatik", "uebung/" + arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,

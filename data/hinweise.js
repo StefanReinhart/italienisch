@@ -12,12 +12,17 @@ window.ABGELEHNTE_ANTWORTEN = {
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
   // fare-Kurs: gleichwertige Formen
+  "p_fare:farefesta": ["dare una festa"],
+  "p_fare:farepausa": ["prendere una pausa"],
+  "p_praep:inbagno": ["al bagno"],
+  "p_praep:innegozio": ["al negozio"],
+  "p_praep:incentro": ["al centro"],
   "p_fare:fareattenzione": ["stare attento", "stare attenta"],
   "p_fare:stareattento": ["fare attenzione", "stare attenta"],
   "p_fare:faretelefonata": ["telefonare"],
   "p_fare:fareviaggio": ["viaggiare"],
   "p_fare:faredamangiare": ["cucinare"],
-  "p_fare:quantofa": ["Quant'è?", "Quanto costa?"],
+  "p_fare:quantofa": ["Quant'è?", "Quanto costa?", "Quanto è?"],
   "p_fare:farelafila": ["fare la coda", "stare in fila"],
   "p_fare:fabruttotempo": ["Il tempo è brutto."],
   "p_fare:cevento": ["tira vento"],

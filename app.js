@@ -1754,6 +1754,52 @@ function kursLeseAufgabe(k, pool) {
   const a = hoerAufgabe(k, pool);
   return { ...a, beimStart: null, frage: `<div class="leise">👂 Was bedeutet das?</div><div class="gross" style="font-size:26px">${esc(k.it)}</div>${lautBtn(k.it)}` };
 }
+// Das entscheidende kleine Wort einer Wendung finden (Präposition, Verb …) – laut der Verwechslungs-Liste des Kurses.
+// Ergebnis: { vor, wort, nach, elidiert } oder null. Wörter aus „verwechslungZuletzt“ (z. B. der Artikel il) nur, wenn sonst nichts passt.
+function kursSchluesselwort(K, k) {
+  const map = K.verwechslung; if (!map) return null;
+  const toks = String(k.it).split(" "), zuletzt = new Set(K.verwechslungZuletzt || []);
+  const finde = (spaet) => {
+    for (let i = 0; i < toks.length; i++) {
+      const tok = toks[i], rein = tok.replace(/[.,!?;:]+$/, ""), low = rein.toLowerCase(), satzz = tok.slice(rein.length);
+      const vor = toks.slice(0, i).join(" "), nach = (rest) => [rest + satzz, ...toks.slice(i + 1)].join(" ").trim();
+      const ok = (w) => map[w] && zuletzt.has(w) === spaet && (!spaet || i === 0); // Notfall-Wörter (il) nur ganz am Anfang: il lunedì
+      if (ok(low)) return { vor, wort: rein, nach: nach(""), elidiert: false };
+      const ap = low.indexOf("'");
+      if (ap > 0 && ap < low.length - 1 && ok(low.slice(0, ap + 1))) return { vor, wort: rein.slice(0, ap + 1), nach: nach(rein.slice(ap + 1)), elidiert: true };
+    }
+    return null;
+  };
+  return finde(false) || finde(true);
+}
+// Auswahl: richtiges Wort + verwechselbare Nachbarn. Gleichwertige Formen (KARTEN_ALTERNATIVEN) werden nie als falsch angeboten.
+function kursWahlOptionen(K, k, s) {
+  const map = K.verwechslung, low = s.wort.toLowerCase(), gross = s.wort[0] !== s.wort[0].toLowerCase();
+  const form = (w) => (gross ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+  const satz = (w) => [s.vor, w + (s.elidiert && !w.endsWith("'") ? " " : "") + (s.elidiert ? s.nach : (s.nach ? " " + s.nach : ""))].join(" ").trim();
+  const richtigeFormen = new Set([k.it, ...((window.KARTEN_ALTERNATIVEN || {})[k.id] || [])].map((x) => saeubern(x)));
+  const kandidaten = [...(map[low] || []), ...(map[low] || []).flatMap((w) => map[w] || [])];
+  const aus = [];
+  kandidaten.forEach((w) => { const f = form(w); if (w !== low && !aus.includes(f) && aus.length < 3 && !richtigeFormen.has(saeubern(satz(w)))) aus.push(f); });
+  return aus.length >= 2 ? mischen([s.wort, ...aus]) : null;
+}
+// 🔎 Wendung mit Lücke: das verwechselbare Wort auswählen (lesen: mit deutscher Bedeutung · hören: nur vorgesprochen)
+function kursWahlAufgabe(K, k, pool, hoeren) {
+  const s = kursSchluesselwort(K, k), optionen = s && kursWahlOptionen(K, k, s);
+  if (!optionen) return hoeren ? hoerAufgabe(k, pool) : kursLeseAufgabe(k, pool);
+  const luecke = `${esc(s.vor)} <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>${s.elidiert || /^[.,!?;:]/.test(s.nach) ? "" : " "}${esc(s.nach)}`.trim();
+  return {
+    frage: hoeren
+      ? `<div class="leise">🎧 Hör genau hin – welches Wort fehlt?</div><div class="mitte-zentriert" style="margin:8px 0;flex-direction:row;justify-content:center">${lautBtn(k.it)}${langsamBtn(k.it)}</div><div class="gross" style="font-size:24px">${luecke}</div>`
+      : `<div class="leise">👂 ${esc(k.de)}</div><div class="gross" style="font-size:26px">${luecke}</div>`,
+    beimStart: hoeren ? () => setTimeout(() => sprich(k.it), 250) : null,
+    optionen, richtig: s.wort, zwei: true, sprechen: k.it, erklaerung: `${k.it} = ${k.de}`, karte: k, nachHtml: hinweisHtml(k),
+    sicher: () => bewerte(k.id, hoerR(k), 4),
+    // Neue Wendung richtig → kommt in den Lernplan (wie bei „Hören“); sonst zählt es für lesen bzw. hören
+    beiAntwort: (ok) => { if (ok && istNeu(k.id, "it-de")) bewerte(k.id, "it-de", 2); else { if (hoeren) hoerErgebnis(k, ok); else rueckmeldung(k.id, "it-de", ok); geuebt(); } },
+    nichtGewusst: () => { if (zustand(k.id, "it-de")) rueckmeldung(k.id, "it-de", false); else bewerte(k.id, "it-de", 0); }
+  };
+}
 // Wendung auf Italienisch sagen (🗣️) oder schreiben (✍️) – zählt für die Richtung „sprechen“ bzw. „schreiben“
 function kursDeItAufgabe(k, sagen) {
   const r = sagen ? "de-it" : "de-it-s";
@@ -1786,11 +1832,12 @@ function kursAufgaben(K, bausteine, n, schwerpunkt) {
   const arten = ["sagen", "schreiben", "diktat", "hoeren", "lesen"];
   gezogeneK.forEach((x, i) => {
     const k = x.k;
-    if (istNeu(k.id, "it-de")) return aufgaben.push(i % 2 ? hoerAufgabe(k, kPool) : kursLeseAufgabe(k, kPool));
+    // immer das verwechselbare Wort abfragen (Präposition, Verb …), nicht nur die Bedeutung
+    if (istNeu(k.id, "it-de")) return aufgaben.push(kursWahlAufgabe(K, k, kPool, i % 2 === 1));
     const art = arten[i % arten.length];
-    if ((art === "sagen" || art === "schreiben") && langerSatz(k)) return aufgaben.push(kursLeseAufgabe(k, kPool));
+    if ((art === "sagen" || art === "schreiben") && langerSatz(k)) return aufgaben.push(kursWahlAufgabe(K, k, kPool, false));
     aufgaben.push(art === "sagen" ? (SR ? kursDeItAufgabe(k, true) : kursDeItAufgabe(k, false)) : art === "schreiben" ? kursDeItAufgabe(k, false)
-      : art === "diktat" ? diktatAufgabe(k) : art === "hoeren" ? hoerAufgabe(k, kPool) : kursLeseAufgabe(k, kPool));
+      : art === "diktat" ? diktatAufgabe(k) : art === "hoeren" ? kursWahlAufgabe(K, k, kPool, true) : kursWahlAufgabe(K, k, kPool, false));
   });
   return mischen(aufgaben);
 }

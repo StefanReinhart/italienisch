@@ -620,14 +620,37 @@ window.FARE_KURS = [
     wendungen: [] }
 ];
 
+// Verwechslungs-Listen: Welches kleine Wort wird in einer Wendung abgefragt, und gegen welche „Nachbarn“?
+// Die App sucht das erste Wort der Wendung, das hier steht, und bietet es zusammen mit den Nachbarn zur Auswahl an
+// (gleichwertige Formen aus KARTEN_ALTERNATIVEN werden dabei nie als falsche Antwort angeboten).
+const PRAEP_VERWECHSLUNG = {
+  a: ["in", "da", "al"], ad: ["in", "da", "a"], in: ["a", "al", "da"], da: ["a", "di", "in"], di: ["da", "a", "in"], "d'": ["da", "a", "in"],
+  con: ["in", "a", "per"], per: ["a", "in", "da"], su: ["sopra", "in", "a"], tra: ["da", "per", "a"], fra: ["da", "per", "a"],
+  al: ["a", "nel", "dal"], allo: ["a", "nello", "dallo"], alla: ["a", "nella", "dalla"], "all'": ["nell'", "dall'", "dell'"], ai: ["a", "nei", "dai"], agli: ["a", "negli", "dagli"], alle: ["a", "nelle", "dalle"],
+  nel: ["in", "al", "del"], nello: ["in", "allo", "dello"], nella: ["in", "alla", "della"], "nell'": ["all'", "dall'", "dell'"], nei: ["in", "ai", "dei"], negli: ["in", "agli", "degli"], nelle: ["in", "alle", "delle"],
+  dal: ["da", "al", "del"], dallo: ["da", "allo", "dello"], dalla: ["da", "alla", "della"], "dall'": ["all'", "nell'", "dell'"], dai: ["da", "ai", "dei"], dalle: ["da", "alle", "delle"],
+  del: ["di", "dal", "al"], dello: ["di", "dallo", "allo"], della: ["di", "dalla", "alla"], "dell'": ["dall'", "all'", "nell'"], dei: ["di", "dai", "ai"], degli: ["di", "dagli", "agli"], delle: ["di", "dalle", "alle"],
+  sul: ["nel", "al", "dal"], sullo: ["nello", "allo", "dallo"], sulla: ["nella", "alla", "dalla"],
+  sopra: ["sotto", "su", "dietro"], sotto: ["sopra", "dietro", "davanti"], dietro: ["davanti", "sotto", "accanto"], davanti: ["dietro", "accanto", "vicino"],
+  accanto: ["vicino", "davanti", "dietro"], vicino: ["accanto", "lontano", "davanti"], lontano: ["vicino", "accanto", "fuori"],
+  verso: ["fra", "per", "da"], fino: ["prima", "dopo", "verso"], prima: ["dopo", "fino", "fra"], dopo: ["prima", "fino", "fra"],
+  fa: ["da", "per", "tra"], il: ["al", "nel", "di"], più: ["sopra", "oltre", "meno"]
+};
+const FARE_VERWECHSLUNG = {
+  fa: ["è", "ha", "c'è"], faccio: ["ho", "sono", "sto"], fai: ["hai", "sei", "stai"], facciamo: ["abbiamo", "siamo", "stiamo"], fare: ["dare", "prendere", "avere"],
+  fatto: ["avuto", "stato", "preso"], facendo: ["avendo", "essendo", "stando"],
+  ho: ["sono", "faccio", "sto"], sono: ["ho", "sto", "faccio"], sto: ["sono", "ho", "faccio"], stare: ["fare", "avere", "dare"],
+  è: ["fa", "ha", "sta"], "c'è": ["fa", "è", "ha"], fanno: ["fa", "hanno", "sono"]
+};
+
 // ---------- Alle Kurse (gemeinsame Lernlogik in app.js: „Kurse“) ----------
 // regeln je Baustein = Teile der Regelseite (<h3 data-teil="…"> in GRAMMATIK_HILFE[regel])
 const PRAEP_REGEL_TEILE = { orte: ["grund", "orte"], dida: ["einzeln"], artikel: ["artikel"], zeit: ["zeit"], lage: ["lage"], verben: ["verben"], mix: ["verwechslung"] };
 window.KURSE_LISTE = [
   { id: "praep", titel: "Präpositionen-Kurs", sym: "🎓", mixTitel: "Präpositionen gemischt", intro: "Die Präpositionen Schritt für Schritt:",
-    gruppe: "p_praep", regel: "praep", regelTitel: "Regeln der Präpositionen",
+    gruppe: "p_praep", regel: "praep", regelTitel: "Regeln der Präpositionen", verwechslung: PRAEP_VERWECHSLUNG, verwechslungZuletzt: ["il"],
     bausteine: window.PRAEP_KURS.map((b) => ({ ...b, regeln: PRAEP_REGEL_TEILE[b.id] || [] })) },
   { id: "fare", titel: "fare-Kurs", sym: "🔨", mixTitel: "fare & Co. gemischt", intro: "Wann sagt man fare – und wann avere, essere oder stare? Schritt für Schritt:",
-    gruppe: "p_fare", regel: "fare", regelTitel: "Regeln: fare, avere, essere, stare",
+    gruppe: "p_fare", regel: "fare", regelTitel: "Regeln: fare, avere, essere, stare", verwechslung: FARE_VERWECHSLUNG,
     bausteine: window.FARE_KURS }
 ];

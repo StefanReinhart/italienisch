@@ -350,7 +350,7 @@ i libri degli studenti | die Bücher der Studenten | p_praep:deglistudenti
 le chiavi delle camere | die Schlüssel der Zimmer | p_praep:dellecamere
 dal panettiere | beim Bäcker | p_praep:dalpanettiere
 dallo stadio | vom Stadion | p_praep:dallostadio
-Vengo dalla Germania. | Ich komme aus Deutschland. | p_praep:vengodallagermania
+Vengo dalla Svizzera. | Ich komme aus der Schweiz. | p_praep:vengodallagermania
 dall'aeroporto | vom Flughafen | p_praep:dallaeroporto
 dai miei genitori | bei meinen Eltern | p_praep:daimieigenitori
 dagli amici | bei den Freunden | p_praep:dagliamici
@@ -367,6 +367,39 @@ sull'armadio | auf dem Schrank | p_praep:sullarmadio
 sui tavoli | auf den Tischen | p_praep:suitavoli
 sugli scaffali | auf den Regalen | p_praep:sugliscaffali
 sulle sedie | auf den Stühlen | p_praep:sullesedie
+allo sportello | am Schalter | p_praep:v2allosportello
+alla finestra | am Fenster | p_praep:v2allafinestra
+all'ingresso | am Eingang | p_praep:v2allingresso
+Do il libro ai bambini. | Ich gebe den Kindern das Buch. | p_praep:v2doillibroaibambini
+Parlo agli studenti. | Ich spreche zu den Studenten. | p_praep:v2parloaglistudenti
+alle sette e mezza | um halb acht | p_praep:v2allesetteemezza
+il libro del professore | das Buch des Professors | p_praep:v2illibrodelprofessore
+il nome dello zio | der Name des Onkels | p_praep:v2ilnomedellozio
+la casa della nonna | das Haus der Oma | p_praep:v2lacasadellanonna
+il numero dell'albergo | die Nummer des Hotels | p_praep:v2ilnumerodellalbergo
+le foto dei nonni | die Fotos der Großeltern | p_praep:v2lefotodeinonni
+le case degli amici | die Häuser der Freunde | p_praep:v2lecasedegliamici
+il prezzo delle camere | der Preis der Zimmer | p_praep:v2ilprezzodellecamere
+dal fruttivendolo | beim Obsthändler | p_praep:v2dalfruttivendolo
+dallo zio | beim Onkel | p_praep:v2dallozio
+dalla nonna | bei der Oma | p_praep:v2dallanonna
+dall'ospedale | vom Krankenhaus | p_praep:v2dallospedale
+dai nonni | bei den Großeltern | p_praep:v2dainonni
+dagli zii | bei Onkel und Tante | p_praep:v2daglizii
+Torno dalle vacanze. | Ich komme aus dem Urlaub zurück. | p_praep:v2tornodallevacanze
+nel cestino | im Papierkorb | p_praep:v2nelcestino
+nello specchio | im Spiegel | p_praep:v2nellospecchio
+nella stanza | im Zimmer | p_praep:v2nellastanza
+nell'acqua | im Wasser | p_praep:v2nellacqua
+nei cassetti | in den Schubladen | p_praep:v2neicassetti
+negli armadi | in den Schränken | p_praep:v2negliarmadi
+nelle tasche | in den Taschen | p_praep:v2nelletasche
+sullo schermo | auf dem Bildschirm | p_praep:v2sulloschermo
+sulla porta | an der Tür | p_praep:v2sullaporta
+sull'albero | auf dem Baum | p_praep:v2sullalbero
+sui giornali | in den Zeitungen | p_praep:v2suigiornali
+sugli alberi | auf den Bäumen | p_praep:v2suglialberi
+sulle montagne | in den Bergen | p_praep:v2sullemontagne
 ` },
 { id: "p_fare", name: "fare, avere, stare: feste Wendungen", icon: "🔨", liste: `
 Che cosa fai? | Was machst du? | p_fare:checosafai

@@ -21,5 +21,13 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "in italiano si dice l'acqua",
   "zeit": "2026-12-19"
+ },
+ {
+  "id": "eigen:Ha settant'anni.",
+  "it": "Ha settant'anni.",
+  "de": "Sie/Er ist siebzig Jahre alt.",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "a 70 anni",
+  "zeit": "2026-12-19"
  }
 ]

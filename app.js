@@ -903,6 +903,8 @@ $app.addEventListener("click", (e) => {
     return;
   }
   // ✓ sitzt / 🗃️ aussortieren in den Übersichtslisten (Grammatik: Schlüssel mit ||| getrennt · Karten: Kennung)
+  const na = e.target.closest("#nurausw [data-w]");
+  if (na) { S.einstellungen.nurAuswaehlen = na.dataset.w === "ja"; speichern(); ohneSprung(route); return; }
   const gs = e.target.closest("[data-gsitzt]"), ga = e.target.closest("[data-gaus]"), ks = e.target.closest("[data-ksitzt]");
   if (gs || ga || ks) {
     e.stopPropagation(); e.preventDefault();
@@ -2145,6 +2147,7 @@ function grammatikMenue() {
   const fv = gFaellig("verb:"), fa = gFaellig("art:"), fs = gFaellig("satz:");
   const hinweis = (n) => (n ? ` · <b>${n} zum Wiederholen</b>` : "");
   zeige(`
+    ${nurAuswaehlenSchalter()}
     <div class="liste">
       <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small>${kursBalken(verbeProzent(() => true))}</span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="themen"><span class="sym">📚</span><span class="mitte">Themen<small>Zahlen, Uhrzeit, Familie, Essen … – je Thema alle Karten und 🧭 Thema üben</small>${kursBalken(gesamtGefestigt().prozent)}</span><span class="pfeil">›</span></button>
@@ -2173,7 +2176,7 @@ function ceAufgabe(x) {
   return {
     frage: `<div class="leise">${esc(x.de)}</div><div class="gross" style="font-size:24px">${esc(x.s).replace("___", "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</div>`,
     optionen, richtig: x.a, zwei: true, sprechen: ganz, erklaerung: ganz,
-    beiAntwort: (ok) => gBewerte("ce:" + x.s, ok), sicher: () => gSicher("ce:" + x.s)
+    beiAntwort: (ok) => gBewerte("ce:" + x.s, ok), sicher: () => gSicher("ce:" + x.s), gKey: "ce:" + x.s
   };
 }
 // Übung "Verben im Satz": Verbform selbst eintippen
@@ -2183,29 +2186,30 @@ function vsatzAufgabe(x) {
   return {
     frage: `<div class="leise">${esc(x.de)}</div><div class="gross" style="font-size:24px">${esc(x.s).replace("___", "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</div><div class="leise">Verb: <b>${esc(x.inf)}</b> (${esc(v.de)})</div>`,
     tippen: true, richtig, sprechen: ganz, erklaerung: ganz,
-    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key)
+    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key), gKey: key
   };
 }
 // Satzbau, Verben im Satz, c'è / ci sono: erst die Liste der Sätze mit Stand, oben der Knopf zum Üben
-function satzListeSeite(titel, knopf, zeilen, keys, los) {
+function satzListeSeite(titel, knopf, zeilen, keys, los, schalter) {
   setzeKopf(titel, "grammatik");
   const st = gStandSumme(keys);
   zeige(`
     <button class="btn voll" id="slUeben" style="min-height:60px;font-size:19px">${knopf}</button>
     <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
+    ${schalter ? nurAuswaehlenSchalter() : ""}
     <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
     <div class="liste">${zeilen.map((z, i) => gZeile(keys[i], z.it, z.de ? esc(z.de) : "")).join("")}</div>`);
   document.getElementById("slUeben").onclick = los;
 }
 const satzbauListe = () => satzListeSeite("🧩 Satzbau", "▶ Satzbau üben", SAETZE_LISTE.map((x) => ({ it: esc(x.it), de: x.de })), SAETZE_LISTE.map((x) => "satz:" + x.it), () => { satz = null; geheZu("satzbau"); });
 const vsatzListe = () => satzListeSeite("✍️ Verben im Satz", "▶ 10 Sätze üben", VERB_SAETZE.map((x) => { const v = ALLE_VERBEN.find((y) => y.inf === x.inf); return { it: lueckeFett(x.s, v ? konjugiere(v)[x.p] : "…") + ` <span class="leise">(${esc(x.inf)})</span>`, de: x.de }; }), VERB_SAETZE.map((x) => "vsatz:" + x.s), vsatzStart);
-const ceListe = () => satzListeSeite("📍 c'è / ci sono", "▶ 10 Sätze üben", CE_CI_SONO.map((x) => ({ it: lueckeFett(x.s, x.a), de: x.de })), CE_CI_SONO.map((x) => "ce:" + x.s), ceStart);
+const ceListe = () => satzListeSeite("📍 c'è / ci sono", "▶ 10 Sätze üben", CE_CI_SONO.map((x) => ({ it: lueckeFett(x.s, x.a), de: x.de })), CE_CI_SONO.map((x) => "ce:" + x.s), ceStart, true);
 function vsatzStart() {
   const aufgaben = gZiehen(VERB_SAETZE, (x) => "vsatz:" + x.s, 10).map(vsatzAufgabe);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "verbsatz", titel: "Verben im Satz", nochmal: "verbsatz" });
 }
 function ceStart() {
-  const aufgaben = gZiehen(CE_CI_SONO, (x) => "ce:" + x.s, 10).map(ceAufgabe);
+  const aufgaben = gZiehen(CE_CI_SONO, (x) => "ce:" + x.s, 10).map((x) => gStufe(ceAufgabe(x), "ce:" + x.s, "satz"));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "cecisono", titel: "c'è / ci sono", nochmal: "cecisono" });
 }
 function konjugiere(v) {
@@ -2244,7 +2248,7 @@ const VERB_GRUPPEN = [
 let verbGruppeZuletzt = "alle";
 function verbenUeben(verben, zurueck, titel, anzahl = 10) {
   const pool = verben.flatMap((v) => [0, 1, 2, 3, 4, 5].map((p) => ({ v, p, key: `verb:${v.inf}:${p}` })));
-  const aufgaben = gZiehen(pool, (x) => x.key, Math.min(anzahl, pool.length)).map(({ v, p }) => verbAufgabe(v, p));
+  const aufgaben = gZiehen(pool, (x) => x.key, Math.min(anzahl, pool.length)).map(({ v, p }) => gStufe(verbAufgabe(v, p), `verb:${v.inf}:${p}`, "wort"));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck, titel, nochmal: () => verbenUeben(verben, zurueck, titel, anzahl) });
 }
 function verbenMenue(arg) {
@@ -2267,6 +2271,7 @@ function verbGruppeSeite(gid) {
   zeige(`
     <button class="btn voll" id="vgUeben" style="min-height:60px;font-size:19px">▶ 10 Aufgaben üben</button>
     <p class="leise" style="margin-top:4px">Aus allen Verben dieser Gruppe – Schwaches und Fälliges zuerst. Verb antippen = seine 6 Formen und nur dieses Verb üben.</p>
+    ${nurAuswaehlenSchalter()}
     <div class="liste">${vs.map((v) => { const st = verbStand(v); const ks = [0, 1, 2, 3, 4, 5].map((p) => `verb:${v.inf}:${p}`); return `<button class="zeile g-zeile" data-gehe="verb/${encodeURIComponent(v.inf)}">${gHaken(ks)}<span class="mitte">${esc(v.inf)} – ${esc(v.de)}${v.unreg ? " ⚡" : ""}<small>${verbStandText(st)}</small>${kursBalken(st.prozent)}</span>${gAusKnopf(ks)}<span class="pfeil">›</span></button>`; }).join("")}</div>`);
   document.getElementById("vgUeben").onclick = () => verbenUeben(vs, "verben/" + G.id, "Verben: " + G.name);
 }
@@ -2276,6 +2281,7 @@ function verbSeite(inf) {
   const f = konjugiere(v), st = verbStand(v);
   zeige(`
     <button class="btn voll" id="vUeben" style="min-height:60px;font-size:19px">▶ Nur dieses Verb üben</button>
+    ${nurAuswaehlenSchalter()}
     <div class="fortschritt"><span>${verbStandText(st)}</span>${kursBalken(st.prozent)}</div>
     <table class="tab">${f.map((x, p) => { const s = verbFormStand(v, p); const key = `verb:${v.inf}:${p}`; return `<tr><td style="width:44px">${gHaken([key])}</td><td>${PERSONEN[p]}</td><td><b>${esc(x)}</b></td><td style="width:50px">${lautBtn(PERSONEN[p].split("/")[0] + " " + x, true)}</td><td>${s.art === "faellig" ? `<b>${s.text}</b>` : s.text}</td><td style="width:40px">${gAusKnopf([key])}</td></tr>`; }).join("")}</table>
     <p class="leise">${v.unreg ? "⚡ unregelmäßig – die Formen muss man auswendig lernen." : "Regelmäßig – die Endungen gelten für alle Verben dieser Art."}</p>`);
@@ -2354,6 +2360,7 @@ function lueckenSeite(setId) {
   zeige(`
     <button class="btn voll" id="lkUeben" style="min-height:60px;font-size:19px">▶ 10 Lückensätze üben</button>
     <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
+    ${nurAuswaehlenSchalter()}
     <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
     <div class="liste">${set.saetze.map((x, i) => gZeile(keys[i], lueckeFett(x.s, x.a), x.de ? esc(x.de) : "")).join("")}</div>`);
   document.getElementById("lkUeben").onclick = () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId, () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId));
@@ -2392,15 +2399,15 @@ function verbAufgabe(v, p) {
   const falsche = mischen([...new Set(formen.filter((f) => f !== richtig))]).slice(0, 3);
   return { frage: `<div class="leise">${esc(v.inf)} = ${esc(v.de)}</div><div class="gross">${PERSONEN[p]} ___</div><div class="leise">(${PERSONEN_DE[p]})</div>`,
     optionen: mischen([richtig, ...falsche]), richtig, sprechen: `${PERSONEN[p].split("/")[0]} ${richtig}`, erklaerung: `${PERSONEN[p]} ${richtig}`,
-    beiAntwort: (ok) => gBewerte(key, ok), sicher: () => gSicher(key) };
+    beiAntwort: (ok) => gBewerte(key, ok), sicher: () => gSicher(key), gKey: key };
 }
 const artikelAufgabe = (a) => ({
   frage: `<div class="leise">Welcher Artikel passt?</div><div class="gross">___ ${esc(a.nomen)}</div>`,
   optionen: ["il", "lo", "la", "l'", "i", "gli", "le"], richtig: a.artikel, sprechen: a.ganz,
-  erklaerung: `${a.ganz} = ${a.de}`, zwei: true, beiAntwort: (ok) => gBewerte("art:" + a.ganz, ok), sicher: () => gSicher("art:" + a.ganz)
+  erklaerung: `${a.ganz} = ${a.de}`, zwei: true, beiAntwort: (ok) => gBewerte("art:" + a.ganz, ok), sicher: () => gSicher("art:" + a.ganz), gKey: "art:" + a.ganz
 });
 function artikelStart() {
-  const aufgaben = gZiehen(ARTIKEL_NOMEN, (a) => "art:" + a.ganz, 10).map(artikelAufgabe);
+  const aufgaben = gZiehen(ARTIKEL_NOMEN, (a) => "art:" + a.ganz, 10).map((a) => gStufe(artikelAufgabe(a), "art:" + a.ganz, "wort"));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "grammatik", titel: "Artikel üben", nochmal: "artikel" });
 }
 
@@ -2455,7 +2462,7 @@ function quizZeigen() {
     if (a.sprechen && !still) sprich(a.sprechen);
     if (!still) a._erg = { ok, text, wahl: gewaehlt && gewaehlt.dataset ? gewaehlt.dataset.o : null, eingabe: feldWert() };
     // „Kann ich sicher“ nur nach einer richtigen Antwort (wie bei den Karteikarten)
-    const sicherKnopf = ok && a.sicher && !(a._erg && a._erg.ng)
+    const sicherKnopf = a.gKey ? gQuizKnoepfe(a.gKey) : ok && a.sicher && !(a._erg && a._erg.ng)
       ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="qSicher">🏆 Kann ich sicher <small>kommt erst in Monaten wieder</small></button>`)
       : "";
     document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.tippen && !ok && a._erg && a._erg.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, a._erg.eingabe)}</div>` : ""}${a.nachHtml || ""}
@@ -2463,6 +2470,10 @@ function quizZeigen() {
     document.getElementById("weiter").onclick = () => { quiz.pos++; quizZeigen(); };
     // 🔁 Nochmal: dieselbe Aufgabe noch einmal lösen – als Übung, zählt nicht noch einmal
     document.getElementById("qNochmal").onclick = () => { a._uebung = true; a._erg = null; a._gesprochen = false; quizZeigen(); };
+    $app.querySelectorAll("[data-qgsitzt],[data-qgaus]").forEach((b) => (b.onclick = () => {
+      if (b.dataset.qgsitzt) gSitztUmschalten([a.gKey]); else gAusUmschalten([a.gKey]);
+      aufloesen(a._erg.ok, a._erg.text, a._erg.wahl ? [...$app.querySelectorAll("[data-o]")].find((x) => x.dataset.o === a._erg.wahl) : null, true);
+    }));
     const qs = document.getElementById("qSicher");
     if (qs) qs.onclick = () => { a.sicher(); a._erg.sicher = true; speichern(); toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen(); };
     const qw = document.getElementById("qWeiter"); if (qw) { qw.disabled = false; qw.textContent = "Weiter ›"; }
@@ -3224,7 +3235,7 @@ function lueckeAufgabe(setId, x) {
     frage: `<div class="leise">${esc(x.de)}</div><div class="gross" style="font-size:24px">${esc(x.s).replace(/___/g, "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</div>`,
     optionen, richtig: x.a, zwei: optionen.length !== 3, sprechen: ganz, erklaerung: lueckeFuellen(x.s, x.a),
     nachHtml: x.e ? `<p class="meldung info" style="margin-top:6px">💡 ${esc(x.e)}</p>` : "", // Erklärung (e) nach der Antwort
-    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key)
+    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key), gKey: key
   };
 }
 const ZAHLEN_POOL = Array.from({ length: 101 }, (_, i) => i).concat([200, 500, 1000]);
@@ -3235,26 +3246,46 @@ function zahlAufgabe(n) {
   return {
     frage: `<div class="leise">Wie heißt diese Zahl auf Italienisch?</div><div class="gross" style="font-size:44px">${n}</div>`,
     optionen, richtig: zahlMitAkzent(n), sprechen: zahlMitAkzent(n), erklaerung: `${n} = ${zahlMitAkzent(n)}`,
-    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key)
+    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key), gKey: key
   };
 }
 // Übungs-Topf einer Lektion (oder einer einzelnen Übung): Liste von { key, bau }
+// ---------- Grammatik: Übungsart steigt mit dem Lernstand ----------
+// neu oder zuletzt falsch → 👂 auswählen · schon einmal gewusst → ✍️ eintippen oder (bei Sätzen, abwechselnd) 🗣️ ganzen Satz sagen.
+// Ein Lernstand je Satz/Form – egal wie geübt wurde. Schalter „Nur auswählen“ (S.einstellungen.nurAuswaehlen) für unterwegs.
+let gStufeZaehler = 0;
+function gStufe(a, key, art) {
+  if (!a || a.tippen || !a.optionen || S.einstellungen.nurAuswaehlen) return a;
+  const g = S.grammatik[key];
+  if (!g || !g.intervall || ausAn(key)) return a;
+  const sagen = art === "satz" && SR && gStufeZaehler++ % 2 === 1;
+  const hinweis = sagen ? "🗣️ Sag den ganzen Satz – 🎤 antippen (oder das fehlende Wort eintippen)" : "✍️ Fehlendes Wort eintippen";
+  const frage = a.frage.startsWith('<div class="leise">') ? a.frage.replace('<div class="leise">', `<div class="leise">${hinweis} · `) : `<div class="leise">${hinweis}</div>${a.frage}`;
+  return { ...a, optionen: null, zwei: false, tippen: true, keinMikro: !sagen, frage };
+}
+const nurAuswaehlenSchalter = () => `${umschalter("nurausw", S.einstellungen.nurAuswaehlen ? "ja" : "nein", [["nein", "✍️ Schreiben & 🗣️ Sagen"], ["ja", "👂 Nur auswählen"]])}
+  <p class="leise" style="margin-top:-4px">${S.einstellungen.nurAuswaehlen ? "Alle Aufgaben zum Auswählen – praktisch unterwegs." : "Neues und zuletzt Falsches: auswählen · schon Gewusstes: selbst eintippen oder den ganzen Satz sagen."}</p>`;
+// in der Übung: ✓ Sitzt und 🗃️ Aussortieren als Schalter (an und wieder aus)
+function gQuizKnoepfe(key) {
+  const st = gStand(key).art, sitzt = st === "sitzt" || st === "aus", aus = st === "aus";
+  return `<button class="btn zweit b-sicher${sitzt ? " an" : ""}" data-qgsitzt="${esc(key)}" ${aus ? "disabled" : ""}>${sitzt ? "✓ Sitzt" : "☐ Sitzt"}<small>${sitzt ? "antippen = wieder normal üben" : "kommt erst in 120 Tagen wieder"}</small></button><button class="btn zweit b-aussort${aus ? " an" : ""}" data-qgaus="${esc(key)}">🗃️ ${aus ? "Aussortiert" : "Aussortieren"}<small>${aus ? "antippen = wieder aufnehmen" : "kommt nie wieder"}</small></button>`;
+}
 function grammatikTopf(specs, themen) {
   const topf = [];
   specs.forEach((sp, gi) => {
     if (sp.verben) sp.verben.forEach((inf) => {
       const v = ALLE_VERBEN.find((x) => x.inf === inf); if (!v) return;
-      [0, 1, 2, 3, 4, 5].forEach((p) => topf.push({ gruppe: gi, key: `verb:${inf}:${p}`, bau: () => verbAufgabe(v, p) }));
+      [0, 1, 2, 3, 4, 5].forEach((p) => topf.push({ gruppe: gi, key: `verb:${inf}:${p}`, bau: () => gStufe(verbAufgabe(v, p), `verb:${inf}:${p}`, "wort") }));
       VERB_SAETZE.filter((x) => x.inf === inf).forEach((x) => topf.push({ gruppe: gi, key: "vsatz:" + x.s, bau: () => vsatzAufgabe(x) }));
     });
     if (sp.artikel) {
       let liste = themen ? ARTIKEL_NOMEN.filter((a) => themen.includes(a.thema)) : ARTIKEL_NOMEN;
       if (liste.length < 6) liste = ARTIKEL_NOMEN;
-      liste.forEach((a) => topf.push({ gruppe: gi, key: "art:" + a.ganz, bau: () => artikelAufgabe(a) }));
+      liste.forEach((a) => topf.push({ gruppe: gi, key: "art:" + a.ganz, bau: () => gStufe(artikelAufgabe(a), "art:" + a.ganz, "wort") }));
     }
-    if (sp.ce) CE_CI_SONO.forEach((x) => topf.push({ gruppe: gi, key: "ce:" + x.s, bau: () => ceAufgabe(x) }));
+    if (sp.ce) CE_CI_SONO.forEach((x) => topf.push({ gruppe: gi, key: "ce:" + x.s, bau: () => gStufe(ceAufgabe(x), "ce:" + x.s, "satz") }));
     if (sp.zahlen) ZAHLEN_POOL.forEach((n) => topf.push({ gruppe: gi, key: "zahl:" + n, bau: () => zahlAufgabe(n) }));
-    if (sp.luecke && LUECKEN[sp.luecke]) LUECKEN[sp.luecke].saetze.forEach((x) => topf.push({ gruppe: gi, key: "lk:" + sp.luecke + ":" + x.s, bau: () => lueckeAufgabe(sp.luecke, x) }));
+    if (sp.luecke && LUECKEN[sp.luecke]) LUECKEN[sp.luecke].saetze.forEach((x) => topf.push({ gruppe: gi, key: "lk:" + sp.luecke + ":" + x.s, bau: () => gStufe(lueckeAufgabe(sp.luecke, x), "lk:" + sp.luecke + ":" + x.s, "satz") }));
   });
   return topf;
 }
@@ -3304,7 +3335,7 @@ function uhrAufgabe(h, m) {
   return {
     frage: `<div class="leise">Wie spät ist es? Sag es auf Italienisch:</div><div class="gross" style="font-size:44px">🕐 ${zeit}</div>`,
     optionen: mischen([richtig, ...mischen(nahe).slice(0, 3)]), richtig, sprechen: richtig, erklaerung: `${zeit} = ${richtig}`,
-    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key)
+    beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key), gKey: key
   };
 }
 const UHR_ZEITEN = [];

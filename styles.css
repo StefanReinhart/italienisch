@@ -410,3 +410,7 @@ div.g-zeile { cursor: default; }
 .g-zeile > .haken { flex: none; margin-right: 10px; }
 .g-aus { flex: none; font-size: 18px; padding: 4px 6px; margin-left: 6px; opacity: .35; cursor: pointer; border-radius: 8px; }
 .g-aus.an { opacity: 1; background: var(--rand); }
+/* Grammatik in der Übung: ✓ Sitzt / 🗃️ Aussortieren als Schalter */
+.b-sicher.an, .b-aussort.an { background: var(--rand); font-weight: 650; }
+[data-qgaus] { flex-direction: column; gap: 2px; }
+[data-qgaus] small { display: block; font-weight: 400; font-size: 14px; opacity: .8; }

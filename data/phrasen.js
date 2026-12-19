@@ -314,6 +314,9 @@ contento di | froh über / froh zu | p_praep:contentodi
 pronto a | bereit zu | p_praep:prontoa
 stanco di | es satt haben zu | p_praep:stancodi
 gentile con | nett zu | p_praep:gentilecon
+in mare | im Meer (im Wasser) / auf See | p_praep:inmare
+Sono in acqua. | Ich bin im Wasser. | p_praep:sonoinacqua
+fare il bagno | baden, schwimmen gehen (im Meer, See) | p_praep:fareilbagno
 ` },
 { id: "p_reaktionen", name: "Reaktionen im Gespräch", icon: "💬", verweise: ["grundwoerter:Sì, certo!", "grundwoerter:certo", "lk_l2:Hai ragione.", "lk_l1:Benissimo!", "lk_l1:Così così.", "lk_l1:Non fa niente.", "lk_l5:Salute!"], liste: `
 Davvero? | Wirklich? | p_reaktionen:davvero

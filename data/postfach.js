@@ -167,5 +167,7 @@ window.POSTFACH = [
   { datum: "2026-12-18 18:00", bezug: "Bei der Statistik fehlt kannst du sicher schreiben",
     text: "Ist ergänzt: Auf der Statistik-Seite gibt es jetzt auch „kannst du gerade schreiben“ (✍️) – und gleich dazu „verstehst du gerade beim Hören“ (🎧), damit alle vier Lernstände da sind. Antippen zeigt wie bei den anderen die Liste der Karten mit Prozent." },
   { datum: "2026-12-18 18:00", bezug: "Wiederholung Button als Symbol neben die harte Nuss",
-    text: "Erledigt: „🔁 Nochmal sprechen“ steht jetzt als kleines Symbol direkt neben 🌰 Harte Nuss – beim Sprechen und bei den Karteikarten (wenn du die Antwort gesprochen hast). Falls du einen anderen Knopf gemeint hast, schreib mir kurz, welchen." }
+    text: "Erledigt: „🔁 Nochmal sprechen“ steht jetzt als kleines Symbol direkt neben 🌰 Harte Nuss – beim Sprechen und bei den Karteikarten (wenn du die Antwort gesprochen hast). Falls du einen anderen Knopf gemeint hast, schreib mir kurz, welchen." },
+  { datum: "2026-12-19 18:00", bezug: "was ist mit ich bin im Meer? also wenn ich schwimme, dann sono in mare?",
+    text: "Ja, in mare = im Meer (im Wasser) – und auch „auf See“ mit dem Boot. al mare ist etwas anderes: am Meer (Strand, Urlaub). Wenn du gerade schwimmst, sagt man aber am natürlichsten: Sono in acqua (ich bin im Wasser) oder Faccio il bagno (ich bade). Nel mare geht auch, mit Zusatz nur so: nel mare di Sicilia. Die drei Wendungen sind jetzt Karten im Präpositionen-Kurs (Baustein Orte), mit Erklärung und Beispielen." }
 ];

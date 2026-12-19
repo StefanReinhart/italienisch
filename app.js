@@ -1527,8 +1527,7 @@ function startseite() {
     <div class="kacheln">
       <button class="kachel" data-gehe="lernweg"><span class="sym">🛤️</span><b>Lernweg</b><small>Was als Nächstes sinnvoll ist</small></button>
       <button class="kachel" data-gehe="nachschlagen"><span class="sym">🔎</span><b>Wörterbuch</b><small>Alle Wörter suchen</small></button>
-      <button class="kachel" data-gehe="karten"><span class="sym">🗂️</span><b>Kartengruppen</b><small>Karten nach Gruppen ansehen, erweitern</small></button>
-      <button class="kachel" data-gehe="statistik"><span class="sym">📈</span><b>Statistik</b><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></button>
+      <button class="kachel breit" data-gehe="statistik"><span class="sym">📈</span><span><b>Statistik</b><br><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></span></button>
       <button class="kachel breit" data-gehe="claude"><span class="sym">🤖</span><span><b>Mit Claude üben</b><br><small>Rollenspiele, Korrektur, Fragen – über dein Claude-Abo</small></span></button>
     </div>
     ${TTS ? "" : `<div class="meldung info">Dieses Gerät kann nicht vorlesen. Bitte Chrome verwenden.</div>`}
@@ -3382,7 +3381,8 @@ const themaFinden = (id) => THEMA_NACH_ID[id] || (THEMA_ZU_LEKTION[id] && THEMA_
 // alle Karten eines Themas (auch aussortierte – fürs Üben werden sie herausgefiltert), Lektionskarten zuerst
 function themaAlleKarten(Th) {
   const T = Th.T, tk = T ? kartenDerThemen(T.gruppen).filter((k) => !T.filter || T.filter.test(k.it)) : [];
-  return [...new Map((Th.L ? lektionKarten(Th.L) : []).concat(tk).filter((k) => k && k.it).map((k) => [k.id, k])).values()];
+  // Lektion: ihre Kernkarten zuerst, danach die vollständigen Gruppen der Lektion (z. B. Haus, Freizeit)
+  return [...new Map((Th.L ? lektionKarten(Th.L).concat(kartenDerThemen(Th.L.themen)) : []).concat(tk).filter((k) => k && k.it).map((k) => [k.id, k])).values()];
 }
 function themaTopf(Th) {
   const gesehen = new Set();

@@ -41,6 +41,9 @@ window.KARTEN_ALTERNATIVEN = {
   "p_praep:alparco": ["nel parco"],
   "p_praep:inbici": ["in bici"],
   "p_praep:fraduegiorni": ["tra due giorni"],
+  "p_praep:traamici": ["fra amici"],
+  "p_praep:partofrasettimana": ["Parto tra una settimana."],
+  "p_praep:divanotra": ["Il divano è fra la libreria e la poltrona."],
   "p_praep:trapoco": ["fra poco"],
   "p_praep:fraunora": ["tra un'ora"],
   "p_praep:tornofraunora": ["Torno tra un'ora."],
@@ -692,4 +695,7 @@ window.HINWEISE = {
   "p_praep:agiovedi": "A + Wochentag = bis (zum Treffen am): A giovedì! = Bis Donnerstag! Beispiele: A venerdì! = Bis Freitag! · A domani! = Bis morgen!",
   "p_praep:davenerdi": "Von … bis, einmalig: da … a, ohne Artikel: da venerdì a domenica. Regelmäßig mit Artikel: dal lunedì al venerdì. Beispiele: Resto da venerdì a domenica. = Ich bleibe von Freitag bis Sonntag. · Lavoro dal lunedì al venerdì. = Ich arbeite von Montag bis Freitag.",
   "p_praep:dal15al20": "Datum von … bis: dal … al: dal 15 al 20 luglio. Beispiele: Sono in vacanza dal 15 al 20 luglio. = Ich bin vom 15. bis 20. Juli im Urlaub. · Il negozio è chiuso dal 10 al 20 agosto. = Das Geschäft ist vom 10. bis 20. August geschlossen.",
+  "p_praep:traamici": "tra amici = unter Freunden (auch fra amici – tra und fra sind gleich). Beispiele: Siamo tra amici. = Wir sind unter Freunden. · Tra noi, … = Unter uns, …",
+  "p_praep:partofrasettimana": "fra / tra + Zeitraum = in (Zukunft): Parto fra una settimana. = Ich reise in einer Woche ab. Dauer wäre per: Parto per una settimana. = Ich fahre für eine Woche weg. Beispiele: Torno fra due ore. = Ich bin in zwei Stunden zurück. · Fra un mese è Natale. = In einem Monat ist Weihnachten.",
+  "p_praep:divanotra": "zwischen zwei Dingen → tra / fra: tra la libreria e la poltrona. Nach tra stehen me und te, nicht io und tu: tra me e te. Beispiele: L'albergo è tra il mare e la stazione. = Das Hotel liegt zwischen Meer und Bahnhof. · Il bar è tra la banca e la posta. = Die Bar ist zwischen Bank und Post.",
 };

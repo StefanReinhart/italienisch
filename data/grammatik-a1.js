@@ -101,8 +101,8 @@ Object.assign(window.LUECKEN, {
     { s: "___ 2020 sono stato in Italia.", e: "Jahreszahl → nel (in + il anno): nel 2020.", o: ["Nel", "Il", "A", "In"], a: "Nel", de: "2020 war ich in Italien." },
     { s: "___ sera guardo la televisione.", e: "Tageszeit → di: di sera, di notte (oder: la sera).", o: ["Di", "A", "Per", "Alla"], a: "Di", de: "Abends sehe ich fern." },
     { s: "___ notte dormo male.", e: "di notte = nachts.", o: ["Di", "Da", "Per", "Alla"], a: "Di", de: "Nachts schlafe ich schlecht." },
-    { s: "Torno ___ due giorni.", e: "in (Zukunft) → fra / tra: fra due giorni.", o: ["fra", "da", "per", "a"], a: "fra", de: "Ich komme in zwei Tagen zurück." },
-    { s: "Ci vediamo ___ poco.", e: "tra poco / fra poco = gleich, in Kürze.", o: ["tra", "da", "per", "a"], a: "tra", de: "Wir sehen uns gleich." },
+    { s: "Torno ___ due giorni.", e: "in (Zukunft) → fra / tra: fra due giorni.", o: ["fra", "da", "per", "a"], a: "fra", auch: ["tra"], de: "Ich komme in zwei Tagen zurück." },
+    { s: "Ci vediamo ___ poco.", e: "tra poco / fra poco = gleich, in Kürze.", o: ["tra", "da", "per", "a"], a: "tra", auch: ["fra"], de: "Wir sehen uns gleich." },
     { s: "Abito qui ___ tre anni.", e: "seit → da + Gegenwart: da tre anni.", o: ["da", "per", "fra", "di"], a: "da", de: "Ich wohne seit drei Jahren hier." },
     { s: "Ho la febbre ___ ieri.", e: "seit gestern → da ieri.", o: ["da", "per", "fra", "di"], a: "da", de: "Ich habe seit gestern Fieber." },
     { s: "___ quando sei in Italia?", e: "Seit wann? → Da quando?", o: ["Da", "Per", "Fra", "Di"], a: "Da", de: "Seit wann bist du in Italien?" },
@@ -138,7 +138,7 @@ Object.assign(window.LUECKEN, {
     { s: "Abito ___ alla stazione. (in der Nähe)", e: "in der Nähe von → vicino a.", o: ["vicino", "sopra", "dentro", "lontano"], a: "vicino", de: "Ich wohne in der Nähe des Bahnhofs." },
     { s: "La posta è ___ alla chiesa. (vor)", e: "vor (Ort) → davanti a.", o: ["davanti", "dentro", "sotto", "accanto"], a: "davanti", de: "Die Post ist vor der Kirche." },
     { s: "Il cane è ___ il tavolo. (unter)", e: "unter → sotto (ohne a): sotto il tavolo.", o: ["sotto", "sopra", "tra", "dietro"], a: "sotto", de: "Der Hund ist unter dem Tisch." },
-    { s: "Il bar è ___ la banca e la posta.", e: "zwischen → tra (oder fra).", o: ["tra", "su", "di", "in"], a: "tra", de: "Die Bar ist zwischen der Bank und der Post." },
+    { s: "Il bar è ___ la banca e la posta.", e: "zwischen → tra (oder fra).", o: ["tra", "su", "di", "in"], a: "tra", auch: ["fra"], de: "Die Bar ist zwischen der Bank und der Post." },
     { s: "Il bagno è ___ fondo a destra.", e: "Feste Wendung: in fondo = hinten / am Ende.", o: ["in", "a", "di", "al"], a: "in", de: "Die Toilette ist hinten rechts." },
     { s: "Abito ___ Berlino, ___ Germania.", e: "Stadt → a, Land → in.", o: ["a … in", "in … a", "a … a", "in … in"], a: "a … in", de: "Ich wohne in Berlin, in Deutschland." },
     { s: "Vado ___ Roma ___ treno.", e: "Stadt → a, Verkehrsmittel → in (in treno).", o: ["a … in", "in … a", "a … con", "in … in"], a: "a … in", de: "Ich fahre mit dem Zug nach Rom." }
@@ -577,6 +577,16 @@ Object.assign(window.LUECKEN, {
 // wendungen = italienischer Text der Karten (meist Gruppe „📌 Präpositionen: feste Wendungen“).
 // quer = Unterscheidungs-Übungen quer über mehrere Bausteine (nur aus Bausteinen, die schon begonnen sind).
 Object.assign(window.LUECKEN, {
+  praep_trafra: { titel: "tra und fra: zwischen, in, unter", saetze: [
+    { s: "Il divano è ___ la libreria e la poltrona.", e: "tra / fra = zwischen. Beide Wörter bedeuten dasselbe: tra la libreria e la poltrona.", o: ["tra", "da", "su", "per"], a: "tra", auch: ["fra"], de: "Das Sofa steht zwischen dem Bücherregal und dem Sessel." },
+    { s: "Parto ___ una settimana.", e: "tra / fra + Zeitraum = in (Zukunft): tra una settimana. Dauer wäre per: parto per una settimana = ich fahre für eine Woche weg.", o: ["tra", "da", "di", "su"], a: "tra", auch: ["fra"], de: "Ich reise in einer Woche ab." },
+    { s: "Ci vediamo ___ tre giorni.", e: "fra tre giorni = in drei Tagen. Man sagt lieber fra tre giorni als tra tre giorni (zweimal tr- klingt unschön), richtig sind beide.", o: ["fra", "da", "di", "su"], a: "fra", auch: ["tra"], de: "Wir sehen uns in drei Tagen." },
+    { s: "Siamo ___ amici, puoi dirmelo.", e: "tra amici = unter Freunden. Auch: tra noi (unter uns).", o: ["tra", "su", "di", "in"], a: "tra", auch: ["fra"], de: "Wir sind unter Freunden, du kannst es mir sagen." },
+    { s: "L'albergo è ___ il mare e la stazione.", e: "zwischen zwei Dingen → tra / fra: tra il mare e la stazione.", o: ["tra", "su", "di", "con"], a: "tra", auch: ["fra"], de: "Das Hotel liegt zwischen dem Meer und dem Bahnhof." },
+    { s: "___ poco arriva il treno.", e: "tra poco / fra poco = gleich, in Kürze (wörtlich: in wenig Zeit).", o: ["Tra", "Su", "Di", "In"], a: "Tra", auch: ["Fra"], de: "Gleich kommt der Zug." },
+    { s: "___ me e te non c'è nessun problema.", e: "zwischen zwei Personen → tra me e te (nach tra steht me, te, nicht io, tu).", o: ["Tra", "Su", "Di", "In"], a: "Tra", auch: ["Fra"], de: "Zwischen mir und dir gibt es kein Problem." },
+    { s: "Ho una riunione ___ le tre e le quattro.", e: "zwischen zwei Uhrzeiten → tra le tre e le quattro.", o: ["tra", "su", "di", "per"], a: "tra", auch: ["fra"], de: "Ich habe zwischen drei und vier Uhr eine Besprechung." }
+  ]},
   praep_conper: { titel: "con, per, su: mit, für, auf", saetze: [
     { s: "___ me un cappuccino, per favore.", e: "Beim Bestellen: per me = für mich. per = für (eine Person): Per me un caffè, per lui un tè.", o: ["Per", "Con", "Su", "Tra"], a: "Per", de: "Für mich einen Cappuccino, bitte." },
     { s: "Domani parto ___ Roma.", e: "Nach partire steht für das Reiseziel immer per: partire per Roma, per l'Italia, per le vacanze.", o: ["per", "in", "su", "con"], a: "per", de: "Morgen fahre ich nach Rom ab." },
@@ -606,18 +616,21 @@ window.PRAEP_KURS = [
   { id: "conper", sym: "🧩", name: "con, per und su", text: "mit, für, um zu, nach (Reiseziel), auf, über",
     saetze: [praepNr("praep", 2, 3, 6, 7, 8), praepNr("praep_mix", praepBis(4, 10)), "praep_conper"],
     wendungen: ["con calma", "con la mia famiglia", "per te", "Per me un cappuccino.", "per lavoro", "Studio per parlare.", "Parto per Roma.", "il treno per Napoli", "un libro su Roma", "su internet", "Salgo sulla metro.", "Scendo dalla metro."] },
+  { id: "trafra", sym: "↔️", name: "tra und fra", text: "zwischen, in (Zukunft), unter – tra oder fra, beides gleich",
+    saetze: ["praep_trafra", praepNr("praep_zeit", 12, 13), praepNr("praep_mix", 22)],
+    wendungen: ["tra la banca e la posta", "Il divano è tra la libreria e la poltrona.", "fra due giorni", "tra poco", "Parto fra una settimana.", "Torno fra un'ora.", "fra un'ora", "tra amici"] },
   { id: "artikel", sym: "🔗", name: "Verschmelzung: al, nel, dal, del, sul", text: "Präposition + Artikel = ein Wort",
     saetze: ["praep_artikel"],
     wendungen: ["il gelato al cioccolato", "gli spaghetti alle vongole", "il panino al prosciutto", "Il libro è sul tavolo.", "Le chiavi sono nella borsa.", "sul letto", "del pane", "dell'acqua", "alla fermata", "Scrivo agli amici.", "il centro della città"] },
   { id: "zeit1", sym: "🕐", name: "Zeit: wann?", text: "alle otto, a maggio, di sera, in ritardo, A domani!",
     saetze: [praepNr("praep_zeit", 0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 19, 20, 21, 22, 23)],
     wendungen: ["alle otto", "a mezzogiorno", "verso le otto", "a maggio", "a giugno", "in estate", "in inverno", "nel 2020", "il lunedì", "di mattina", "di notte", "di sera", "in ritardo", "in anticipo", "in tempo", "in orario", "A domani!", "A dopo!", "A giovedì!"] },
-  { id: "zeit2", sym: "⏳", name: "Zeit: seit wann, wie lange, bis wann?", text: "da, per, tra/fra, fa, in … · dalle … alle",
-    saetze: [praepNr("praep_zeit", 3, 4, 12, 13, 14, 15, 16, 17, 18, 24), praepNr("praep_dida", 10, 11), praepNr("praep", 9)],
-    wendungen: ["dalle nove alle cinque", "dal lunedì al venerdì", "da venerdì a domenica", "dal 15 al 20 luglio", "fra due giorni", "tra poco", "da tre anni", "per una settimana", "Torno fra un'ora.", "Studio italiano da un mese.", "tre anni fa", "per tre anni", "in due ore", "prima di cena", "dopo cena", "fino a domani", "da ieri", "fra un'ora"] },
+  { id: "zeit2", sym: "⏳", name: "Zeit: seit wann, wie lange, bis wann?", text: "da, per, fa, in … · dalle … alle",
+    saetze: [praepNr("praep_zeit", 3, 4, 14, 15, 16, 17, 18, 24), praepNr("praep_dida", 10, 11), praepNr("praep", 9)],
+    wendungen: ["dalle nove alle cinque", "dal lunedì al venerdì", "da venerdì a domenica", "dal 15 al 20 luglio", "da tre anni", "per una settimana", "Studio italiano da un mese.", "tre anni fa", "per tre anni", "in due ore", "prima di cena", "dopo cena", "fino a domani", "da ieri"] },
   { id: "lage", sym: "🧭", name: "Lage und Richtung", text: "vicino a, accanto a, davanti a, a destra, a cinque minuti …",
-    saetze: [praepNr("ortsangaben", praepBis(0, 8), 12, 13, 14, 24, 25), praepNr("praep_mix", praepBis(18, 23))],
-    wendungen: ["sopra il tavolo", "vicino a casa mia", "accanto alla porta", "davanti al bar", "di fronte alla chiesa", "dietro la casa", "sotto il tavolo", "lontano da qui", "a destra", "a sinistra", "a cinque minuti", "a due chilometri", "in fondo", "tra la banca e la posta"] },
+    saetze: [praepNr("ortsangaben", praepBis(0, 8), 12, 13, 14, 24, 25), praepNr("praep_mix", praepBis(18, 21), 23)],
+    wendungen: ["sopra il tavolo", "vicino a casa mia", "accanto alla porta", "davanti al bar", "di fronte alla chiesa", "dietro la casa", "sotto il tavolo", "lontano da qui", "a destra", "a sinistra", "a cinque minuti", "a due chilometri", "in fondo"] },
   { id: "verben", sym: "🔤", name: "Verben mit Präposition", text: "cominciare a, finire di, pensare a, credere in …",
     saetze: ["praep_verben", praepNr("praep_mix", praepBis(11, 17))],
     wendungen: ["pensare a", "parlare di", "telefonare a", "cominciare a", "smettere di", "Penso spesso a te.", "finire di", "cercare di", "provare a", "imparare a", "riuscire a", "decidere di", "aiutare a", "continuare a", "avere bisogno di", "avere voglia di", "ricordarsi di", "credere in", "contare su", "giocare a", "rispondere a", "andare a dormire", "contento di", "pronto a", "stanco di", "gentile con"] }
@@ -626,7 +639,7 @@ window.PRAEP_KURS = [
 window.PRAEP_QUER = [
   { id: "a_in_da", sym: "🅰️", name: "a, in oder da?", text: "Stadt, Land, Laden, Person – die häufigste Verwechslung", bausteine: ["staedte", "orte", "personen"], regeln: ["verwechslung"] },
   { id: "di_da", sym: "🔀", name: "di oder da?", text: "Herkunft, Besitz, Inhalt, Zweck, seit", bausteine: ["di", "personen", "zeit2"], regeln: ["verwechslung"] },
-  { id: "zeitwoerter", sym: "🕑", name: "Zeit: a, in, da, per, tra, fa", text: "um, im, seit, lang, in, vor", bausteine: ["zeit1", "zeit2"], regeln: ["verwechslung"] },
+  { id: "zeitwoerter", sym: "🕑", name: "Zeit: a, in, da, per, tra, fa", text: "um, im, seit, lang, in (Zukunft), vor", bausteine: ["zeit1", "zeit2", "trafra"], regeln: ["verwechslung"] },
   { id: "kurz_artikel", sym: "📏", name: "Kurzform oder Artikel?", text: "in banca ↔ nella banca di mio padre · al bar · nel cassetto", bausteine: ["orte", "personen", "artikel"], regeln: ["verwechslung"] }
 ];
 
@@ -677,9 +690,9 @@ const FARE_VERWECHSLUNG = {
 
 // ---------- Alle Kurse (gemeinsame Lernlogik in app.js: „Kurse“) ----------
 // regeln je Baustein = Teile der Regelseite (<h3 data-teil="…"> in GRAMMATIK_HILFE[regel])
-const PRAEP_REGEL_TEILE = { staedte: ["staedte"], orte: ["orte"], personen: ["personen"], di: ["di"], conper: ["conper"], artikel: ["artikel"], zeit1: ["zeit1"], zeit2: ["zeit2"], lage: ["lage"], verben: ["verben"] };
+const PRAEP_REGEL_TEILE = { staedte: ["staedte"], orte: ["orte"], personen: ["personen"], di: ["di"], conper: ["conper"], trafra: ["trafra"], artikel: ["artikel"], zeit1: ["zeit1"], zeit2: ["zeit2"], lage: ["lage"], verben: ["verben"] };
 window.KURSE_LISTE = [
-  { id: "praep", titel: "Präpositionen", sym: "📍", mixTitel: "Präpositionen gemischt", intro: "Die Präpositionen in 10 kleinen Bausteinen – jeder einzeln übbar:",
+  { id: "praep", titel: "Präpositionen", sym: "📍", mixTitel: "Präpositionen gemischt", intro: "Die Präpositionen in 11 kleinen Bausteinen – jeder einzeln übbar:",
     gruppe: "p_praep", regel: "praep", regelTitel: "Regeln der Präpositionen", verwechslung: PRAEP_VERWECHSLUNG, verwechslungZuletzt: ["il"],
     einEbene: true, quer: window.PRAEP_QUER,
     bausteine: window.PRAEP_KURS.map((b) => ({ ...b, regeln: PRAEP_REGEL_TEILE[b.id] || [] })) },

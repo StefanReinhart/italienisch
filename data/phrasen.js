@@ -336,6 +336,9 @@ A dopo! | Bis später! | p_praep:adopo
 A giovedì! | Bis Donnerstag! | p_praep:agiovedi
 da venerdì a domenica | von Freitag bis Sonntag | p_praep:davenerdi
 dal 15 al 20 luglio | vom 15. bis 20. Juli | p_praep:dal15al20
+tra amici | unter Freunden | p_praep:traamici
+Parto fra una settimana. | Ich reise in einer Woche ab. | p_praep:partofrasettimana
+Il divano è tra la libreria e la poltrona. | Das Sofa steht zwischen dem Bücherregal und dem Sessel. | p_praep:divanotra
 ` },
 { id: "p_fare", name: "fare, avere, stare: feste Wendungen", icon: "🔨", liste: `
 Che cosa fai? | Was machst du? | p_fare:checosafai

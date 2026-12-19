@@ -53,25 +53,14 @@ window.VERBEN_REGELMAESSIG = [
 
 // Kurze Erklärungen, die in der App angezeigt werden
 window.GRAMMATIK_HILFE = {
-  praep: `<p><b>Präpositionen</b> sind die kleinen Wörter wie <i>a, in, di, da, su, con, per, tra/fra</i>. Sie passen oft nicht 1:1 zum Deutschen. Vieles folgt aber festen Regeln – die stehen hier, in derselben Reihenfolge wie die 10 Bausteine der Präpositionen. Was keiner Regel folgt, lernt man am besten als feste Wendung.</p>
+  praep: `<p><b>Präpositionen</b> sind die kleinen Wörter wie <i>a, in, di, da, su, con, per, tra/fra</i>. Sie passen oft nicht 1:1 zum Deutschen. Vieles folgt aber festen Regeln – die stehen hier, in derselben Reihenfolge wie die 11 Bausteine der Präpositionen. Was keiner Regel folgt, lernt man am besten als feste Wendung.</p>
 
 <h3 data-teil="staedte">1. Städte und Länder: a oder in?</h3>
-<p><b>Nur 9 einfache Präpositionen:</b> <i>di, a, da, in, con, su, per, tra, fra</i>. <i>tra</i> und <i>fra</i> bedeuten dasselbe – man nimmt, was besser klingt (<i>fra tre giorni</i> statt <i>tra tre giorni</i>, <i>tra amici</i>).</p>
 <p><b>Wo und wohin sind gleich:</b> <i>Sono <b>a</b> Roma</i> (ich bin in Rom) · <i>Vado <b>a</b> Roma</i> (ich fahre nach Rom) · <i>Sono / Vado <b>in</b> Italia</i>. Die deutsche Unterscheidung „in / nach / zu“ gibt es nicht.</p>
 <table class="tab">
 <tr><td><b>Städte, kleine Inseln → a</b></td><td>a Roma, a Milano, a Capri</td></tr>
 <tr><td><b>Länder, Regionen, große Inseln → in</b></td><td>in Italia, in Toscana, in Sicilia · in der Mehrzahl mit Artikel: negli Stati Uniti</td></tr></table>
 <p>Merkhilfe: <b>Stadt = a, Land = in.</b> Mit beidem: <i>Abito a Berlino, in Germania.</i></p>
-<p><b>Die Präpositionen auf einen Blick</b> (alles weitere kommt in den nächsten Bausteinen):</p>
-<table class="tab">
-<tr><td><b>di</b><br>von, aus</td><td>Besitz: <i>il libro di Marco</i> · Herkunft mit essere: <i>Sono di Roma</i> · Material und Inhalt: <i>di legno, un bicchiere di vino</i> · Thema: <i>parlare di politica</i> · Vergleich: <i>più alto di me</i> · Tages- und Jahreszeit: <i>di sera, d'estate</i></td></tr>
-<tr><td><b>a</b><br>in, nach, zu, um</td><td>Städte: <i>a Roma</i> · Uhrzeit: <i>alle otto</i> · an jemanden: <i>Scrivo a Marco</i> · Entfernung: <i>a cinque minuti</i> · Art: <i>a piedi</i> · Richtung: <i>a destra</i> · Geschmack: <i>gelato al cioccolato</i></td></tr>
-<tr><td><b>da</b><br>von her, bei, seit</td><td>Ausgangspunkt: <i>Vengo da Roma</i> · zu / bei Personen: <i>dal medico</i> · seit: <i>da dieci anni</i> · Zweck: <i>qualcosa da bere</i> · Wert: <i>un biglietto da 10 euro</i> · als: <i>da bambino</i></td></tr>
-<tr><td><b>in</b><br>in</td><td>Länder: <i>in Italia</i> · Geschäfte, Räume, Orte: <i>in farmacia, in cucina, in banca</i> · Verkehrsmittel: <i>in treno</i> (aber <i>a piedi</i>) · Monate, Jahreszeiten, Jahre: <i>in estate, nel 2020</i> · innerhalb: <i>in due ore</i> · Straßen: <i>in via Roma</i></td></tr>
-<tr><td><b>con</b><br>mit</td><td><i>con Maria, con calma, con piacere</i></td></tr>
-<tr><td><b>su</b><br>auf, über</td><td>Ort: <i>sul tavolo</i> · Thema: <i>un libro su Roma</i> · ungefähr: <i>sui trent'anni</i> · <i>su internet</i></td></tr>
-<tr><td><b>per</b><br>für, durch, wegen</td><td>für: <i>per te</i> · Reiseziel: <i>Parto per Roma</i> · um zu: <i>per imparare</i> · Grund: <i>per la pioggia</i> · durch: <i>passare per Firenze</i></td></tr>
-<tr><td><b>tra / fra</b><br>zwischen, in, unter</td><td>zwischen: <i>tra la banca e la posta</i> · in (Zukunft): <i>tra due giorni</i> · unter: <i>tra amici</i></td></tr></table>
 
 <h3 data-teil="orte">2. Orte im Alltag: a, in oder al?</h3>
 <p>Ob ein Ort <i>a</i> oder <i>in</i> hat, folgt nur teilweise einer Regel – vieles muss man als feste Wendung lernen. Die größten Gruppen:</p>
@@ -111,7 +100,15 @@ window.GRAMMATIK_HILFE = {
 <tr><td><b>su</b><br>auf, über</td><td>auf: <i>Il gatto è sul tavolo</i> · einsteigen: <i>Salgo sulla metro</i> (aussteigen: <i>scendo dalla metro</i> – mit da) · Thema: <i>un libro su Roma</i> · ungefähr: <i>sui trent'anni</i> · <i>su internet</i></td></tr></table>
 <p><i>con, per</i> und <i>tra/fra</i> verschmelzen nicht mit dem Artikel (<i>con il latte, per la mamma</i>), <i>su</i> schon (<i>sul, sulla</i>).</p>
 
-<h3 data-teil="artikel">6. Verschmelzung mit dem Artikel</h3>
+<h3 data-teil="trafra">6. tra und fra</h3>
+<p><b>tra und fra bedeuten genau dasselbe.</b> Man nimmt das, was besser klingt: <i>fra tre giorni</i> klingt besser als <i>tra tre giorni</i> (zweimal tr-), <i>tra amici</i> besser als <i>fra amici</i>. Beides ist immer richtig.</p>
+<table class="tab">
+<tr><td><b>zwischen</b></td><td><i>tra la banca e la posta</i> · <i>Il divano è tra la libreria e la poltrona</i> · bei Zeiten: <i>tra le tre e le quattro</i> (zwischen drei und vier Uhr)</td></tr>
+<tr><td><b>in (Zukunft)</b></td><td><i>fra tre giorni, tra una settimana</i> · <i>tra poco</i> (gleich) · <i>Torno fra un'ora</i></td></tr>
+<tr><td><b>unter</b></td><td><i>tra amici</i> (unter Freunden) · <i>tra noi</i> (unter uns) · <i>tra me e te</i> (zwischen mir und dir)</td></tr></table>
+<p>Nicht verwechseln: <i>fra due ore</i> = in zwei Stunden (ab jetzt) · <i>in due ore</i> = innerhalb von zwei Stunden (so lange dauert es) · <i>per due ore</i> = zwei Stunden lang.</p>
+
+<h3 data-teil="artikel">7. Verschmelzung mit dem Artikel</h3>
 <p><i>a, di, da, in, su</i> + Artikel werden ein Wort:</p>
 <table class="tab"><tr><th></th><th>il</th><th>lo</th><th>la</th><th>l'</th><th>i</th><th>gli</th><th>le</th></tr>
 <tr><td><b>a</b></td><td>al</td><td>allo</td><td>alla</td><td>all'</td><td>ai</td><td>agli</td><td>alle</td></tr>
@@ -123,7 +120,7 @@ window.GRAMMATIK_HILFE = {
 <p><b>di + Artikel = „etwas, einige“:</b> <i>del pane</i> (etwas Brot), <i>dell'acqua</i>, <i>dei biscotti</i> (ein paar Kekse).</p>
 <p><b>Mit Besitzwort immer Artikel:</b> <i>il mio frigorifero → nel mio frigorifero</i>, <i>la casa di mio nonno → nella casa di mio nonno</i>.</p>
 
-<h3 data-teil="zeit1">7. Zeit: wann?</h3>
+<h3 data-teil="zeit1">8. Zeit: wann?</h3>
 <table class="tab">
 <tr><td><b>alle</b> otto · <b>a</b> mezzogiorno</td><td>um acht · um zwölf (alle Uhrzeiten mit <i>alle</i>; Ausnahmen: <i>a mezzogiorno, a mezzanotte, all'una</i>)</td></tr>
 <tr><td><b>verso</b> le otto</td><td>gegen acht</td></tr>
@@ -132,11 +129,10 @@ window.GRAMMATIK_HILFE = {
 <tr><td><b>A</b> dopo! · <b>A</b> domani! · <b>A</b> giovedì!</td><td>Bis später! · Bis morgen! · Bis Donnerstag!</td></tr>
 <tr><td><b>in</b> ritardo · <b>in</b> orario · <b>in</b> anticipo · <b>in</b> tempo</td><td>zu spät · pünktlich · zu früh · rechtzeitig</td></tr></table>
 
-<h3 data-teil="zeit2">8. Zeit: seit wann, wie lange, bis wann?</h3>
+<h3 data-teil="zeit2">9. Zeit: seit wann, wie lange, bis wann?</h3>
 <table class="tab">
 <tr><td><b>da</b> tre anni</td><td>seit drei Jahren (dauert noch an, Verb in der Gegenwart: <i>Abito qui da tre anni</i>)</td></tr>
 <tr><td><b>per</b> tre anni</td><td>drei Jahre lang (vorbei: <i>Ho abitato lì per tre anni</i>)</td></tr>
-<tr><td><b>tra / fra</b> tre giorni</td><td>in drei Tagen (Zukunft: <i>Parto fra una settimana</i>)</td></tr>
 <tr><td>tre anni <b>fa</b></td><td>vor drei Jahren – <i>fa</i> steht dahinter</td></tr>
 <tr><td><b>in</b> due ore</td><td>innerhalb von zwei Stunden</td></tr>
 <tr><td><b>prima di</b> cena · <b>dopo</b> cena · <b>fino a</b> domani</td><td>vor dem Abendessen · nach dem Abendessen · bis morgen</td></tr></table>
@@ -148,17 +144,16 @@ window.GRAMMATIK_HILFE = {
 <tr><td>Datum</td><td><i>Sono in vacanza dal 15 al 20 luglio</i> (dal – al)</td></tr></table>
 <p>Uhrzeiten haben immer den Artikel <i>le</i> (<i>dalle … alle</i>); Ausnahmen: <i>da / a mezzogiorno, da / a mezzanotte</i> und <i>dall'una / all'una</i> (ein Uhr).</p>
 
-<h3 data-teil="lage">9. Lage und Richtung</h3>
+<h3 data-teil="lage">10. Lage und Richtung</h3>
 <table class="tab">
 <tr><td><b>mit a</b></td><td><i>vicino <b>a</b></i> (in der Nähe von) · <i>accanto <b>a</b></i> (neben) · <i>davanti <b>a</b></i> (vor) · <i>di fronte <b>a</b></i> (gegenüber) · <i>intorno <b>a</b></i> (um … herum)</td></tr>
 <tr><td><b>mit da</b></td><td><i>lontano <b>da</b></i> (weit weg von)</td></tr>
 <tr><td><b>ohne Präposition</b></td><td><i>dietro</i> (hinter) · <i>sopra</i> (über, auf) · <i>sotto</i> (unter) · <i>dentro</i> (drinnen) · <i>fuori</i> (draußen)</td></tr>
-<tr><td><b>zwischen</b></td><td><i>tra / fra</i>: tra la banca e la posta</td></tr>
 <tr><td><b>Richtung</b></td><td><i><b>a</b> destra, <b>a</b> sinistra, dritto</i> (geradeaus) · <i><b>in</b> fondo</i> (hinten, am Ende)</td></tr>
 <tr><td><b>Entfernung</b></td><td><i><b>a</b> cinque minuti, <b>a</b> due chilometri</i></td></tr></table>
 <p>Typische Fehler: <i>vicino <s>di</s></i> → <i>vicino <b>a</b></i> · <i>lontano <s>di</s></i> → <i>lontano <b>da</b></i>.</p>
 
-<h3 data-teil="verben">10. Verben und Eigenschaftswörter mit fester Präposition</h3>
+<h3 data-teil="verben">11. Verben und Eigenschaftswörter mit fester Präposition</h3>
 <p>Hier gibt es kaum Regeln – am besten das Verb immer gleich mit seiner Präposition lernen (<i>cominciare a</i>, nie nur <i>cominciare</i>).</p>
 <table class="tab">
 <tr><td><b>a</b></td><td><i>pensare a</i> (denken an) · <i>telefonare a</i> (anrufen) · <i>rispondere a</i> (antworten) · <i>cominciare a</i> (anfangen zu) · <i>continuare a</i> (weitermachen) · <i>imparare a</i> (lernen zu) · <i>aiutare a</i> (helfen zu) · <i>riuscire a</i> (schaffen) · <i>provare a</i> (versuchen) · <i>giocare a</i> (spielen) · <i>andare a fare</i> (… gehen) · <i>pronto a</i> (bereit zu) · wem? an jemanden: <i>Canto una canzone a Luca, scrivo agli amici</i></td></tr>

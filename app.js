@@ -2051,7 +2051,7 @@ function grammatikMenue() {
       <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="tabellen"><span class="sym">📋</span><span class="mitte">Verbtabellen nachschlagen<small>Alle Formen zum Anhören</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="artikel"><span class="sym">🏷️</span><span class="mitte">Artikel üben<small>il, lo, la, l', i, gli, le${hinweis(fa)}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="satzbau"><span class="sym">🧩</span><span class="mitte">Satzbau<small>Wörter in die richtige Reihenfolge bringen${hinweis(fs)}</small></span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="satzliste"><span class="sym">🧩</span><span class="mitte">Satzbau<small>Wörter in die richtige Reihenfolge bringen${hinweis(fs)}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="cecisono"><span class="sym">📍</span><span class="mitte">c'è / ci sono<small>„es gibt“ – Einzahl oder Mehrzahl?${hinweis(gFaellig("ce:"))}</small></span><span class="pfeil">›</span></button>
     </div>
     ${grammatikGruppenHtml(hinweis)}
@@ -2085,13 +2085,27 @@ function vsatzAufgabe(x) {
     beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key)
   };
 }
+// Satzbau, Verben im Satz, c'è / ci sono: erst die Liste der Sätze mit Stand, oben der Knopf zum Üben
+function satzListeSeite(titel, knopf, zeilen, keys, los) {
+  setzeKopf(titel, "grammatik");
+  const st = gStandSumme(keys);
+  zeige(`
+    <button class="btn voll" id="slUeben" style="min-height:60px;font-size:19px">${knopf}</button>
+    <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
+    <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
+    <div class="liste">${zeilen.map((z, i) => `<div class="zeile" style="cursor:default"><span class="mitte">${z.it}<small>${z.de ? esc(z.de) + " · " : ""}${gStand(keys[i]).text}</small></span></div>`).join("")}</div>`);
+  document.getElementById("slUeben").onclick = los;
+}
+const satzbauListe = () => satzListeSeite("🧩 Satzbau", "▶ Satzbau üben", SAETZE_LISTE.map((x) => ({ it: esc(x.it), de: x.de })), SAETZE_LISTE.map((x) => "satz:" + x.it), () => { satz = null; geheZu("satzbau"); });
+const vsatzListe = () => satzListeSeite("✍️ Verben im Satz", "▶ 10 Sätze üben", VERB_SAETZE.map((x) => { const v = ALLE_VERBEN.find((y) => y.inf === x.inf); return { it: lueckeFett(x.s, v ? konjugiere(v)[x.p] : "…") + ` <span class="leise">(${esc(x.inf)})</span>`, de: x.de }; }), VERB_SAETZE.map((x) => "vsatz:" + x.s), vsatzStart);
+const ceListe = () => satzListeSeite("📍 c'è / ci sono", "▶ 10 Sätze üben", CE_CI_SONO.map((x) => ({ it: lueckeFett(x.s, x.a), de: x.de })), CE_CI_SONO.map((x) => "ce:" + x.s), ceStart);
 function vsatzStart() {
   const aufgaben = gewichtetZiehen(VERB_SAETZE, (x) => gGewicht("vsatz:" + x.s), 10).map(vsatzAufgabe);
-  quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "grammatik", titel: "Verben im Satz", nochmal: "verbsatz" });
+  quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "verbsatz", titel: "Verben im Satz", nochmal: "verbsatz" });
 }
 function ceStart() {
   const aufgaben = gewichtetZiehen(CE_CI_SONO, (x) => gGewicht("ce:" + x.s), 10).map(ceAufgabe);
-  quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "grammatik", titel: "c'è / ci sono", nochmal: "cecisono" });
+  quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "cecisono", titel: "c'è / ci sono", nochmal: "cecisono" });
 }
 function konjugiere(v) {
   if (VERBEN_UNREGELMAESSIG[v.inf]) return VERBEN_UNREGELMAESSIG[v.inf].formen;
@@ -2242,7 +2256,7 @@ function artikelStart() {
 function quizStarten(q) {
   quiz = q;
   if (location.hash === "#quiz") quizZeigen();
-  else if (["#artikel", "#cecisono", "#verbsatz"].includes(location.hash) || location.hash === "#uebung/zahlen" || location.hash.startsWith("#themaueben/")) ersetzeDurch("quiz"); // sonst startet "Zurück" sofort ein neues Quiz
+  else if (["#artikel"].includes(location.hash) || location.hash === "#uebung/zahlen" || location.hash.startsWith("#themaueben/")) ersetzeDurch("quiz"); // sonst startet "Zurück" sofort ein neues Quiz
   else geheZu("quiz");
 }
 function quizZeigen() {
@@ -5242,7 +5256,7 @@ function route(zurueck) {
   const [teil, arg] = h.split("/");
   const seiten = {
     start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: () => verbenMenue(arg),
-    tabellen: verbTabellen, verb: () => verbSeite(arg), regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
+    tabellen: verbTabellen, verb: () => verbSeite(arg), regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceListe, verbsatz: vsatzListe, satzliste: satzbauListe,
     heute: heuteMenue, dialoge: dialogeMenue, dialog: () => dialogZeigen(arg), claude: claudeMenue,
     lektionen: () => ersetzeDurch("themen"), lektion: () => ersetzeDurch(arg ? "thema/" + arg : "themen"), themen: themenSeite, thema: () => themaSeite(arg), lerkl: () => lektionErklaerung(arg),
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? lueckenSeite(arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,

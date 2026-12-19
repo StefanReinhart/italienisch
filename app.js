@@ -3317,10 +3317,11 @@ const THEMEN_UEBEN = [
   { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"], specs: [{ luecke: "wetter" }] },
   { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"], specs: [{ luecke: "adjektiv" }] },
   { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"], specs: [{ luecke: "possessiv" }, { luecke: "besitz" }, { luecke: "pronomen" }] },
-  { id: "fragen", sym: "❓", name: "Fragewörter", gruppen: ["fragen"], specs: [{ luecke: "fragewoerter" }] },
+  { id: "fragen", sym: "❓", name: "Fragewörter & Verbindungswörter", gruppen: ["fragen", "verbindung"], specs: [{ luecke: "fragewoerter" }] },
   { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["essen", "trinken", "restaurant", "p_restaurant"], specs: [{ luecke: "piacere" }] },
   { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"], specs: [{ luecke: "questo" }] },
-  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg"], specs: [{ luecke: "ortsangaben" }, { luecke: "praep_ort" }, { luecke: "praep_laden" }] },
+  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg", "p_aufforderung"], specs: [{ luecke: "ortsangaben" }, { luecke: "praep_ort" }, { luecke: "praep_laden" }, { luecke: "aufforderung" }] },
+  { id: "reaktionen", sym: "💬", name: "Im Gespräch reagieren", gruppen: ["p_reaktionen"] },
   { id: "reisen", sym: "🧳", name: "Reisen & Hotel", gruppen: ["verkehr", "p_reisen"] },
   { id: "gesundheit", sym: "🩺", name: "Körper & Gesundheit", gruppen: ["koerper", "p_alltag"], specs: [{ luecke: "male" }] },
   { id: "verben", sym: "🔤", name: "Wichtige Verben", gruppen: ["verben"], specs: [{ luecke: "infinitiv" }] }
@@ -3364,7 +3365,7 @@ const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
 // „✨ Neues entdecken“ bei „Heute üben“ nimmt neue Karten automatisch aus den zuletzt geübten Themen.
 const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l5", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
 const THEMA_NAMEN = { l2: "Zahlen, Alter & Preise", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
-const THEMA_DANACH = { l2: ["fragen"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
+const THEMA_DANACH = { l1: ["reaktionen"], l2: ["fragen"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
 const THEMEN_LISTE = (() => {
   const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
   const zuL = Object.fromEntries(Object.entries(THEMA_ZU_LEKTION).map(([t, l]) => [l, tNach[t]]));

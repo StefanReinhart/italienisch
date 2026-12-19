@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "id": "eigen:la mia mamma",
+  "it": "la mia mamma",
+  "de": "meine Mama (mit Artikel)",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "la mia madre",
+  "zeit": "2026-12-19"
+ }
+]

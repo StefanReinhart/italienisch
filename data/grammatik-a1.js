@@ -469,7 +469,7 @@ Object.assign(window.LUECKEN, {
 // Baustein „mix“ nimmt alle Wendungen. Der nächste Baustein wird frei, wenn der vorige zu 85 % sitzt (oder von Hand).
 window.PRAEP_KURS = [
   { id: "orte", sym: "📍", name: "Orte: a, in oder da?", text: "Städte, Länder, Läden, Räume, Haushalt, Personen – und wann der Artikel kommt",
-    saetze: ["praep_ort", "orte", "praep_laden"],
+    saetze: ["praep_ort", "praep_laden", "orte"],
     wendungen: ["a casa", "a Roma", "in Italia", "in centro", "in città", "in campagna", "in montagna", "al mare", "in vacanza", "in ufficio", "in banca", "in farmacia", "a scuola", "a letto", "a teatro", "al cinema", "al bar", "al ristorante", "alla stazione", "all'aeroporto", "dal medico", "da Marco", "in macchina", "in treno", "in autobus", "in aereo", "in bicicletta", "Vado dal medico.", "Stasera sono da Marco.", "Abito in Germania, a Berlino.", "in libreria", "in pizzeria", "in panetteria", "in macelleria", "in gelateria", "in negozio", "dal macellaio", "dal dentista", "dal parrucchiere", "da me", "da te", "in cucina", "in bagno", "in camera", "in giardino", "in frigo", "nel mio frigo", "in forno", "in tasca", "in borsa", "nel cassetto", "nell'armadio", "in posta", "in chiesa", "in biblioteca", "in palestra", "in piscina", "in piazza", "al supermercato", "al parco", "allo stadio", "a tavola", "nella banca di mio padre", "a Capri", "in Sicilia", "in Toscana", "negli Stati Uniti", "a piedi"] },
   { id: "dida", sym: "🔀", name: "di, da, con, per, su", text: "Herkunft, Besitz, Inhalt, Zweck – di oder da?",
     saetze: ["praep_dida", "praep"],

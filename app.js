@@ -1651,7 +1651,7 @@ function karteRueckblick() {
 // ---------- Grammatik ----------
 // Grammatik-Lückensätze nach Thema gruppiert (statt einer langen Liste)
 const GRAMMATIK_GRUPPEN = [
-  ["📍 Präpositionen und Orte", ["praep_ort", "orte", "praep_laden", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix"], "praep"],
+  ["📍 Präpositionen und Orte", ["praep_ort", "praep_laden", "orte", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix"], "praep"],
   ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo"]],
   ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "vergangenheit", "aufforderung", "male"]],
   ["🏷️ Artikel, Mehrzahl, Endungen", ["unbestimmt", "mehrzahl", "adjektiv"]],
@@ -1700,18 +1700,27 @@ function praepStand(B) {
   const gesamt = saetze.length + karten.length;
   return { s, sGesamt: saetze.length, k, kGesamt: karten.length, prozent: gesamt ? Math.round((100 * (s + k)) / gesamt) : 0 };
 }
-// Wie viele Bausteine sind frei? Automatisch (Vorgänger ≥ 85 %) oder von Hand (in S.lektionen.praepkurs, wird mit abgeglichen)
-function praepFrei() {
+// Wie viele Bausteine sind frei? Automatisch (Vorgänger ≥ 85 %) – oder von Hand freigeschaltet / wieder gesperrt.
+// Die Hand-Einstellung gilt, bis automatisch ein weiterer Baustein frei wird.
+// Gespeichert in S.grammatik["praepkurs:frei"] (wird mit abgeglichen, der jüngere Stand gewinnt).
+function praepAuto() {
   const B = PRAEP(); let n = 1;
   for (let i = 0; i < B.length - 1 && praepStand(B[i]).prozent >= PRAEP_FREI_AB; i++) n = i + 2;
-  const hand = ((S.lektionen || {}).praepkurs || { schritte: [] }).schritte.map((x) => +String(x).replace("frei:", "") || 0);
-  return Math.min(B.length, Math.max(n, ...hand));
+  return n;
 }
-function praepFreischalten() {
-  const st = lStand("praepkurs"), n = praepFrei() + 1;
-  if (!st.schritte.includes("frei:" + n)) st.schritte.push("frei:" + n);
+function praepFrei() {
+  const B = PRAEP(), auto = praepAuto(), h = S.grammatik["praepkurs:frei"];
+  let n;
+  if (h) n = auto > (h.auto || 0) ? Math.max(auto, h.frei) : h.frei;
+  else n = Math.max(auto, ...((S.lektionen || {}).praepkurs || { schritte: [] }).schritte.map((x) => +String(x).replace("frei:", "") || 0)); // Freischaltungen aus Version 146
+  return Math.min(B.length, Math.max(1, n));
+}
+function praepFreiSetzen(n) {
+  S.grammatik["praepkurs:frei"] = { frei: Math.max(1, Math.min(PRAEP().length, n)), auto: praepAuto(), zuletzt: Date.now(), richtig: 0, falsch: 0, intervall: 0, faellig: 8.64e15 };
   speichern();
 }
+const praepFreischalten = () => praepFreiSetzen(praepFrei() + 1);
+const praepSperren = () => praepFreiSetzen(praepFrei() - 1);
 // Lückensatz zum Eintippen (✍️): dieselbe Aufgabe, nur ohne Auswahl
 function praepTippAufgabe(set, x) {
   const a = lueckeAufgabe(set, x);
@@ -1771,7 +1780,22 @@ function praepUebungStarten(B) {
   heuteAktiv = null; lektionAktiv = null;
   const aufgaben = B ? praepAufgaben([B], heuteAnzahl("praep") || 12, B) : praepKursAufgaben(heuteAnzahl("praep") || 12);
   if (!aufgaben.length) return toast("Noch keine Aufgaben.", 2500);
-  quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: B ? "praepkurs/" + B.id : "praepkurs", titel: B ? B.sym + " " + B.name : "🎓 Präpositionen-Kurs", nochmal: B ? "praepkurs/" + B.id : "praepkurs" });
+  quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: B ? "praepkurs/" + B.id : "praepkurs", titel: B ? B.sym + " " + B.name : "🎓 Präpositionen gemischt", nochmal: B ? "praepkurs/" + B.id : "praepkurs" });
+}
+// Welche Teile der Regelseite gehören zu welchem Baustein
+const PRAEP_REGEL_TEILE = { orte: ["grund", "orte"], dida: ["einzeln"], artikel: ["artikel"], zeit: ["zeit"], lage: ["lage"], verben: ["verben"], mix: ["verwechslung"] };
+function praepRegelHtml(teile) {
+  const stuecke = String((window.GRAMMATIK_HILFE || {}).praep || "").split(/(?=<h3 data-teil=")/);
+  return stuecke.filter((s) => teile.some((t) => s.startsWith(`<h3 data-teil="${t}"`))).join("");
+}
+function praepRegelnSeite(id) {
+  const B = PRAEP().find((b) => b.id === id); if (!B) return geheZu("praepkurs");
+  setzeKopf("📖 Regeln: " + B.name, "praepkurs/" + B.id);
+  zeige(`<div class="hilfe regeln">${praepRegelHtml(PRAEP_REGEL_TEILE[B.id] || [])}</div>
+    <div class="liste" style="margin-top:10px">
+      <button class="zeile" data-gehe="praepkurs/${B.id}"><span class="sym">${B.sym}</span><span class="mitte">Zurück zum Baustein<small>${esc(B.name)}</small></span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="regeln/praep"><span class="sym">📖</span><span class="mitte">Alle Regeln der Präpositionen<small>Die ganze Übersicht</small></span><span class="pfeil">›</span></button>
+    </div>`);
 }
 const praepBalken = (p) => `<div class="balken" style="margin-top:4px"><i style="width:${p}%"></i></div>`;
 // Kurzer Überblick über alle Bausteine (Kurs-Seite und Regelseite)
@@ -1789,17 +1813,19 @@ function praepkursSeite(arg) {
   const frei = praepFrei(), alle = PRAEP().length;
   zeige(`
     <p>Die Präpositionen Schritt für Schritt: <b>${alle} Bausteine</b> in fester Reihenfolge. Jede Übung mischt Lückensätze, kurze Wendungen, Hören, Diktat, Sprechen und Schreiben. Was du falsch hast, kommt öfter dran.</p>
-    <button class="btn voll" id="pkLos" style="min-height:56px;font-size:18px">▶ Kurs-Übung (${heuteAnzahl("praep") || 12} Aufgaben)</button>
+    <button class="btn voll" id="pkLos" style="min-height:56px;font-size:18px">▶ Präpositionen gemischt üben (${heuteAnzahl("praep") || 12} Aufgaben)</button>
     <p class="leise" style="text-align:center;margin-top:4px">${frei === 1 ? "Aus Baustein 1" : `Aus den Bausteinen 1–${frei}${frei < alle ? `, Schwerpunkt auf Baustein ${frei}` : ""}`}</p>
     ${praepListeHtml(false)}
-    ${frei < alle ? `<button class="btn zweit voll" id="pkFrei" style="margin-top:10px">🔓 Baustein ${frei + 1} jetzt schon freischalten</button>` : ""}
+    <div class="reihe" style="margin-top:10px">${frei < alle ? `<button class="btn zweit" id="pkFrei">🔓 Baustein ${frei + 1} freischalten</button>` : ""}${frei > 1 ? `<button class="btn zweit" id="pkSperren">🔒 Baustein ${frei} wieder sperren</button>` : ""}</div>
     <div class="liste" style="margin-top:10px"><button class="zeile" data-gehe="regeln/praep"><span class="sym">📖</span><span class="mitte">Regeln der Präpositionen<small>Alles zum Nachschlagen</small></span><span class="pfeil">›</span></button></div>
     <details class="leise" style="margin-top:12px"><summary>So funktioniert der Kurs</summary>
-      <p>Ein <b>Lückensatz sitzt</b>, wenn du ihn zweimal hintereinander richtig hattest. Eine <b>Wendung sitzt</b>, wenn sie in einer Richtung (lesen, sprechen oder schreiben) gefestigt ist – oder aussortiert. Ab ${PRAEP_FREI_AB} % in einem Baustein wird der nächste frei; du kannst ihn aber auch von Hand freischalten.</p>
+      <p>Ein <b>Lückensatz sitzt</b>, wenn du ihn zweimal hintereinander richtig hattest. Eine <b>Wendung sitzt</b>, wenn sie in einer Richtung (lesen, sprechen oder schreiben) gefestigt ist – oder aussortiert. Ab ${PRAEP_FREI_AB} % in einem Baustein wird der nächste frei; du kannst ihn aber auch von Hand freischalten – und wieder sperren.</p>
       <p>Die Wendungen laufen zusätzlich im normalen Lernplan mit (Wiederholen), damit sie nicht verblassen. Unter „Heute üben“ ist der Kurs ein eigener Schritt – die Anzahl stellst du unter ⚙️ ein (0 = aus).</p></details>`);
   document.getElementById("pkLos").onclick = () => praepUebungStarten(null);
   const pf = document.getElementById("pkFrei");
   if (pf) pf.onclick = () => { praepFreischalten(); toast(`🔓 Baustein ${praepFrei()} ist frei.`); ohneSprung(() => praepkursSeite()); };
+  const ps = document.getElementById("pkSperren");
+  if (ps) ps.onclick = () => { const n = praepFrei(); praepSperren(); toast(`🔒 Baustein ${n} ist wieder gesperrt.`); ohneSprung(() => praepkursSeite()); };
 }
 function praepBausteinSeite(B) {
   const i = PRAEP().indexOf(B), st = praepStand(B), { karten } = praepTeile(B);
@@ -1816,11 +1842,12 @@ function praepBausteinSeite(B) {
     <button class="btn voll" id="pbLos" style="min-height:56px;font-size:18px">▶ Diesen Baustein üben</button>
     <p class="leise" style="text-align:center;margin-top:4px">Alle Übungsarten gemischt</p>
     <h2>Einzeln üben</h2>
+    <p class="leise">In dieser Reihenfolge aufgebaut: erst die Regel verstehen, dann die Wendungen kennenlernen, die Regel in Lückensätzen anwenden und zum Schluss die Wendungen selbst sagen und schreiben.</p>
     <div class="liste">
-      ${neu.length ? `<button class="zeile" id="pbNeu"><span class="sym">✨</span><span class="mitte">Neue Wendungen kennenlernen<small>${Math.min(15, neu.length)} von ${neu.length} als Karteikarten</small></span><span class="pfeil">›</span></button>` : ""}
-      ${karten.length ? `<button class="zeile" id="pbKarten"><span class="sym">🗂️</span><span class="mitte">Wendungen als Karteikarten<small>${karten.length} Karten – lesen, sprechen, schreiben</small></span><span class="pfeil">›</span></button>` : ""}
-      ${B.saetze.filter((id) => LUECKEN[id]).map((id) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(LUECKEN[id].titel)}<small>${LUECKEN[id].saetze.length} Lückensätze</small></span><span class="pfeil">›</span></button>`).join("")}
-      <button class="zeile" data-gehe="regeln/praep"><span class="sym">📖</span><span class="mitte">Regeln nachlesen<small>Regeln der Präpositionen</small></span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="praepregeln/${B.id}"><span class="sym">📖</span><span class="mitte">1. Regeln zu diesem Baustein<small>Der passende Teil aus den Regeln der Präpositionen</small></span><span class="pfeil">›</span></button>
+      ${neu.length ? `<button class="zeile" id="pbNeu"><span class="sym">✨</span><span class="mitte">2. Neue Wendungen kennenlernen<small>${Math.min(15, neu.length)} von ${neu.length} als Karteikarten</small></span><span class="pfeil">›</span></button>` : ""}
+      ${B.saetze.filter((id) => LUECKEN[id]).map((id, j) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${neu.length ? 3 : 2}${B.saetze.length > 1 ? String.fromCharCode(97 + j) : ""}. ${esc(LUECKEN[id].titel)}<small>${LUECKEN[id].saetze.length} Lückensätze</small></span><span class="pfeil">›</span></button>`).join("")}
+      ${karten.length ? `<button class="zeile" id="pbKarten"><span class="sym">🗂️</span><span class="mitte">${neu.length ? 4 : 3}. Wendungen als Karteikarten<small>${karten.length} Karten – lesen, sprechen, schreiben</small></span><span class="pfeil">›</span></button>` : ""}
     </div>`);
   document.getElementById("pbLos").onclick = () => praepUebungStarten(B);
   const pn = document.getElementById("pbNeu");
@@ -3308,7 +3335,7 @@ function heuteSchritte() {
         : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten der aktiven Lektionen kennengelernt" },
     { id: "gemischt", sym: "🧩", name: "Grammatik & Hören", leer: !lek.length,
       text: lek.length ? `${heuteAnzahl("gemischt")} Aufgaben – Lückensätze, Hören, Diktat aus ${lek.length === 1 ? "Lektion " + lek[0].nr : lek.length + " Lektionen"}` : "ab der ersten Lektion" },
-    { id: "praep", sym: "🎓", name: "Präpositionen-Kurs", leer: !PRAEP().length, text: PRAEP().length ? `${heuteAnzahl("praep")} Aufgaben – Schwerpunkt Baustein ${praepFrei()}: ${PRAEP()[praepFrei() - 1].name}` : "" },
+    { id: "praep", sym: "🎓", name: "Präpositionen gemischt üben", leer: !PRAEP().length, text: PRAEP().length ? `${heuteAnzahl("praep")} Aufgaben – Schwerpunkt Baustein ${praepFrei()}: ${PRAEP()[praepFrei() - 1].name}` : "" },
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` },
     { id: "lektion", sym: lw ? lw.s.sym : "📚", name: lw ? `Lektion ${lw.L.nr}: ${lw.s.name}` : "Lektion weiter", leer: !lw,
       text: st.erledigt.includes("lektion") ? "heute erledigt" : lw ? lw.s.text : "nichts offen – neue Karten kommen über „Neues entdecken“" }
@@ -3428,7 +3455,7 @@ function heuteStarten(id) {
   if (id === "praep") {
     const aufgaben = praepKursAufgaben(heuteAnzahl("praep"));
     if (!aufgaben.length) { heuteAktiv = null; return heuteMenue(); }
-    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "heute", titel: "🎓 Präpositionen-Kurs", nochmal: "heute" });
+    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "heute", titel: "🎓 Präpositionen gemischt", nochmal: "heute" });
   }
   if (id === "gespraech") {
     gespraech = { liste: gewichtetZiehen(ALLE_FRAGEN, (q) => gGewicht(q.key), heuteAnzahl("fragen")), pos: 0 };
@@ -4752,7 +4779,7 @@ const HEUTE_REGLER = [ // [Schlüssel, Name, Einheit, Höchstwert, Schrittweite]
   ["nuesse", `${NUSS_ICON} davon harte Nüsse höchstens`, "Karten", 20, 1],
   ["typfehler", "🎯 Aufgaben zu typischen Fehlern", "Aufgaben", 20, 2],
   ["gemischt", "🧩 Grammatik & Hören", "Aufgaben", 20, 2],
-  ["praep", "🎓 Präpositionen-Kurs", "Aufgaben", 30, 2],
+  ["praep", "🎓 Präpositionen gemischt üben", "Aufgaben", 30, 2],
   ["fragen", "🗣️ Frage & Antwort", "Fragen", 15, 1],
   ["thema", "🎯 Thema üben (frei wählbar)", "Aufgaben", 30, 2]
 ];
@@ -4891,7 +4918,7 @@ function route(zurueck) {
   const [teil, arg] = h.split("/");
   const seiten = {
     start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: verbenMenue,
-    tabellen: verbTabellen, regeln: () => regelnSeite(arg), praepkurs: () => praepkursSeite(arg), artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
+    tabellen: verbTabellen, regeln: () => regelnSeite(arg), praepkurs: () => praepkursSeite(arg), praepregeln: () => praepRegelnSeite(arg), artikel: artikelStart, cecisono: ceStart, verbsatz: vsatzStart,
     heute: heuteMenue, dialoge: dialogeMenue, dialog: () => dialogZeigen(arg), claude: claudeMenue,
     lektionen: lektionenMenue, lektion: () => lektionZeigen(arg), lerkl: () => lektionErklaerung(arg),
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? uebungStarten(LUECKEN[arg].titel, [{ luecke: arg }], "grammatik", "uebung/" + arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,

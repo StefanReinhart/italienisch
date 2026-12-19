@@ -1513,8 +1513,7 @@ function startseite() {
     <h3 class="start-gruppe">Lernen</h3>
     <div class="kacheln">
       <button class="kachel breit" data-gehe="themen"><span class="sym">📚</span><span><b>Themen</b><br><small>${gesamtGefestigt().prozent} % sitzen fest · je Thema: alle Karten + 🧭 Thema üben</small></span></button>
-      <button class="kachel" data-gehe="karten"><span class="sym">🗂️</span><b>Karteikarten</b><small>Wörter und Phrasen</small></button>
-      <button class="kachel" data-gehe="grammatik"><span class="sym">📘</span><b>Grammatik</b><small>${gram ? `<b>${gram} zum Wiederholen</b>` : "Verben, Artikel, Satzbau"}</small></button>
+      <button class="kachel breit" data-gehe="grammatik"><span class="sym">📘</span><span><b>Grammatik</b><br><small>${gram ? `<b>${gram} zum Wiederholen</b>` : "Verben, Artikel, Satzbau"}</small></span></button>
       <button class="kachel breit" data-gehe="fehler"><span class="sym">🎯</span><span><b>Fehler &amp; Fehleranalyse</b><br><small>${fehlerZahl ? `<b>${fehlerZahl} Dinge, die oft falsch waren</b>` : "Nur das üben, was oft falsch war"}</small></span></button>
     </div>
     <h3 class="start-gruppe">Hören &amp; sprechen</h3>
@@ -1528,6 +1527,7 @@ function startseite() {
     <div class="kacheln">
       <button class="kachel" data-gehe="lernweg"><span class="sym">🛤️</span><b>Lernweg</b><small>Was als Nächstes sinnvoll ist</small></button>
       <button class="kachel" data-gehe="nachschlagen"><span class="sym">🔎</span><b>Wörterbuch</b><small>Alle Wörter suchen</small></button>
+      <button class="kachel" data-gehe="karten"><span class="sym">🗂️</span><b>Kartengruppen</b><small>Karten nach Gruppen ansehen, erweitern</small></button>
       <button class="kachel" data-gehe="statistik"><span class="sym">📈</span><b>Statistik</b><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></button>
       <button class="kachel breit" data-gehe="claude"><span class="sym">🤖</span><span><b>Mit Claude üben</b><br><small>Rollenspiele, Korrektur, Fragen – über dein Claude-Abo</small></span></button>
     </div>
@@ -1604,7 +1604,7 @@ function kategorieSeite(arg) {
 // ---------- Karteikarten ----------
 let sitzung = null;
 function kartenMenue() {
-  setzeKopf("Karteikarten", "start");
+  setzeKopf("🗂️ Kartengruppen", "start");
   const gew = S.einstellungen.themen;
   const karten = kartenDerThemen(gew);
   const modus = S.einstellungen.richtung;
@@ -3418,6 +3418,13 @@ function themenSeite() {
     }).join("")}</div>
     <p class="leise">✨ = Aus diesen Themen kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken) – automatisch aus den ${NEU_THEMEN_MAX} zuletzt geübten Themen. Was du bei „Thema üben“ lernst, wird bei „Heute üben“ automatisch wiederholt, genau wie alle anderen Karten.</p>`);
 }
+// Kartengruppen eines Themas (Lektions-Gruppe, Wortschatz- und Phrasen-Gruppen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
+function themaGruppenHtml(Th) {
+  const ids = [...new Set([Th.L ? "lk_" + Th.L.id : null, ...(Th.L ? Th.L.themen : []), ...(Th.T ? Th.T.gruppen : [])].filter((id) => id && GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length))];
+  if (!ids.length) return "";
+  return `<h2>🗂️ Kartengruppen</h2><p class="leise" style="margin-top:-6px">Gruppe antippen = ihre Karten ansehen und „✨ Sinnvoll erweitern“.</p>
+    <div class="liste">${ids.map((id) => { const g = GRUPPE_NACH_ID[id]; return `<button class="zeile" data-gehe="kategorie/${encodeURIComponent(id)}"><span class="sym">${g.icon || "🗂️"}</span><span class="mitte">${esc(g.name)}<small>${id.startsWith("p_") ? "Sätze & Wendungen" : id.startsWith("lk_") ? "Wörter und Sätze der Lektion" : "Wörter"} · ${g.eintraege.length} Karten</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>`;
+}
 function themaSeite(id) {
   const Th = themaFinden(id); if (!Th) return geheZu("themen");
   setzeKopf(`${Th.sym} ${Th.name}`, "themen");
@@ -3434,6 +3441,7 @@ function themaSeite(id) {
     <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
     ${Th.L ? `<details class="hilfe"><summary>📖 Kurz erklärt</summary><p><b>Ziel:</b> ${esc(Th.L.ziel)}</p>${Th.L.erklaerung || ""}</details>` : ""}
     ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px"><button class="zeile" data-gehe="dialog/${Th.L.dialog}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button></div>` : ""}
+    ${themaGruppenHtml(Th)}
     <h2>Alle Karten (${karten.length})</h2>
     <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   document.getElementById("thUeben").onclick = () => geheZu("themaueben/" + Th.id);

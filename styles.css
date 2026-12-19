@@ -398,3 +398,15 @@ mark.am-rot { background: none; color: var(--rot); font-weight: 700; }
 /* Präpositionen-Kurs: gesperrte Bausteine */
 .zeile.gesperrt { opacity: .5; cursor: default; }
 .zeile .mitte .balken { max-width: 220px; }
+
+/* Fortschrittsbalken mit Prozentzahl am Ende */
+.balken-reihe { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.balken-reihe .balken { margin: 0; flex: 1; max-width: 220px; }
+.balken-reihe span { font-size: 12px; color: var(--grau); white-space: nowrap; }
+.fortschritt .balken-reihe { flex: 1; margin: 0; }
+.fortschritt .balken-reihe .balken { max-width: none; }
+/* Übersichtslisten: Häkchen „sitzt“ vorne, 🗃️ aussortieren hinten */
+div.g-zeile { cursor: default; }
+.g-zeile > .haken { flex: none; margin-right: 10px; }
+.g-aus { flex: none; font-size: 18px; padding: 4px 6px; margin-left: 6px; opacity: .35; cursor: pointer; border-radius: 8px; }
+.g-aus.an { opacity: 1; background: var(--rand); }

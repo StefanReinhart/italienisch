@@ -434,23 +434,24 @@ function gBewerte(key, ok) {
   tagesZaehlen(key, "gram", ok);
   const g = S.grammatik[key] || { intervall: 0, faellig: 0, richtig: 0, falsch: 0 };
   g.zuletzt = Date.now(); // für den Abgleich zwischen Geräten
-  if (ok) { g.richtig++; g.intervall = g.intervall ? Math.min(120, Math.round(g.intervall * 2.5)) : 1; g.faellig = startDesTages(Date.now() + g.intervall * TAG); }
+  if (ok) { g.richtig++; g.intervall = g.intervall ? Math.min(365, Math.round(g.intervall * 2.5)) : 1; g.faellig = startDesTages(Date.now() + g.intervall * TAG); }
   else { g.falsch++; g.intervall = 0; g.faellig = Date.now(); }
   S.grammatik[key] = g; geuebt();
 }
 // „Kann ich sicher“ bei Grammatik und Fragen: sofort auf den längsten Abstand (120 Tage)
 function gSicher(key) {
   const g = S.grammatik[key] || { intervall: 0, faellig: 0, richtig: 0, falsch: 0 };
-  g.zuletzt = Date.now(); g.intervall = 120; g.faellig = startDesTages(Date.now() + 120 * TAG);
+  g.zuletzt = Date.now(); g.intervall = g.intervall >= 120 ? 365 : 120; g.faellig = startDesTages(Date.now() + g.intervall * TAG);
   S.grammatik[key] = g; speichern();
 }
 function gGewicht(key) {
   const g = S.grammatik[key];
+  if (ausAn(key)) return 0;                             // aussortiert: nie
   if (!g) return 1.5;                                   // noch nie geübt
   if (g.faellig <= Date.now()) return g.intervall === 0 ? 8 : 5; // zuletzt falsch / fällig
-  return 0.3;                                           // sitzt gerade
+  return g.intervall >= 7 ? 0 : 0.3;                   // sitzt: raus bis zum Termin · im Lernen: selten
 }
-const gFaellig = (praefix) => Object.entries(S.grammatik).filter(([k, g]) => k.startsWith(praefix) && g.faellig <= Date.now()).length;
+const gFaellig = (praefix) => Object.entries(S.grammatik).filter(([k, g]) => k.startsWith(praefix) && g.faellig <= Date.now() && !ausAn(k)).length;
 
 // ---------- Sprachausgabe (Vorlesen) ----------
 const TTS = "speechSynthesis" in window;
@@ -899,6 +900,16 @@ $app.addEventListener("click", (e) => {
     const [id, r] = nl.dataset.neulernen.split("|"), key = schluessel(id, r), z = fsrsBereit(S.karten[key]);
     if (z) S.karten[key] = { ...z, status: "neulernen", S: Math.min(z.S, 1), intervall: 0, wdh: 0, faellig: Date.now(), sicher: undefined, vorSicher: undefined, zuletzt: Date.now() };
     speichern(); toast("↺ Die Karte kommt gleich beim Wiederholen wieder dran.", 3000); ohneSprung(route);
+    return;
+  }
+  // ✓ sitzt / 🗃️ aussortieren in den Übersichtslisten (Grammatik: Schlüssel mit ||| getrennt · Karten: Kennung)
+  const gs = e.target.closest("[data-gsitzt]"), ga = e.target.closest("[data-gaus]"), ks = e.target.closest("[data-ksitzt]");
+  if (gs || ga || ks) {
+    e.stopPropagation(); e.preventDefault();
+    if (gs) gSitztUmschalten(gs.dataset.gsitzt.split("|||"));
+    else if (ga) gAusUmschalten(ga.dataset.gaus.split("|||"));
+    else karteSitztUmschalten(ks.dataset.ksitzt);
+    ohneSprung(route);
     return;
   }
   const ms = e.target.closest("[data-sicher]");
@@ -1998,7 +2009,7 @@ function kursAufgaben(K, bausteine, n, schwerpunkt) {
   });
   const kPool = karten.map((x) => x.k);
   const nAus = Math.round(n * 0.35), nTipp = Math.round(n * 0.2);
-  const gezogeneS = gewichtetZiehen(saetze, (x) => gGewicht(x.key) * x.f, Math.min(saetze.length, nAus + nTipp));
+  const gezogeneS = gZiehen(saetze, (x) => x.key, Math.min(saetze.length, nAus + nTipp), (x) => x.f);
   const aufgaben = [];
   gezogeneS.forEach((x, i) => aufgaben.push(i >= nAus && !String(x.x.a).includes("…") ? kursTippAufgabe(x.set, x.x) : lueckeAufgabe(x.set, x.x)));
   const kWeight = (x) => (istNeu(x.k.id, "it-de") ? 1.5 : kursKarteSitzt(x.k) ? 0.5 : gewicht(x.k.id, "it-de")) * x.f;
@@ -2043,7 +2054,7 @@ function kursRegelnSeite(arg) {
       <button class="zeile" data-gehe="regeln/${K.regel}"><span class="sym">📖</span><span class="mitte">Alle ${esc(K.regelTitel)}<small>Die ganze Übersicht</small></span><span class="pfeil">›</span></button>
     </div>`);
 }
-const kursBalken = (p) => `<div class="balken" style="margin-top:4px"><i style="width:${p}%"></i></div>`;
+const kursBalken = (p) => `<div class="balken-reihe"><div class="balken"><i style="width:${p}%"></i></div><span>${p} %</span></div>`;
 // Überblick über alle Bausteine (Kurs-Seite und Regelseite): Häkchen = in der gemischten Übung dabei
 function kursListeHtml(K, klein) {
   const an = kursAktiv(K);
@@ -2183,18 +2194,18 @@ function satzListeSeite(titel, knopf, zeilen, keys, los) {
     <button class="btn voll" id="slUeben" style="min-height:60px;font-size:19px">${knopf}</button>
     <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
     <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
-    <div class="liste">${zeilen.map((z, i) => `<div class="zeile" style="cursor:default"><span class="mitte">${z.it}<small>${z.de ? esc(z.de) + " · " : ""}${gStand(keys[i]).text}</small></span></div>`).join("")}</div>`);
+    <div class="liste">${zeilen.map((z, i) => gZeile(keys[i], z.it, z.de ? esc(z.de) : "")).join("")}</div>`);
   document.getElementById("slUeben").onclick = los;
 }
 const satzbauListe = () => satzListeSeite("🧩 Satzbau", "▶ Satzbau üben", SAETZE_LISTE.map((x) => ({ it: esc(x.it), de: x.de })), SAETZE_LISTE.map((x) => "satz:" + x.it), () => { satz = null; geheZu("satzbau"); });
 const vsatzListe = () => satzListeSeite("✍️ Verben im Satz", "▶ 10 Sätze üben", VERB_SAETZE.map((x) => { const v = ALLE_VERBEN.find((y) => y.inf === x.inf); return { it: lueckeFett(x.s, v ? konjugiere(v)[x.p] : "…") + ` <span class="leise">(${esc(x.inf)})</span>`, de: x.de }; }), VERB_SAETZE.map((x) => "vsatz:" + x.s), vsatzStart);
 const ceListe = () => satzListeSeite("📍 c'è / ci sono", "▶ 10 Sätze üben", CE_CI_SONO.map((x) => ({ it: lueckeFett(x.s, x.a), de: x.de })), CE_CI_SONO.map((x) => "ce:" + x.s), ceStart);
 function vsatzStart() {
-  const aufgaben = gewichtetZiehen(VERB_SAETZE, (x) => gGewicht("vsatz:" + x.s), 10).map(vsatzAufgabe);
+  const aufgaben = gZiehen(VERB_SAETZE, (x) => "vsatz:" + x.s, 10).map(vsatzAufgabe);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "verbsatz", titel: "Verben im Satz", nochmal: "verbsatz" });
 }
 function ceStart() {
-  const aufgaben = gewichtetZiehen(CE_CI_SONO, (x) => gGewicht("ce:" + x.s), 10).map(ceAufgabe);
+  const aufgaben = gZiehen(CE_CI_SONO, (x) => "ce:" + x.s, 10).map(ceAufgabe);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "cecisono", titel: "c'è / ci sono", nochmal: "cecisono" });
 }
 function konjugiere(v) {
@@ -2219,7 +2230,7 @@ const VERB_SITZT_AB = 7;
 function verbFormStand(v, p) { const s = gStand(`verb:${v.inf}:${p}`); return { ...s, text: s.art === "faellig" ? "zum Wiederholen" : s.text }; }
 function verbStand(v) {
   const s = [0, 1, 2, 3, 4, 5].map((p) => verbFormStand(v, p).art), n = (a) => s.filter((x) => x === a).length;
-  return { sitzt: n("sitzt"), faellig: n("faellig"), neu: n("neu"), prozent: Math.round((100 * n("sitzt")) / 6) };
+  return { sitzt: n("sitzt") + n("aus"), faellig: n("faellig"), neu: n("neu"), prozent: Math.round((100 * (n("sitzt") + n("aus"))) / 6) };
 }
 const verbStandText = (st) => st.neu === 6 ? "noch nicht geübt" : `${st.sitzt} von 6 Formen sitzen${st.faellig ? ` · <b>${st.faellig} zum Wiederholen</b>` : ""}${st.neu ? ` · ${st.neu} noch nicht geübt` : ""}`;
 const VERB_GRUPPEN = [
@@ -2233,7 +2244,7 @@ const VERB_GRUPPEN = [
 let verbGruppeZuletzt = "alle";
 function verbenUeben(verben, zurueck, titel, anzahl = 10) {
   const pool = verben.flatMap((v) => [0, 1, 2, 3, 4, 5].map((p) => ({ v, p, key: `verb:${v.inf}:${p}` })));
-  const aufgaben = gewichtetZiehen(pool, (x) => gGewicht(x.key), Math.min(anzahl, pool.length)).map(({ v, p }) => verbAufgabe(v, p));
+  const aufgaben = gZiehen(pool, (x) => x.key, Math.min(anzahl, pool.length)).map(({ v, p }) => verbAufgabe(v, p));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck, titel, nochmal: () => verbenUeben(verben, zurueck, titel, anzahl) });
 }
 function verbenMenue(arg) {
@@ -2256,7 +2267,7 @@ function verbGruppeSeite(gid) {
   zeige(`
     <button class="btn voll" id="vgUeben" style="min-height:60px;font-size:19px">▶ 10 Aufgaben üben</button>
     <p class="leise" style="margin-top:4px">Aus allen Verben dieser Gruppe – Schwaches und Fälliges zuerst. Verb antippen = seine 6 Formen und nur dieses Verb üben.</p>
-    <div class="liste">${vs.map((v) => { const st = verbStand(v); return `<button class="zeile" data-gehe="verb/${encodeURIComponent(v.inf)}"><span class="mitte">${esc(v.inf)} – ${esc(v.de)}${v.unreg ? " ⚡" : ""}<small>${verbStandText(st)}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`; }).join("")}</div>`);
+    <div class="liste">${vs.map((v) => { const st = verbStand(v); const ks = [0, 1, 2, 3, 4, 5].map((p) => `verb:${v.inf}:${p}`); return `<button class="zeile g-zeile" data-gehe="verb/${encodeURIComponent(v.inf)}">${gHaken(ks)}<span class="mitte">${esc(v.inf)} – ${esc(v.de)}${v.unreg ? " ⚡" : ""}<small>${verbStandText(st)}</small>${kursBalken(st.prozent)}</span>${gAusKnopf(ks)}<span class="pfeil">›</span></button>`; }).join("")}</div>`);
   document.getElementById("vgUeben").onclick = () => verbenUeben(vs, "verben/" + G.id, "Verben: " + G.name);
 }
 function verbSeite(inf) {
@@ -2266,7 +2277,7 @@ function verbSeite(inf) {
   zeige(`
     <button class="btn voll" id="vUeben" style="min-height:60px;font-size:19px">▶ Nur dieses Verb üben</button>
     <div class="fortschritt"><span>${verbStandText(st)}</span>${kursBalken(st.prozent)}</div>
-    <table class="tab">${f.map((x, p) => { const s = verbFormStand(v, p); return `<tr><td>${PERSONEN[p]}</td><td><b>${esc(x)}</b></td><td style="width:50px">${lautBtn(PERSONEN[p].split("/")[0] + " " + x, true)}</td><td>${s.art === "faellig" ? `<b>${s.text}</b>` : s.text}</td></tr>`; }).join("")}</table>
+    <table class="tab">${f.map((x, p) => { const s = verbFormStand(v, p); const key = `verb:${v.inf}:${p}`; return `<tr><td style="width:44px">${gHaken([key])}</td><td>${PERSONEN[p]}</td><td><b>${esc(x)}</b></td><td style="width:50px">${lautBtn(PERSONEN[p].split("/")[0] + " " + x, true)}</td><td>${s.art === "faellig" ? `<b>${s.text}</b>` : s.text}</td><td style="width:40px">${gAusKnopf([key])}</td></tr>`; }).join("")}</table>
     <p class="leise">${v.unreg ? "⚡ unregelmäßig – die Formen muss man auswendig lernen." : "Regelmäßig – die Endungen gelten für alle Verben dieser Art."}</p>`);
   document.getElementById("vUeben").onclick = () => verbenUeben([v], "verb/" + encodeURIComponent(v.inf), v.inf, 6);
 }
@@ -2274,6 +2285,7 @@ function verbSeite(inf) {
 // Stand einer Grammatik-Aufgabe/Frage (S.grammatik[key]): sitzt = kommt erst in 7 Tagen oder später wieder
 function gStand(key) {
   const g = S.grammatik[key];
+  if (ausAn(key)) return { art: "aus", text: "🗃️ aussortiert" };
   if (!g || !(g.richtig + g.falsch)) return { art: "neu", text: "noch nicht geübt" };
   if (g.faellig <= Date.now()) return { art: "faellig", text: "<b>zum Wiederholen</b>" };
   if (g.intervall >= VERB_SITZT_AB) return { art: "sitzt", text: "✓ sitzt" };
@@ -2281,9 +2293,57 @@ function gStand(key) {
 }
 function gStandSumme(keys) {
   const s = keys.map((k) => gStand(k).art), n = (a) => s.filter((x) => x === a).length;
-  return { sitzt: n("sitzt"), faellig: n("faellig"), neu: n("neu"), gesamt: s.length, prozent: s.length ? Math.round((100 * n("sitzt")) / s.length) : 0 };
+  return { sitzt: n("sitzt") + n("aus"), faellig: n("faellig"), neu: n("neu"), gesamt: s.length, prozent: s.length ? Math.round((100 * (n("sitzt") + n("aus"))) / s.length) : 0 };
 }
 const gStandText = (st, was) => `${st.sitzt} von ${st.gesamt} ${was} sitzen${st.faellig ? ` · <b>${st.faellig} zum Wiederholen</b>` : ""}${st.neu ? ` · ${st.neu} noch nicht geübt` : ""}`;
+// Grammatik/Fragen: nur „offene“ Aufgaben ziehen – was sitzt (bis zum Termin) oder aussortiert ist, bleibt draußen.
+// Sitzt alles, wird trotzdem geübt (außer Aussortiertem), damit eine bewusst gewählte Übung nie leer ist.
+function gNurOffen(liste, keyFn) { const o = liste.filter((x) => gGewicht(keyFn(x)) > 0); return o.length ? o : liste.filter((x) => !ausAn(keyFn(x))); }
+const gZiehen = (liste, keyFn, n, faktor) => gewichtetZiehen(gNurOffen(liste, keyFn), (x) => gGewicht(keyFn(x)) * (faktor ? faktor(x) : 1) || 0.3, n);
+// ✓ sitzt (Häkchen): an = „kann ich“ (120 Tage, beim nächsten Mal 1 Jahr) · aus = gleich wieder normal üben
+function gSitztUmschalten(keys) {
+  const an = keys.every((k) => ["sitzt", "aus"].includes(gStand(k).art));
+  keys.forEach((k) => {
+    if (an) { const g = S.grammatik[k]; if (g) { g.intervall = 0; g.faellig = Date.now(); g.zuletzt = Date.now(); } }
+    else if (!ausAn(k)) gSicher(k);
+  });
+  speichern(); toast(an ? "Haken weg – wird wieder normal geübt." : "✓ Sitzt – kommt erst in 120 Tagen zur Kontrolle wieder.", 2800);
+}
+// 🗃️ Aussortieren: kommt nie wieder (nochmal antippen = wieder aufnehmen)
+function gAusUmschalten(keys) {
+  const aus = !keys.every(ausAn);
+  S.aussortiert = S.aussortiert || {};
+  keys.forEach((k) => (S.aussortiert[k] = { aus, zuletzt: Date.now() }));
+  speichern(); toast(aus ? "🗃️ Aussortiert – kommt nicht mehr dran. Nochmal 🗃️ antippen = wieder aufnehmen." : "Wieder aufgenommen.", 3000);
+}
+const gKeysAttr = (keys) => esc(keys.join("|||"));
+const gHaken = (keys) => { const an = keys.every((k) => ["sitzt", "aus"].includes(gStand(k).art)); return `<span class="haken haken-gross" data-gsitzt="${gKeysAttr(keys)}" role="checkbox" aria-checked="${an}" title="Sitzt">${an ? "✓" : ""}</span>`; };
+const gAusKnopf = (keys) => `<span class="g-aus${keys.every(ausAn) ? " an" : ""}" data-gaus="${gKeysAttr(keys)}" role="button" title="${keys.every(ausAn) ? "Wieder aufnehmen" : "Aussortieren – kommt nie wieder"}">🗃️</span>`;
+// eine Listenzeile für eine Grammatik-Aufgabe: Häkchen · Text · 🗃️
+const gZeile = (key, haupt, klein) => `<div class="zeile g-zeile">${gHaken([key])}<span class="mitte">${haupt}<small>${klein ? klein + " · " : ""}${gStand(key).text}</small></span>${gAusKnopf([key])}</div>`;
+// Karten: ein Häkchen für alle Lernstände (👂 🗣️ ✍️ und 🎧, falls begonnen) – „Kann ich sicher“ (½ Jahr)
+const karteRichtungen = (k) => LERN_RICHTUNGEN.filter((r) => richtungOk(k, r)).concat(zustand(k.id, "it-de-h") ? ["it-de-h"] : []);
+const karteSitzt = (k) => istAussortiert(k.id) || karteRichtungen(k).every((r) => istSicher(k.id, r) || istAussortiert(k.id, r));
+function richtungSicherSetzen(id, r, an) {
+  const key = schluessel(id, r);
+  if (!an) {
+    if (!istSicher(id, r)) return;
+    const z = S.karten[key], vorher = z && z.vorSicher;
+    S.karten[key] = vorher ? { ...vorher, zuletzt: Date.now() }
+      : { ...fsrsBereit(z), intervall: Math.min(z.intervall, 20), S: Math.min(z.S, 20), faellig: Date.now(), sicher: undefined, zuletzt: Date.now() }; // ohne Sicherung: kommt gleich wieder dran
+    delete S.karten[key].sicher;
+  } else if (!istSicher(id, r)) {
+    const alt = S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null;
+    bewerte(id, r, 4);
+    if (alt) S.karten[key].vorSicher = alt; // zum Rückgängigmachen
+  }
+}
+function karteSitztUmschalten(id) {
+  const k = KARTE_NACH_ID[id]; if (!k || istAussortiert(id)) return;
+  const an = !karteSitzt(k);
+  karteRichtungen(k).forEach((r) => richtungSicherSetzen(id, r, an));
+  speichern(); toast(an ? "🏆 Sitzt – kommt erst in einem halben Jahr wieder." : "Haken weg – die Karte wird wieder normal geübt.", 2800);
+}
 // Lückensatz mit fett eingesetzter Lösung (jede Lücke an ihrer Stelle)
 function lueckeFett(s, a) { const teile = String(a).split(" … "); let i = 0; return String(s).split("___").map((t) => esc(t)).reduce((aus, t, j) => (j ? aus + "<b>" + esc(teile[Math.min(i++, teile.length - 1)]) + "</b>" + t : t), ""); }
 // Lückensätze einer Übung (uebung/<Satz-Set>)
@@ -2295,7 +2355,7 @@ function lueckenSeite(setId) {
     <button class="btn voll" id="lkUeben" style="min-height:60px;font-size:19px">▶ 10 Lückensätze üben</button>
     <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
     <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
-    <div class="liste">${set.saetze.map((x, i) => `<div class="zeile" style="cursor:default"><span class="mitte">${lueckeFett(x.s, x.a)}<small>${x.de ? esc(x.de) + " · " : ""}${gStand(keys[i]).text}</small></span></div>`).join("")}</div>`);
+    <div class="liste">${set.saetze.map((x, i) => gZeile(keys[i], lueckeFett(x.s, x.a), x.de ? esc(x.de) : "")).join("")}</div>`);
   document.getElementById("lkUeben").onclick = () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId, () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId));
 }
 // Frage & Antwort: Fragen eines Themas (gespraech/<Thema>)
@@ -2307,8 +2367,8 @@ function gespraechThemaSeite(id) {
     <button class="btn voll" id="gtUeben" style="min-height:60px;font-size:19px">▶ Alle ${t.fragen.length} Fragen üben</button>
     <p class="leise" style="margin-top:4px">Fällige und schwierige Fragen kommen zuerst.</p>
     <div class="fortschritt"><span>${gStandText(st, "Fragen")}</span>${kursBalken(st.prozent)}</div>
-    <div class="liste">${t.fragen.map((q) => `<div class="zeile" style="cursor:default"><span class="mitte">${esc(q.f)} ${lautBtn(q.f, true)}<small>${esc(q.de || "")}${q.b ? ` · z. B. <i>${esc(q.b)}</i>` : ""} · ${gStand(q.key).text}</small></span></div>`).join("")}</div>`);
-  document.getElementById("gtUeben").onclick = () => { gespraech = { liste: gewichtetZiehen(t.fragen, (q) => gGewicht(q.key), t.fragen.length), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); };
+    <div class="liste">${t.fragen.map((q) => gZeile(q.key, `${esc(q.f)} ${lautBtn(q.f, true)}`, `${esc(q.de || "")}${q.b ? ` · z. B. <i>${esc(q.b)}</i>` : ""}`)).join("")}</div>`);
+  document.getElementById("gtUeben").onclick = () => { gespraech = { liste: gZiehen(t.fragen, (q) => q.key, t.fragen.length), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); };
 }
 function verbTabellen() {
   setzeKopf("Verbtabellen", "grammatik");
@@ -2340,7 +2400,7 @@ const artikelAufgabe = (a) => ({
   erklaerung: `${a.ganz} = ${a.de}`, zwei: true, beiAntwort: (ok) => gBewerte("art:" + a.ganz, ok), sicher: () => gSicher("art:" + a.ganz)
 });
 function artikelStart() {
-  const aufgaben = gewichtetZiehen(ARTIKEL_NOMEN, (a) => gGewicht("art:" + a.ganz), 10).map(artikelAufgabe);
+  const aufgaben = gZiehen(ARTIKEL_NOMEN, (a) => "art:" + a.ganz, 10).map(artikelAufgabe);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "grammatik", titel: "Artikel üben", nochmal: "artikel" });
 }
 
@@ -2482,7 +2542,7 @@ function quizZeigen() {
 let satz = null;
 function satzbauStart(pool, verlauf) {
   pool = pool && pool.length ? pool : SAETZE_LISTE;
-  const s = gewichtetZiehen(pool, (x) => gGewicht("satz:" + x.it), 1)[0];
+  const s = gZiehen(pool, (x) => "satz:" + x.it, 1)[0];
   const woerter = s.it.replace(/[.?!]$/, "").split(" ");
   let gemischt = mischen(woerter.map((w, i) => ({ w, i })));
   if (gemischt.every((x, i) => x.i === i)) gemischt = gemischt.reverse();
@@ -2920,7 +2980,7 @@ function gespraechMenue() {
     <div class="liste">${GESPRAECH_THEMEN.map((t) => `<button class="zeile" data-gehe="gespraech/${t.id}"><span class="sym">💬</span><span class="mitte">${esc(t.thema)}<small>${t.fragen.length} Fragen${z(f(t.fragen))}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   $app.querySelectorAll("#gtext button").forEach((b) => (b.onclick = () => { S.einstellungen.gespraechText = b.dataset.w === "ja"; speichern(); ohneSprung(gespraechMenue); }));
   const starten = (fragen, n) => {
-    gespraech = { liste: gewichtetZiehen(fragen, (q) => gGewicht(q.key), n), pos: 0 };
+    gespraech = { liste: gZiehen(fragen, (q) => q.key, n), pos: 0 };
     neueFrage(); geheZu("gespraech-ueben");
   };
   document.getElementById("alle").onclick = () => starten(ALLE_FRAGEN, 10);
@@ -3200,6 +3260,7 @@ function grammatikTopf(specs, themen) {
 }
 // Zieht n Aufgaben – abwechselnd aus jedem Grammatik-Schwerpunkt, damit ein großer (z. B. Zahlen) die anderen nicht verdrängt
 function ausTopf(topf, n) {
+  topf = gNurOffen(topf, (x) => x.key); // was sitzt (bis zum Termin) oder aussortiert ist, bleibt draußen
   const gruppen = Object.values(topf.reduce((g, x) => ((g[x.gruppe || 0] = g[x.gruppe || 0] || []).push(x), g), {})).map(mischen);
   const aus = [];
   for (let i = 0; aus.length < n && gruppen.some((g) => g.length); i++) {
@@ -3339,7 +3400,7 @@ function themaSeite(id) {
     ${Th.L ? `<details class="hilfe"><summary>📖 Kurz erklärt</summary><p><b>Ziel:</b> ${esc(Th.L.ziel)}</p>${Th.L.erklaerung || ""}</details>` : ""}
     ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px"><button class="zeile" data-gehe="dialog/${Th.L.dialog}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button></div>` : ""}
     <h2>Alle Karten (${karten.length})</h2>
-    <div class="liste">${karten.map((k) => `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
+    <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   document.getElementById("thUeben").onclick = () => geheZu("themaueben/" + Th.id);
 }
 // 🧭 Thema üben: nur dieses Thema. Neue Karten (höchstens THEMA_NEU_MAX, bis zur Tagesgrenze) als „Was bedeutet das?“ – zählen als neu gelernt.
@@ -3882,7 +3943,7 @@ function heuteStarten(id) {
     return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "heute", titel: K.sym + " " + K.mixTitel, nochmal: "heute" });
   }
   if (id === "gespraech") {
-    gespraech = { liste: gewichtetZiehen(ALLE_FRAGEN, (q) => gGewicht(q.key), heuteAnzahl("fragen")), pos: 0 };
+    gespraech = { liste: gZiehen(ALLE_FRAGEN, (q) => q.key, heuteAnzahl("fragen")), pos: 0 };
     neueFrage(); return geheZu("gespraech-ueben");
   }
 }

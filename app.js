@@ -1346,6 +1346,7 @@ function startseite() {
       <button class="kachel breit" data-gehe="lektionen"><span class="sym">📚</span><span><b>Lektionen</b><br><small>${gesamtGefestigt().prozent} % sitzen fest · ${LEKTION_LISTE.filter(durchgearbeitet).length} von 12 durchgearbeitet${akt ? ` · als Nächstes: Lektion ${akt.nr} – ${esc(akt.titel)}` : ""}</small></span></button>
       <button class="kachel" data-gehe="karten"><span class="sym">🗂️</span><b>Karteikarten</b><small>Wörter und Phrasen</small></button>
       <button class="kachel" data-gehe="grammatik"><span class="sym">📘</span><b>Grammatik</b><small>${gram ? `<b>${gram} zum Wiederholen</b>` : "Verben, Artikel, Satzbau"}</small></button>
+      <button class="kachel breit" data-gehe="themaueben"><span class="sym">🧭</span><span><b>Thema üben</b><br><small>Zahlen, Uhrzeit, Tage &amp; Monate, Wetter, Familie … – gemischt, über alle Lektionen</small></span></button>
       <button class="kachel breit" data-gehe="fehler"><span class="sym">🎯</span><span><b>Fehler &amp; Fehleranalyse</b><br><small>${fehlerZahl ? `<b>${fehlerZahl} Dinge, die oft falsch waren</b>` : "Nur das üben, was oft falsch war"}</small></span></button>
     </div>
     <h3 class="start-gruppe">Hören &amp; sprechen</h3>
@@ -1978,7 +1979,7 @@ function grammatikMenue() {
   zeige(`
     <div class="liste">
       <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small></span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="themaueben"><span class="sym">🎯</span><span class="mitte">Thema üben<small>Zahlen, Uhrzeit, Tage & Monate, Wetter, Familie … – gemischte Aufgaben</small></span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="themaueben"><span class="sym">🧭</span><span class="mitte">Thema üben<small>Zahlen, Uhrzeit, Tage & Monate, Wetter, Familie … – gemischte Aufgaben</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="uebung/zahlen"><span class="sym">🔢</span><span class="mitte">Zahlen<small>0 bis 100 und mehr${hinweis(gFaellig("zahl:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="tabellen"><span class="sym">📋</span><span class="mitte">Verbtabellen nachschlagen<small>Alle Formen zum Anhören</small></span><span class="pfeil">›</span></button>
@@ -3028,7 +3029,7 @@ function themaUebenSeite(arg) {
     heuteAktiv = null; lektionAktiv = null;
     return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "themaueben", titel: T.sym + " " + T.name, nochmal: "themaueben/" + T.id });
   }
-  setzeKopf("Thema üben", "heute");
+  setzeKopf("Thema üben", "start");
   zeige(`
     <p>Wähle ein Thema – du bekommst ${heuteAnzahl("thema") || 10} gemischte Aufgaben: Hören, Diktat, Lückensätze und je nach Thema Zahlen oder Uhrzeiten. Schwaches kommt öfter dran.</p>
     <div class="liste">${THEMEN_UEBEN.map((t) => {
@@ -3493,7 +3494,7 @@ function heuteMenue() {
       const erledigt = st.erledigt.includes(s.id) || s.leer;
       return `<button class="zeile${erledigt ? " aktiv" : ""}" data-hschritt="${s.id}"><span class="sym">${s.sym}</span><span class="mitte">${i + 1}. ${s.name}<small>${esc(s.text)}</small></span><span class="haken haken-gross" data-hhaken="${s.id}" role="checkbox" aria-checked="${erledigt}" title="Abhaken">${erledigt ? "✓" : ""}</span></button>`;
     }).join("")}</div>
-    ${heuteAnzahl("thema") ? `<button class="zeile" data-gehe="themaueben" style="margin-top:14px;width:100%"><span class="sym">🎯</span><span class="mitte">Thema üben – zusätzlich, frei wählbar<small>Zahlen, Uhrzeit, Tage &amp; Monate, Wetter, Familie …</small></span><span class="pfeil">›</span></button>` : ""}
+    ${heuteAnzahl("thema") ? `<button class="zeile" data-gehe="themaueben" style="margin-top:14px;width:100%"><span class="sym">🧭</span><span class="mitte">Thema üben – zusätzlich, frei wählbar<small>Zahlen, Uhrzeit, Tage &amp; Monate, Wetter, Familie …</small></span><span class="pfeil">›</span></button>` : ""}
     <details class="optionen"${heuteOptionenOffen ? " open" : ""}><summary>⚙️ Optionen: ${heuteOptionenText()}</summary>
     <div class="leise" style="margin:-4px 0 4px">Beim Wiederholen antworte ich mit:</div>
     ${umschalter("wdhArt", S.einstellungen.wdhArt || "beides", [["schreiben", "✍️ Schreiben"], ["sprechen", "🎤 Sprechen"], ["beides", "Beides"]])}
@@ -4883,7 +4884,7 @@ const HEUTE_REGLER = [ // [Schlüssel, Name, Einheit, Höchstwert, Schrittweite]
   ["praep", "🎓 Präpositionen gemischt üben", "Aufgaben", 30, 2],
   ["fare", "🔨 fare & Co. gemischt üben", "Aufgaben", 30, 2],
   ["fragen", "🗣️ Frage & Antwort", "Fragen", 15, 1],
-  ["thema", "🎯 Thema üben (frei wählbar)", "Aufgaben", 30, 2]
+  ["thema", "🧭 Thema üben (frei wählbar)", "Aufgaben", 30, 2]
 ];
 // ---------- Einstellungen ----------
 function einstellungen(arg) {

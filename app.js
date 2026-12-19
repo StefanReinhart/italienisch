@@ -1810,7 +1810,6 @@ function praepRegelnSeite(id) {
   setzeKopf("📖 Regeln: " + B.name, "praepkurs/" + B.id);
   zeige(`<div class="hilfe regeln">${praepRegelHtml(PRAEP_REGEL_TEILE[B.id] || [])}</div>
     <div class="liste" style="margin-top:10px">
-      <button class="zeile" data-gehe="praepkurs/${B.id}"><span class="sym">${B.sym}</span><span class="mitte">Zurück zum Baustein<small>${esc(B.name)}</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="regeln/praep"><span class="sym">📖</span><span class="mitte">Alle Regeln der Präpositionen<small>Die ganze Übersicht</small></span><span class="pfeil">›</span></button>
     </div>`);
 }

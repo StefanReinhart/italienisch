@@ -466,7 +466,109 @@ Object.assign(window.LUECKEN, {
     { s: "Non bevo ___ birra.", a: "mai", de: "Ich trinke nie Bier." },
     { s: "Andiamo ___ al mare.", a: "spesso", de: "Wir fahren oft ans Meer." },
     { s: "___ guardo un film italiano.", a: "Qualche volta", de: "Manchmal schaue ich einen italienischen Film." }
-  ]}
+  ]},
+  // ---------- fare-Kurs ----------
+  fare_formen: { titel: "fare: die Formen", saetze: [
+    { s: "Io ___ colazione alle sette.", e: "io → faccio (unregelmäßig).", o: ["faccio", "fai", "fa", "facciamo"], a: "faccio", de: "Ich frühstücke um sieben." },
+    { s: "Tu che cosa ___ stasera?", e: "tu → fai.", o: ["fai", "fa", "faccio", "fate"], a: "fai", de: "Was machst du heute Abend?" },
+    { s: "Marco ___ la spesa il sabato.", e: "lui / lei → fa.", o: ["fa", "fai", "fanno", "faccio"], a: "fa", de: "Marco kauft samstags ein." },
+    { s: "Noi ___ una passeggiata.", e: "noi → facciamo (mit -cc-).", o: ["facciamo", "faciamo", "fate", "fanno"], a: "facciamo", de: "Wir machen einen Spaziergang." },
+    { s: "Voi che lavoro ___?", e: "voi → fate (kurz!) – nicht „facete“.", o: ["fate", "facete", "fanno", "fai"], a: "fate", de: "Was macht ihr beruflich?" },
+    { s: "I bambini ___ i compiti.", e: "loro → fanno.", o: ["fanno", "fa", "fate", "facciono"], a: "fanno", de: "Die Kinder machen die Hausaufgaben." },
+    { s: "Ieri ho ___ una foto bellissima.", e: "Perfekt: ho fatto – Partizip fatto (unregelmäßig).", o: ["fatto", "fato", "faciuto", "fatta"], a: "fatto", de: "Gestern habe ich ein sehr schönes Foto gemacht." },
+    { s: "Che cosa hai ___ ieri sera?", e: "Perfekt mit avere: hai fatto.", o: ["fatto", "fai", "faciuto", "fatti"], a: "fatto", de: "Was hast du gestern Abend gemacht?" },
+    { s: "Abbiamo ___ un viaggio in Sicilia.", e: "Perfekt: abbiamo fatto (mit avere bleibt fatto unverändert).", o: ["fatto", "fatti", "facciamo", "fato"], a: "fatto", de: "Wir haben eine Reise nach Sizilien gemacht." },
+    { s: "Lei che cosa ___ di bello? (Sie, höflich)", e: "Lei (Sie, höflich) → wie er / sie: fa.", o: ["fa", "fai", "fate", "faccia"], a: "fa", de: "Was machen Sie Schönes?" },
+    { s: "Che cosa stai ___?", e: "gerade tun → stare + Gerundium: stai facendo.", o: ["facendo", "fando", "fatto", "faccendo"], a: "facendo", de: "Was machst du gerade?" },
+    { s: "Domani ___ la spesa io.", e: "io → faccio. Gegenwart geht auch für die nahe Zukunft.", o: ["faccio", "fa", "fai", "fanno"], a: "faccio", de: "Morgen kaufe ich ein." },
+    { s: "___ attenzione! (du)", e: "Aufforderung an du: Fai attenzione! (auch: Fa'!)", o: ["Fai", "Faccio", "Fanno", "Facciamo"], a: "Fai", de: "Pass auf!" },
+    { s: "Non ___ niente!", e: "Das macht nichts = Non fa niente (es → fa).", o: ["fa", "fai", "faccio", "fanno"], a: "fa", de: "Das macht nichts!" }
+  ]},
+  fare_statt: { titel: "fare statt eines eigenen Verbs", saetze: [
+    { s: "Ogni mattina ___ colazione al bar.", e: "frühstücken = fare colazione (nicht: mangiare colazione).", o: ["faccio", "mangio", "sono", "ho"], a: "faccio", de: "Jeden Morgen frühstücke ich in der Bar." },
+    { s: "Il sabato ___ la spesa al supermercato.", e: "einkaufen (Lebensmittel) = fare la spesa.", o: ["faccio", "compro", "vado", "prendo"], a: "faccio", de: "Samstags kaufe ich im Supermarkt ein." },
+    { s: "Prima di uscire ___ la doccia.", e: "duschen = fare la doccia.", o: ["faccio", "prendo", "ho", "sono"], a: "faccio", de: "Bevor ich ausgehe, dusche ich." },
+    { s: "D'estate ___ il bagno al mare.", e: "baden = fare il bagno.", o: ["faccio", "prendo", "ho", "sono"], a: "faccio", de: "Im Sommer bade ich im Meer." },
+    { s: "Devo ___ benzina.", e: "tanken = fare benzina.", o: ["fare", "prendere", "avere", "dare"], a: "fare", de: "Ich muss tanken." },
+    { s: "Alla posta dobbiamo ___ la fila.", e: "Schlange stehen = fare la fila (auch: stare in fila).", o: ["fare", "stare", "avere", "essere"], a: "fare", de: "Auf der Post müssen wir Schlange stehen." },
+    { s: "___ attenzione, la strada è bagnata!", e: "aufpassen = fare attenzione (oder: stare attento).", o: ["Fai", "Stai", "Hai", "Sei"], a: "Fai", de: "Pass auf, die Straße ist nass!" },
+    { s: "Posso ___ una domanda?", e: "eine Frage stellen = fare una domanda (nicht: chiedere una domanda).", o: ["fare", "mettere", "chiedere", "dare"], a: "fare", de: "Darf ich eine Frage stellen?" },
+    { s: "Mi ___ male la testa.", e: "wehtun = fare male: mi fa male la testa.", o: ["fa", "ha", "è", "sta"], a: "fa", de: "Mir tut der Kopf weh." },
+    { s: "Il bambino ___ finta di dormire.", e: "so tun, als ob = fare finta di.", o: ["fa", "ha", "è", "sta"], a: "fa", de: "Das Kind tut so, als ob es schläft." },
+    { s: "Ieri sera abbiamo ___ tardi.", e: "fare tardi = lange aufbleiben / spät dran sein.", o: ["fatto", "avuto", "stato", "dato"], a: "fatto", de: "Gestern Abend sind wir lange aufgeblieben." },
+    { s: "Domani parto, stasera ___ le valigie.", e: "Koffer packen = fare le valigie.", o: ["faccio", "metto", "prendo", "ho"], a: "faccio", de: "Morgen reise ich ab, heute Abend packe ich die Koffer." },
+    { s: "Mio figlio ___ i compiti.", e: "Hausaufgaben machen = fare i compiti.", o: ["fa", "ha", "è", "scrive"], a: "fa", de: "Mein Sohn macht die Hausaufgaben." },
+    { s: "Domani ___ un esame.", e: "eine Prüfung machen = fare un esame.", o: ["faccio", "scrivo", "sono", "prendo"], a: "faccio", de: "Morgen mache ich eine Prüfung." },
+    { s: "Prendi ancora, non ___ complimenti!", e: "Non fare complimenti! = Zier dich nicht! (Verneinter Befehl: non + Grundform)", o: ["fare", "dire", "avere", "dare"], a: "fare", de: "Nimm noch, zier dich nicht!" }
+  ]},
+  fare_ueblich: { titel: "Wo man meist fare sagt", saetze: [
+    { s: "Andiamo a ___ una passeggiata?", e: "spazieren gehen = (andare a) fare una passeggiata.", o: ["fare", "andare", "dare", "prendere"], a: "fare", de: "Gehen wir spazieren?" },
+    { s: "Vado a ___ un giro in centro.", e: "eine Runde drehen = fare un giro.", o: ["fare", "dare", "andare", "avere"], a: "fare", de: "Ich drehe eine Runde im Zentrum." },
+    { s: "Mi ___ una foto, per favore?", e: "ein Foto machen = fare una foto.", o: ["fai", "prendi", "dai", "hai"], a: "fai", de: "Machst du bitte ein Foto von mir?" },
+    { s: "Due volte alla settimana ___ sport.", e: "Sport treiben = fare sport.", o: ["faccio", "gioco", "ho", "sono"], a: "faccio", de: "Zweimal pro Woche treibe ich Sport." },
+    { s: "Sono stanco, ___ una pausa.", e: "eine Pause machen = fare una pausa.", o: ["facciamo", "abbiamo", "siamo", "diamo"], a: "facciamo", de: "Ich bin müde, machen wir eine Pause." },
+    { s: "Devo ___ una telefonata.", e: "einen Anruf machen = fare una telefonata (oder: telefonare).", o: ["fare", "dare", "avere", "chiamare"], a: "fare", de: "Ich muss kurz telefonieren." },
+    { s: "Dopo cena ___ due passi.", e: "fare due passi = ein paar Schritte gehen.", o: ["facciamo", "andiamo", "diamo", "abbiamo"], a: "facciamo", de: "Nach dem Abendessen gehen wir ein Stück." },
+    { s: "Vado a ___ la spesa.", e: "Muster andare a fare … = … gehen: vado a fare la spesa.", o: ["fare", "comprare", "prendere", "avere"], a: "fare", de: "Ich gehe einkaufen." },
+    { s: "Quest'estate ___ un viaggio in Italia.", e: "eine Reise machen = fare un viaggio (auch: viaggiare).", o: ["facciamo", "andiamo", "abbiamo", "siamo"], a: "facciamo", de: "Diesen Sommer machen wir eine Reise nach Italien." },
+    { s: "Ho ___ un errore.", e: "einen Fehler machen = fare un errore (auch: sbagliare).", o: ["fatto", "avuto", "messo", "dato"], a: "fatto", de: "Ich habe einen Fehler gemacht." },
+    { s: "Stasera ___ da mangiare io.", e: "Essen machen = fare da mangiare (oder: cucinare – dann ohne „da mangiare“).", o: ["faccio", "cucino", "ho", "sono"], a: "faccio", de: "Heute Abend mache ich das Essen." },
+    { s: "Ti va di ___ un giro in bici?", e: "fare un giro in bici = eine Radtour machen.", o: ["fare", "andare", "avere", "dare"], a: "fare", de: "Hast du Lust auf eine Radtour?" },
+    { s: "Domenica ___ una gita in montagna.", e: "einen Ausflug machen = fare una gita.", o: ["facciamo", "andiamo", "abbiamo", "siamo"], a: "facciamo", de: "Am Sonntag machen wir einen Ausflug in die Berge." },
+    { s: "Sabato ___ una festa.", e: "eine Party machen = fare una festa.", o: ["facciamo", "abbiamo", "siamo", "andiamo"], a: "facciamo", de: "Am Samstag machen wir eine Party." }
+  ]},
+  fare_wetter: { titel: "fare: Wetter und Zeit", saetze: [
+    { s: "Oggi ___ caldo.", e: "Wetter → fare: fa caldo (nicht: è caldo).", o: ["fa", "è", "ha", "c'è"], a: "fa", de: "Heute ist es heiß." },
+    { s: "D'inverno ___ molto freddo.", e: "Wetter → fare: fa freddo.", o: ["fa", "è", "ha", "sta"], a: "fa", de: "Im Winter ist es sehr kalt." },
+    { s: "Che tempo ___ oggi?", e: "Wie ist das Wetter? = Che tempo fa?", o: ["fa", "è", "ha", "c'è"], a: "fa", de: "Wie ist das Wetter heute?" },
+    { s: "Oggi ___ bel tempo.", e: "Wetter → fare: fa bel tempo (nicht: è bel tempo).", o: ["fa", "è", "c'è", "ha"], a: "fa", de: "Heute ist schönes Wetter." },
+    { s: "Il tempo ___ brutto.", e: "Ist „il tempo“ das Subjekt → essere: il tempo è brutto. Ohne Subjekt: fa brutto tempo.", o: ["è", "fa", "ha", "sta"], a: "è", de: "Das Wetter ist schlecht." },
+    { s: "Oggi ___ il sole.", e: "Sonne, Wind, Nebel → c'è: c'è il sole, c'è vento.", o: ["c'è", "fa", "è", "ha"], a: "c'è", de: "Heute scheint die Sonne." },
+    { s: "Oggi ___ vento.", e: "Wind → c'è vento (oder: tira vento).", o: ["c'è", "fa", "è", "ha"], a: "c'è", de: "Heute ist es windig." },
+    { s: "La sera ___ fresco.", e: "Wetter → fare: fa fresco (es ist kühl).", o: ["fa", "è", "c'è", "ha"], a: "fa", de: "Abends ist es kühl." },
+    { s: "Sono arrivato in Italia tre anni ___.", e: "vor (Zeit) = … fa – steht hinter der Zeitangabe.", o: ["fa", "da", "per", "prima"], a: "fa", de: "Ich bin vor drei Jahren nach Italien gekommen." },
+    { s: "Ci siamo conosciuti due mesi ___.", e: "vor zwei Monaten = due mesi fa.", o: ["fa", "da", "prima", "per"], a: "fa", de: "Wir haben uns vor zwei Monaten kennengelernt." },
+    { s: "Quanto ___? – Dieci euro.", e: "Wie viel macht das? = Quanto fa? (auch: Quant'è? / Quanto costa?)", o: ["fa", "ha", "fai", "sta"], a: "fa", de: "Wie viel macht das? – Zehn Euro." },
+    { s: "Scusa! – Non ___ niente.", e: "Das macht nichts = Non fa niente.", o: ["fa", "è", "ha", "sta"], a: "fa", de: "Entschuldige! – Macht nichts." },
+    { s: "___ freddo, chiudi la finestra!", e: "Wetter → Fa freddo.", o: ["Fa", "È", "Ha", "C'è"], a: "Fa", de: "Es ist kalt, mach das Fenster zu!" },
+    { s: "Oggi piove? – No, ___ bel tempo.", e: "Wetter → fa bel tempo. Regen und Schnee haben eigene Verben: piove, nevica.", o: ["fa", "è", "c'è", "ha"], a: "fa", de: "Regnet es heute? – Nein, es ist schönes Wetter." }
+  ]},
+  fare_abgrenzung: { titel: "fare, avere, essere oder stare?", saetze: [
+    { s: "Oggi fa caldo e io ___ caldo.", e: "Mir ist heiß (Person) = ho caldo – mit avere.", o: ["ho", "sono", "faccio", "sto"], a: "ho", de: "Heute ist es heiß, und mir ist heiß." },
+    { s: "Il caffè ___ caldo.", e: "Ein Ding ist heiß → essere: il caffè è caldo.", o: ["è", "fa", "ha", "sta"], a: "è", de: "Der Kaffee ist heiß." },
+    { s: "___ fame, mangiamo qualcosa?", e: "Hunger haben = avere fame.", o: ["Ho", "Sono", "Faccio", "Sto"], a: "Ho", de: "Ich habe Hunger, essen wir etwas?" },
+    { s: "___ freddo, mi dai una coperta?", e: "Mir ist kalt = ho freddo (nicht: sono freddo).", o: ["Ho", "Sono", "Sto", "Faccio"], a: "Ho", de: "Mir ist kalt, gibst du mir eine Decke?" },
+    { s: "Mio figlio ___ dieci anni.", e: "Alter mit avere: ha dieci anni (nicht: è dieci).", o: ["ha", "è", "sta", "fanno"], a: "ha", de: "Mein Sohn ist zehn Jahre alt." },
+    { s: "___ sonno, vado a letto.", e: "schläfrig sein = avere sonno.", o: ["Ho", "Sono", "Sto", "Faccio"], a: "Ho", de: "Ich bin müde, ich gehe ins Bett." },
+    { s: "Non ___ paura!", e: "Angst haben = avere paura. Verneinter Befehl (du): non + Grundform.", o: ["avere", "essere", "stare", "dare"], a: "avere", de: "Hab keine Angst!" },
+    { s: "Scusa, ___ fretta!", e: "es eilig haben = avere fretta.", o: ["ho", "sono", "faccio", "sto"], a: "ho", de: "Entschuldige, ich habe es eilig!" },
+    { s: "___ ragione!", e: "recht haben = avere ragione.", o: ["Hai", "Sei", "Fai", "Stai"], a: "Hai", de: "Du hast recht!" },
+    { s: "Come ___? – Bene, grazie.", e: "Wie geht's? = Come stai? (stare für das Befinden).", o: ["stai", "sei", "fai", "hai"], a: "stai", de: "Wie geht's dir? – Gut, danke." },
+    { s: "Oggi non ___ bene, ho la febbre.", e: "Befinden = stare: sto bene / sto male.", o: ["sto", "sono", "ho", "faccio"], a: "sto", de: "Heute geht es mir nicht gut, ich habe Fieber." },
+    { s: "___ attento, la strada è bagnata!", e: "aufpassen = stare attento (oder: fare attenzione). „Fai attento“ ist falsch.", o: ["Stai", "Fai", "Hai", "Sei"], a: "Stai", de: "Pass auf, die Straße ist nass!" },
+    { s: "___ zitto!", e: "still sein = stare zitto.", o: ["Stai", "Fai", "Hai", "Sei"], a: "Stai", de: "Sei still!" },
+    { s: "Stasera ___ a casa, sono stanco.", e: "zu Hause bleiben = stare a casa (sono a casa = ich bin zu Hause).", o: ["sto", "faccio", "ho", "do"], a: "sto", de: "Heute Abend bleibe ich zu Hause, ich bin müde." },
+    { s: "Che cosa ___ facendo?", e: "gerade etwas tun = stare + Gerundium.", o: ["stai", "sei", "hai", "fai"], a: "stai", de: "Was machst du gerade?" },
+    { s: "___ stanco, vado a dormire.", e: "Zustand mit Eigenschaftswort → essere: sono stanco.", o: ["Sono", "Ho", "Sto", "Faccio"], a: "Sono", de: "Ich bin müde, ich gehe schlafen." },
+    { s: "Oggi ___ freddo.", e: "Wetter → fare: fa freddo. Person → ho freddo.", o: ["fa", "ho", "è", "sta"], a: "fa", de: "Heute ist es kalt." },
+    { s: "___ bisogno di aiuto.", e: "brauchen = avere bisogno di.", o: ["Ho", "Sono", "Faccio", "Sto"], a: "Ho", de: "Ich brauche Hilfe." }
+  ]},
+  fare_mix: { titel: "fare, avere, essere, stare: gemischt", saetze: [
+    { s: "Che tempo ___? – ___ caldo.", e: "Wetter → fare: Che tempo fa? – Fa caldo.", o: ["fa … Fa", "è … È", "fa … È", "è … Fa"], a: "fa … Fa", de: "Wie ist das Wetter? – Es ist heiß." },
+    { s: "Io ___ colazione, tu ___ la doccia.", e: "fare colazione, fare la doccia: io faccio, tu fai.", o: ["faccio … fai", "fai … faccio", "faccio … fa", "fa … fai"], a: "faccio … fai", de: "Ich frühstücke, du duschst." },
+    { s: "Ho ___ una foto.", e: "ein Foto machen = fare una foto → ho fatto.", o: ["fatto", "preso", "dato", "avuto"], a: "fatto", de: "Ich habe ein Foto gemacht." },
+    { s: "___ fame e anche sete.", e: "Hunger und Durst → avere: ho fame, ho sete.", o: ["Ho", "Sono", "Faccio", "Sto"], a: "Ho", de: "Ich habe Hunger und auch Durst." },
+    { s: "Tre anni ___ abitavo a Roma.", e: "vor drei Jahren = tre anni fa.", o: ["fa", "da", "prima", "per"], a: "fa", de: "Vor drei Jahren habe ich in Rom gewohnt." },
+    { s: "Dopo il lavoro ___ la spesa.", e: "einkaufen (Lebensmittel) = fare la spesa.", o: ["faccio", "compro", "vado", "prendo"], a: "faccio", de: "Nach der Arbeit kaufe ich ein." },
+    { s: "Come ___ tua madre?", e: "Befinden → stare: Come sta tua madre?", o: ["sta", "è", "fa", "ha"], a: "sta", de: "Wie geht es deiner Mutter?" },
+    { s: "___ attenzione ai bambini! (ihr)", e: "aufpassen = fare attenzione → ihr: fate attenzione (oder: state attenti).", o: ["Fate", "State", "Avete", "Siete"], a: "Fate", de: "Passt auf die Kinder auf!" },
+    { s: "Il mare ___ freddo oggi.", e: "Ein Ding (das Meer) ist kalt → essere. Das Wetter wäre fare: fa freddo.", o: ["è", "fa", "ha", "sta"], a: "è", de: "Das Meer ist heute kalt." },
+    { s: "Quanti anni ___?", e: "Alter mit avere: Quanti anni hai?", o: ["hai", "sei", "fai", "stai"], a: "hai", de: "Wie alt bist du?" },
+    { s: "Mi ___ male i piedi.", e: "Mehrzahl: mi fanno male i piedi (die Füße tun weh).", o: ["fanno", "fa", "hanno", "sono"], a: "fanno", de: "Mir tun die Füße weh." },
+    { s: "Stasera ___ un giro in centro?", e: "eine Runde drehen = fare un giro.", o: ["facciamo", "andiamo", "abbiamo", "stiamo"], a: "facciamo", de: "Drehen wir heute Abend eine Runde im Zentrum?" },
+    { s: "Non ___ niente, succede.", e: "Das macht nichts = Non fa niente.", o: ["fa", "è", "ha", "sta"], a: "fa", de: "Macht nichts, das passiert." },
+    { s: "___ bene, grazie, e tu?", e: "Befinden → stare: sto bene.", o: ["Sto", "Sono", "Faccio", "Ho"], a: "Sto", de: "Mir geht es gut, danke, und dir?" }
+  ]},
 });
 
 // ---------- Präpositionen-Kurs: Bausteine in fester Reihenfolge ----------
@@ -494,4 +596,38 @@ window.PRAEP_KURS = [
   { id: "mix", sym: "🎲", name: "Alles gemischt", text: "alle Bausteine zusammen",
     saetze: ["praep_mix"],
     wendungen: [] }
+];
+
+// ---------- fare-Kurs: Bausteine ----------
+window.FARE_KURS = [
+  { id: "formen", sym: "🔤", name: "Die Formen", text: "faccio, fai, fa, facciamo, fate, fanno – und ho fatto",
+    saetze: ["fare_formen"], regeln: ["formen"],
+    wendungen: ["Che cosa fai?", "Che lavoro fai?", "Che cosa stai facendo?", "Che cosa hai fatto ieri?"] },
+  { id: "statt", sym: "🔁", name: "fare statt eines eigenen Verbs", text: "fare colazione, fare la spesa, fare la doccia, fare attenzione …",
+    saetze: ["fare_statt"], regeln: ["statt"],
+    wendungen: ["fare colazione", "fare la spesa", "fare la doccia", "fare il bagno", "fare benzina", "fare la fila", "fare attenzione", "fare una domanda", "Mi fa male la testa.", "fare finta", "fare tardi", "fare le valigie", "fare i compiti", "fare un esame", "Non fare complimenti!"] },
+  { id: "ueblich", sym: "🚶", name: "Wo man meist fare sagt", text: "fare una passeggiata, fare una foto, fare sport – und andare a fare …",
+    saetze: ["fare_ueblich"], regeln: ["ueblich"],
+    wendungen: ["fare una passeggiata", "fare due passi", "fare un giro", "fare una foto", "fare sport", "fare una pausa", "fare una telefonata", "fare un viaggio", "fare una gita", "fare una festa", "fare da mangiare", "Vado a fare la spesa.", "Andiamo a fare una passeggiata?"] },
+  { id: "wetter", sym: "🌦️", name: "Wetter und Zeit", text: "fa caldo, fa bel tempo, tre anni fa, Quanto fa?",
+    saetze: ["fare_wetter"], regeln: ["wetter"],
+    wendungen: ["fa caldo", "fa freddo", "fa fresco", "fa bel tempo", "fa brutto tempo", "Che tempo fa?", "tre anni fa", "Quanto fa?", "Non fa niente.", "c'è il sole", "c'è vento"] },
+  { id: "abgrenzung", sym: "⚖️", name: "fare, avere, essere oder stare?", text: "fa caldo – ho caldo – è caldo · ho fame, ho 30 anni · sto bene",
+    saetze: ["fare_abgrenzung"], regeln: ["abgrenzung"],
+    wendungen: ["ho caldo", "ho freddo", "ho fame", "ho sete", "ho sonno", "ho paura", "ho fretta", "ho ragione", "ho torto", "Ho trent'anni.", "sto bene", "sto male", "stare attento", "stare zitto", "stare a casa", "Sto mangiando.", "sono stanco", "Il caffè è caldo."] },
+  { id: "mix", sym: "🎲", name: "Alles gemischt", text: "alle Bausteine zusammen",
+    saetze: ["fare_mix"], regeln: ["abgrenzung"],
+    wendungen: [] }
+];
+
+// ---------- Alle Kurse (gemeinsame Lernlogik in app.js: „Kurse“) ----------
+// regeln je Baustein = Teile der Regelseite (<h3 data-teil="…"> in GRAMMATIK_HILFE[regel])
+const PRAEP_REGEL_TEILE = { orte: ["grund", "orte"], dida: ["einzeln"], artikel: ["artikel"], zeit: ["zeit"], lage: ["lage"], verben: ["verben"], mix: ["verwechslung"] };
+window.KURSE_LISTE = [
+  { id: "praep", titel: "Präpositionen-Kurs", sym: "🎓", mixTitel: "Präpositionen gemischt", intro: "Die Präpositionen Schritt für Schritt:",
+    gruppe: "p_praep", regel: "praep", regelTitel: "Regeln der Präpositionen",
+    bausteine: window.PRAEP_KURS.map((b) => ({ ...b, regeln: PRAEP_REGEL_TEILE[b.id] || [] })) },
+  { id: "fare", titel: "fare-Kurs", sym: "🔨", mixTitel: "fare & Co. gemischt", intro: "Wann sagt man fare – und wann avere, essere oder stare? Schritt für Schritt:",
+    gruppe: "p_fare", regel: "fare", regelTitel: "Regeln: fare, avere, essere, stare",
+    bausteine: window.FARE_KURS }
 ];

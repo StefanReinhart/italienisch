@@ -324,6 +324,58 @@ a pranzo | zum Mittagessen / beim Mittagessen | p_praep:apranzo
 a cena | zum Abendessen / beim Abendessen | p_praep:acena
 a cavallo | zu Pferd, auf dem Pferd | p_praep:acavallo
 ` },
+{ id: "p_fare", name: "fare, avere, stare: feste Wendungen", icon: "🔨", liste: `
+Che cosa fai? | Was machst du? | p_fare:checosafai
+fare la spesa | einkaufen (Lebensmittel) | p_fare:farelaspesa
+fare benzina | tanken | p_fare:farebenzina
+fare la fila | Schlange stehen | p_fare:farelafila
+fare attenzione | aufpassen | p_fare:fareattenzione
+fare una domanda | eine Frage stellen | p_fare:faredomanda
+fare finta | so tun, als ob | p_fare:farefinta
+fare tardi | spät dran sein, lange aufbleiben | p_fare:faretardi
+fare le valigie | die Koffer packen | p_fare:farevaligie
+fare i compiti | Hausaufgaben machen | p_fare:farecompiti
+fare un esame | eine Prüfung machen | p_fare:fareesame
+Non fare complimenti! | Nur keine falsche Bescheidenheit! (Greif zu!) | p_fare:nonfarecomplimenti
+fare una passeggiata | spazieren gehen | p_fare:farepasseggiata
+fare due passi | ein paar Schritte gehen | p_fare:fareduepassi
+fare un giro | eine Runde drehen, sich umsehen | p_fare:fareungiro
+fare una foto | ein Foto machen | p_fare:fareunafoto
+fare sport | Sport treiben | p_fare:faresport
+fare una pausa | eine Pause machen | p_fare:farepausa
+fare una telefonata | einen Anruf machen | p_fare:faretelefonata
+fare un viaggio | eine Reise machen | p_fare:fareviaggio
+fare una gita | einen Ausflug machen | p_fare:faregita
+fare una festa | eine Party machen | p_fare:farefesta
+fare da mangiare | Essen machen, kochen | p_fare:faredamangiare
+Vado a fare la spesa. | Ich gehe einkaufen. | p_fare:vadoafarespesa
+Andiamo a fare una passeggiata? | Gehen wir spazieren? | p_fare:andiamoafarepasseggiata
+fa caldo | es ist heiß / warm | p_fare:facaldo
+fa freddo | es ist kalt | p_fare:fafreddo
+fa fresco | es ist kühl | p_fare:fafresco
+fa bel tempo | es ist schönes Wetter | p_fare:fabeltempo
+fa brutto tempo | es ist schlechtes Wetter | p_fare:fabruttotempo
+Quanto fa? | Wie viel macht das? | p_fare:quantofa
+c'è il sole | die Sonne scheint | p_fare:ceilsole
+c'è vento | es ist windig | p_fare:cevento
+ho caldo | mir ist heiß / warm | p_fare:hocaldo
+ho freddo | mir ist kalt | p_fare:hofreddo
+ho fame | ich habe Hunger | p_fare:hofame
+ho sete | ich habe Durst | p_fare:hosete
+ho sonno | ich bin müde (schläfrig) | p_fare:hosonno
+ho paura | ich habe Angst | p_fare:hopaura
+ho fretta | ich habe es eilig | p_fare:hofretta
+ho ragione | ich habe recht | p_fare:horagione
+ho torto | ich habe unrecht | p_fare:hotorto
+Ho trent'anni. | Ich bin dreißig (Jahre alt). | p_fare:hotrentanni
+sto bene | es geht mir gut | p_fare:stobene
+sto male | es geht mir schlecht | p_fare:stomale
+stare attento | aufpassen | p_fare:stareattento
+stare zitto | still sein, schweigen | p_fare:starezitto
+stare a casa | zu Hause bleiben | p_fare:stareacasa
+sono stanco | ich bin müde (erschöpft) | p_fare:sonostanco
+Il caffè è caldo. | Der Kaffee ist heiß. | p_fare:caffecaldo
+` },
 { id: "p_reaktionen", name: "Reaktionen im Gespräch", icon: "💬", verweise: ["grundwoerter:Sì, certo!", "grundwoerter:certo", "lk_l2:Hai ragione.", "lk_l1:Benissimo!", "lk_l1:Così così.", "lk_l1:Non fa niente.", "lk_l5:Salute!"], liste: `
 Davvero? | Wirklich? | p_reaktionen:davvero
 Sul serio? | Im Ernst? | p_reaktionen:sulserio

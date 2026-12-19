@@ -144,6 +144,63 @@ window.GRAMMATIK_HILFE = {
 <tr><td><b>„über“</b></td><td>Mengen: <i><b>più di</b> due ore</i> · Thema: <i>parlare <b>di</b> / un libro <b>su</b></i> · Ort: <i><b>sopra</b> il tavolo</i></td></tr>
 <tr><td><b>Zeit: da, per, tra, fa</b></td><td>seit · lang · in · vor</td></tr>
 <tr><td><b>Kurzform oder Artikel</b></td><td><i>in banca</i> ↔ <i>nella banca di mio padre</i> · <i>in frigo</i> ↔ <i>nel mio frigo</i></td></tr></table>`,
+  fare: `<p><i>fare</i> heißt <b>machen, tun</b> – oft wie im Deutschen (<i>fare i compiti</i> = Hausaufgaben machen). Hier geht es um die Fälle, in denen man auf Italienisch <i>fare</i> sagt, obwohl das Deutsche anders denkt – und um die Abgrenzung zu <i>avere</i>, <i>essere</i> und <i>stare</i>. Die Abschnitte folgen den Bausteinen im 🔨 fare-Kurs.</p>
+
+<h3 data-teil="formen">1. Die Formen von fare</h3>
+<table class="tab"><tr><th>Gegenwart</th><th></th><th>Perfekt</th></tr>
+<tr><td>io <b>faccio</b></td><td>ich mache</td><td>ho <b>fatto</b></td></tr>
+<tr><td>tu <b>fai</b></td><td>du machst</td><td>hai fatto</td></tr>
+<tr><td>lui / lei / Lei <b>fa</b></td><td>er / sie macht, Sie machen</td><td>ha fatto</td></tr>
+<tr><td>noi <b>facciamo</b></td><td>wir machen</td><td>abbiamo fatto</td></tr>
+<tr><td>voi <b>fate</b></td><td>ihr macht</td><td>avete fatto</td></tr>
+<tr><td>loro <b>fanno</b></td><td>sie machen</td><td>hanno fatto</td></tr></table>
+<p>Gerade tun: <i>sto <b>facendo</b></i> (stare + Gerundium). Aufforderung: <i><b>Fai</b> attenzione!</i> (du, auch <i>Fa'!</i>) · <i><b>Fate</b> attenzione!</i> (ihr). Typische Fehler: <s>facete</s> → <b>fate</b>, <s>faciuto</s> → <b>fatto</b>.</p>
+
+<h3 data-teil="statt">2. fare statt eines eigenen Verbs</h3>
+<p>Hier hat das Deutsche ein eigenes Verb – das Italienische sagt <i>fare</i> + Nomen:</p>
+<table class="tab">
+<tr><td><b>fare colazione</b></td><td>frühstücken</td></tr>
+<tr><td><b>fare la spesa</b></td><td>einkaufen (Lebensmittel) · shoppen: fare spese</td></tr>
+<tr><td><b>fare la doccia</b> · <b>fare il bagno</b></td><td>duschen · baden, schwimmen gehen</td></tr>
+<tr><td><b>fare benzina</b></td><td>tanken</td></tr>
+<tr><td><b>fare la fila</b></td><td>Schlange stehen</td></tr>
+<tr><td><b>fare attenzione</b></td><td>aufpassen (auch: stare attento)</td></tr>
+<tr><td><b>fare una domanda</b></td><td>eine Frage <b>stellen</b> (nicht: chiedere una domanda)</td></tr>
+<tr><td><b>fare male</b></td><td>wehtun: <i>mi fa male la testa</i></td></tr>
+<tr><td><b>fare finta di</b></td><td>so tun, als ob</td></tr>
+<tr><td><b>fare tardi</b></td><td>spät dran sein, lange aufbleiben</td></tr>
+<tr><td><b>fare le valigie</b></td><td>die Koffer packen</td></tr>
+<tr><td><b>fare un esame</b></td><td>eine Prüfung machen</td></tr></table>
+
+<h3 data-teil="ueblich">3. Wo man meist fare sagt</h3>
+<p>Diese gehen wie im Deutschen mit „machen“ – wichtig ist: Auf Italienisch sagt man sie <b>meistens so</b>, auch wenn es ein eigenes Verb gäbe.</p>
+<table class="tab">
+<tr><td><b>fare una passeggiata</b> · fare due passi · fare un giro</td><td>spazieren gehen · ein paar Schritte gehen · eine Runde drehen</td></tr>
+<tr><td><b>fare una foto</b></td><td>ein Foto machen (seltener: fotografare)</td></tr>
+<tr><td><b>fare sport</b> · <b>fare una pausa</b></td><td>Sport treiben · eine Pause machen</td></tr>
+<tr><td><b>fare una telefonata</b></td><td>einen Anruf machen (oder: telefonare)</td></tr>
+<tr><td><b>fare una gita</b> · <b>fare una festa</b></td><td>einen Ausflug machen · eine Party machen</td></tr></table>
+<p><b>Muster andare a fare … = „… gehen“:</b> <i>vado a fare la spesa</i> (einkaufen gehen), <i>andiamo a fare una passeggiata</i> (spazieren gehen), <i>vado a fare un giro</i>.</p>
+<p><b>Beides üblich:</b> fare un viaggio / viaggiare · fare un errore / sbagliare · fare da mangiare / cucinare.</p>
+
+<h3 data-teil="wetter">4. Wetter und Zeit</h3>
+<table class="tab">
+<tr><td><b>fa</b> caldo · freddo · fresco</td><td>es <b>ist</b> heiß · kalt · kühl</td></tr>
+<tr><td><b>fa</b> bel tempo · brutto tempo</td><td>es ist schönes · schlechtes Wetter</td></tr>
+<tr><td>Che tempo <b>fa</b>?</td><td>Wie ist das Wetter?</td></tr>
+<tr><td>il tempo <b>è</b> bello / brutto</td><td>das Wetter ist schön / schlecht – mit essere, weil „il tempo“ das Subjekt ist</td></tr>
+<tr><td><b>c'è</b> il sole · c'è vento · <b>piove</b> · <b>nevica</b></td><td>die Sonne scheint · es ist windig · es regnet · es schneit</td></tr>
+<tr><td>tre anni <b>fa</b></td><td><b>vor</b> drei Jahren – fa steht hinter der Zeitangabe</td></tr>
+<tr><td>Quanto <b>fa</b>? · Non <b>fa</b> niente.</td><td>Wie viel macht das? · Das macht nichts.</td></tr></table>
+
+<h3 data-teil="abgrenzung">5. fare, avere, essere oder stare?</h3>
+<p><b>Heiß und kalt – drei Verben:</b> Wetter → <i><b>fa</b> caldo</i> · Person → <i><b>ho</b> caldo</i> (mir ist heiß) · Ding → <i>il caffè <b>è</b> caldo</i>.</p>
+<table class="tab">
+<tr><td><b>avere</b> statt „sein“</td><td>ho fame (Hunger), sete (Durst), sonno (bin schläfrig), caldo, freddo (mir ist heiß / kalt), paura (Angst), fretta (es eilig), ragione / torto (recht / unrecht) · Alter: <i>ho trent'anni</i> (ich <b>bin</b> 30)</td></tr>
+<tr><td><b>stare</b></td><td>Befinden: <i>sto bene / male</i> · <i>stare attento</i> (aufpassen), <i>stare zitto</i> (still sein), <i>stare a casa</i> (zu Hause bleiben) · gerade tun: <i>sto mangiando</i></td></tr>
+<tr><td><b>essere</b></td><td>Eigenschaft und Zustand mit Eigenschaftswort: <i>sono stanco</i>, <i>è bello</i> · Herkunft: <i>sono di Roma</i> · Ort: <i>sono a casa</i></td></tr>
+<tr><td><b>fare</b></td><td>Wetter, Tätigkeiten mit Nomen (<i>fare la spesa</i>), Beruf: <i>faccio il medico</i> (ich bin Arzt)</td></tr></table>
+<p>Typische Fehler: <s>sono freddo</s> → <b>ho freddo</b> · <s>sono trenta</s> → <b>ho trent'anni</b> · <s>è bel tempo</s> → <b>fa bel tempo</b> · <s>fare attento</s> → <b>stare attento</b> oder <b>fare attenzione</b>.</p>`,
   verben: `<p><b>So bildet man das Präsens</b> – man nimmt die Endung <b>-are / -ere / -ire</b> ab und hängt an:</p>
 <table class="tab"><tr><th></th><th>-are<br><small>parlare</small></th><th>-ere<br><small>prendere</small></th><th>-ire<br><small>dormire</small></th></tr>
 <tr><td>io</td><td>parl<b>o</b></td><td>prend<b>o</b></td><td>dorm<b>o</b></td></tr>

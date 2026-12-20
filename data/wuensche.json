@@ -76,5 +76,12 @@
   "de": "Was machst du gerade?",
   "nachricht": "Hier gibt es Aufgaben die ich noch nicht hatte. Ach in der vorherigen Präpositionen Aufgabe",
   "zeit": "2026-12-20"
+ },
+ {
+  "id": "lk_l11:Che cosa hai fatto ieri?",
+  "it": "Che cosa hai fatto ieri?",
+  "de": "Was hast du gestern gemacht?",
+  "nachricht": "Hatte ich noch nicht, das ist Vergangenheitsform",
+  "zeit": "2026-12-20"
  }
 ]

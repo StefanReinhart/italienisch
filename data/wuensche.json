@@ -175,5 +175,12 @@
   "antwort": "in centro vengo a piedi",
   "stufe": "falsch",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Come vai in centro?",
+  "frage": "Come vai in centro?",
+  "antwort": "in centro vengo a piedi",
+  "zeit": "2026-12-20"
  }
 ]

@@ -4,5 +4,11 @@
   "id": "allgemein",
   "nachricht": "Warum ist bei manchen karten sitzt und bei anderen kann ich sicher? Ich dachte da wird das gleiche Objekt verwendet? Alles auf sitzt ändern.",
   "zeit": "2026-12-19 22:34"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Bei zurück soll gar nichts gesperrt sein, auch nicht der wiederholen Button",
+  "zeit": "2026-12-20 07:56"
  }
 ]

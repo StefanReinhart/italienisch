@@ -91,5 +91,13 @@
   "antwort": "due più tre è cinque",
   "stufe": "fast",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Hai fame?",
+  "frage": "Hai fame?",
+  "antwort": "Sì ho molta fame. andiamo a mangiare",
+  "stufe": "falsch",
+  "zeit": "2026-12-20"
  }
 ]

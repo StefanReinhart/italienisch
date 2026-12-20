@@ -34,7 +34,7 @@ nel / nella | im, in der (in + Artikel)
 sul / sulla | auf dem, auf der (su + Artikel)
 mi | mir, mich
 ti | dir, dich
-ci | uns; da, dort
+ci | dort, dorthin; uns
 vi | euch
 si | sich; man
 me | mich, mir (betont: per me)

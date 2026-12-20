@@ -150,7 +150,10 @@ const kurzesWort = (k) => { const t = String(k.it).replace(/[!?.,;:…'’"«»�
 const MAX_AKTIV_STANDARD = 6;
 const maxAktivWoerter = () => { const v = ((S && S.einstellungen) || {}).maxAktivWoerter; return Number.isFinite(v) ? v : MAX_AKTIV_STANDARD; };
 const wortZahl = (t) => String(t).replace(/[!?.,;:…"«»¿¡()]/g, " ").trim().split(/\s+/).filter(Boolean).length;
-const langerSatz = (k) => !!k && maxAktivWoerter() > 0 && wortZahl(k.it) > maxAktivWoerter();
+// Eine Karte mit mehreren Sätzen („Das ist zu teuer. Haben Sie etwas Günstigeres?“) gibt es nur zum Hören und Sehen – fürs Schreiben und Sprechen wird sie in Einzelsätze geteilt
+const satzTeile = (t) => String(t).split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý¿¡„"«])/).map((x) => x.trim()).filter(Boolean);
+const mehrSaetze = (k) => !!k && satzTeile(k.it).length > 1;
+const langerSatz = (k) => !!k && (mehrSaetze(k) || (maxAktivWoerter() > 0 && wortZahl(k.it) > maxAktivWoerter()));
 const richtungOk = (k, r) => !k || !((r === "de-it" && kurzesWort(k)) || ((r === "de-it" || r === "de-it-s") && langerSatz(k)));
 const sprechenMoeglich = (id) => richtungOk(KARTE_NACH_ID[id], "de-it");
 const schreibenMoeglich = (id) => richtungOk(KARTE_NACH_ID[id], "de-it-s");
@@ -788,10 +791,15 @@ function wasVarianten(t, karte) {
   return ["cosa " + rest, "che cosa " + rest, "che " + rest].map(passt);
 }
 // „tuo / tua“: auch ohne Schrägstrich („tuo tua“, „tuo, tua“) und jede Form allein („tuo“) gilt als richtig
+// Deutsche Wörter in „ “ (z. B. „Brot“ si dice il pane) kann die italienische Spracherkennung nicht verstehen – beim Sprechen darf das Wort fehlen
 function zielFormen(z) {
-  if (!z.includes("/")) return [z];
-  const teile = z.split("/").map((t) => t.trim()).filter(Boolean);
-  return [z, teile.join(" "), ...teile];
+  const ohneDe = /„[^“]+“/.test(z) ? z.replace(/\s*„[^“]+“/g, "").replace(/\s+/g, " ").replace(/\s+([.!?,])/g, "$1").trim() : "";
+  const basis = (() => {
+    if (!z.includes("/")) return [z];
+    const teile = z.split("/").map((t) => t.trim()).filter(Boolean);
+    return [z, teile.join(" "), ...teile];
+  })();
+  return ohneDe && ohneDe !== z ? [...basis, ohneDe] : basis;
 }
 function pruefeEingabe(eingabe, karte) {
   const e = saeubern(eingabe);
@@ -876,11 +884,11 @@ function abgelaufen(eltern) {
 let scrollBehalten = false;
 function zeige(html) { const y = window.scrollY; $app.innerHTML = html; akzentLeisten(); window.scrollTo(0, scrollBehalten ? y : 0); }
 // Unter jedem italienischen Eingabefeld: à è é ì ò ù zum Antippen (nicht jede Handy-Tastatur hat Akzente)
-const AKZENTE = ["à", "è", "é", "ì", "ò", "ù"];
+const AKZENTE = ["à", "è", "é", "ì", "ò", "ù", "c'è"];
 function akzentLeisten() {
   // Felder in derselben Zeile (z. B. „falsch“ / „richtig“) teilen sich eine Leiste – sie schreibt ins zuletzt benutzte Feld
   const gruppen = new Map();
-  $app.querySelectorAll('input[lang="it"]').forEach((feld) => {
+  $app.querySelectorAll('input[lang="it"], textarea[lang="it"]').forEach((feld) => {
     const ort = feld.closest(".reihe") || feld;
     if (!gruppen.has(ort)) gruppen.set(ort, []);
     gruppen.get(ort).push(feld);
@@ -902,7 +910,7 @@ function akzentLeisten() {
       e.preventDefault();
       const a = b.dataset.akzent, s = feld.selectionStart ?? feld.value.length, ende = feld.selectionEnd ?? s;
       feld.value = feld.value.slice(0, s) + a + feld.value.slice(ende);
-      feld.focus(); feld.setSelectionRange(s + 1, s + 1);
+      feld.focus(); feld.setSelectionRange(s + a.length, s + a.length);
       feld.dispatchEvent(new Event("input", { bubbles: true }));
     });
     ort.insertAdjacentElement("afterend", leiste);
@@ -952,7 +960,13 @@ $app.addEventListener("click", (e) => {
     const [id, nurR] = ab.dataset.aussort.split("|"); // nurR: nur dieser Lernstand
     aussortierenSetzen(id, true, nurR);
     if (sitzung && location.hash === "#karte") {
-      sitzung.liste = sitzung.liste.filter((x, i) => i < sitzung.pos || x.k.id !== id || (nurR && x.r !== nurR));
+      // die jetzige Karte bleibt für „‹ Zurück“ sichtbar (nur fürs weitere Üben ist sie ausgeschlossen)
+      const aktuell = sitzung.liste[sitzung.pos];
+      sitzung.liste = sitzung.liste.filter((x, i) => i <= sitzung.pos || x.k.id !== id || (nurR && x.r !== nurR));
+      if (aktuell && aktuell.k.id === id && (!nurR || aktuell.r === nurR)) {
+        (sitzung.verlauf = sitzung.verlauf || []).push({ k: aktuell.k, r: aktuell.r, n: null, aussortiert: true, eingabe: null, vorher: null });
+        sitzung.fertig++; sitzung.pos++;
+      }
       sitzung.gesamt = sitzung.liste.length; sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
     }
     if (quiz && location.hash === "#quiz") { // Quiz: Aufgaben zu dieser Karte entfallen, weiter zur nächsten
@@ -960,10 +974,11 @@ $app.addEventListener("click", (e) => {
       quiz.pos++; quizZeigen();
     }
     if (sprechen && location.hash === "#sprechen-ueben") { // Sprechen: Satz fällt aus der Runde, weiter zum nächsten
-      const behalten = sprechen.liste.map((x, i) => i < sprechen.pos || x.id !== id);
+      const behalten = sprechen.liste.map((x, i) => i <= sprechen.pos || x.id !== id); // die jetzige bleibt für „Zurück“
       sprechen.liste = sprechen.liste.filter((x, i) => behalten[i]);
       if (sprechen.modi) sprechen.modi = sprechen.modi.filter((m, i) => behalten[i]);
-      Object.assign(sprechen, { ergebnis: null, status: "", gezeigt: false, gewertet: false, vorgelesen: false, sicher: false, nichtGewusst: false });
+      Object.assign(sprechen, { ergebnis: null, status: "", gezeigt: false, gewertet: false, vorgelesen: false, sicher: false, nichtGewusst: false, fehlerKey: null });
+      if (sprechen.liste[sprechen.pos] && sprechen.liste[sprechen.pos].id === id) sprechen.pos++; // weiter zur nächsten Karte
       if (sprechen.pos >= sprechen.liste.length) { if (sprechen.endlich || !sprechen.liste.length) return sprechenFertig(); sprechen.pos = 0; }
       sprechenZeigen();
     }
@@ -1780,7 +1795,7 @@ function karteZeigen() {
     nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
     meldung: ein && sitzung.aufgedeckt ? { art, ok: art === "gut", text: esc(ein.text), extra: ein.eingabe && !markiert ? `<div class="leise" style="text-align:center">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : "" } : null,
     antwort: !sitzung.aufgedeckt
-      ? (tippen ? { art: "tippen", wert: "", platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it" })
+      ? (tippen ? { art: "tippen", wert: "", zeilen: k.it.split(/\s+/).length > 3 ? 2 : 1, platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it" })
       : sitzung.entdecken
         ? { art: "bewerten", reihe: true, knoepfe: [{ attr: "data-ent", wert: "kannte", cls: "btn zweit", name: "👍 Kannte ich schon" }, { attr: "data-ent", wert: "neu", cls: "btn", name: "✨ Neu für mich" }], fuss: "Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen." }
         : { art: "bewerten", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")], fuss: ein ? "Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten." : null },
@@ -1818,7 +1833,7 @@ function karteZeigen() {
       sitzung.aufgedeckt = true; karteZeigen();
     };
     feld.focus();
-    feld.onkeydown = (e) => { if (e.key === "Enter") pruefen(); };
+    feld.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); pruefen(); } };
     q("pruefen").onclick = pruefen;
   }
   // Sprechen ist immer Italienisch: bei Deutsch → Italienisch die Antwort, bei Italienisch → Deutsch das Wort nachsprechen (Aussprache)
@@ -1866,7 +1881,7 @@ function karteZeigen() {
       bewerte(k.id, r, n);
       if (n === 4) toast("✓ Sitzt – kommt erst in einem halben Jahr wieder.");
     } else geuebt();
-    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n, eingabe: sitzung.eingabe && sitzung.eingabe.eingabe, vorher: v });
+    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n, eingabe: sitzung.eingabe && sitzung.eingabe.eingabe, fehlerKey: sitzung.eingabe && sitzung.eingabe.fehlerKey, vorher: v });
     if (n === 0) sitzung.liste.push({ k, r }); else sitzung.fertig++;
     sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
   }));
@@ -1891,6 +1906,20 @@ function karteRueckblick() {
     q("aufdecken").onclick = () => { sitzung.rueckUebung = null; karteZeigen(); };
     return;
   }
+  if (eintrag.aussortiert) { // 🗃️ aussortiert: ansehen, aber nicht mehr bewerten
+    zeige(uebungsKarte({
+      fortschritt: fort,
+      inhalt: `<div class="uk-kopf">Rückblick · 🗃️ aussortiert</div>${haupt}`,
+      geloest: true, loesung: `${esc(itDe ? k.de : k.it)}${lautBtn(k.it)}`,
+      nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""),
+      meldung: { art: "info", ok: false, text: "🗃️ Diese Karte hast du aussortiert – sie kommt nicht mehr dran. Hier siehst du sie noch einmal." },
+      aktionen: { id: k.id, r, pruefenAus: true },
+      nichtGewusst: true, nichtGewusstAus: true,
+      nav
+    }));
+    verdrahten();
+    return;
+  }
   const knopf = (m, cls, name) => ({ attr: "data-neu", wert: m, cls: cls + (m === n ? " vorschlag" : ""), name });
   zeige(uebungsKarte({
     fortschritt: fort,
@@ -1900,7 +1929,7 @@ function karteRueckblick() {
     nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""),
     meldung: eingabe ? { art: "info", ok: false, text: `Deine Antwort: <b>${esc(eingabe)}</b>` } : null,
     antwort: { art: "bewerten", titel: "Anders bewerten (ersetzt die erste Bewertung):", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")] },
-    aktionen: { id: k.id, r, sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">${n === 4 ? "✓" : "☐"} Sitzt</button>`, nochmal: "kRNochmal", pruefen: eingabe || null, pruefenAus: r === "it-de-h" },
+    aktionen: { id: k.id, r, fehlerKey: eintrag.fehlerKey, sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">${n === 4 ? "✓" : "☐"} Sitzt</button>`, nochmal: "kRNochmal", pruefen: eingabe || null, pruefenAus: r === "it-de-h" },
     nichtGewusst: true,
     nav
   }));
@@ -2640,7 +2669,7 @@ function quizZeigen() {
       geloest: !!e,
       nach: (a.nachHtml || "").replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
       meldung: e ? { ok, text: `${e.text} <b>${esc(a.erklaerung)}</b>`, extra: a.tippen && !ok && e.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, e.eingabe)}</div>` : "" } : null,
-      antwort: a.tippen ? { art: "tippen", wert: e ? e.eingabe || "" : "", mikro: !!SR && !a.keinMikro } : { art: "wahl", optionen: a.optionen, zwei: a.zwei, gewaehlt: e && e.wahl, richtig: a.richtig },
+      antwort: a.tippen ? { art: "tippen", wert: e ? e.eingabe || "" : "", zeilen: String(a.richtig || "").split(/\s+/).length > 3 ? 2 : 1, mikro: !!SR && !a.keinMikro } : { art: "wahl", optionen: a.optionen, zwei: a.zwei, gewaehlt: e && e.wahl, richtig: a.richtig },
       aktionen: { id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, sicher: sicherKnopf, paarHtml: a.gKey ? gQuizKnoepfe(a.gKey) : null, nochmal: "qNochmal",
         pruefen: e ? (e.eingabe || e.wahl || null) : null, pruefenAus: !!a.deutsch, fehlerKey: e && !ok ? a._fk : null },
       nichtGewusst: !!nichtGewusst,
@@ -2702,7 +2731,7 @@ function quizZeigen() {
         if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
         aufloesen(ok, ok ? (eing === z ? "✅ Richtig!" : "✅ Richtig – achte noch auf den Akzent:") : `❌ Leider falsch (du: „${esc(feld.value.trim())}“). Richtig:`);
       };
-      feld.onkeydown = (ev) => { if (ev.key === "Enter") pruefen(); };
+      feld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); pruefen(); } };
       q("pruefen").onclick = pruefen;
       // Antwort sprechen: der passendste Erkennungs-Vorschlag kommt INS FELD – dort lässt er sich noch ändern, dann „Prüfen“
       mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), feld, lang: false,
@@ -3078,7 +3107,16 @@ function sprechenZeigen() {
         setTimeout(() => sprich(k.it), 500); // nach dem Sprechen immer die richtige Aussprache vorlesen – auch wenn es richtig war
     }
   });
-  const wechsel = (pos) => { sprechen.pos = pos; sprechen.ergebnis = null; sprechen.status = ""; sprechen.gezeigt = false; sprechen.gewertet = false; sprechen.fehlerKey = null; sprechen.vorgelesen = false; sprechen.nichtGewusst = false; sprechen.nichtOk = false; sprechen.sicher = false; sprechenZeigen(); };
+  // Vor und zurück: der Stand jeder Karte (Ergebnis, Fehleranalyse …) wird gemerkt und beim Zurückkommen wieder angezeigt
+  const SFELDER = ["ergebnis", "status", "gezeigt", "gewertet", "fehlerKey", "vorgelesen", "nichtGewusst", "nichtOk", "sicher"];
+  const wechsel = (pos) => {
+    sprechen.staende = sprechen.staende || {};
+    sprechen.staende[sprechen.pos] = Object.fromEntries(SFELDER.map((f) => [f, sprechen[f]]));
+    sprechen.pos = pos;
+    Object.assign(sprechen, { ergebnis: null, status: "", gezeigt: false, gewertet: false, fehlerKey: null, vorgelesen: false, nichtGewusst: false, nichtOk: false, sicher: false });
+    if (sprechen.staende[pos]) Object.assign(sprechen, sprechen.staende[pos], { vorgelesen: true });
+    sprechenZeigen();
+  };
   // Von Hand als "nicht gewusst" markieren: zählt als Fehler für "selbst sagen" und für die Auswahl beim Sprechen
   const ng = q("nichtgewusst");
   if (ng) ng.onclick = () => {
@@ -3194,7 +3232,7 @@ function gespraechMenue() {
   document.getElementById("alle").onclick = () => starten(ALLE_FRAGEN, 10);
   $app.querySelectorAll("[data-gthema]").forEach((b) => (b.onclick = () => { const t = GESPRAECH_THEMEN.find((x) => x.id === b.dataset.gthema); starten(t.fragen, t.fragen.length); }));
 }
-function neueFrage() { Object.assign(gespraech, { ergebnis: null, gewertet: false, korrigiert: false, textGezeigt: false, deGezeigt: false, tippGezeigt: false, vorgelesen: false, status: "", nichtGewusst: false, alsRichtigGezaehlt: false, sicher: false }); }
+function neueFrage() { Object.assign(gespraech, { vorbelegt: "", ergebnis: null, gewertet: false, korrigiert: false, textGezeigt: false, deGezeigt: false, tippGezeigt: false, vorgelesen: false, status: "", nichtGewusst: false, alsRichtigGezaehlt: false, sicher: false }); }
 function gespraechZeigen() {
   if (!gespraech) return abgelaufen("gespraech");
   setzeKopf("Frage & Antwort", "gespraech");
@@ -3219,8 +3257,8 @@ function gespraechZeigen() {
     geloest: !!e,
     loesung: e ? `<div class="leise" style="font-size:15px;font-weight:400">${e.stufe === "richtig" ? "Eine weitere mögliche Antwort:" : "Beispielantwort:"}</div>${esc(q.b)}<div class="leise" style="font-size:16px;font-weight:400">${esc(q.bde)}</div><div class="uk-ton" style="margin-top:4px">${lautBtn(q.b)}${langsamBtn(q.b)}</div>` : null,
     nach: e ? `${rueckmeldungenZu(q.key).slice(0, 1).map(rueckmeldungHtml).join("")}${e.gefragt ? `<div class="meldung info">📨 Zur Prüfung geschickt – die Rückmeldung kommt ins 💬 Postfach. Ist die Antwort richtig, erkennt die App sie ab der nächsten Version.</div>` : ""}` : "",
-    meldung: e ? { art, ok: art === "gut", text: `<b>${kopfText}</b>`, extra: `<p class="leise" style="text-align:center">Deine Antwort: „${esc(e.text)}“</p>${woerter}` } : null,
-    antwort: e ? null : { art: "tippen", wert: "", mikro: !!SR, platzhalter: "Antwort eintippen …" },
+    meldung: e ? { art, ok: art === "gut", text: `<b>${kopfText}</b>`, extra: `<p class="leise" style="text-align:center;margin-bottom:2px">Deine Antwort – du kannst sie ändern:</p><div class="reihe uk-tippen"><textarea rows="2" data-uk="korrektur" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${esc(e.text)}</textarea><button class="btn zweit" data-uk="neupruefen">Neu prüfen</button></div>${woerter}` } : null,
+    antwort: e ? null : { art: "tippen", wert: g.vorbelegt || "", zeilen: 2, mikro: !!SR, platzhalter: "Antwort eintippen …" },
     aktionen: { id: q.key, paarHtml: gQuizKnoepfe(q.key), nochmal: e ? "nochmalAntworten" : null, pruefen: e && !g.korrigiert ? e.text : null, pruefenKlick: "warrichtig", fehlerKey: e && e.fehlerKey },
     nichtGewusst: true, nichtGewusstText: g.nichtGewusst ? "✓ Gemerkt" : null,
     nav: { zurueck: g.pos > 0, weiter: e ? "Weiter ›" : "Überspringen ›", primaer: !!e }
@@ -3240,7 +3278,7 @@ function gespraechZeigen() {
   klick("dezeigen", () => { g.deGezeigt = true; gespraechZeigen(); });
   klick("tipp", () => { g.tippGezeigt = true; gespraechZeigen(); sprich(q.b); });
   // Vor und zurück: der Stand jeder Frage (Antwort, Ergebnis …) wird gemerkt und beim Zurückkommen wieder angezeigt
-  const FELDER = ["ergebnis", "gewertet", "korrigiert", "textGezeigt", "deGezeigt", "tippGezeigt", "vorgelesen", "status", "nichtGewusst", "alsRichtigGezaehlt", "sicher"];
+  const FELDER = ["vorbelegt", "ergebnis", "gewertet", "korrigiert", "textGezeigt", "deGezeigt", "tippGezeigt", "vorgelesen", "status", "nichtGewusst", "alsRichtigGezaehlt", "sicher"];
   const wechseln = (neu) => {
     g.staende = g.staende || {};
     g.staende[g.pos] = Object.fromEntries(FELDER.map((f) => [f, g[f]]));
@@ -3267,7 +3305,8 @@ function gespraechZeigen() {
     gespraechZeigen();
     if (!g.ergebnis) sprich(q.b);
   });
-  klick("nochmalAntworten", () => { g.ergebnis = null; g.status = ""; gespraechZeigen(); });
+  klick("nochmalAntworten", () => { g.vorbelegt = g.ergebnis ? g.ergebnis.text : ""; g.ergebnis = null; g.status = ""; gespraechZeigen(); });
+  klick("neupruefen", () => { const t = (uk("korrektur") || {}).value || ""; if (t.trim()) auswerten([t]); });
   klick("warrichtig", () => {
     // Nicht sofort als richtig zählen – die Antwort geht zur Prüfung ins Postfach; ist sie richtig, erkennt die App sie ab der nächsten Version
     g.korrigiert = true;
@@ -3278,7 +3317,7 @@ function gespraechZeigen() {
   const feld = uk("feld");
   if (feld) {
     const pruefen = () => { if (feld.value.trim()) auswerten([feld.value]); };
-    feld.onkeydown = (ev) => { if (ev.key === "Enter") pruefen(); };
+    feld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); pruefen(); } };
     klick("pruefen", pruefen);
   }
   mikrofonVerdrahten({ knopf: uk("mikro"), status: uk("status"), feld, lang: true, ergebnis: auswerten });
@@ -3690,6 +3729,13 @@ function karteEinplanen(id) {
   });
 }
 function eigeneKarteHinzufuegen(v) {
+  const ti = satzTeile(v.it), td = satzTeile(v.de || "");
+  if (ti.length > 1 && ti.length === td.length) { // mehrere Sätze → jeder Satz eine eigene Karte
+    let neu = 0;
+    ti.forEach((it, i) => { if (!karteMitText(it)) { neu++; eigeneKarteHinzufuegen({ ...v, it, de: td[i], still: true }); } else karteEinplanen(karteMitText(it).id); });
+    speichern();
+    return toast(neu ? `➕ ${neu} Karten aufgenommen – jeder Satz einzeln, damit du sie schreiben und sprechen kannst.` : "Diese Sätze gibt es schon als Karten – sie kommen jetzt beim Üben dran.", 4000);
+  }
   const da = karteMitText(v.it);
   if (da) { karteEinplanen(da.id); speichern(); return toast("Diese Karte gibt es schon – sie kommt jetzt beim Üben dran.", 3000); }
   const id = "eigen:" + v.it;
@@ -3697,12 +3743,14 @@ function eigeneKarteHinzufuegen(v) {
   S.eigeneKarten[id] = { it: v.it, de: v.de, gruppe: v.gruppe || "", lektion: v.lektion || "", zuletzt: Date.now() };
   eigeneKartenEinbauen(); karteEinplanen(id); speichern();
   const g = GRUPPE_NACH_ID[KARTE_NACH_ID[id].thema];
+  if (v.still) return;
   toast(`➕ Als Karte aufgenommen${g ? " – bei „" + g.name + "“" : ""}. Sie kommt gleich beim Üben dran.`, 3500);
 }
 // Knopf „Als Karte üben“ – zeigt „✓ ist dabei“, wenn es die Karte schon gibt
 function karteKnopf(v, text) {
-  const k = karteMitText(v.it);
+  const k = karteMitText(v.it), ti = satzTeile(v.it);
   if (k && RICHTUNGEN.some((r) => zustand(k.id, r))) return `<span class="leise rm-dabei">✓ als Karte dabei</span>`;
+  if (ti.length > 1 && ti.every((t) => { const x = karteMitText(t); return x && RICHTUNGEN.some((r) => zustand(x.id, r)); })) return `<span class="leise rm-dabei">✓ als Karten dabei</span>`;
   return `<button class="btn zweit rm-karte" data-neukarte="${esc(JSON.stringify({ it: v.it, de: v.de, gruppe: v.gruppe || "", lektion: v.lektion || "" }))}">➕ ${text || "Als Karte üben"}</button>`;
 }
 function lektionKarten(L) {
@@ -4905,7 +4953,6 @@ function antwortZurPruefung(q, text) {
   const w = { typ: "antwort", id: q.key, frage: q.f, antwort: text, zeit: new Date().toISOString().slice(0, 10), gesendet: false };
   if ((S.wuensche || []).some((x) => wunschSchluessel(x) === wunschSchluessel(w))) return;
   S.wuensche = (S.wuensche || []).concat(w); speichern();
-  toast("Gesendet – Claude prüft die Antwort, die Rückmeldung kommt ins 💬 Postfach.", 4500);
   clearTimeout(wunschHinzufuegen._t); wunschHinzufuegen._t = setTimeout(wuenscheSenden, 2000);
 }
 // ---------- Rückmeldungen von Claude zu Antworten aus „Frage & Antwort“ ----------
@@ -5131,7 +5178,7 @@ function wunschHinzufuegen(id, nachricht, antwort) {
   if ((S.wuensche || []).some((x) => wunschSchluessel(x) === wunschSchluessel(w))) return;
   S.wuensche = (S.wuensche || []).concat(w);
   speichern();
-  toast(githubSchluessel() ? "Gesendet – die Antwort kommt mit der nächsten Version." : "Gemerkt. (Ohne GitHub-Schlüssel nur auf diesem Gerät – siehe Einstellungen.)", 4000);
+  if (!githubSchluessel()) toast("Gemerkt. (Ohne GitHub-Schlüssel nur auf diesem Gerät – siehe Einstellungen.)", 4000);
   clearTimeout(wunschHinzufuegen._t); wunschHinzufuegen._t = setTimeout(wuenscheSenden, 2000);
 }
 function githubSchluessel() {
@@ -5643,7 +5690,7 @@ function uebungsKarte(c) {
   const antwort = !a ? "" : a.art === "wahl"
     ? `<div class="optionen${a.zwei ? " zwei" : ""}">${a.optionen.map((o) => { const k = fertig && o === a.richtig ? "richtig" : a.gewaehlt === o ? "falsch" : ""; return `<button data-uk="option" data-o="${esc(o)}"${k ? ` class="${k}"` : ""}>${esc(o)}</button>`; }).join("")}</div>`
     : a.art === "tippen"
-    ? `<div class="reihe uk-tippen"><input type="text" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}" value="${esc(a.wert || "")}">${a.mikro ? `<button class="btn zweit" data-uk="mikro" title="Antwort sprechen">🎤</button>` : ""}<button class="btn" data-uk="pruefen">Prüfen</button></div><div class="leise" data-uk="status"></div>`
+    ? `<div class="reihe uk-tippen">${a.zeilen > 1 ? `<textarea rows="${a.zeilen}" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}">${esc(a.wert || "")}</textarea>` : `<input type="text" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}" value="${esc(a.wert || "")}">`}${a.mikro ? `<button class="btn zweit" data-uk="mikro" title="Antwort sprechen">🎤</button>` : ""}<button class="btn" data-uk="pruefen">Prüfen</button></div><div class="leise" data-uk="status"></div>`
     : a.art === "sprechen"
     ? `<div class="mitte-zentriert"><button class="mikro" data-uk="mikro" aria-label="Sprechen">🎤</button><div class="leise" data-uk="status">${esc(a.status || "Tippe aufs Mikrofon und sprich.")}</div></div>`
     : a.art === "aufdecken"

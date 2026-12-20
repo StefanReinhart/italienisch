@@ -234,7 +234,7 @@ p { margin: 8px 0; }
 .ministand .punkte i { color: var(--rand); font-style: normal; }
 .lernstand-tab td, .vformen-tab td { vertical-align: middle; padding: 6px 8px 6px 0; }
 .vformen-tab tr.treffer td, .lernstand-tab tr.treffer td { background: var(--gruen-hell); }
-input[type=search], input[type=text], select {
+input[type=search], input[type=text], textarea, select {
   width: 100%; font: inherit; padding: 14px; border-radius: 14px; border: 1px solid var(--rand);
   background: var(--karte); color: var(--text); margin-bottom: 12px;
 }
@@ -431,7 +431,8 @@ div.g-zeile { cursor: default; }
 .uk-loesung { font-size: 24px; font-weight: 600; color: var(--gruen); }
 .uk-hinweis { background: var(--orange-hell); border-radius: 12px; padding: 10px 12px; text-align: left; font-size: 16px; width: 100%; box-sizing: border-box; }
 .uk-tippen { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; margin: 0 0 8px; }
-.uk-tippen input { flex: 1; margin: 0; min-width: 0; }
+.uk-tippen input, .uk-tippen textarea { flex: 1; margin: 0; min-width: 0; }
+.uk-tippen textarea { resize: none; font: inherit; }
 .uk-tippen .btn { flex: none; }
 .uk-muster { border: 1px dashed var(--rand); border-radius: 16px; padding: 10px; }
 .uk-muster .sprechleiste { position: static; }
@@ -449,3 +450,4 @@ div.g-zeile { cursor: default; }
 /* Übungskarte: kleine Knöpfe unter der Karte in festem Raster (3 pro Reihe) */
 .al-klein { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .al-klein > button { max-width: none; width: 100%; }
+.akzente button[data-akzent="c'è"] { min-width: 52px; }

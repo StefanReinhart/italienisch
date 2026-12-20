@@ -354,6 +354,8 @@ Ti consiglio la pasta. | Ich empfehle dir die Pasta.
 Prego, si accomodi. | Bitte, nehmen Sie Platz. | lk_l1:Prego, si accomodi.
 Abbiamo prenotato un tavolo per due persone. | Wir haben einen Tisch für zwei Personen reserviert.
 Sì, a nome Rossi. Per le otto. | Ja, auf den Namen Rossi. Für acht Uhr.
+Sì, a nome Rossi. | Ja, auf den Namen Rossi.
+Per le otto. | Für acht Uhr.
 la bistecca | das Steak
 il risotto | das Risotto
 la marmellata | die Marmelade
@@ -415,6 +417,7 @@ l6: {
   neu: `
 Cos'è? | Was ist das? | lk_l1:Cos'è?
 È troppo caro. Ha qualcosa di più economico? | Das ist zu teuer. Haben Sie etwas Günstigeres?
+Ha qualcosa di più economico? | Haben Sie etwas Günstigeres?
 più piccolo | kleiner
 Non ho più tempo. | Ich habe keine Zeit mehr.
 il commesso | der Verkäufer

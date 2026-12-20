@@ -10,5 +10,11 @@
   "id": "allgemein",
   "nachricht": "Bezogen auf die letzte Nachricht zb Ich lerne Italienisch, weil ich Italien liebe. Ich lerne seit vier Wochen.",
   "zeit": "2026-12-20 18:44"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Ich weiß nicht warum du immer was verschwinden lässt, beim zurück Button soll der Button Fehleranalyse natürlich auch da sein",
+  "zeit": "2026-12-20 18:46"
  }
 ]

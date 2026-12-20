@@ -72,7 +72,7 @@ quale | welcher / welche
 perché | warum
 a che ora | um wie viel Uhr
 ` },
-{ id: "personen", name: "Personen & Familie", icon: "👪", liste: `
+{ id: "personen", name: "Personen & Familie", icon: "👪", verweise: ["wb:il maschio", "wb:la femmina"], liste: `
 io | ich
 tu | du
 lui | er
@@ -197,7 +197,7 @@ Arrivo subito! | Ich komme sofort!
 Ci vediamo dopodomani. | Wir sehen uns übermorgen.
 Lo faccio ogni giorno. | Ich mache das jeden Tag.
 ` },
-{ id: "farben", name: "Farben & Eigenschaften", icon: "🎨", liste: `
+{ id: "farben", name: "Farben & Eigenschaften", icon: "🎨", verweise: ["wb:libero"], liste: `
 rosso | rot
 blu | blau
 verde | grün
@@ -406,7 +406,7 @@ la mappa | die Karte (Stadtplan)
 girare | abbiegen
 attraversare | überqueren
 ` },
-{ id: "verkehr", name: "Verkehr & Reisen", icon: "🚆", liste: `
+{ id: "verkehr", name: "Verkehr & Reisen", icon: "🚆", verweise: ["wb:la vacanza"], liste: `
 il treno | der Zug
 l'autobus | der Bus
 la macchina | das Auto
@@ -449,7 +449,7 @@ il computer | der Computer
 il libro | das Buch
 la lettera | der Brief
 ` },
-{ id: "koerper", name: "Körper & Gesundheit", icon: "🩺", liste: `
+{ id: "koerper", name: "Körper & Gesundheit", icon: "🩺", verweise: ["wb:fare male", "wb:farsi male"], liste: `
 la testa | der Kopf
 gli occhi | die Augen
 il naso | die Nase
@@ -487,7 +487,7 @@ l'estate | der Sommer
 l'autunno | der Herbst
 l'inverno | der Winter
 ` },
-{ id: "verben", name: "Wichtige Verben", icon: "🏃", liste: `
+{ id: "verben", name: "Wichtige Verben", icon: "🏃", verweise: ["wb:conoscere", "wb:presentare"], liste: `
 essere | sein
 avere | haben
 fare | machen / tun

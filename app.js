@@ -3528,7 +3528,7 @@ function uebungStarten(titel, specs, zurueck, nochmal) {
 const THEMEN_UEBEN = [
   { id: "zahlen", sym: "🔢", name: "Zahlen & Preise", gruppen: ["zahlen", "menge"], specs: [{ zahlen: true }] },
   { id: "uhrzeit", sym: "🕐", name: "Uhrzeit", gruppen: ["zeit"], lektionen: ["l8"], filter: /\b(ora|ore|orario|mezzo|mezza|quarto|mezzogiorno|mezzanotte|minut\w*|presto|tardi)\b/i, specs: [{ luecke: "uhrzeit" }], uhr: true },
-  { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit"], specs: [{ luecke: "praep_zeit" }, { luecke: "haeufigkeit" }] },
+  { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit", "p_zeit_mal"], specs: [{ luecke: "praep_zeit" }, { luecke: "haeufigkeit" }] },
   { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"], specs: [{ luecke: "wetter" }] },
   { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"], specs: [{ luecke: "adjektiv" }] },
   { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"], specs: [{ luecke: "possessiv" }, { luecke: "besitz" }, { luecke: "pronomen" }] },
@@ -3538,6 +3538,7 @@ const THEMEN_UEBEN = [
   { id: "essentrinken", sym: "🍎", name: "Essen & Trinken", gruppen: ["essen", "trinken", "p_essen_trinken"], specs: [{ luecke: "piacere" }] },
   { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"], specs: [{ luecke: "questo" }] },
   { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg", "p_aufforderung"], specs: [{ luecke: "ortsangaben" }, { luecke: "praep_ort" }, { luecke: "praep_laden" }, { luecke: "aufforderung" }] },
+  { id: "hoeflich", sym: "🙏", name: "Höflichkeit & Verständigung", gruppen: ["p_hoeflichkeit", "p_verstaendigung"] },
   { id: "reaktionen", sym: "💬", name: "Im Gespräch reagieren", gruppen: ["p_reaktionen"] },
   { id: "reisen", sym: "🧳", name: "Reisen & Hotel", gruppen: ["verkehr", "p_reisen"] },
   { id: "gesundheit", sym: "🩺", name: "Körper & Gesundheit", gruppen: ["koerper", "p_alltag"], specs: [{ luecke: "male" }] },
@@ -3581,7 +3582,7 @@ const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
 // Jedes Thema: alle zugehörigen Karten, „🧭 Thema üben“ (nur dieses Thema, auch neue Karten – zählen zum Tageslimit)
 // „✨ Neues entdecken“ bei „Heute üben“ nimmt neue Karten automatisch aus den zuletzt geübten Themen.
 const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l3", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
-const THEMA_DANACH = { l1: ["reaktionen"], l2: ["fragen"], l3: ["nahrung", "essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
+const THEMA_DANACH = { l1: ["hoeflich", "reaktionen"], l2: ["fragen"], l3: ["nahrung", "essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
 const THEMEN_LISTE = (() => {
   const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
   const zuL = Object.fromEntries(Object.entries(THEMA_ZU_LEKTION).map(([t, l]) => [l, tNach[t]]));
@@ -3797,6 +3798,8 @@ function lektionKarten(L) {
 }
 // Wörterbuch-Karten der ersten Lektion zuordnen, in deren Wörtern/Sätzen sie (oder eine Verbform davon) vorkommen
 let WB_ZUORDNUNG = null;
+// Kleine Wörter ohne eigenes Thema (Präpositionen und Pronomen kommen mit der Grammatik) und Wörter, die in einem anderen Thema stehen (verweise), werden keiner Lektion zugeordnet
+const WB_NICHT_ZUORDNEN = new Set(["a", "di", "da", "in", "per", "nel / nella", "mi", "ti", "ci", "vi", "si", "te", "mio / mia", "miei / mie", "tuoi / tue", "tutto", "niente", "più", "solo", "così", "abbastanza", "piano", "lentamente", "significare", "la volta", "la giornata", "la serata", "il maschio", "la femmina", "fare male", "farsi male", "la vacanza", "libero", "la pensione", "conoscere", "presentare"]);
 function wbFuerLektion(lid) {
   if (!WB_ZUORDNUNG) {
     WB_ZUORDNUNG = {};
@@ -3807,6 +3810,7 @@ function wbFuerLektion(lid) {
       return { id: L.id, s };
     });
     WB_GRUPPE.eintraege.forEach((e) => {
+      if (WB_NICHT_ZUORDNEN.has(e.it)) return;
       const vf = verbFormen(e);
       const suche = vf ? vf.formen.map((f) => normWort(f.split(" ").pop())) : woerterVon(e.it.split(" / ")[0]).map((w) => w.n).slice(-1);
       const treffer = woerterDer.find((l) => suche.some((w) => l.s.has(w)));

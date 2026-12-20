@@ -476,6 +476,30 @@ Sì, certo! | Ja, klar! | grundwoerter:Sì, certo!
 Va bene, d'accordo. | Gut, einverstanden. | grundwoerter:Va bene, d'accordo.
 Purtroppo no. | Leider nicht. | grundwoerter:Purtroppo no.
 ` },
+{ id: "p_hoeflichkeit", name: "Höflichkeit", icon: "🙏", verweise: ["wb:piano", "wb:lentamente", "wb:significare"], liste: `
+Mi scusi! | Entschuldigen Sie! | lk_l1:Mi scusi!
+Permesso! | Darf ich (vorbei / herein)? | lk_l1:Permesso!
+Grazie mille! | Vielen Dank! | lk_l1:Grazie mille!
+Di niente. | Keine Ursache. | lk_l1:Di niente.
+Non fa niente. | Macht nichts. | lk_l1:Non fa niente.
+Come si dice? | Wie sagt man? | lk_l1:Come si dice?
+Come si scrive? | Wie schreibt man das? | lk_l1:Come si scrive?
+Parli inglese? | Sprichst du Englisch? | lk_l1:Parli inglese?
+grazie | danke | grundwoerter:grazie
+prego | bitte (Antwort auf danke) | grundwoerter:prego
+per favore | bitte (Bitte) | grundwoerter:per favore
+scusi | Entschuldigung (Sie) | grundwoerter:scusi
+scusa | Entschuldigung (du) | grundwoerter:scusa
+Grazie a te! | Ich danke dir! | grundwoerter:Grazie a te!
+Non c'è di che. | Keine Ursache. | grundwoerter:Non c'è di che.
+No, grazie. | Nein, danke. | grundwoerter:No, grazie.
+` },
+{ id: "p_zeit_mal", name: "Mal & Dauer", icon: "⏱️", verweise: ["wb:la volta", "wb:la giornata", "wb:la serata", "wb:la pensione"], liste: `
+la prima volta | das erste Mal | lk_l1:la prima volta
+l'ultima volta | das letzte Mal | lk_l1:l'ultima volta
+Da una settimana. | Seit einer Woche. | lk_l1:Da una settimana.
+` },
+
 { id: "p_essen_trinken", name: "Essen & Trinken: Sätze", icon: "😋", liste: `
 Mi piace molto la pasta. | Ich mag Nudeln sehr. | lk_l5:Mi piace molto la pasta.
 Mi piacciono gli spaghetti al pomodoro. | Ich mag Spaghetti mit Tomatensoße. | lk_l5:Mi piacciono gli spaghetti al pomodoro.

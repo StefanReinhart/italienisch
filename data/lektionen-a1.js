@@ -4,12 +4,7 @@
 // grammatikPlus / fragenPlus / erklaerungPlus werden an die Lektion in lektionen.js angehängt
 window.LEKTION_ERGAENZUNG = {
 l1: {
-  kern: ["grundwoerter:ciao", "grundwoerter:buongiorno", "grundwoerter:buonasera", "grundwoerter:buonanotte", "grundwoerter:arrivederci", "grundwoerter:grazie", "grundwoerter:prego", "grundwoerter:per favore", "grundwoerter:scusi", "grundwoerter:sì", "grundwoerter:no", "personen:io", "personen:tu", "personen:lui", "personen:lei", "personen:noi", "personen:voi", "personen:loro", "fragen:come", "fragen:dove", "fragen:chi", "fragen:che cosa", "personen:l'amico", "personen:l'amica", "freizeit:il nome", "grundwoerter:anche",
-    "lk_l4:Non ho figli.", "grundwoerter:certo", "grundwoerter:d'accordo", "grundwoerter:purtroppo", "grundwoerter:Sì, certo!", "grundwoerter:Va bene, d'accordo.", "grundwoerter:Purtroppo no.", "grundwoerter:Grazie a te!", "grundwoerter:Non c'è di che.", "grundwoerter:No, grazie.",
-    "p_begruessung:Ciao, come stai?", "p_begruessung:Buongiorno, come sta?", "p_begruessung:Sto bene, grazie.", "p_begruessung:Non c'è male.", "p_begruessung:E tu?", "p_begruessung:Come ti chiami?", "p_begruessung:Mi chiamo Marco.", "p_begruessung:Piacere!", "p_begruessung:Di dove sei?", "p_begruessung:Sono tedesco.", "p_begruessung:A presto!", "p_begruessung:A domani!", "p_verstaendigung:Parlo un po' di italiano.", "p_verstaendigung:Non capisco.",
-    "grundwoerter:va bene", "grundwoerter:scusa", "personen:il signore", "personen:la signora", "p_begruessung:Buona giornata!", "p_verstaendigung:Come si dice in italiano?", "p_verstaendigung:Che cosa significa?", "p_verstaendigung:Non lo so.", "p_verstaendigung:Sto imparando l'italiano.",
-    "p_begruessung:Sono di Berlino.", "p_verstaendigung:Parla tedesco?",
-    "p_begruessung:Quanti anni hai?", "lk_l2:Quanti anni ha?", "lk_l4:Sei sposato?", "lk_l4:Hai figli?", "lk_l4:Hai fratelli o sorelle?",
+  kern: ["grundwoerter:ciao", "grundwoerter:buongiorno", "grundwoerter:buonasera", "grundwoerter:buonanotte", "grundwoerter:arrivederci", "personen:l'amico", "personen:l'amica", "freizeit:il nome", "lk_l4:Non ho figli.", "p_begruessung:Ciao, come stai?", "p_begruessung:Buongiorno, come sta?", "p_begruessung:Sto bene, grazie.", "p_begruessung:Non c'è male.", "p_begruessung:E tu?", "p_begruessung:Come ti chiami?", "p_begruessung:Mi chiamo Marco.", "p_begruessung:Piacere!", "p_begruessung:Di dove sei?", "p_begruessung:Sono tedesco.", "p_begruessung:A presto!", "p_begruessung:A domani!", "p_begruessung:Buona giornata!", "p_begruessung:Sono di Berlino.", "p_begruessung:Quanti anni hai?", "lk_l2:Quanti anni ha?", "lk_l4:Sei sposato?", "lk_l4:Hai figli?", "lk_l4:Hai fratelli o sorelle?",
     "lk_l4:Sono sposato e ho due figli.", "lk_l2:Ho due figli, un maschio e una femmina.", "lk_l8:Sono in pensione."],
   neu: `
 Non capisco questa parola. | Ich verstehe dieses Wort nicht.
@@ -44,7 +39,6 @@ Vengo dalla Germania. | Ich komme aus Deutschland.
 Dove abiti? | Wo wohnst du?
 Dove abita Lei? | Wo wohnen Sie?
 Abito a Monaco. | Ich wohne in München.
-Parli inglese? | Sprichst du Englisch?
 Parlo tedesco e un po' di inglese. | Ich spreche Deutsch und ein bisschen Englisch.
 Che lavoro fai? | Was arbeitest du?
 Che lavoro fa Lei? | Was arbeiten Sie?
@@ -64,8 +58,6 @@ Benvenuta! | Willkommen! (zu einer Frau)
 Possiamo darci del tu? | Können wir uns duzen?
 Ciao, a dopo! | Tschüss, bis später!
 Sei qui da molto? | Bist du schon lange hier?
-Da una settimana. | Seit einer Woche.
-Permesso! | Darf ich (vorbei / herein)?
 Può parlare un po' più lentamente? | Können Sie etwas langsamer sprechen?
 Puoi parlare un po' più piano? | Kannst du etwas langsamer sprechen?
 Sono Marco, e tu? | Ich bin Marco, und du?
@@ -100,24 +92,16 @@ Ti presento Anna. | Ich stelle dir Anna vor.
 Le presento Anna. | Ich stelle Ihnen Anna vor.
 un po' | ein bisschen
 Puoi ripetere, per favore? | Kannst du das bitte wiederholen?
-Come si dice? | Wie sagt man?
 Di dov'è Lei? | Woher kommen Sie?
 Sono di Monaco, in Germania. | Ich bin aus München, in Deutschland.
 Abito vicino a Monaco. | Ich wohne in der Nähe von München.
 Sono qui in vacanza. | Ich bin hier im Urlaub.
 Sono qui per lavoro. | Ich bin beruflich hier.
 È la prima volta in Italia. | Es ist das erste Mal in Italien.
-la prima volta | das erste Mal
-l'ultima volta | das letzte Mal
 Parlo solo un po' di italiano. | Ich spreche nur ein bisschen Italienisch.
 Può parlare più lentamente? | Können Sie langsamer sprechen?
 Scusi, non ho capito. | Entschuldigung, ich habe nicht verstanden.
-Come si scrive? | Wie schreibt man das?
 Che cosa vuol dire? | Was bedeutet das?
-Grazie mille! | Vielen Dank!
-Di niente. | Keine Ursache.
-Mi scusi! | Entschuldigen Sie!
-Non fa niente. | Macht nichts.
 Buona serata! | Einen schönen Abend!
 Buon fine settimana! | Schönes Wochenende!
 Arrivederci, a presto! | Auf Wiedersehen, bis bald!
@@ -127,14 +111,6 @@ buongiorno | guten Tag / guten Morgen | grundwoerter:buongiorno
 buonasera | guten Abend | grundwoerter:buonasera
 buonanotte | gute Nacht | grundwoerter:buonanotte
 arrivederci | auf Wiedersehen | grundwoerter:arrivederci
-scusi | Entschuldigung (Sie) | grundwoerter:scusi
-scusa | Entschuldigung (du) | grundwoerter:scusa
-grazie | danke | grundwoerter:grazie
-prego | bitte (Antwort auf danke) | grundwoerter:prego
-per favore | bitte (Bitte) | grundwoerter:per favore
-Grazie a te! | Ich danke dir! | grundwoerter:Grazie a te!
-Non c'è di che. | Keine Ursache. | grundwoerter:Non c'è di che.
-No, grazie. | Nein, danke. | grundwoerter:No, grazie.
 Ciao, come stai? | Hallo, wie geht es dir? | p_begruessung:Ciao, come stai?
 Buongiorno, come sta? | Guten Tag, wie geht es Ihnen? | p_begruessung:Buongiorno, come sta?
 Sto bene, grazie. | Mir geht es gut, danke. | p_begruessung:Sto bene, grazie.

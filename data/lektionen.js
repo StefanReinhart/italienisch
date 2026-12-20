@@ -26,7 +26,7 @@ window.LEKTIONEN = [
 Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, ventotto, trentuno</i>.</p>` },
 
 { id: "l3", titel: "Im Café", icon: "☕", ziel: "Du kannst in der Bar etwas bestellen und bezahlen.",
-  themen: ["p_verstaendigung"], grammatik: [{ artikel: true }], dialog: "bar", szene: "bar",
+  themen: [], grammatik: [{ artikel: true }], dialog: "bar", szene: "bar",
   fragen: ["Che cosa bevi la mattina?", "Che cosa prendi?", "Vuoi un caffè?", "Vuole qualcosa da bere?"],
   erklaerung: `<p><b>Höflich bestellen:</b> <i>Vorrei un caffè, per favore.</i> = Ich hätte gern einen Kaffee, bitte. <i>Vorrei</i> ist höflicher als <i>voglio</i> (ich will).</p>
 <p><b>„Ein/eine“:</b> männlich <i>un</i> caffè, weiblich <i>una</i> birra, vor Selbstlaut weiblich <i>un'</i>acqua.</p>

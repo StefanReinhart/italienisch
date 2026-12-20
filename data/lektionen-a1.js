@@ -122,6 +122,35 @@ Buona serata! | Einen schönen Abend!
 Buon fine settimana! | Schönes Wochenende!
 Arrivederci, a presto! | Auf Wiedersehen, bis bald!
 Ci vediamo! | Wir sehen uns!
+ciao | hallo / tschüss | grundwoerter:ciao
+buongiorno | guten Tag / guten Morgen | grundwoerter:buongiorno
+buonasera | guten Abend | grundwoerter:buonasera
+buonanotte | gute Nacht | grundwoerter:buonanotte
+arrivederci | auf Wiedersehen | grundwoerter:arrivederci
+scusi | Entschuldigung (Sie) | grundwoerter:scusi
+scusa | Entschuldigung (du) | grundwoerter:scusa
+grazie | danke | grundwoerter:grazie
+prego | bitte (Antwort auf danke) | grundwoerter:prego
+per favore | bitte (Bitte) | grundwoerter:per favore
+Grazie a te! | Ich danke dir! | grundwoerter:Grazie a te!
+Non c'è di che. | Keine Ursache. | grundwoerter:Non c'è di che.
+No, grazie. | Nein, danke. | grundwoerter:No, grazie.
+Ciao, come stai? | Hallo, wie geht es dir? | p_begruessung:Ciao, come stai?
+Buongiorno, come sta? | Guten Tag, wie geht es Ihnen? | p_begruessung:Buongiorno, come sta?
+Sto bene, grazie. | Mir geht es gut, danke. | p_begruessung:Sto bene, grazie.
+Non c'è male. | Nicht schlecht. | p_begruessung:Non c'è male.
+E tu? | Und du? | p_begruessung:E tu?
+Come ti chiami? | Wie heißt du? | p_begruessung:Come ti chiami?
+Mi chiamo Marco. | Ich heiße Marco. | p_begruessung:Mi chiamo Marco.
+Piacere! | Freut mich! (...dich kennen zu lernen) | p_begruessung:Piacere!
+Di dove sei? | Woher kommst du? | p_begruessung:Di dove sei?
+Sono tedesco. | Ich bin Deutscher. | p_begruessung:Sono tedesco.
+Sono di Berlino. | Ich bin aus Berlin. | p_begruessung:Sono di Berlino.
+Quanti anni hai? | Wie alt bist du? | p_begruessung:Quanti anni hai?
+Ho cinquantaquattro anni. | Ich bin vierundfünfzig Jahre alt. | p_begruessung:Ho cinquanta anni.
+A presto! | Bis bald! | p_begruessung:A presto!
+A domani! | Bis morgen! | p_begruessung:A domani!
+Buona giornata! | Einen schönen Tag! | p_begruessung:Buona giornata!
 `,
   grammatikPlus: [{ luecke: "fragewoerter" }],
   fragenPlus: ["Come si chiama?", "Che lavoro fai?", "Dove lavori?", "Quanti anni hai?", "Sei sposato?", "Hai figli?", "Hai fratelli o sorelle?", "Che cosa fai nel tempo libero?", "Ti piace l'Italia?"],

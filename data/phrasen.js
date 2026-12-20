@@ -1,24 +1,6 @@
 // Diese Datei wird von der Seite „Inhalte bearbeiten“ (bearbeiten.html) geschrieben – Änderungen am besten dort machen.
 // Alltagsphrasen – Format je Zeile:  italienisch | deutsch | feste Kennung
 window.PHRASEN = [
-{ id: "p_begruessung", name: "Begrüßung & Vorstellen", icon: "🤝", liste: `
-Ciao, come stai? | Hallo, wie geht es dir? | p_begruessung:Ciao, come stai?
-Buongiorno, come sta? | Guten Tag, wie geht es Ihnen? | p_begruessung:Buongiorno, come sta?
-Sto bene, grazie. | Mir geht es gut, danke. | p_begruessung:Sto bene, grazie.
-Non c'è male. | Nicht schlecht. | p_begruessung:Non c'è male.
-E tu? | Und du? | p_begruessung:E tu?
-Come ti chiami? | Wie heißt du? | p_begruessung:Come ti chiami?
-Mi chiamo Marco. | Ich heiße Marco. | p_begruessung:Mi chiamo Marco.
-Piacere! | Freut mich! (...dich kennen zu lernen) | p_begruessung:Piacere!
-Di dove sei? | Woher kommst du? | p_begruessung:Di dove sei?
-Sono tedesco. | Ich bin Deutscher. | p_begruessung:Sono tedesco.
-Sono di Berlino. | Ich bin aus Berlin. | p_begruessung:Sono di Berlino.
-Quanti anni hai? | Wie alt bist du? | p_begruessung:Quanti anni hai?
-Ho cinquantaquattro anni. | Ich bin vierundfünfzig Jahre alt. | p_begruessung:Ho cinquanta anni.
-A presto! | Bis bald! | p_begruessung:A presto!
-A domani! | Bis morgen! | p_begruessung:A domani!
-Buona giornata! | Einen schönen Tag! | p_begruessung:Buona giornata!
-` },
 { id: "p_verstaendigung", name: "Verständigung", icon: "💬", liste: `
 Parla tedesco? | Sprechen Sie Deutsch? | p_verstaendigung:Parla tedesco?
 Parla inglese? | Sprechen Sie Englisch? | p_verstaendigung:Parla inglese?
@@ -483,6 +465,16 @@ Cin cin! | Prost! | p_reaktionen:cincin
 Non vedo l'ora! | Ich kann es kaum erwarten! | p_reaktionen:nonvedolora
 Che strano! | Wie seltsam! | p_reaktionen:chestrano
 Non ci credo! | Das glaube ich nicht! | p_reaktionen:noncicredo
+sì | ja | grundwoerter:sì
+no | nein | grundwoerter:no
+va bene | in Ordnung | grundwoerter:va bene
+certo | sicher, klar | grundwoerter:certo
+d'accordo | einverstanden | grundwoerter:d'accordo
+forse | vielleicht | grundwoerter:forse
+purtroppo | leider | grundwoerter:purtroppo
+Sì, certo! | Ja, klar! | grundwoerter:Sì, certo!
+Va bene, d'accordo. | Gut, einverstanden. | grundwoerter:Va bene, d'accordo.
+Purtroppo no. | Leider nicht. | grundwoerter:Purtroppo no.
 ` }
 ];
 

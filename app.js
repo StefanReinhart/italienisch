@@ -60,6 +60,8 @@ const KARTE_NACH_ID = Object.fromEntries(ALLE_KARTEN.map((k) => [k.id, k]));
 WORTSCHATZ.concat(PHRASEN).forEach((t) => { const g = THEMEN.concat(PHRASEN_GRUPPEN).find((x) => x.id === t.id); if (g) (t.verweise || []).forEach((id) => { const k = KARTE_NACH_ID[id]; if (k && !g.eintraege.includes(k)) g.eintraege.push(k); }); });
 const SAETZE_LISTE = zeilen(SAETZE);
 const GRUPPE_NACH_ID = Object.fromEntries(THEMEN.concat(PHRASEN_GRUPPEN).map((g) => [g.id, g]));
+// Aufgelöste Gruppen („Erste Wörter“, „Begrüßung & Vorstellen“): alte Kennungen führen zur Gruppe „Begrüßen & Vorstellen“ (eigene Karten, Vorschläge)
+GRUPPE_NACH_ID.grundwoerter = GRUPPE_NACH_ID.p_begruessung = GRUPPE_NACH_ID.lk_l1;
 
 // ---------- Speichern im Handy ----------
 const SPEICHER_KEY = "italienisch-app-v1";

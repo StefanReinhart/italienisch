@@ -2,33 +2,6 @@
 // Format je Zeile:  italienisch | deutsch
 // Neue Wörter einfach als neue Zeile ergänzen.
 window.WORTSCHATZ = [
-{ id: "grundwoerter", name: "Erste Wörter", icon: "👋", verweise: ["lk_l1:salve", "lk_l1:Grazie mille!", "lk_l1:Di niente.", "p_verstaendigung:Non lo so."], liste: `
-sì | ja
-no | nein
-grazie | danke
-prego | bitte (Antwort auf danke)
-per favore | bitte (Bitte)
-scusi | Entschuldigung (Sie)
-scusa | Entschuldigung (du)
-ciao | hallo / tschüss
-buongiorno | guten Tag / guten Morgen
-buonasera | guten Abend
-buonanotte | gute Nacht
-arrivederci | auf Wiedersehen
-va bene | in Ordnung
-forse | vielleicht
-con | mit
-senza | ohne
-certo | sicher, klar
-d'accordo | einverstanden
-purtroppo | leider
-Sì, certo! | Ja, klar!
-Va bene, d'accordo. | Gut, einverstanden.
-Purtroppo no. | Leider nicht.
-Grazie a te! | Ich danke dir!
-Non c'è di che. | Keine Ursache.
-No, grazie. | Nein, danke.
-` },
 { id: "verbindung", name: "Verbindungswörter", icon: "🔗", liste: `
 e | und | grundwoerter:e
 o | oder | grundwoerter:o
@@ -49,6 +22,8 @@ Mi piace, però è caro. | Es gefällt mir, aber es ist teuer.
 Prima mangiamo, e poi andiamo al cinema. | Zuerst essen wir, und dann gehen wir ins Kino.
 Non bevo né caffè né tè. | Ich trinke weder Kaffee noch Tee.
 Vengo anch'io. | Ich komme auch mit.
+con | mit | grundwoerter:con
+senza | ohne | grundwoerter:senza
 ` },
 { id: "wo", name: "Wo? Hier, dort, oben, unten", icon: "📍", verweise: ["wb:su", "wb:dentro", "wb:fuori", "weg:vicino", "weg:lontano", "weg:davanti", "weg:dietro"], liste: `
 qui | hier | grundwoerter:qui

@@ -1,6 +1,6 @@
 // Offline-Speicher der App ("Service Worker").
 // Bei jeder Änderung an der App die Versionsnummer erhöhen, damit das Handy die neuen Dateien lädt.
-const VERSION = "italienisch-v193";
+const VERSION = "italienisch-v194";
 const DATEIEN = [
   "./",
   "./index.html",

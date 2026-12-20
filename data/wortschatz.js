@@ -306,7 +306,7 @@ il decaffeinato | der koffeinfreie Kaffee | lk_l3:il decaffeinato
 il ghiaccio | das Eis (Eiswürfel) | lk_l3:il ghiaccio
 il vino della casa | der Hauswein | lk_l5:il vino della casa
 ` },
-{ id: "restaurant", name: "Im Restaurant", icon: "🍽️", liste: `
+{ id: "restaurant", name: "Im Restaurant: Wörter", icon: "🍽️", liste: `
 il ristorante | das Restaurant
 il bar | die Bar / das Café
 il cameriere | der Kellner

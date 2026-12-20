@@ -35,11 +35,12 @@ function zeilen(text) {
 const mitKennung = (t) => (e) => ({ it: e.it, de: e.de, id: e.kennung || t.id + ":" + e.it, thema: t.id });
 const THEMEN = WORTSCHATZ.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) }));
 // Namen der Themen, die aus den früheren Lektionen entstanden sind (sonst gilt der Lektionstitel)
-const THEMA_NAMEN = { l2: "Zahlen, Alter & Preise", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
+const THEMA_NAMEN = { l3: "Im Café & Restaurant", l2: "Zahlen, Alter & Preise", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
+const GRUPPEN_NAME = { l3: "Im Café", l5: "Im Restaurant: Bestellen & Gespräch" }; // Namen der Kartengruppen (das Thema Café + Restaurant heißt anders)
 const lektionName = (L) => THEMA_NAMEN[L.id] || L.titel;
 // Eigene Wörter und Sätze jeder Lektion (aus lektionen-a1.js) – als eigene Gruppen, auch zum freien Üben
 const LEKTION_GRUPPEN = (window.LEKTIONEN || []).filter((l) => l.neu).map((l, i) => {
-  const g = { id: "lk_" + l.id, name: THEMA_NAMEN[l.id] || l.titel, icon: l.icon };
+  const g = { id: "lk_" + l.id, name: GRUPPEN_NAME[l.id] || THEMA_NAMEN[l.id] || l.titel, icon: l.icon };
   return { ...g, eintraege: zeilen(l.neu).map(mitKennung(g)) };
 });
 const PHRASEN_GRUPPEN = PHRASEN.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) })).concat(LEKTION_GRUPPEN);
@@ -3579,19 +3580,29 @@ const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
 // ---------- Themen: die 12 Lektionen + die früheren „Thema üben“-Themen in einer Liste ----------
 // Jedes Thema: alle zugehörigen Karten, „🧭 Thema üben“ (nur dieses Thema, auch neue Karten – zählen zum Tageslimit)
 // „✨ Neues entdecken“ bei „Heute üben“ nimmt neue Karten automatisch aus den zuletzt geübten Themen.
-const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l5", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
-const THEMA_DANACH = { l1: ["reaktionen"], l2: ["fragen"], l5: ["nahrung", "essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
+const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l3", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
+const THEMA_DANACH = { l1: ["reaktionen"], l2: ["fragen"], l3: ["nahrung", "essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
 const THEMEN_LISTE = (() => {
   const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
   const zuL = Object.fromEntries(Object.entries(THEMA_ZU_LEKTION).map(([t, l]) => [l, tNach[t]]));
   const aus = [];
   LEKTION_LISTE.forEach((L) => {
-    aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L, T: zuL[L.id] || null });
+    if (L.id === "l5") return; // „Essen & Restaurant“ ist mit „Im Café“ zu einem Thema zusammengelegt
+    let Lm = L;
+    if (L.id === "l3") { // Café + Restaurant: Karten, Aufgaben, Fragen und Erklärung beider Lektionen
+      const L5 = LEKTION_NACH_ID.l5;
+      Lm = { ...L, ziel: L.ziel + " Im Restaurant kannst du einen Tisch bekommen, bestellen, nach Empfehlungen fragen und zahlen.",
+        kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))],
+        grammatik: L.grammatik.concat(L5.grammatik.filter((g) => !L.grammatik.some((h) => JSON.stringify(h) === JSON.stringify(g)))),
+        fragen: (L.fragen || []).concat(L5.fragen || []), erklaerung: (L.erklaerung || "") + (L5.erklaerung || ""), dialog2: L5.dialog };
+    }
+    aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L: Lm, T: zuL[L.id] || null });
     (THEMA_DANACH[L.id] || []).forEach((t) => tNach[t] && aus.push({ id: t, sym: tNach[t].sym, name: tNach[t].name, L: null, T: tNach[t] }));
   });
   return aus;
 })();
 const THEMA_NACH_ID = Object.fromEntries(THEMEN_LISTE.map((t) => [t.id, t]));
+THEMA_NACH_ID.l5 = THEMA_NACH_ID.l3; // alte Kennung „Essen & Restaurant“ führt zum zusammengelegten Thema
 // alte „Thema üben“-Kennungen (zahlen, essen …) → Thema
 const themaFinden = (id) => THEMA_NACH_ID[id] || (THEMA_ZU_LEKTION[id] && THEMA_NACH_ID[THEMA_ZU_LEKTION[id]]) || null;
 // alle Karten eines Themas (auch aussortierte – fürs Üben werden sie herausgefiltert), Lektionskarten zuerst
@@ -3614,7 +3625,8 @@ function themaStand(Th) {
 const NEU_THEMEN_MAX = 3;
 function themaGeuebtMerken(id) { S.themenGeuebt = S.themenGeuebt || {}; S.themenGeuebt[id] = Date.now(); speichern(); }
 function neuQuellThemen() {
-  const g = S.themenGeuebt || {};
+  const g = { ...(S.themenGeuebt || {}) };
+  if (g.l5) g.l3 = Math.max(g.l3 || 0, g.l5); // Restaurant gehört jetzt zu „Im Café & Restaurant“
   const geuebt = THEMEN_LISTE.filter((t) => g[t.id]).sort((a, b) => g[b.id] - g[a.id]);
   return (geuebt.length ? geuebt : aktiveLektionen().map((L) => THEMA_NACH_ID[L.id]).filter(Boolean)).slice(0, NEU_THEMEN_MAX);
 }
@@ -3657,7 +3669,7 @@ function themaSeite(id) {
     <p class="leise" style="margin-top:4px">${heuteAnzahl("thema") || 10} gemischte Aufgaben nur aus diesem Thema: Hören, Diktat, Lückensätze${Th.T && Th.T.uhr ? ", Uhrzeiten" : ""}${neuFrei ? ` – dazu bis zu ${neuFrei} neue Karten (zählen zu deinen neuen Karten pro Tag)` : neueHeuteUebrig() ? "" : " – keine neuen Karten mehr, dein Tagesziel ist erreicht"}.</p>
     <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
     ${Th.L ? `<details class="hilfe"><summary>📖 Kurz erklärt</summary><p><b>Ziel:</b> ${esc(Th.L.ziel)}</p>${Th.L.erklaerung || ""}</details>` : ""}
-    ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px"><button class="zeile" data-gehe="dialog/${Th.L.dialog}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button></div>` : ""}
+    ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px">${[Th.L.dialog, Th.L.dialog2].filter(Boolean).map((did) => { const dd = DIALOG_LISTE.find((x) => x.id === did); return `<button class="zeile" data-gehe="dialog/${did}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog${Th.L.dialog2 && dd ? ": " + esc(dd.titel) : ""}<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
     ${themaGruppenHtml(Th)}
     <h2>Alle Karten (${karten.length})</h2>
     <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);

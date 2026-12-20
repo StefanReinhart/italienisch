@@ -13,7 +13,7 @@ Che cosa significa? | Was bedeutet das? | p_verstaendigung:Che cosa significa?
 Sto imparando l'italiano. | Ich lerne Italienisch. | p_verstaendigung:Sto imparando l'italiano.
 Non lo so. | Ich weiß es nicht. | p_verstaendigung:Non lo so.
 ` },
-{ id: "p_restaurant", name: "Im Restaurant", icon: "🍝", liste: `
+{ id: "p_restaurant", name: "Im Restaurant: Sätze", icon: "🍝", liste: `
 Un tavolo per due, per favore. | Einen Tisch für zwei, bitte. | p_restaurant:Un tavolo per due, per favore.
 Ho una prenotazione. | Ich habe eine Reservierung. | p_restaurant:Ho una prenotazione.
 Il menù, per favore. | Die Speisekarte, bitte. | p_restaurant:Il menù, per favore.

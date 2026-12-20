@@ -435,3 +435,5 @@ div.g-zeile { cursor: default; }
 .uk-tippen .btn { flex: none; }
 .uk-muster { border: 1px dashed var(--rand); border-radius: 16px; padding: 10px; }
 .uk-muster .sprechleiste { position: static; }
+.al-btn:disabled { opacity: .4; cursor: default; }
+.al-paar > .btn:disabled { opacity: .45; }

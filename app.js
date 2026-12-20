@@ -359,9 +359,21 @@ const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausA
 // Zentral: Aktionsleiste nach einer Antwort – überall gleich (Karteikarten, Hören/Diktat/Quiz, Sprechen)
 // oben nebeneinander „✓ Sitzt“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ❓ War richtig? · ✉️ Frage
 // pruefen = eigene (als falsch bewertete) Antwort → Knopf „War meine Antwort richtig?“ schickt sie zur Prüfung an Claude
-function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true, pruefen = null, nochmal = null } = {}) {
+function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true, pruefen = null, nochmal = null, immer = false, bereit = true, pruefenAus = false } = {}) {
   // nochmal = Kennung (id) des „🔁 Nochmal“-Knopfs (dieselbe Aufgabe noch einmal) – steht als Symbol neben der harten Nuss
   const karte = id && KARTE_NACH_ID[id];
+  if (immer) { // Übungskarte: ✓ Sitzt · 🗃️ Aussortieren · 🌰 Harte Nuss · 🔁 Nochmal · ❓ Antwort richtig? · ✉️ Frage – immer sichtbar, nicht Passendes ausgegraut
+    const paarI = [bereit && sicher ? sicher : `<button class="btn zweit b-sicher" disabled>☐ Sitzt<small>nach der Antwort</small></button>`,
+      karte ? aussortKnopf(id, r) : `<button class="btn zweit voll b-aussort" disabled>🗃️ Aussortieren<small>muss ich nicht mehr lernen</small></button>`].join("");
+    const kleinI = [
+      karte ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : `<button class="al-btn nuss" disabled>${NUSS_ICON}<small>Harte Nuss</small></button>`,
+      `<button class="al-btn" ${bereit && nochmal ? `id="${nochmal}"` : "disabled"}>🔁<small>Nochmal</small></button>`,
+      fehlerKey && (fehlerKandidaten[fehlerKey] || (S.fehlerLog && S.fehlerLog[fehlerKey])) ? `<button class="al-btn${fehlerGespeichert(fehlerKey) ? " an" : ""}" data-flog="${esc(fehlerKey)}">📊<small>${fehlerGespeichert(fehlerKey) ? "✓ In der Analyse" : "Fehleranalyse"}</small></button>` : "",
+      karte && bereit && pruefen && !pruefenAus ? `<button class="al-btn" data-pruefen="${esc(id)}" data-antwort="${esc(String(pruefen).replace(/^🎤 /, ""))}">❓<small>Antwort richtig?</small></button>` : `<button class="al-btn" disabled>❓<small>Antwort richtig?</small></button>`,
+      karte ? `<button class="al-btn" data-wunsch="${esc(id)}">✉️<small>Frage</small></button>` : `<button class="al-btn" disabled>✉️<small>Frage</small></button>`
+    ].filter(Boolean).join("");
+    return `<div class="aktionsleiste"><div class="al-paar">${paarI}</div><div class="al-klein">${kleinI}</div></div>`;
+  }
   const paar = [sicher, karte && aussort ? aussortKnopf(id, r) : ""].filter(Boolean).join("");
   const klein = [
     karte ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : "",
@@ -5585,7 +5597,7 @@ function einstellungen(arg) {
 //     loesung: "…", hinweis: "…",     (HTML) erscheinen in der Karte, sobald geloest
 //     meldung: { ok, text },          Ergebnisband (✅ / ❌), optional
 //     antwort: { art: "wahl" | "tippen" | "sprechen" | "aufdecken" | "bewerten" | "ordnen", … },
-//     aktionen: { … },                Parameter von aktionsLeiste (Sitzt, Aussortieren, Nuss, Nochmal, Frage …)
+//     aktionen: { id, r, sicher, nochmal, pruefen, pruefenAus, fehlerKey }   immer sichtbar: ✓ Sitzt · 🗃️ Aussortieren · 🌰 Harte Nuss · 🔁 Nochmal ·\n//                                      ❓ Antwort richtig? · ✉️ Frage (nicht Passendes ausgegraut; „pruefenAus“ z. B. beim Hören)
 //     nichtGewusst: true,             Knopf „🙈 Nicht gewusst“
 //     nav: { zurueck: true, weiter: "Überspringen ›" }   unten fest: ‹ Zurück | Weiter ›
 //   }) → HTML. Alle Knöpfe tragen data-uk="…" zum Verdrahten. Nichts wird gesperrt, auch nicht nach „Zurück“.
@@ -5615,7 +5627,7 @@ function uebungsKarte(c) {
     </div>
     ${c.meldung ? `<div class="meldung ${c.meldung.ok ? "gut" : "schlecht"}">${c.meldung.text}</div>` : ""}
     ${antwort}
-    ${c.aktionen ? aktionsLeiste(c.aktionen) : ""}
+    ${aktionsLeiste({ immer: true, bereit: fertig, ...(c.aktionen || {}) })}
     ${c.nichtGewusst ? `<div class="reihe"><button class="btn zweit voll uk-ng" data-uk="nichtgewusst">🙈 Nicht gewusst – öfter üben</button></div>` : ""}
     ${c.nav ? `<div class="reihe sprechleiste"><button class="btn zweit" data-uk="zurueck"${c.nav.zurueck ? "" : " disabled"}>‹ Zurück</button><button class="btn${fertig ? "" : " zweit"}" data-uk="navweiter">${c.nav.weiter || (fertig ? "Weiter ›" : "Überspringen ›")}</button></div>` : ""}`;
 }
@@ -5623,18 +5635,18 @@ function uebungsKarte(c) {
 function galerieSeite() {
   setzeKopf("🎨 Übungs-Galerie", "einstellungen");
   const sitzt = `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>kommt in 6 Monaten</small></button>`;
-  const akt = { sicher: sitzt, id: "p_praep:aroma", r: "it-de", nochmal: "galNochmal" };
+  const akt = { sicher: sitzt, id: "p_praep:aroma", r: "it-de", nochmal: "galNochmal", pruefen: "meine Antwort" };
   const bew = [{ n: 0, cls: "b-nochmal", name: "✗ Nicht gewusst", klein: "1 Min" }, { n: 1, cls: "b-schwer", name: "Schwer", klein: "10 Min" }, { n: 2, cls: "b-gut", name: "Gut", klein: "3 Tage" }, { n: 3, cls: "b-leicht", name: "Leicht", klein: "8 Tage" }];
   const bsp = [
-    ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👂 Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, nav: { zurueck: false } }],
+    ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👂 Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nav: { zurueck: false } }],
     ["2. Karteikarte – aufgedeckt, bewerten", { fortschritt: [1, 12], kopf: "👂 Was heißt das?", haupt: "in Italia", ton: "in Italia", geloest: true, loesung: "in Italien / nach Italien", hinweis: "Länder → in. Beispiele: Sono in Italia. · Vado in Italia in estate.", antwort: { art: "bewerten", knoepfe: bew }, aktionen: akt, nav: { zurueck: true, weiter: "Überspringen ›" } }],
-    ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👂 Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, nav: { zurueck: true } }],
+    ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👂 Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nichtGewusst: true, nav: { zurueck: true } }],
     ["4. Quiz: Auswahl – richtig beantwortet", { fortschritt: [3, 10], kopf: "👂 Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;a&nbsp;&nbsp;</u> Roma.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: true, text: "✅ Richtig! <b>Abito a Roma.</b>" }, antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"], gewaehlt: "a", richtig: "a" }, aktionen: akt, nichtGewusst: true, nav: { zurueck: true } }],
     ["5. Eintippen – falsch beantwortet", { fortschritt: [4, 10], kopf: "✍️ Fehlendes Wort eintippen", neben: "Ich fahre nach Mailand.", haupt: "Vado <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Milano.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: false, text: "❌ Leider falsch (du: „in“). Richtig: <b>Vado a Milano.</b>" }, antwort: { art: "tippen", wert: "in", mikro: true }, aktionen: { ...akt, pruefen: "in" }, nichtGewusst: true, nav: { zurueck: true } }],
-    ["6. Hören", { fortschritt: [2, 10], kopf: "🎧 Hör genau hin", haupt: "Was bedeutet das?", ton: "in Italia", antwort: { art: "wahl", optionen: ["in Italien", "in der Stadt", "im Büro", "zu Hause"] }, nav: { zurueck: true } }],
-    ["7. Sprechen", { fortschritt: [5, 15], kopf: "🗣️ Sag auf Italienisch", haupt: "Ich wohne in Rom.", antwort: { art: "sprechen", status: "Tippe aufs Mikrofon und sag den Satz." }, nav: { zurueck: true } }],
-    ["8. Frage & Antwort", { fortschritt: [2, 5], kopf: "🗣️ Beantworte die Frage", haupt: "Dove abiti?", neben: "Wo wohnst du?", ton: "Dove abiti?", antwort: { art: "tippen", mikro: true }, nav: { zurueck: true } }],
-    ["9. Satzbau", { fortschritt: [1, 8], kopf: "🧩 Bilde den Satz", haupt: "Ich wohne in Rom.", antwort: { art: "ordnen", woerter: ["Roma", "a", "Abito"], gewaehlt: ["Abito"], benutzt: [2] }, nav: { zurueck: true } }]
+    ["6. Hören", { fortschritt: [2, 10], kopf: "🎧 Hör genau hin", haupt: "Was bedeutet das?", ton: "in Italia", antwort: { art: "wahl", optionen: ["in Italien", "in der Stadt", "im Büro", "zu Hause"], gewaehlt: "in Italien", richtig: "in Italien" }, geloest: true, meldung: { ok: true, text: "✅ Richtig! <b>in Italia = in Italien</b>" }, aktionen: { ...akt, pruefen: null, pruefenAus: true }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["7. Sprechen", { fortschritt: [5, 15], kopf: "🗣️ Sag auf Italienisch", haupt: "Ich wohne in Rom.", antwort: { art: "sprechen", status: "Tippe aufs Mikrofon und sag den Satz." }, aktionen: { id: "p_praep:aroma", r: "de-it", nochmal: "galNochmal" }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["8. Frage & Antwort", { fortschritt: [2, 5], kopf: "🗣️ Beantworte die Frage", haupt: "Dove abiti?", neben: "Wo wohnst du?", ton: "Dove abiti?", antwort: { art: "tippen", mikro: true }, aktionen: { id: "p_praep:aroma", r: "de-it" }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["9. Satzbau", { fortschritt: [1, 8], kopf: "🧩 Bilde den Satz", haupt: "Ich wohne in Rom.", antwort: { art: "ordnen", woerter: ["Roma", "a", "Abito"], gewaehlt: ["Abito"], benutzt: [2] }, aktionen: { id: "p_praep:aroma", r: "de-it" }, nichtGewusst: true, nav: { zurueck: true } }]
   ];
   zeige(`
     <p>So sollen künftig <b>alle</b> Übungen aussehen: Karteikarten, Quiz, Hören, Sprechen, Frage &amp; Antwort und Satzbau. Es gibt <b>ein</b> Gerüst; jede Übungsart schaltet nur die Teile an oder aus, die sie braucht. Ändert man etwas am Gerüst, gilt es überall.</p>

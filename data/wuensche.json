@@ -234,5 +234,13 @@
   "frage": "Che cosa prendi?",
   "antwort": "prendo un caffè e un cornetto al pistacchio",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Perché impari l'italiano?",
+  "frage": "Perché impari l'italiano?",
+  "antwort": "perché amo l'italia",
+  "stufe": "richtig",
+  "zeit": "2026-12-20"
  }
 ]

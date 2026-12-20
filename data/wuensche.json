@@ -159,5 +159,13 @@
   "frage": "Sei stanco?",
   "antwort": "Sì sono molto stanco vengo a letto",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa c'è nel tuo frigorifero?",
+  "frage": "Che cosa c'è nel tuo frigorifero?",
+  "antwort": "nel mio frigorifero c'è il latte e ci sono sette uova",
+  "stufe": "richtig",
+  "zeit": "2026-12-20"
  }
 ]

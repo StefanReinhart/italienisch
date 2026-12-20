@@ -229,34 +229,8 @@ felice | glücklich
 triste | traurig
 stanco | müde
 ` },
-{ id: "essen", name: "Essen", icon: "🍝", liste: `
-il pane | das Brot
-la pasta | die Nudeln
+{ id: "essen", name: "Gerichte & Mahlzeiten", icon: "🍝", liste: `
 la pizza | die Pizza
-il riso | der Reis
-la carne | das Fleisch
-il pesce | der Fisch
-il pollo | das Hähnchen
-il prosciutto | der Schinken
-il formaggio | der Käse
-l'uovo | das Ei
-le uova | die Eier
-la verdura | das Gemüse
-la frutta | das Obst
-la mela | der Apfel
-la pera | die Birne
-la banana | die Banane
-l'arancia | die Orange
-il pomodoro | die Tomate
-la patata | die Kartoffel
-l'insalata | der Salat
-la cipolla | die Zwiebel
-l'aglio | der Knoblauch
-il burro | die Butter
-l'olio | das Öl
-il sale | das Salz
-il pepe | der Pfeffer
-lo zucchero | der Zucker
 il dolce | die Süßspeise / der Nachtisch
 il gelato | das Eis
 la torta | der Kuchen
@@ -268,7 +242,6 @@ il cornetto | das Hörnchen (Croissant) | lk_l3:il cornetto
 il panino | das belegte Brötchen | lk_l3:il panino
 il tramezzino | das (dreieckige) Sandwich | lk_l3:il tramezzino
 la brioche | das süße Hörnchen | lk_l3:la brioche
-il limone | die Zitrone | lk_l3:il limone
 la bistecca | das Steak | lk_l5:la bistecca
 il risotto | das Risotto | lk_l5:il risotto
 la marmellata | die Marmelade | lk_l5:la marmellata
@@ -280,6 +253,35 @@ crudo | roh | lk_l5:crudo
 cotto | gekocht | lk_l5:cotto
 piccante | scharf | lk_l5:piccante
 buonissimo | sehr gut, köstlich | lk_l5:buonissimo
+` },
+{ id: "grundnahrung", name: "Grundnahrungsmittel", icon: "🥖", liste: `
+il pane | das Brot | essen:il pane
+la pasta | die Nudeln | essen:la pasta
+il riso | der Reis | essen:il riso
+la carne | das Fleisch | essen:la carne
+il pesce | der Fisch | essen:il pesce
+il pollo | das Hähnchen | essen:il pollo
+il prosciutto | der Schinken | essen:il prosciutto
+il formaggio | der Käse | essen:il formaggio
+l'uovo | das Ei | essen:l'uovo
+le uova | die Eier | essen:le uova
+la verdura | das Gemüse | essen:la verdura
+la frutta | das Obst | essen:la frutta
+la mela | der Apfel | essen:la mela
+la pera | die Birne | essen:la pera
+la banana | die Banane | essen:la banana
+l'arancia | die Orange | essen:l'arancia
+il pomodoro | die Tomate | essen:il pomodoro
+la patata | die Kartoffel | essen:la patata
+l'insalata | der Salat | essen:l'insalata
+la cipolla | die Zwiebel | essen:la cipolla
+l'aglio | der Knoblauch | essen:l'aglio
+il burro | die Butter | essen:il burro
+l'olio | das Öl | essen:l'olio
+il sale | das Salz | essen:il sale
+il pepe | der Pfeffer | essen:il pepe
+lo zucchero | der Zucker | essen:lo zucchero
+il limone | die Zitrone | lk_l3:il limone
 ` },
 { id: "trinken", name: "Getränke", icon: "☕", liste: `
 l'acqua | das Wasser

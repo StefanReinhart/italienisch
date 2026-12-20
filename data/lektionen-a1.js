@@ -211,10 +211,10 @@ Quanto fa venti più trenta? – Cinquanta. | Wie viel ist zwanzig plus dreißig
 `
 },
 l3: {
-  kern: ["trinken:il caffè", "trinken:il cappuccino", "trinken:il tè", "trinken:il latte", "trinken:l'acqua", "trinken:l'acqua frizzante", "trinken:l'acqua naturale", "trinken:la birra", "trinken:il vino", "trinken:il succo", "trinken:il bicchiere", "trinken:la tazza", "trinken:la bottiglia", "restaurant:il bar", "restaurant:il conto", "essen:lo zucchero", "einkaufen:lo scontrino",
+  kern: ["restaurant:il bar", "restaurant:il conto", "einkaufen:lo scontrino",
     "p_reaktionen:davvero", "p_reaktionen:chebello", "p_reaktionen:chepeccato", "p_reaktionen:menomale", "p_reaktionen:esatto", "p_reaktionen:perfetto", "p_reaktionen:nonimporta", "p_reaktionen:figurati", "p_reaktionen:dai", "p_reaktionen:madai", "p_reaktionen:magari",
     "p_restaurant:Un caffè, per favore.", "p_restaurant:Il conto, per favore.", "p_restaurant:Una bottiglia d'acqua naturale.", "p_restaurant:Un bicchiere di vino rosso.", "p_verstaendigung:Può ripetere, per favore?", "p_verstaendigung:Più piano, per favore.",
-    "farben:caldo", "farben:freddo", "essen:il prosciutto", "essen:il dolce", "p_restaurant:Posso pagare con la carta?", "p_restaurant:Dov'è il bagno?", "p_einkaufen:Nient'altro, grazie."],
+    "farben:caldo", "farben:freddo", "p_restaurant:Posso pagare con la carta?", "p_restaurant:Dov'è il bagno?", "p_einkaufen:Nient'altro, grazie."],
   neu: `
 Dove sono i bagni? | Wo sind die Toiletten? | lk_l1:Dove sono i bagni?
 al banco | an der Theke
@@ -330,9 +330,8 @@ I nonni hanno un grande giardino. | Die Großeltern haben einen großen Garten.
 <p><b>Eigenschaftswörter</b> passen sich an: <i>il ragazzo alt<b>o</b>, la ragazza alt<b>a</b>, i ragazzi alt<b>i</b>, le ragazze alt<b>e</b></i>. Wörter auf -e haben nur zwei Formen: <i>grand<b>e</b> / grand<b>i</b></i>.</p>`
 },
 l5: {
-  kern: ["p_praep:tazzadite", "p_praep:cremadipistacchio", "p_praep:gelatoalcioccolato", "p_praep:spaghettivongole", "p_praep:paninoprosciutto", "p_praep:qualcosadabere", "p_praep:qualcosadamangiare", "essen:la pasta", "essen:la pizza", "essen:il pane", "essen:la carne", "essen:il pesce", "essen:il pollo", "essen:il formaggio", "essen:la verdura", "essen:la frutta", "essen:l'insalata", "essen:il dolce", "essen:il gelato", "essen:la colazione", "essen:il pranzo", "essen:la cena", "restaurant:il ristorante", "restaurant:il cameriere", "restaurant:il menù", "restaurant:il tavolo", "restaurant:il primo", "restaurant:il secondo", "restaurant:il contorno",
+  kern: ["p_praep:tazzadite", "p_praep:cremadipistacchio", "p_praep:gelatoalcioccolato", "p_praep:spaghettivongole", "p_praep:paninoprosciutto", "p_praep:qualcosadabere", "p_praep:qualcosadamangiare", "restaurant:il ristorante", "restaurant:il cameriere", "restaurant:il menù", "restaurant:il tavolo", "restaurant:il primo", "restaurant:il secondo", "restaurant:il contorno",
     "p_restaurant:Un tavolo per due, per favore.", "p_restaurant:Il menù, per favore.", "p_restaurant:Che cosa ci consiglia?", "p_restaurant:mi-consiglia", "p_restaurant:specialita", "p_restaurant:Vorrei una pizza margherita.", "p_restaurant:È delizioso!", "p_restaurant:Sono vegetariano.", "p_alltag:Mi piace molto.",
-    "essen:il riso", "essen:l'uovo", "essen:il pomodoro", "essen:la patata", "essen:la zuppa", "essen:la torta", "essen:il sale", "essen:il pepe", "essen:l'olio",
     "restaurant:l'antipasto", "restaurant:il piatto", "restaurant:la forchetta", "restaurant:il coltello", "restaurant:il cucchiaio", "restaurant:la mancia", "restaurant:la prenotazione",
     "p_restaurant:Ho una prenotazione.", "p_restaurant:Per me una pasta, per favore.", "p_restaurant:Un bicchiere di vino rosso.", "p_restaurant:Una bottiglia d'acqua naturale.", "p_alltag:Ho fame.", "p_alltag:Ho sete.", "farben:buono"],
   neu: `

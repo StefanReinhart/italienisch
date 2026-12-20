@@ -16,5 +16,11 @@
   "id": "allgemein",
   "nachricht": "Ich weiß nicht warum du immer was verschwinden lässt, beim zurück Button soll der Button Fehleranalyse natürlich auch da sein",
   "zeit": "2026-12-20 18:46"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Und nochmal, meine Antwort soll editierbar sein, das ist sie noch immer nicht",
+  "zeit": "2026-12-20 18:47"
  }
 ]

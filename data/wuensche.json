@@ -48,5 +48,12 @@
   "id": "allgemein",
   "nachricht": "Bei zurück soll auch ein aussortierte Karte angezeigt werden. Nur für zukünftiges lernen ausschließen",
   "zeit": "2026-12-20 19:02"
+ },
+ {
+  "id": "eigen:Sì, ci sono già stato.",
+  "it": "Sì, ci sono già stato.",
+  "de": "Ja, ich war schon dort.",
+  "nachricht": "Heißt dort ci? Gibt's eine Karte?",
+  "zeit": "2026-12-20"
  }
 ]

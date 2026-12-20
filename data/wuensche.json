@@ -69,5 +69,12 @@
   "de": "lernen zu",
   "nachricht": "Die Merkhilfe hilft hier nicht.",
   "zeit": "2026-12-20"
+ },
+ {
+  "id": "lk:fare_formen:Che cosa stai ___?",
+  "it": "Che cosa stai facendo?",
+  "de": "Was machst du gerade?",
+  "nachricht": "Hier gibt es Aufgaben die ich noch nicht hatte. Ach in der vorherigen Präpositionen Aufgabe",
+  "zeit": "2026-12-20"
  }
 ]

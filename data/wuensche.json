@@ -137,5 +137,12 @@
   "antwort": "no tutto bene",
   "stufe": "falsch",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:C'è un problema?",
+  "frage": "C'è un problema?",
+  "antwort": "no tutto bene",
+  "zeit": "2026-12-20"
  }
 ]

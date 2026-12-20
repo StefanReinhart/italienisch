@@ -81,6 +81,8 @@ window.KARTEN_ALTERNATIVEN_DE = {
 };
 
 window.HINWEISE = {
+  "lk_l5:Desidera qualcosa da bere?": "So fragt der Kellner höflich (Sie): desiderare = wünschen, Desidera? = Was darf es sein? Antworten: Un'acqua naturale, per favore. · Vorrei un bicchiere di vino rosso. · Per me una birra. Im Gespräch unter Freunden: Vuoi qualcosa da bere?",
+  "lk_l3:Vuole qualcosa da bere?": "Höflich (Sie): vuole = Sie möchten/wollen (von volere). Genauso gut: Desidera qualcosa da bere? Unter Freunden: Vuoi qualcosa da bere? Antworten: Un caffè, per favore. · Per me niente, grazie. · Un bicchiere d'acqua, per favore.",
   // ---- Erklärungen zu typischen Fehlern (Kennung „fehler:“ + beide Wörter alphabetisch, mit „ / “ getrennt) ----
   "fehler:a / di": "a = in/nach/zu (Ort, Richtung): Abito a Monaco, Vado a Roma, vicino a, davanti a, pensare a. di = von/aus (Herkunft mit essere, Besitz, Sorte): Sono di Monaco, la macchina di Paolo, una tazza di caffè. Merkhilfe: Wo bin ich / wohin gehe ich? → a. Woher bin ich / wem gehört es / wovon? → di. Und „über“? Kommt aufs Wort an – fast nie a: sprechen über → parlare di (Parliamo di calcio), ein Buch über → un libro su Roma, räumlich über → sopra (sopra il tavolo), mehr als → più di (più di dieci euro).",
   "fehler:a / in": "a vor Städten (a Roma, a Monaco) und bei a casa, a scuola, a letto, a piedi. in vor Ländern und Regionen (in Italia, in Toscana), bei vielen Orten im Alltag (in centro, in ufficio, in banca) und bei Verkehrsmitteln (in treno, in macchina).",

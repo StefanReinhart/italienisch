@@ -230,6 +230,7 @@ Ecco a Lei! | Bitte schön (für Sie)!
 Al banco o al tavolo? | An der Theke oder am Tisch?
 Per me una spremuta d'arancia. | Für mich einen frisch gepressten Orangensaft.
 Cosa prende? | Was nehmen Sie?
+Vuole qualcosa da bere? | Möchten Sie etwas zu trinken?
 Cosa prendi da bere? | Was nimmst du zu trinken?
 Un caffè macchiato, per favore. | Einen Espresso mit Milchschaum, bitte.
 Un decaffeinato, grazie. | Einen koffeinfreien Kaffee, danke.
@@ -353,6 +354,7 @@ Possiamo sederci fuori? | Können wir draußen sitzen?
 Siete pronti per ordinare? | Möchten Sie bestellen?
 Non ancora, un momento. | Noch nicht, einen Moment.
 Da bere? | Zu trinken?
+Desidera qualcosa da bere? | Möchten Sie etwas trinken?
 Mezzo litro di vino della casa. | Einen halben Liter Hauswein.
 Che cos'è questo? | Was ist das?
 Senza carne, per favore. | Ohne Fleisch, bitte.

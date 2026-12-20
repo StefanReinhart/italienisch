@@ -114,5 +114,13 @@
   "antwort": "una settimana ha sette giorni",
   "stufe": "richtig",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa fai nel tempo libero?",
+  "frage": "Che cosa fai nel tempo libero?",
+  "antwort": "nel mio tempo libero vengo al mare",
+  "stufe": "falsch",
+  "zeit": "2026-12-20"
  }
 ]

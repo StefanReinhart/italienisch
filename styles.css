@@ -446,3 +446,6 @@ div.g-zeile { cursor: default; }
 .uk-karte .lernstand { margin: 0; }
 .uk-karte .uk-loesung .lautsprecher { vertical-align: middle; margin-left: 6px; }
 .uk-karte > .nuss, .uk-karte > .aussort { display: none; }
+/* Übungskarte: kleine Knöpfe unter der Karte in festem Raster (3 pro Reihe) */
+.al-klein { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.al-klein > button { max-width: none; width: 100%; }

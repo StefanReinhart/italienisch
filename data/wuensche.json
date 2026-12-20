@@ -152,5 +152,12 @@
   "antwort": "Sì sono molto stanco vengo a letto",
   "stufe": "falsch",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Sei stanco?",
+  "frage": "Sei stanco?",
+  "antwort": "Sì sono molto stanco vengo a letto",
+  "zeit": "2026-12-20"
  }
 ]

@@ -2506,7 +2506,27 @@ function gStandSumme(keys) {
 const gStandText = (st, was) => `${st.sitzt} von ${st.gesamt} ${was} sitzen${st.faellig ? ` · <b>${st.faellig} zum Wiederholen</b>` : ""}${st.neu ? ` · ${st.neu} noch nicht geübt` : ""}`;
 // Grammatik/Fragen: nur „offene“ Aufgaben ziehen – was sitzt (bis zum Termin) oder aussortiert ist, bleibt draußen.
 // Sitzt alles, wird trotzdem geübt (außer Aussortiertem), damit eine bewusst gewählte Übung nie leer ist.
-function gNurOffen(liste, keyFn) { const o = liste.filter((x) => gGewicht(keyFn(x)) > 0); return o.length ? o : liste.filter((x) => !ausAn(keyFn(x))); }
+// Aufgaben nur mit Sätzen, die man schon bei einer Karte gesehen hat: Gibt es zu dem Satz eine Karte, die du noch nie geübt hast
+// (z. B. „Che cosa stai facendo?“ = Gerundium, oder Vergangenheit), kommt er nicht als Aufgabe dran – solange es andere gibt.
+let satzDe = null, kartenText = null, kartenAnzahl = -1;
+function ungesehen(key) {
+  if (!kartenText || kartenAnzahl !== ALLE_KARTEN.length) { kartenText = new Map(); ALLE_KARTEN.forEach((k) => { const t = k.it.toLowerCase().trim(); if (!kartenText.has(t)) kartenText.set(t, k); }); kartenAnzahl = ALLE_KARTEN.length; }
+  if (!satzDe) {
+    satzDe = new Map();
+    Object.entries(window.LUECKEN || {}).forEach(([id, set]) => (set.saetze || []).forEach((x) => { try { satzDe.set("lk:" + id + ":" + x.s, lueckeFuellen(x.s, x.a)); } catch (e) {} }));
+    (window.CE_CI_SONO || []).forEach((x) => { try { satzDe.set("ce:" + x.s, lueckeFuellen(x.s, x.a)); } catch (e) {} });
+  }
+  const text = satzDe.get(key) || (String(key).startsWith("satz:") ? String(key).slice(5) : null);
+  if (!text) return false;
+  const k = kartenText.get(text.toLowerCase().trim());
+  return !!k && !RICHTUNGEN.some((r) => zustand(k.id, r));
+}
+function gNurOffen(liste, keyFn) {
+  const gesehen = liste.filter((x) => !ungesehen(keyFn(x))), basis = gesehen.length ? gesehen : liste; // nie leer
+  const o = basis.filter((x) => gGewicht(keyFn(x)) > 0);
+  return o.length ? o : basis.filter((x) => !ausAn(keyFn(x)));
+}
+
 const gZiehen = (liste, keyFn, n, faktor) => gewichtetZiehen(gNurOffen(liste, keyFn), (x) => gGewicht(keyFn(x)) * (faktor ? faktor(x) : 1) || 0.3, n);
 // ✓ sitzt (Häkchen): an = „kann ich“ (120 Tage, beim nächsten Mal 1 Jahr) · aus = gleich wieder normal üben
 // „sitzt“ und „aussortiert“ schließen sich aus: Häkchen setzen holt Aussortiertes zurück (und umgekehrt)

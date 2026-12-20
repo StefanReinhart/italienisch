@@ -475,6 +475,19 @@ purtroppo | leider | grundwoerter:purtroppo
 Sì, certo! | Ja, klar! | grundwoerter:Sì, certo!
 Va bene, d'accordo. | Gut, einverstanden. | grundwoerter:Va bene, d'accordo.
 Purtroppo no. | Leider nicht. | grundwoerter:Purtroppo no.
+` },
+// A2: Vergangenheit (passato prossimo) – kommt im A1-Stoff nicht vor, die Karten behalten ihre Kennungen und ihren Lernstand
+{ id: "p_a2_vergangenheit", name: "Vergangenheit (A2)", icon: "⏳", liste: `
+Che cosa hai fatto ieri? | Was hast du gestern gemacht? | lk_l11:Che cosa hai fatto ieri?
+Ieri ho lavorato in giardino. | Gestern habe ich im Garten gearbeitet. | lk_l11:Ieri ho lavorato in giardino.
+Sabato sono andato al cinema. | Am Samstag bin ich ins Kino gegangen. | lk_l11:Sabato sono andato al cinema.
+Ho visto un bel film. | Ich habe einen schönen Film gesehen. | lk_l11:Ho visto un bel film.
+Domenica siamo andati al mare. | Am Sonntag sind wir ans Meer gefahren. | lk_l11:Domenica siamo andati al mare.
+Ieri sera ho cucinato per gli amici. | Gestern Abend habe ich für Freunde gekocht. | lk_l11:Ieri sera ho cucinato per gli amici.
+La settimana scorsa ho letto un libro. | Letzte Woche habe ich ein Buch gelesen. | lk_l11:La settimana scorsa ho letto un libro.
+Com'è stato il fine settimana? | Wie war das Wochenende? | lk_l11:Com'è stato il fine settimana?
+È stato bellissimo! | Es war wunderschön! | lk_l11:È stato bellissimo!
+Non sono mai stato a Roma. | Ich war noch nie in Rom. | zeit:Non sono mai stato a Roma.
 ` }
 ];
 

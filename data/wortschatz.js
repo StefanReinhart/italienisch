@@ -196,7 +196,6 @@ A più tardi! | Bis später!
 Arrivo subito! | Ich komme sofort!
 Ci vediamo dopodomani. | Wir sehen uns übermorgen.
 Lo faccio ogni giorno. | Ich mache das jeden Tag.
-Non sono mai stato a Roma. | Ich war noch nie in Rom.
 ` },
 { id: "farben", name: "Farben & Eigenschaften", icon: "🎨", liste: `
 rosso | rot

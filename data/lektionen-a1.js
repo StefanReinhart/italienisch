@@ -537,8 +537,7 @@ Unregelmäßig (Sie): <i>vada</i> (andare), <i>venga</i> (venire), <i>tenga</i> 
 },
 l8: {
   kern: ["p_praep:alleotto", "p_praep:dallenove", "p_praep:dallunedi", "p_praep:amaggio", "p_praep:inestate", "p_praep:dimattina", "p_praep:dinotte", "p_praep:fraduegiorni", "p_praep:trapoco", "p_praep:datreanni", "p_praep:perunasettimana", "p_praep:inritardo", "p_praep:inanticipo", "p_praep:intempo", "p_praep:tornofraunora", "p_praep:studiodaunmese", "zeit:il giorno", "zeit:la settimana", "zeit:il mese", "zeit:l'ora", "zeit:la mattina", "zeit:il pomeriggio", "zeit:la sera", "zeit:la notte", "zeit:lunedì", "zeit:martedì", "zeit:mercoledì", "zeit:giovedì", "zeit:venerdì", "zeit:sabato", "zeit:domenica", "zeit:il fine settimana", "zeit:presto", "zeit:tardi", "zeit:dopo", "zeit:prima",
-    "fragen:a che ora", "zeit:subito", "zeit:più tardi", "zeit:di nuovo", "zeit:ogni giorno", "zeit:non ancora", "zeit:dopodomani", "zeit:l'altro ieri", "zeit:stamattina", "zeit:stasera", "zeit:A più tardi!", "zeit:Arrivo subito!", "zeit:Ci vediamo dopodomani.", "zeit:Lo faccio ogni giorno.", "zeit:Non sono mai stato a Roma.",
-    "verben:parlare", "verben:lavorare", "verben:abitare", "verben:mangiare", "verben:guardare", "verben:comprare", "verben:ascoltare", "verben:arrivare", "p_alltag:Che ore sono?", "p_alltag:Sono le tre.",
+    "fragen:a che ora", "zeit:subito", "zeit:più tardi", "zeit:di nuovo", "zeit:ogni giorno", "zeit:non ancora", "zeit:dopodomani", "zeit:l'altro ieri", "zeit:stamattina", "zeit:stasera", "zeit:A più tardi!", "zeit:Arrivo subito!", "zeit:Ci vediamo dopodomani.", "zeit:Lo faccio ogni giorno.",     "verben:parlare", "verben:lavorare", "verben:abitare", "verben:mangiare", "verben:guardare", "verben:comprare", "verben:ascoltare", "verben:arrivare", "p_alltag:Che ore sono?", "p_alltag:Sono le tre.",
     "zeit:il minuto", "zeit:gennaio", "zeit:febbraio", "zeit:marzo", "zeit:aprile", "zeit:maggio", "zeit:giugno", "zeit:luglio", "zeit:agosto", "zeit:settembre", "zeit:ottobre", "zeit:novembre", "zeit:dicembre",
     "verben:aspettare", "verben:imparare", "verben:chiamare", "verben:dormire"],
   neu: `
@@ -722,15 +721,6 @@ il concerto | das Konzert
 la mostra | die Ausstellung
 nuvoloso | bewölkt
 scorso | letzter, vergangener
-Che cosa hai fatto ieri? | Was hast du gestern gemacht?
-Ieri ho lavorato in giardino. | Gestern habe ich im Garten gearbeitet.
-Sabato sono andato al cinema. | Am Samstag bin ich ins Kino gegangen.
-Ho visto un bel film. | Ich habe einen schönen Film gesehen.
-Domenica siamo andati al mare. | Am Sonntag sind wir ans Meer gefahren.
-Ieri sera ho cucinato per gli amici. | Gestern Abend habe ich für Freunde gekocht.
-La settimana scorsa ho letto un libro. | Letzte Woche habe ich ein Buch gelesen.
-Com'è stato il fine settimana? | Wie war das Wochenende?
-È stato bellissimo! | Es war wunderschön!
 Che cosa fai il fine settimana? | Was machst du am Wochenende?
 Mi piace fare sport. | Ich treibe gern Sport.
 Faccio una passeggiata nel parco. | Ich mache einen Spaziergang im Park.

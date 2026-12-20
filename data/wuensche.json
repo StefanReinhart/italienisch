@@ -83,5 +83,13 @@
   "de": "Was hast du gestern gemacht?",
   "nachricht": "Hatte ich noch nicht, das ist Vergangenheitsform",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Quanto fa due più tre?",
+  "frage": "Quanto fa due più tre?",
+  "antwort": "due più tre è cinque",
+  "stufe": "fast",
+  "zeit": "2026-12-20"
  }
 ]

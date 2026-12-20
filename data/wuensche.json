@@ -227,5 +227,12 @@
   "antwort": "prendo un caffè e un cornetto al pistacchio",
   "stufe": "falsch",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Che cosa prendi?",
+  "frage": "Che cosa prendi?",
+  "antwort": "prendo un caffè e un cornetto al pistacchio",
+  "zeit": "2026-12-20"
  }
 ]

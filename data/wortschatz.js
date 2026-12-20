@@ -43,19 +43,30 @@ Il gatto è sotto il tavolo. | Die Katze ist unter dem Tisch.
 Abito qui vicino. | Ich wohne hier in der Nähe.
 Le chiavi sono da qualche parte. | Die Schlüssel sind irgendwo.
 ` },
-{ id: "menge", name: "Wie viel? Mengenwörter", icon: "⚖️", verweise: ["wb:più", "wb:tutto", "wb:niente", "wb:qualcosa", "wb:nessuno", "wb:solo", "lk_l2:quasi", "wb:troppo", "wb:abbastanza", "lk_l1:un po'", "wb:basta", "lk_l3:Basta così, grazie."], liste: `
+{ id: "zahlen_zusatz", name: "Zahlen: Beispiele zum Zusammensetzen", icon: "🔢", liste: `
+trentadue | zweiunddreißig | lk_l2:trentadue
+sessantacinque | fünfundsechzig | lk_l2:sessantacinque
+novantanove | neunundneunzig | lk_l2:novantanove
+` },
+{ id: "menge", name: "Mengen, Grad & Maße: Wörter", icon: "⚖️", verweise: ["einkaufen:il chilo", "einkaufen:il litro", "einkaufen:il pezzo", "wb:più", "wb:tutto", "wb:niente", "wb:qualcosa", "wb:nessuno", "wb:solo", "lk_l2:quasi", "wb:troppo", "wb:abbastanza", "lk_l1:un po'", "wb:basta", "lk_l3:Basta così, grazie."], liste: `
 molto | sehr / viel | grundwoerter:molto
 poco | wenig | grundwoerter:poco
 meno | weniger
 tanto | viel, so viel
 di più | mehr
 di meno | weniger
-È troppo! | Das ist zu viel!
-Ancora un po', per favore. | Noch ein bisschen, bitte.
-Tutto qui. | Das ist alles.
-Niente di speciale. | Nichts Besonderes.
-Grazie tante! | Vielen Dank!
-Costa meno di dieci euro. | Es kostet weniger als zehn Euro.
+piuttosto | ziemlich, eher
+il grammo | das Gramm
+l'etto | 100 Gramm
+il metro | der Meter
+il centimetro | der Zentimeter
+il chilometro | der Kilometer
+la metà | die Hälfte
+il doppio | das Doppelte
+un quarto | ein Viertel
+mezzo | halb
+un po' | ein bisschen | lk_l1:un po'
+quasi | fast | lk_l2:quasi
 ` },
 { id: "fragen", name: "Fragewörter", icon: "❓", liste: `
 chi | wer
@@ -106,7 +117,7 @@ il signore | der Herr
 la signora | die Dame / Frau
 i genitori | die Eltern
 ` },
-{ id: "zahlen", name: "Zahlen", icon: "🔢", liste: `
+{ id: "zahlen", name: "Zahlen: Wörter", icon: "🔢", liste: `
 zero | null
 uno | eins
 due | zwei
@@ -141,6 +152,37 @@ mille | tausend
 primo | erster
 secondo | zweiter
 terzo | dritter
+ventotto | achtundzwanzig
+settantuno | einundsiebzig
+novantotto | achtundneunzig
+trentatré | dreiunddreißig
+duecento | zweihundert
+trecento | dreihundert
+cinquecento | fünfhundert
+novecento | neunhundert
+centouno | einhunderteins
+centotto | einhundertacht
+centottanta | einhundertachtzig
+duecentocinquanta | zweihundertfünfzig
+duemila | zweitausend
+tremila | dreitausend
+centomila | hunderttausend
+un milione | eine Million
+quarto | vierter
+quinto | fünfter
+sesto | sechster
+settimo | siebter
+ottavo | achter
+nono | neunter
+decimo | zehnter
+la virgola | das Komma (2,5 = due virgola cinque)
+per cento | Prozent
+diviso | geteilt durch
+ventitré | dreiundzwanzig | lk_l2:ventitré
+quarantotto | achtundvierzig | lk_l2:quarantotto
+il numero | die Nummer, die Zahl | lk_l2:il numero
+il numero di telefono | die Telefonnummer | lk_l2:il numero di telefono
+l'indirizzo | die Adresse | lk_l2:l'indirizzo
 ` },
 { id: "zeit", name: "Zeit & Tage", icon: "📅", verweise: ["wb:già", "wb:ancora", "lk_l11:spesso", "lk_l11:qualche volta", "lk_l8:di solito", "p_praep:trapoco", "p_praep:fraduegiorni", "p_praep:alleotto"], liste: `
 il giorno | der Tag
@@ -197,7 +239,7 @@ Arrivo subito! | Ich komme sofort!
 Ci vediamo dopodomani. | Wir sehen uns übermorgen.
 Lo faccio ogni giorno. | Ich mache das jeden Tag.
 ` },
-{ id: "farben", name: "Farben & Eigenschaften", icon: "🎨", verweise: ["wb:libero"], liste: `
+{ id: "farben", name: "Farben & Eigenschaften", icon: "🎨", verweise: ["lk_l4:alto", "lk_l4:basso", "wb:libero"], liste: `
 rosso | rot
 blu | blau
 verde | grün
@@ -228,6 +270,11 @@ economico | billig
 felice | glücklich
 triste | traurig
 stanco | müde
+largo | breit
+stretto | eng, schmal
+profondo | tief
+pesante | schwer
+leggero | leicht
 ` },
 { id: "essen", name: "Gerichte & Mahlzeiten", icon: "🍝", liste: `
 la pizza | die Pizza

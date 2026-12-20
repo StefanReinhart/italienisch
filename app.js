@@ -35,7 +35,7 @@ function zeilen(text) {
 const mitKennung = (t) => (e) => ({ it: e.it, de: e.de, id: e.kennung || t.id + ":" + e.it, thema: t.id });
 const THEMEN = WORTSCHATZ.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) }));
 // Namen der Themen, die aus den früheren Lektionen entstanden sind (sonst gilt der Lektionstitel)
-const THEMA_NAMEN = { l3: "Im Café & Restaurant", l2: "Zahlen, Alter & Preise", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
+const THEMA_NAMEN = { l3: "Im Café & Restaurant", l2: "Zahlen", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
 const GRUPPEN_NAME = { l3: "Im Café", l5: "Im Restaurant: Bestellen & Gespräch" }; // Namen der Kartengruppen (das Thema Café + Restaurant heißt anders)
 const lektionName = (L) => THEMA_NAMEN[L.id] || L.titel;
 // Eigene Wörter und Sätze jeder Lektion (aus lektionen-a1.js) – als eigene Gruppen, auch zum freien Üben
@@ -3524,7 +3524,8 @@ function uebungStarten(titel, specs, zurueck, nochmal) {
 
 // ---------- Thema üben: ein Thema auswählen, gemischte Aufgaben (Hören, Diktat, Lückensätze, Zahlen, Uhrzeit) ----------
 const THEMEN_UEBEN = [
-  { id: "zahlen", sym: "🔢", name: "Zahlen & Preise", gruppen: ["zahlen", "menge"] },
+  { id: "zahlen", sym: "🔢", name: "Zahlen", gruppen: ["zahlen", "p_zahlen"] },
+  { id: "mengen", sym: "⚖️", name: "Mengen, Grad & Maße", gruppen: ["menge", "p_mengen"] },
   { id: "uhrzeit", sym: "🕐", name: "Uhrzeit", gruppen: ["zeit"], filter: /\b(ora|ore|orario|mezzo|mezza|quarto|mezzogiorno|mezzanotte|minut\w*|presto|tardi)\b/i },
   { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit", "p_zeit_mal"] },
   { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"] },
@@ -3587,7 +3588,7 @@ const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
 // Jedes Thema: alle zugehörigen Karten, „🧭 Thema üben“ (nur dieses Thema, auch neue Karten – zählen zum Tageslimit)
 // „✨ Neues entdecken“ bei „Heute üben“ nimmt neue Karten automatisch aus den zuletzt geübten Themen.
 const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l3", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
-const THEMA_DANACH = { l1: ["hoeflich", "reaktionen"], l2: ["fragen"], l3: ["nahrung", "essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
+const THEMA_DANACH = { l1: ["hoeflich", "reaktionen"], l2: ["mengen", "fragen"], l3: ["nahrung", "essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
 const THEMEN_LISTE = (() => {
   const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
   const zuL = Object.fromEntries(Object.entries(THEMA_ZU_LEKTION).map(([t, l]) => [l, tNach[t]]));
@@ -3740,7 +3741,7 @@ function lektionKarten(L) {
 // Wörterbuch-Karten der ersten Lektion zuordnen, in deren Wörtern/Sätzen sie (oder eine Verbform davon) vorkommen
 let WB_ZUORDNUNG = null;
 // Kleine Wörter ohne eigenes Thema (Präpositionen und Pronomen kommen mit der Grammatik) und Wörter, die in einem anderen Thema stehen (verweise), werden keiner Lektion zugeordnet
-const WB_NICHT_ZUORDNEN = new Set(["a", "di", "da", "in", "per", "nel / nella", "mi", "ti", "ci", "vi", "si", "te", "mio / mia", "miei / mie", "tuoi / tue", "tutto", "niente", "più", "solo", "così", "abbastanza", "piano", "lentamente", "significare", "la volta", "la giornata", "la serata", "il maschio", "la femmina", "fare male", "farsi male", "la vacanza", "libero", "la pensione", "conoscere", "presentare"]);
+const WB_NICHT_ZUORDNEN = new Set(["qualcosa", "nessuno", "troppo", "basta", "costare", "tuo / tua", "la fretta", "la ragione", "a", "di", "da", "in", "per", "nel / nella", "mi", "ti", "ci", "vi", "si", "te", "mio / mia", "miei / mie", "tuoi / tue", "tutto", "niente", "più", "solo", "così", "abbastanza", "piano", "lentamente", "significare", "la volta", "la giornata", "la serata", "il maschio", "la femmina", "fare male", "farsi male", "la vacanza", "libero", "la pensione", "conoscere", "presentare"]);
 function wbFuerLektion(lid) {
   if (!WB_ZUORDNUNG) {
     WB_ZUORDNUNG = {};

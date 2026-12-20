@@ -93,6 +93,9 @@ Offro io! | Ich lade ein! | lk_l5:Offro io!
 Per primo prendo gli spaghetti. | Als ersten Gang nehme ich Spaghetti. | lk_l5:Per primo prendo gli spaghetti.
 Per secondo vorrei il pollo. | Als Hauptgang hätte ich gern das Hähnchen. | lk_l5:Per secondo vorrei il pollo.
 Come dolce, un tiramisù. | Als Nachtisch ein Tiramisu. | lk_l5:Come dolce, un tiramisù.
+Siamo in quattro. | Wir sind zu viert. | lk_l2:Siamo in quattro.
+Un tavolo per quattro, per favore. | Einen Tisch für vier, bitte. | lk_l2:Un tavolo per quattro, per favore.
+Quante persone? | Wie viele Personen? | lk_l2:Quante persone?
 ` },
 { id: "p_einkaufen", name: "Einkaufen", icon: "🛍️", liste: `
 Quanto costa? | Was kostet das? | p_einkaufen:Quanto costa?
@@ -106,6 +109,11 @@ Lo prendo. | Ich nehme es. | p_einkaufen:Lo prendo.
 Un chilo di mele, per favore. | Ein Kilo Äpfel, bitte. | p_einkaufen:Un chilo di mele, per favore.
 Nient'altro, grazie. | Sonst nichts, danke. | p_einkaufen:Nient'altro, grazie.
 A che ora chiudete? | Um wie viel Uhr schließen Sie? | p_einkaufen:A che ora chiudete?
+i contanti | das Bargeld | lk_l2:i contanti
+Non ho contanti. | Ich habe kein Bargeld. | lk_l2:Non ho contanti.
+Costa dieci euro. | Es kostet zehn Euro. | lk_l2:Costa dieci euro.
+Sono trenta euro. | Das macht dreißig Euro. | lk_l2:Sono trenta euro.
+Costa meno di dieci euro. | Es kostet weniger als zehn Euro. | menge:Costa meno di dieci euro.
 ` },
 { id: "p_weg", name: "Nach dem Weg fragen", icon: "🗺️", liste: `
 Scusi, dov'è la stazione? | Entschuldigung, wo ist der Bahnhof? | p_weg:Scusi, dov'è la stazione?
@@ -538,6 +546,12 @@ purtroppo | leider | grundwoerter:purtroppo
 Sì, certo! | Ja, klar! | grundwoerter:Sì, certo!
 Va bene, d'accordo. | Gut, einverstanden. | grundwoerter:Va bene, d'accordo.
 Purtroppo no. | Leider nicht. | grundwoerter:Purtroppo no.
+Avete tempo domani? | Habt ihr morgen Zeit? | lk_l2:Avete tempo domani?
+Non ho tempo. | Ich habe keine Zeit. | lk_l2:Non ho tempo.
+Hai tempo oggi? | Hast du heute Zeit? | lk_l2:Hai tempo oggi?
+Ha ragione. | Sie haben recht. | lk_l2:Ha ragione.
+Hai ragione. | Du hast recht. | lk_l2:Hai ragione.
+Ho fretta. | Ich habe es eilig. | lk_l2:Ho fretta.
 ` },
 { id: "p_pron", name: "Pronomen: feste Wendungen", icon: "👤", liste: `
 Io sono tedesco, e tu? | Ich bin Deutscher, und du? | p_pron:iosonotedesco
@@ -595,6 +609,39 @@ Ci sono molti turisti. | Es gibt viele Touristen. | p_pron:cisonoturisti
 Ci siamo. | Wir sind da. / Jetzt ist es soweit. | p_pron:cisiamo
 ` },
 
+{ id: "p_zahlen", name: "Zahlen: Sätze", icon: "🔢", liste: `
+Qual è il tuo numero di telefono? | Was ist deine Telefonnummer? | lk_l2:Qual è il tuo numero di telefono?
+Il mio numero è tre tre otto, uno due tre, quattro cinque sei. | Meine Nummer ist 338 123 456. | lk_l2:Il mio numero è tre tre otto, uno due tre, quattro cinque sei.
+Abito in via Roma, numero dodici. | Ich wohne in der Via Roma Nummer zwölf. | lk_l2:Abito in via Roma, numero dodici.
+Quanto fa venti più trenta? – Cinquanta. | Wie viel ist zwanzig plus dreißig? – Fünfzig. | lk_l2:Quanto fa venti più trenta? – Cinquanta.
+Tre per quattro fa dodici. | Drei mal vier ist zwölf.
+Dieci diviso due fa cinque. | Zehn geteilt durch zwei ist fünf.
+Venti meno otto fa dodici. | Zwanzig minus acht ist zwölf.
+Cento più cento fa duecento. | Hundert plus hundert ist zweihundert.
+Siamo nel duemilaventisei. | Wir haben 2026.
+Oggi è il primo maggio. | Heute ist der erste Mai.
+` },
+{ id: "p_mengen", name: "Mengen, Grad & Maße: Sätze", icon: "⚖️", verweise: ["lk_l6:Un etto di prosciutto, per favore."], liste: `
+È troppo! | Das ist zu viel! | menge:È troppo!
+Ancora un po', per favore. | Noch ein bisschen, bitte. | menge:Ancora un po', per favore.
+Tutto qui. | Das ist alles. | menge:Tutto qui.
+Niente di speciale. | Nichts Besonderes. | menge:Niente di speciale.
+Vorrei cinquecento grammi di prosciutto. | Ich hätte gern 500 Gramm Schinken.
+Due litri d'acqua, per favore. | Zwei Liter Wasser, bitte.
+Mezzo litro di vino, per favore. | Einen halben Liter Wein, bitte.
+Sono alto un metro e ottanta. | Ich bin 1,80 m groß.
+La strada è lunga tre chilometri. | Die Straße ist drei Kilometer lang.
+Prendo la metà. | Ich nehme die Hälfte.
+Vorrei il doppio. | Ich hätte gern das Doppelte.
+È troppo piccolo. | Es ist zu klein.
+Non è abbastanza grande. | Es ist nicht groß genug.
+È piuttosto caro. | Es ist ziemlich teuer.
+È abbastanza importante. | Es ist ziemlich wichtig.
+Questo è molto più grande. | Das ist viel größer.
+Ho molto meno tempo. | Ich habe viel weniger Zeit.
+C'è poco latte. | Es ist wenig Milch da.
+` },
+
 { id: "p_hoeflichkeit", name: "Höflichkeit", icon: "🙏", verweise: ["wb:piano", "wb:lentamente", "wb:significare"], liste: `
 Mi scusi! | Entschuldigen Sie! | lk_l1:Mi scusi!
 Permesso! | Darf ich (vorbei / herein)? | lk_l1:Permesso!
@@ -612,11 +659,15 @@ scusa | Entschuldigung (du) | grundwoerter:scusa
 Grazie a te! | Ich danke dir! | grundwoerter:Grazie a te!
 Non c'è di che. | Keine Ursache. | grundwoerter:Non c'è di che.
 No, grazie. | Nein, danke. | grundwoerter:No, grazie.
+Ho una domanda. | Ich habe eine Frage. | lk_l2:Ho una domanda.
+Grazie tante! | Vielen Dank! | menge:Grazie tante!
 ` },
 { id: "p_zeit_mal", name: "Mal & Dauer", icon: "⏱️", verweise: ["wb:la volta", "wb:la giornata", "wb:la serata", "wb:la pensione"], liste: `
 la prima volta | das erste Mal | lk_l1:la prima volta
 l'ultima volta | das letzte Mal | lk_l1:l'ultima volta
 Da una settimana. | Seit einer Woche. | lk_l1:Da una settimana.
+il compleanno | der Geburtstag | lk_l2:il compleanno
+Il mio compleanno è a maggio. | Mein Geburtstag ist im Mai. | lk_l2:Il mio compleanno è a maggio.
 ` },
 
 { id: "p_essen_trinken", name: "Essen & Trinken: Sätze", icon: "😋", liste: `

@@ -89,7 +89,6 @@ Questa è mia moglie. | Das ist meine Frau.
 Lui è mio marito. | Er ist mein Mann.
 Ti presento Anna. | Ich stelle dir Anna vor.
 Le presento Anna. | Ich stelle Ihnen Anna vor.
-un po' | ein bisschen
 Puoi ripetere, per favore? | Kannst du das bitte wiederholen?
 Di dov'è Lei? | Woher kommen Sie?
 Sono di Monaco, in Germania. | Ich bin aus München, in Deutschland.
@@ -126,62 +125,14 @@ Ho cinquantaquattro anni. | Ich bin vierundfünfzig Jahre alt. | p_begruessung:H
 A presto! | Bis bald! | p_begruessung:A presto!
 A domani! | Bis morgen! | p_begruessung:A domani!
 Buona giornata! | Einen schönen Tag! | p_begruessung:Buona giornata!
+Quanti anni ha? | Wie alt sind Sie? | lk_l2:Quanti anni ha?
+Ho quasi sessant'anni. | Ich bin fast sechzig. | lk_l2:Ho quasi sessant'anni.
+
 `,
 },
 l2: {
-  kern: ["zahlen:uno", "zahlen:due", "zahlen:tre", "zahlen:quattro", "zahlen:cinque", "zahlen:sei", "zahlen:sette", "zahlen:otto", "zahlen:nove", "zahlen:dieci", "zahlen:undici", "zahlen:dodici", "zahlen:quindici", "zahlen:venti", "zahlen:ventuno", "zahlen:trenta", "zahlen:quaranta", "zahlen:cinquanta", "zahlen:sessanta", "zahlen:settanta", "zahlen:ottanta", "zahlen:novanta", "zahlen:cento", "zahlen:mille", "fragen:quanti", "fragen:quanta", "fragen:quante", "fragen:quanto", "zeit:l'anno",
-    "p_begruessung:Quanti anni hai?", "p_begruessung:Ho cinquanta anni."],
+  kern: ["zahlen:uno", "zahlen:due", "zahlen:tre", "zahlen:quattro", "zahlen:cinque", "zahlen:sei", "zahlen:sette", "zahlen:otto", "zahlen:nove", "zahlen:dieci", "zahlen:undici", "zahlen:dodici", "zahlen:quindici", "zahlen:venti", "zahlen:ventuno", "zahlen:trenta", "zahlen:quaranta", "zahlen:cinquanta", "zahlen:sessanta", "zahlen:settanta", "zahlen:ottanta", "zahlen:novanta", "zahlen:cento", "zahlen:mille"],
   neu: `
-Quanti anni ha lui? | Wie alt ist er?
-Quanti anni ha lei? | Wie alt ist sie?
-ventitré | dreiundzwanzig
-trentadue | zweiunddreißig
-quarantotto | achtundvierzig
-sessantacinque | fünfundsechzig
-novantanove | neunundneunzig
-Mia figlia ha diciotto anni. | Meine Tochter ist achtzehn.
-Quanti anni ha tuo padre? | Wie alt ist dein Vater?
-Abbiamo una casa a Monaco. | Wir haben ein Haus in München.
-Hai un cellulare? | Hast du ein Handy?
-Hanno tre bambini. | Sie haben drei Kinder.
-Avete tempo domani? | Habt ihr morgen Zeit?
-Non ho tempo. | Ich habe keine Zeit.
-il numero | die Nummer, die Zahl
-il numero di telefono | die Telefonnummer
-l'indirizzo | die Adresse
-il compleanno | der Geburtstag
-i contanti | das Bargeld
-quasi | fast
-Qual è il tuo numero di telefono? | Was ist deine Telefonnummer?
-Il mio numero è tre tre otto, uno due tre, quattro cinque sei. | Meine Nummer ist 338 123 456.
-Quanti anni ha? | Wie alt sind Sie?
-Ho quasi sessant'anni. | Ich bin fast sechzig.
-Mio figlio ha venticinque anni. | Mein Sohn ist fünfundzwanzig.
-Quanti figli hai? | Wie viele Kinder hast du?
-Ho due figli, un maschio e una femmina. | Ich habe zwei Kinder, einen Jungen und ein Mädchen.
-Siamo in quattro. | Wir sind zu viert.
-Un tavolo per quattro, per favore. | Einen Tisch für vier, bitte.
-Quante persone? | Wie viele Personen?
-Abito in via Roma, numero dodici. | Ich wohne in der Via Roma Nummer zwölf.
-Il mio compleanno è a maggio. | Mein Geburtstag ist im Mai.
-Hai tempo oggi? | Hast du heute Zeit?
-Ho una domanda. | Ich habe eine Frage.
-Ha ragione. | Sie haben recht.
-Hai ragione. | Du hast recht.
-Ho fretta. | Ich habe es eilig.
-Non ho contanti. | Ich habe kein Bargeld.
-Costa dieci euro. | Es kostet zehn Euro.
-Sono trenta euro. | Das macht dreißig Euro.
-Quanto fa venti più trenta? – Cinquanta. | Wie viel ist zwanzig plus dreißig? – Fünfzig.
-`
-},
-l3: {
-  kern: ["restaurant:il bar", "restaurant:il conto", "einkaufen:lo scontrino",
-    "p_reaktionen:davvero", "p_reaktionen:chebello", "p_reaktionen:chepeccato", "p_reaktionen:menomale", "p_reaktionen:esatto", "p_reaktionen:perfetto", "p_reaktionen:nonimporta", "p_reaktionen:figurati", "p_reaktionen:dai", "p_reaktionen:madai", "p_reaktionen:magari",
-    "p_restaurant:Un caffè, per favore.", "p_restaurant:Il conto, per favore.", "p_restaurant:Una bottiglia d'acqua naturale.", "p_restaurant:Un bicchiere di vino rosso.", "p_verstaendigung:Può ripetere, per favore?", "p_verstaendigung:Più piano, per favore.",
-    "farben:caldo", "farben:freddo", "p_restaurant:Posso pagare con la carta?", "p_restaurant:Dov'è il bagno?", "p_einkaufen:Nient'altro, grazie."],
-  neu: `
-
 `,
 },
 l4: {
@@ -250,6 +201,17 @@ La loro madre è italiana. | Ihre Mutter (die Mutter der beiden) ist Italienerin
 il mio fratellino | mein kleiner Bruder
 la mia mamma | meine Mama
 I nonni hanno un grande giardino. | Die Großeltern haben einen großen Garten.
+Quanti anni ha lui? | Wie alt ist er? | lk_l2:Quanti anni ha lui?
+Quanti anni ha lei? | Wie alt ist sie? | lk_l2:Quanti anni ha lei?
+Mia figlia ha diciotto anni. | Meine Tochter ist achtzehn. | lk_l2:Mia figlia ha diciotto anni.
+Quanti anni ha tuo padre? | Wie alt ist dein Vater? | lk_l2:Quanti anni ha tuo padre?
+Mio figlio ha venticinque anni. | Mein Sohn ist fünfundzwanzig. | lk_l2:Mio figlio ha venticinque anni.
+Quanti figli hai? | Wie viele Kinder hast du? | lk_l2:Quanti figli hai?
+Ho due figli, un maschio e una femmina. | Ich habe zwei Kinder, einen Jungen und ein Mädchen. | lk_l2:Ho due figli, un maschio e una femmina.
+Hanno tre bambini. | Sie haben drei Kinder. | lk_l2:Hanno tre bambini.
+Abbiamo una casa a Monaco. | Wir haben ein Haus in München. | lk_l2:Abbiamo una casa a Monaco.
+Hai un cellulare? | Hast du ein Handy? | lk_l2:Hai un cellulare?
+
 `,
 },
 l5: {

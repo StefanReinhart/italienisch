@@ -3,7 +3,7 @@
 // dialog = Hör-Dialog zum Thema (ID aus dialoge.js)
 window.LEKTIONEN = [
 { id: "l1", titel: "Begrüßen & Vorstellen", icon: "👋", themen: [], dialog: "conoscersi" },
-{ id: "l2", titel: "Zahlen & Alter", icon: "🔢", themen: ["zahlen", "fragen"], dialog: "eta" },
+{ id: "l2", titel: "Zahlen & Alter", icon: "🔢", themen: ["zahlen", "p_zahlen"], dialog: "eta" },
 { id: "l3", titel: "Im Café", icon: "☕", themen: [], dialog: "bar" },
 { id: "l4", titel: "Familie", icon: "👪", themen: ["personen"], dialog: "famiglia" },
 { id: "l5", titel: "Essen & Restaurant", icon: "🍝", themen: ["restaurant", "p_restaurant"], dialog: "ristorante" },

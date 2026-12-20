@@ -420,3 +420,18 @@ div.g-zeile { cursor: default; }
 .sitzt-zelle [data-gsitzt]:not(.haken) { cursor: pointer; }
 /* Listenzeile, die noch nicht verfügbar ist (z. B. Unterscheidungs-Übung ohne begonnenen Baustein) */
 .zeile.gedimmt { opacity: .55; }
+
+/* ---------- Übungskarte: ein gemeinsames Gerüst für alle Übungen (siehe uebungsKarte in app.js) ---------- */
+.uk-karte { position: relative; background: var(--karte); border: 1px solid var(--rand); border-radius: 22px; padding: 20px 16px 18px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.uk-kopf { font-size: 15px; color: var(--grau); }
+.uk-haupt { font-size: 30px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+.uk-neben { font-size: 18px; color: var(--grau); }
+.uk-ton { display: flex; gap: 8px; justify-content: center; }
+.uk-trenner { width: 60%; border-top: 1px dashed var(--rand); margin: 4px 0; }
+.uk-loesung { font-size: 24px; font-weight: 600; color: var(--gruen); }
+.uk-hinweis { background: var(--orange-hell); border-radius: 12px; padding: 10px 12px; text-align: left; font-size: 16px; width: 100%; box-sizing: border-box; }
+.uk-tippen { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.uk-tippen input { flex: 1; margin: 0; min-width: 0; }
+.uk-tippen .btn { flex: none; }
+.uk-muster { border: 1px dashed var(--rand); border-radius: 16px; padding: 10px; }
+.uk-muster .sprechleiste { position: static; }

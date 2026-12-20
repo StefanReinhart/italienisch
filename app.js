@@ -5500,6 +5500,8 @@ function einstellungen(arg) {
         <div class="reihe" style="margin-bottom:0"><button class="btn zweit" id="ghSpeichern">Schlüssel speichern</button>${offen.length ? `<button class="btn" id="wSenden">Jetzt senden</button>` : ""}${alle.length ? `<button class="btn zweit" id="wKopieren">📋 Liste kopieren</button>` : ""}</div>
       </div>`;
     })()}
+    <h2>🎨 Aussehen</h2>
+    <button class="btn zweit voll" data-gehe="galerie">🎨 Übungs-Galerie – so sehen die Übungen aus</button>
     <h2>Inhalte</h2>
     <a class="btn zweit voll" href="bearbeiten.html" style="text-decoration:none">✏️ Wörter, Phrasen und Fragen bearbeiten (am PC)</a>
     <p class="leise" style="margin-top:20px"><span id="versionText">Version ?</span> · Vorlesen: ${TTS ? "ja" : "nein"} · Spracherkennung: ${SR ? "ja" : "nein"}</p>`);
@@ -5569,6 +5571,77 @@ function einstellungen(arg) {
   };
 }
 
+// ---------- 🃏 Übungskarte: EIN gemeinsames Gerüst für ALLE Übungen ----------
+// REGEL: Jede Übung (Karteikarte, Quiz, Sprechen, Frage & Antwort, Satzbau, Dialog …) zeichnet sich NUR über uebungsKarte().
+// Eine Übungsart liefert Daten und schaltet Teile an oder aus – sie baut nie ein eigenes Aussehen. Neue Knöpfe oder ein neues
+// Aussehen kommen hierher und wirken damit überall. Ansehen: ⚙️ Einstellungen → 🎨 Übungs-Galerie (zeigt jede Übungsart einmal).
+//   uebungsKarte({
+//     fortschritt: [Nr, Gesamt],      Fortschrittsleiste
+//     kopf: "👂 Was heißt das?",      kleine Anweisung über dem Haupttext
+//     haupt: "in Italia",             Haupttext (HTML)
+//     neben: "Ich wohne in Rom.",     zweite Zeile (HTML), optional
+//     ton: "in Italia",               🔊 und 🐢 zum Vorlesen, optional
+//     geloest: true,                  Aufgabe beantwortet/aufgedeckt → Lösung und Hinweis erscheinen
+//     loesung: "…", hinweis: "…",     (HTML) erscheinen in der Karte, sobald geloest
+//     meldung: { ok, text },          Ergebnisband (✅ / ❌), optional
+//     antwort: { art: "wahl" | "tippen" | "sprechen" | "aufdecken" | "bewerten" | "ordnen", … },
+//     aktionen: { … },                Parameter von aktionsLeiste (Sitzt, Aussortieren, Nuss, Nochmal, Frage …)
+//     nichtGewusst: true,             Knopf „🙈 Nicht gewusst“
+//     nav: { zurueck: true, weiter: "Überspringen ›" }   unten fest: ‹ Zurück | Weiter ›
+//   }) → HTML. Alle Knöpfe tragen data-uk="…" zum Verdrahten. Nichts wird gesperrt, auch nicht nach „Zurück“.
+function uebungsKarte(c) {
+  const a = c.antwort || null, fertig = !!c.geloest;
+  const antwort = !a ? "" : a.art === "wahl"
+    ? `<div class="optionen${a.zwei ? " zwei" : ""}">${a.optionen.map((o) => { const k = fertig && o === a.richtig ? "richtig" : a.gewaehlt === o ? "falsch" : ""; return `<button data-uk="option" data-o="${esc(o)}"${k ? ` class="${k}"` : ""}>${esc(o)}</button>`; }).join("")}</div>`
+    : a.art === "tippen"
+    ? `<div class="reihe uk-tippen"><input type="text" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}" value="${esc(a.wert || "")}">${a.mikro ? `<button class="btn zweit" data-uk="mikro-klein" title="Antwort sprechen">🎤</button>` : ""}<button class="btn" data-uk="pruefen">Prüfen</button></div>`
+    : a.art === "sprechen"
+    ? `<div class="mitte-zentriert"><button class="mikro" data-uk="mikro" aria-label="Sprechen">🎤</button><div class="leise" data-uk="status">${esc(a.status || "Tippe aufs Mikrofon und sprich.")}</div></div>`
+    : a.art === "aufdecken"
+    ? `<button class="btn voll" data-uk="aufdecken" style="min-height:56px;font-size:18px">Aufdecken</button>`
+    : a.art === "bewerten"
+    ? `<div class="bewertung">${a.knoepfe.map((k) => `<button class="${k.cls}" data-uk="bewerten" data-n="${k.n}">${k.name}${k.klein ? `<small>${k.klein}</small>` : ""}</button>`).join("")}</div>`
+    : a.art === "ordnen"
+    ? `<div class="antwortfeld">${(a.gewaehlt || []).map((w, i) => `<button class="baustein" data-uk="weg" data-weg="${i}">${esc(w)}</button>`).join("") || `<span class="leise">Tippe die Wörter unten in der richtigen Reihenfolge an.</span>`}</div><div class="bausteine">${a.woerter.map((w, k) => `<button class="baustein${(a.benutzt || []).includes(k) ? " weg" : ""}" data-uk="wort" data-k="${k}">${esc(w)}</button>`).join("")}</div><div class="reihe"><button class="btn" data-uk="pruefen">Prüfen</button></div>`
+    : "";
+  return `${c.fortschritt ? fortschrittsLeiste(c.fortschritt[0], c.fortschritt[1]) : ""}
+    <div class="uk-karte">
+      ${c.kopf ? `<div class="uk-kopf">${c.kopf}</div>` : ""}
+      <div class="uk-haupt">${c.haupt}</div>
+      ${c.neben ? `<div class="uk-neben">${c.neben}</div>` : ""}
+      ${c.ton ? `<div class="uk-ton">${lautBtn(c.ton)}${langsamBtn(c.ton)}</div>` : ""}
+      ${fertig && c.loesung ? `<div class="uk-trenner"></div><div class="uk-loesung">${c.loesung}</div>` : ""}
+      ${fertig && c.hinweis ? `<div class="uk-hinweis">💡 ${c.hinweis}</div>` : ""}
+    </div>
+    ${c.meldung ? `<div class="meldung ${c.meldung.ok ? "gut" : "schlecht"}">${c.meldung.text}</div>` : ""}
+    ${antwort}
+    ${c.aktionen ? aktionsLeiste(c.aktionen) : ""}
+    ${c.nichtGewusst ? `<div class="reihe"><button class="btn zweit voll uk-ng" data-uk="nichtgewusst">🙈 Nicht gewusst – öfter üben</button></div>` : ""}
+    ${c.nav ? `<div class="reihe sprechleiste"><button class="btn zweit" data-uk="zurueck"${c.nav.zurueck ? "" : " disabled"}>‹ Zurück</button><button class="btn${fertig ? "" : " zweit"}" data-uk="navweiter">${c.nav.weiter || (fertig ? "Weiter ›" : "Überspringen ›")}</button></div>` : ""}`;
+}
+// 🎨 Übungs-Galerie: jede Übungsart einmal in der einheitlichen Übungskarte (nur Muster, die Knöpfe tun nichts)
+function galerieSeite() {
+  setzeKopf("🎨 Übungs-Galerie", "einstellungen");
+  const sitzt = `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>kommt in 6 Monaten</small></button>`;
+  const akt = { sicher: sitzt, id: "p_praep:aroma", r: "it-de", nochmal: "galNochmal" };
+  const bew = [{ n: 0, cls: "b-nochmal", name: "✗ Nicht gewusst", klein: "1 Min" }, { n: 1, cls: "b-schwer", name: "Schwer", klein: "10 Min" }, { n: 2, cls: "b-gut", name: "Gut", klein: "3 Tage" }, { n: 3, cls: "b-leicht", name: "Leicht", klein: "8 Tage" }];
+  const bsp = [
+    ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👂 Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, nav: { zurueck: false } }],
+    ["2. Karteikarte – aufgedeckt, bewerten", { fortschritt: [1, 12], kopf: "👂 Was heißt das?", haupt: "in Italia", ton: "in Italia", geloest: true, loesung: "in Italien / nach Italien", hinweis: "Länder → in. Beispiele: Sono in Italia. · Vado in Italia in estate.", antwort: { art: "bewerten", knoepfe: bew }, aktionen: akt, nav: { zurueck: true, weiter: "Überspringen ›" } }],
+    ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👂 Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, nav: { zurueck: true } }],
+    ["4. Quiz: Auswahl – richtig beantwortet", { fortschritt: [3, 10], kopf: "👂 Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;a&nbsp;&nbsp;</u> Roma.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: true, text: "✅ Richtig! <b>Abito a Roma.</b>" }, antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"], gewaehlt: "a", richtig: "a" }, aktionen: akt, nichtGewusst: true, nav: { zurueck: true } }],
+    ["5. Eintippen – falsch beantwortet", { fortschritt: [4, 10], kopf: "✍️ Fehlendes Wort eintippen", neben: "Ich fahre nach Mailand.", haupt: "Vado <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Milano.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: false, text: "❌ Leider falsch (du: „in“). Richtig: <b>Vado a Milano.</b>" }, antwort: { art: "tippen", wert: "in", mikro: true }, aktionen: { ...akt, pruefen: "in" }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["6. Hören", { fortschritt: [2, 10], kopf: "🎧 Hör genau hin", haupt: "Was bedeutet das?", ton: "in Italia", antwort: { art: "wahl", optionen: ["in Italien", "in der Stadt", "im Büro", "zu Hause"] }, nav: { zurueck: true } }],
+    ["7. Sprechen", { fortschritt: [5, 15], kopf: "🗣️ Sag auf Italienisch", haupt: "Ich wohne in Rom.", antwort: { art: "sprechen", status: "Tippe aufs Mikrofon und sag den Satz." }, nav: { zurueck: true } }],
+    ["8. Frage & Antwort", { fortschritt: [2, 5], kopf: "🗣️ Beantworte die Frage", haupt: "Dove abiti?", neben: "Wo wohnst du?", ton: "Dove abiti?", antwort: { art: "tippen", mikro: true }, nav: { zurueck: true } }],
+    ["9. Satzbau", { fortschritt: [1, 8], kopf: "🧩 Bilde den Satz", haupt: "Ich wohne in Rom.", antwort: { art: "ordnen", woerter: ["Roma", "a", "Abito"], gewaehlt: ["Abito"], benutzt: [2] }, nav: { zurueck: true } }]
+  ];
+  zeige(`
+    <p>So sollen künftig <b>alle</b> Übungen aussehen: Karteikarten, Quiz, Hören, Sprechen, Frage &amp; Antwort und Satzbau. Es gibt <b>ein</b> Gerüst; jede Übungsart schaltet nur die Teile an oder aus, die sie braucht. Ändert man etwas am Gerüst, gilt es überall.</p>
+    <p class="leise">Hier siehst du jede Übungsart einmal als Muster – die Knöpfe tun nichts.</p>
+    ${bsp.map(([titel, c]) => `<h2>${titel}</h2><div class="uk-muster">${uebungsKarte(c)}</div>`).join("")}`);
+}
+
 // ---------- Navigation ----------
 function route(zurueck) {
   if (TTS) speechSynthesis.cancel();
@@ -5585,7 +5658,7 @@ function route(zurueck) {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite
+    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lfehler: () => lektionFehlerSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle

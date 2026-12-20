@@ -247,7 +247,7 @@ function bewerte(id, r, note) {
     k.D = schwierigkeitNeu(k.D, g);
     k.status = "neulernen"; wiederholen = 10;
   }
-  if (note === 4) { k.S = Math.max(k.S, SICHER_TAGE); k.status = "wdh"; wiederholen = null; k.sicher = true; } // 🏆 Kann ich sicher
+  if (note === 4) { k.S = Math.max(k.S, SICHER_TAGE); k.status = "wdh"; wiederholen = null; k.sicher = true; } // ✓ Sitzt
   if (g === 1) {
     if (alt && alt.wdh > 0) k.vergessen = (k.vergessen || 0) + 1;
     k.fehler = (k.fehler || 0) + 1; k.falsch = (k.falsch || 0) + 1; k.wdh = 0; delete k.sicher; k.letzterFehler = jetzt;
@@ -282,7 +282,7 @@ function abstandText(k0, note) {
   return note === 0 ? (lernt ? "1 Min" : "10 Min") : "10 Min"; // so wie bewerte() die Lernschritte plant
 }
 // Lernstufen aus der Stabilität: neu · im Lernen · jung (unter 3 Wochen) · gefestigt (unter 3 Monaten) · 🏆 sicher
-const STUFEN_NAMEN = ["neu", "im Lernen", "jung", "gefestigt", "sicher"];
+const STUFEN_NAMEN = ["neu", "im Lernen", "jung", "gefestigt", "sitzt"];
 function stufeVon(z) {
   if (!z) return 0; fsrsBereit(z);
   if (z.sicher || (z.status === "wdh" && z.S >= 90)) return 4;
@@ -293,7 +293,7 @@ const punkteHtml = (st) => "●".repeat(Math.min(3, st)) + `<span>${"○".repeat
 function lernstandHtml(id, r) {
   const z = zustand(id, r); if (!z) return "";
   const st = stufeVon(z), sym = RICHTUNG_SYM[r] || "";
-  if (st === 4) return `<div class="lernstand" title="sicher – Stabilität ${Math.round(z.S)} Tage">${sym} 🏆 sicher</div>`;
+  if (st === 4) return `<div class="lernstand" title="sitzt – Stabilität ${Math.round(z.S)} Tage">${sym} ✓ sitzt</div>`;
   return `<div class="lernstand" title="Lernstand (${RICHTUNG_KURZ[r] || ""}): ${STUFEN_NAMEN[st]}">${sym} ${punkteHtml(st)} ${STUFEN_NAMEN[st]}</div>`;
 }
 // ---------- Tagesstatistik für die Lernkurve ----------
@@ -357,7 +357,7 @@ function aussortierenSetzen(id, aus, r) {
 }
 const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null }; }).filter((x) => KARTE_NACH_ID[x.id]);
 // Zentral: Aktionsleiste nach einer Antwort – überall gleich (Karteikarten, Hören/Diktat/Quiz, Sprechen)
-// oben nebeneinander „🏆 Kann ich sicher“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ❓ War richtig? · ✉️ Frage
+// oben nebeneinander „✓ Sitzt“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ❓ War richtig? · ✉️ Frage
 // pruefen = eigene (als falsch bewertete) Antwort → Knopf „War meine Antwort richtig?“ schickt sie zur Prüfung an Claude
 function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true, pruefen = null, nochmal = null } = {}) {
   // nochmal = Kennung (id) des „🔁 Nochmal“-Knopfs (dieselbe Aufgabe noch einmal) – steht als Symbol neben der harten Nuss
@@ -930,7 +930,7 @@ $app.addEventListener("click", (e) => {
       const alt = S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null;
       bewerte(id, r, 4);
       if (alt) S.karten[key].vorSicher = alt; // zum Rückgängigmachen
-      toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder.");
+      toast("✓ Sitzt – kommt erst in einem halben Jahr wieder.");
     }
     speichern();
     const box = ms.closest(".ministufen"); if (box) box.outerHTML = miniStandHtml(id); else ohneSprung(route); // Kartenseite neu zeichnen
@@ -977,7 +977,7 @@ function standZeile(k, r) {
   const tage = z ? Math.max(0, Math.round((z.faellig - Date.now()) / TAG)) : 0;
   const wann = !z ? "neu" : z.faellig <= Date.now() ? "heute dran" : tage <= 1 ? "kommt morgen wieder" : `kommt in ${tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten"} wieder`;
   const vorne = r === "it-de" || r === "it-de-h" ? k.it : k.de, hinten = r === "it-de" || r === "it-de-h" ? k.de : k.it;
-  return `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${st === 4 ? "🏆 " : ""}${esc(vorne)}<small>${esc(hinten)} · ${RICHTUNG_SYM[r]} ${st === 4 ? "sicher" : punkteHtml(st) + " " + STUFEN_NAMEN[st]} · ${wann}${istNuss(k.id) ? " · " + NUSS_ICON : ""}</small></span><span class="pfeil">›</span></button>`;
+  return `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${st === 4 ? "✓ " : ""}${esc(vorne)}<small>${esc(hinten)} · ${RICHTUNG_SYM[r]} ${st === 4 ? "sitzt" : punkteHtml(st) + " " + STUFEN_NAMEN[st]} · ${wann}${istNuss(k.id) ? " · " + NUSS_ICON : ""}</small></span><span class="pfeil">›</span></button>`;
 }
 function standSeite(art) {
   if (art === "faellig") return standFaellig();
@@ -987,7 +987,7 @@ function standSeite(art) {
   zeige(`
     ${umschalter("standArt", r === "it-de" ? "verstehen" : art, [["verstehen", "👂 Lesen"], ["hoeren", "🎧 Hören"], ["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
     <p>Hier stehen alle Karten, die du schon gut kannst (${RICHTUNG_NAME[r]}). Sie kommen nur noch selten dran – immer dann, wenn sie wieder fällig sind.</p>
-    <p class="leise">Karte antippen = Karte ansehen. Dort kannst du alles einstellen: 🏆 kann ich, ↺ nochmal lernen, ${NUSS_ICON} harte Nuss, 🗃️ aussortieren. Sortiert danach, wann die Karte wiederkommt.</p>
+    <p class="leise">Karte antippen = Karte ansehen. Dort kannst du alles einstellen: ✓ sitzt, ↺ nochmal lernen, ${NUSS_ICON} harte Nuss, 🗃️ aussortieren. Sortiert danach, wann die Karte wiederkommt.</p>
     <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
     <div class="liste" id="sliste"></div>`);
   const feld = document.getElementById("ssuche"), aus = document.getElementById("sliste");
@@ -1582,7 +1582,7 @@ function kategorieSeite(arg) {
     <button class="btn zweit voll" id="kErweitern" ${gewuenscht ? "disabled" : ""}>${gewuenscht ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (20 Karten)"}</button>
     <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 20 passende, hilfreiche Karten dazu – die Antwort steht im Postfach.</p>
     <div class="liste">${nachLernstand(g.eintraege).map(kachelMitStand).join("")}</div>
-    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 lesen · 🗣️ selbst sagen · 🏆 antippen = „kann ich“ (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
+    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 lesen · 🗣️ selbst sagen · ✓ sitzt (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
   document.getElementById("kUeben").onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
     let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
@@ -1713,7 +1713,7 @@ function karteZeigen() {
       ? `<div class="bewertung">
           ${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}
         </div>
-        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">🏆 Kann ich sicher<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey, pruefen: ein && ein.eingabe && !["richtig", "akzent"].includes(ein.stufe) ? ein.eingabe : null, nochmal: "kNochmal" })}
+        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">✓ Sitzt<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey, pruefen: ein && ein.eingabe && !["richtig", "akzent"].includes(ein.stufe) ? ein.eingabe : null, nochmal: "kNochmal" })}
         ${ein ? `<p class="leise" style="text-align:center">Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten.</p>` : ""}`
       : tippen
         ? `<div class="reihe"><button class="btn" id="pruefen">Prüfen</button>${mikro ? `<button class="btn zweit" id="ksprechen" title="Antwort sprechen" style="flex:0 0 64px">🎤</button>` : ""}<button class="btn zweit" id="weissnicht">Weiß ich nicht</button></div>`
@@ -1798,7 +1798,7 @@ function karteZeigen() {
       // "Kann ich sicher" bei einer neuen Karte verbraucht keinen Platz bei den neuen Karten des Tages
       if (n !== 4 && sitzung.neuKeys.has(key) && istNeu(k.id, r)) { neueHeuteUebrig(); S.neueHeute.anzahl++; }
       bewerte(k.id, r, n);
-      if (n === 4) toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder.");
+      if (n === 4) toast("✓ Sitzt – kommt erst in einem halben Jahr wieder.");
     } else geuebt();
     (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n, eingabe: sitzung.eingabe && sitzung.eingabe.eingabe, vorher: v });
     if (n === 0) sitzung.liste.push({ k, r }); else sitzung.fertig++;
@@ -1809,8 +1809,26 @@ function karteZeigen() {
 // Schon bewertete Karte noch einmal ansehen (nur anschauen – die Bewertung bleibt, wie sie war)
 function karteRueckblick() {
   const i = sitzung.rueck, eintrag = sitzung.verlauf[i], { k, r, n, eingabe } = eintrag, itDe = r === "it-de" || r === "it-de-h";
-  const namen = ["✗ Nicht gewusst", "Schwer", "Gut", "Leicht", "🏆 Kann ich sicher"];
+  const namen = ["✗ Nicht gewusst", "Schwer", "Gut", "Leicht", "✓ Sitzt"];
   const knopf = (m, cls, name) => `<button class="${cls}${m === n ? " vorschlag" : ""}" data-neu="${m}">${name}</button>`;
+  if (sitzung.rueckUebung === i) { // 🔁 Nochmal: Karte wieder zudecken und selbst prüfen – zählt nicht
+    zeige(`
+      ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
+      <div class="karte">
+        <span class="leise">🔁 Nochmal – zählt nicht</span>
+        <div class="wort">${esc(itDe ? k.it : k.de)}</div>${itDe ? lautBtn(k.it) : ""}
+        <button class="btn voll" id="kRAuf" style="margin-top:12px">Aufdecken</button>
+      </div>
+      <div class="reihe sprechleiste">
+        <button class="btn zweit" id="kZurueck" ${i ? "" : "disabled"}>‹ Zurück</button>
+        <button class="btn" id="kWeiter">Weiter ›</button>
+      </div>`);
+    const ende = (rueck) => { sitzung.rueckUebung = null; sitzung.rueck = rueck; karteZeigen(); };
+    document.getElementById("kRAuf").onclick = () => { sitzung.rueckUebung = null; karteZeigen(); };
+    document.getElementById("kZurueck").onclick = () => ende(i - 1);
+    document.getElementById("kWeiter").onclick = () => ende(i + 1 < sitzung.verlauf.length ? i + 1 : null);
+    return;
+  }
   zeige(`
     ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
     <div class="karte">
@@ -1822,13 +1840,14 @@ function karteRueckblick() {
     </div>
     <p class="leise" style="text-align:center;margin:6px 0 2px">Anders bewerten (ersetzt die erste Bewertung):</p>
     <div class="bewertung">${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}</div>
-    ${aktionsLeiste({ sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">🏆 Kann ich sicher</button>`, id: k.id, r })}
+    ${aktionsLeiste({ sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">✓ Sitzt</button>`, id: k.id, r, nochmal: "kRNochmal" })}
     <div class="reihe sprechleiste">
       <button class="btn zweit" id="kZurueck" ${i ? "" : "disabled"}>‹ Zurück</button>
       <button class="btn" id="kWeiter">Weiter ›</button>
     </div>`);
-  document.getElementById("kZurueck").onclick = () => { sitzung.rueck = i - 1; karteZeigen(); };
-  document.getElementById("kWeiter").onclick = () => { sitzung.rueck = i + 1 < sitzung.verlauf.length ? i + 1 : null; karteZeigen(); };
+  document.getElementById("kZurueck").onclick = () => { sitzung.rueckUebung = null; sitzung.rueck = i - 1; karteZeigen(); };
+  document.getElementById("kWeiter").onclick = () => { sitzung.rueckUebung = null; sitzung.rueck = i + 1 < sitzung.verlauf.length ? i + 1 : null; karteZeigen(); };
+  const krn = document.getElementById("kRNochmal"); if (krn) krn.onclick = () => { sitzung.rueckUebung = i; karteZeigen(); };
   // Neu bewerten: Stand von vor der ersten Bewertung wiederherstellen, dann neu bewerten
   $app.querySelectorAll("[data-neu]").forEach((b) => (b.onclick = () => {
     const m = +b.dataset.neu; if (m === n) return;
@@ -2446,7 +2465,7 @@ function karteSitztUmschalten(id) {
   if (istAussortiert(id)) S.aussortiert[id] = { aus: false, zuletzt: Date.now() }; // Häkchen holt eine aussortierte Karte zurück
   const an = !karteSitzt(k);
   karteRichtungen(k).forEach((r) => richtungSicherSetzen(id, r, an));
-  speichern(); toast(an ? "🏆 Sitzt – kommt erst in einem halben Jahr wieder." : "Haken weg – die Karte wird wieder normal geübt.", 2800);
+  speichern(); toast(an ? "✓ Sitzt – kommt erst in einem halben Jahr wieder." : "Haken weg – die Karte wird wieder normal geübt.", 2800);
 }
 // Lückensatz mit fett eingesetzter Lösung (jede Lücke an ihrer Stelle)
 function lueckeFett(s, a) { const teile = String(a).split(" … "); let i = 0; return String(s).split("___").map((t) => esc(t)).reduce((aus, t, j) => (j ? aus + "<b>" + esc(teile[Math.min(i++, teile.length - 1)]) + "</b>" + t : t), ""); }
@@ -2553,7 +2572,7 @@ function quizZeigen() {
   };
   const rueckblick = !!a._erg;
   if (a.beimStart && !rueckblick) a.beimStart();
-  let beantwortet = rueckblick, richtigGezaehlt = false;
+  let beantwortet = rueckblick, richtigGezaehlt = false, uebenOffen = rueckblick; // nach „Zurück“: noch einmal beantworten möglich (Übung, zählt nicht)
   const aufloesen = (ok, text, gewaehlt, still) => {
     $app.querySelectorAll("[data-o]").forEach((x) => { if (x.dataset.o === a.richtig) x.classList.add("richtig"); });
     if (gewaehlt && !ok) gewaehlt.classList.add("falsch");
@@ -2561,7 +2580,7 @@ function quizZeigen() {
     if (!still) a._erg = { ok, text, wahl: gewaehlt && gewaehlt.dataset ? gewaehlt.dataset.o : null, eingabe: feldWert() };
     // „Kann ich sicher“ nur nach einer richtigen Antwort (wie bei den Karteikarten)
     const sicherKnopf = a.gKey ? gQuizKnoepfe(a.gKey) : ok && a.sicher && !(a._erg && a._erg.ng)
-      ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="qSicher">🏆 Kann ich sicher <small>kommt erst in Monaten wieder</small></button>`)
+      ? (a._erg && a._erg.sicher ? `<button class="btn zweit voll b-sicher an" id="qSicher">✓ Sitzt <small>antippen = wieder normal üben</small></button>` : `<button class="btn zweit voll b-sicher" id="qSicher">☐ Sitzt <small>kommt erst in Monaten wieder</small></button>`)
       : "";
     document.getElementById("rueck").innerHTML = `<div class="meldung ${ok ? "gut" : "schlecht"}">${text} <b>${esc(a.erklaerung)}</b></div>${a.tippen && !ok && a._erg && a._erg.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, a._erg.eingabe)}</div>` : ""}${a.nachHtml || ""}
       <button class="btn voll" id="weiter">Weiter</button>${aktionsLeiste({ sicher: sicherKnopf, id: a.karte && a.karte.id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, fehlerKey: !ok ? a._fk : null, pruefen: !ok && a._erg && a._erg.eingabe ? a._erg.eingabe : null, nochmal: "qNochmal" })}`;
@@ -2573,21 +2592,30 @@ function quizZeigen() {
       aufloesen(a._erg.ok, a._erg.text, a._erg.wahl ? [...$app.querySelectorAll("[data-o]")].find((x) => x.dataset.o === a._erg.wahl) : null, true);
     }));
     const qs = document.getElementById("qSicher");
-    if (qs) qs.onclick = () => { a.sicher(); a._erg.sicher = true; speichern(); toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen(); };
+    if (qs) qs.onclick = () => {
+      if (a._erg.sicher) { // Haken wieder wegnehmen: Stand von vor „Sitzt“ zurückholen
+        (a._erg.snap || []).forEach(([key, v]) => { if (v === "null") delete S.karten[key]; else S.karten[key] = JSON.parse(v); });
+        a._erg.sicher = false; speichern(); toast("Haken weg – wird wieder normal geübt.", 2500);
+        return aufloesen(a._erg.ok, a._erg.text, a._erg.wahl ? [...$app.querySelectorAll("[data-o]")].find((x) => x.dataset.o === a._erg.wahl) : null, true);
+      }
+      a._erg.snap = a.karte ? RICHTUNGEN.map((r) => { const key = schluessel(a.karte.id, r); return [key, JSON.stringify(S.karten[key] || null)]; }) : null;
+      a.sicher(); a._erg.sicher = true; speichern(); toast("✓ Sitzt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen();
+    };
     const qw = document.getElementById("qWeiter"); if (qw) { qw.disabled = false; qw.textContent = "Weiter ›"; }
   };
   const feldWert = () => { const f = document.getElementById("qtipp"); return f ? f.value : null; };
   // Schon beantwortete Aufgabe (über „Zurück“): Ergebnis wieder anzeigen, nichts neu werten
   if (rueckblick) {
     const e = a._erg, f = document.getElementById("qtipp");
-    if (f) { f.value = e.eingabe || ""; f.disabled = true; }
+    a._uebung = true; // weitere Antworten sind Übung und zählen nicht noch einmal
+    if (f) f.value = e.eingabe || "";
     aufloesen(e.ok, e.text, e.wahl ? [...$app.querySelectorAll("[data-o]")].find((x) => x.dataset.o === e.wahl) : null, true);
-    // „Nicht gewusst“ bleibt auch im Rückblick möglich (nur gesperrt, wenn schon gemerkt)
-    const ngb = document.getElementById("nichtGewusst"); if (ngb && e.ng) { ngb.disabled = true; ngb.textContent = "✓ Gemerkt – kommt öfter wieder"; }
+    // „Nicht gewusst“ bleibt auch im Rückblick möglich (zählt aber nur einmal)
+    const ngb = document.getElementById("nichtGewusst"); if (ngb && e.ng) ngb.textContent = "✓ Gemerkt – kommt öfter wieder";
     richtigGezaehlt = !!e.ok && !e.ng; // war es als richtig gezählt, wird es bei „Nicht gewusst“ zurückgenommen
   }
   $app.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
-    if (beantwortet) return; beantwortet = true;
+    if (beantwortet && !uebenOffen) return; beantwortet = true; uebenOffen = false;
     const ok = b.dataset.o === a.richtig;
     if (a._uebung) return aufloesen(ok, (ok ? "✅ Richtig!" : "❌ Leider falsch.") + " <small>(Übung – zählt nicht)</small>", b);
     if (!ok && !a.deutsch) { fehlerMerken(b.dataset.o, a.richtig, a.erklaerung); speichern(); } // typische Verwechslung merken
@@ -2601,8 +2629,8 @@ function quizZeigen() {
   if (feld) {
     feld.focus();
     const pruefen = () => {
-      if (beantwortet || !feld.value.trim()) return;
-      beantwortet = true; feld.disabled = true;
+      if ((beantwortet && !uebenOffen) || !feld.value.trim()) return;
+      beantwortet = true; uebenOffen = false; feld.disabled = true;
       // „tuo / tua“ gilt auch als „tuo tua“ oder „tuo“; bei Was-Fragen zählen che / cosa / che cosa gleich
       const e = saeubern(feld.value), formen = zielFormen(a.richtig).concat(a.auch || []).map(saeubern);
       const genau = formen.some((z) => z === e || wasGleich(e, z));
@@ -2638,7 +2666,8 @@ function quizZeigen() {
   }
   const ng = document.getElementById("nichtGewusst");
   if (ng) ng.onclick = () => {
-    ng.disabled = true; ng.textContent = "✓ Gemerkt – kommt öfter wieder";
+    if (a._erg && a._erg.ng) return toast("Schon gemerkt – die Aufgabe kommt öfter wieder.", 2500); // zählt nur einmal
+    ng.textContent = "✓ Gemerkt – kommt öfter wieder";
     if (!beantwortet || richtigGezaehlt) a.nichtGewusst(); // falsche Antwort ist schon als Fehler gezählt
     if (!beantwortet) { beantwortet = true; aufloesen(false, "🙈 Kein Problem – so ist es richtig:"); }
     if (a._erg) a._erg.ng = true;
@@ -2681,7 +2710,7 @@ function satzbauZeigen() {
       ${geprueft ? `<button class="btn" id="neu">Nächster Satz</button><button class="btn zweit" id="sbNochmal" title="Denselben Satz noch einmal bauen (zählt nicht)">🔁 Nochmal</button>${lautBtn(s.it)}` : `<button class="btn" id="pruefen" ${fertig ? "" : "disabled"}>Prüfen</button><button class="btn zweit" id="leeren">Zurücksetzen</button>`}
     </div>
     ${geprueft && !richtig && satz.fehlerKey ? `<div style="text-align:center;margin:6px 0">${fehlerKnopf(satz.fehlerKey)}</div>` : ""}
-    ${geprueft && richtig ? (satz.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="sbSicher">🏆 Kann ich sicher <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
+    ${geprueft && richtig ? (satz.sicher ? `<button class="btn zweit voll b-sicher" disabled>✓ Sitzt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="sbSicher">✓ Sitzt <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
     <div class="reihe sprechleiste">
       <button class="btn zweit" id="sbZurueck" ${satz.verlauf.length ? "" : "disabled"}>‹ Zurück</button>
       <button class="btn${geprueft ? "" : " zweit"}" id="sbWeiter">${geprueft ? "Weiter ›" : "Überspringen ›"}</button>
@@ -2695,14 +2724,14 @@ function satzbauZeigen() {
   document.getElementById("sbWeiter").onclick = satzbauWeiter;
   document.getElementById("sbZurueck").onclick = () => { satz.rueck = satz.verlauf.length - 1; satzbauZeigen(); };
   const sk = document.getElementById("sbSicher");
-  if (sk) sk.onclick = () => { gSicher("satz:" + s.it); satz.sicher = true; toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); satzbauZeigen(); };
+  if (sk) sk.onclick = () => { gSicher("satz:" + s.it); satz.sicher = true; toast("✓ Sitzt – kommt erst in ein paar Monaten wieder."); satzbauZeigen(); };
 }
 // Schon gelöste Sätze noch einmal ansehen
 function satzbauRueckblick() {
   const i = satz.rueck, v = satz.verlauf[i];
   zeige(`
     <div class="frage"><div class="leise">Schon gelöst:</div><div style="font-size:22px;font-weight:600">${esc(v.s.de)}</div></div>
-    <div class="meldung ${v.richtig ? "gut" : "schlecht"}">${v.richtig ? "✅ Richtig" : "❌ Nicht ganz"}${v.sicher ? " · 🏆 sicher" : ""}<br><b>${esc(v.s.it)}</b> ${lautBtn(v.s.it, true)}</div>
+    <div class="meldung ${v.richtig ? "gut" : "schlecht"}">${v.richtig ? "✅ Richtig" : "❌ Nicht ganz"}${v.sicher ? " · ✓ sitzt" : ""}<br><b>${esc(v.s.it)}</b> ${lautBtn(v.s.it, true)}</div>
     <p class="leise" style="text-align:center">Rückblick – mit „Weiter“ geht es zurück zum aktuellen Satz.</p>
     <div class="reihe sprechleiste">
       <button class="btn zweit" id="sbZurueck" ${i ? "" : "disabled"}>‹ Zurück</button>
@@ -2920,7 +2949,7 @@ function sprechenZeigen() {
     </div>
     ${ergebnisHtml}
     ${e || sprechen.gezeigt ? aktionsLeiste({ id: k.id, r: "de-it", fehlerKey: sprechen.fehlerKey, pruefen: e && e.prozent < 100 ? e.text : null, nochmal: e ? "nochmalS" : null,
-      sicher: verdeckt && e && e.prozent >= 80 && !sprechen.nichtGewusst ? (sprechen.sicher ? `<button class="btn zweit b-sicher" disabled>🏆 Gemerkt<small>kommt in einem halben Jahr</small></button>` : `<button class="btn zweit b-sicher" id="sSicher">🏆 Kann ich sicher<small>kommt in einem halben Jahr</small></button>`) : "" }) : ""}
+      sicher: verdeckt && e && e.prozent >= 80 && !sprechen.nichtGewusst ? (sprechen.sicher ? `<button class="btn zweit b-sicher" disabled>✓ Sitzt<small>kommt in einem halben Jahr</small></button>` : `<button class="btn zweit b-sicher" id="sSicher">✓ Sitzt<small>kommt in einem halben Jahr</small></button>`) : "" }) : ""}
     <div class="reihe">
       ${sprechen.nichtGewusst
         ? `<button class="btn zweit voll" disabled>✓ Gemerkt – kommt öfter wieder</button>`
@@ -2932,7 +2961,7 @@ function sprechenZeigen() {
     </div>`);
   // Nochmal sprechen: Ergebnis wegräumen und gleich wieder zuhören (zählt nicht noch einmal für den Lernstand)
   const ssk = document.getElementById("sSicher");
-  if (ssk) ssk.onclick = () => { bewerte(k.id, "de-it", 4); sprechen.sicher = true; speichern(); toast("🏆 Gemerkt – kommt erst in einem halben Jahr wieder."); sprechenZeigen(); };
+  if (ssk) ssk.onclick = () => { bewerte(k.id, "de-it", 4); sprechen.sicher = true; speichern(); toast("✓ Sitzt – kommt erst in einem halben Jahr wieder."); sprechenZeigen(); };
   const ns = document.getElementById("nochmalS");
   if (ns) ns.onclick = () => { sprechen.ergebnis = null; sprechen.status = ""; sprechenZeigen(); document.getElementById("mikro").click(); };
   const zeigen = document.getElementById("zeigen");
@@ -3121,7 +3150,7 @@ function gespraechZeigen() {
       ${e.gefragt ? `<div class="meldung info">📨 Zur Prüfung geschickt – die Rückmeldung kommt ins 💬 Postfach. Ist die Antwort richtig, erkennt die App sie ab der nächsten Version.</div>` : ""}
       ${e.fehlerKey ? `<div style="text-align:center;margin:4px 0">${fehlerKnopf(e.fehlerKey)}</div>` : ""}
       ${e.stufe !== "richtig" && !g.korrigiert ? `<button class="btn zweit voll" id="warRichtig">❓ War meine Antwort richtig?</button>` : ""}
-      ${e.stufe === "richtig" && !g.nichtGewusst ? (g.sicher ? `<button class="btn zweit voll b-sicher" disabled>🏆 Gemerkt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="gSicher">🏆 Kann ich sicher <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
+      ${e.stufe === "richtig" && !g.nichtGewusst ? (g.sicher ? `<button class="btn zweit voll b-sicher" disabled>✓ Sitzt – kommt erst in ein paar Monaten wieder</button>` : `<button class="btn zweit voll b-sicher" id="gSicher">✓ Sitzt <small>kommt erst in ein paar Monaten wieder</small></button>`) : ""}
     </div>`;
   }
   zeige(`
@@ -3194,7 +3223,7 @@ function gespraechZeigen() {
     if (!g.ergebnis) sprich(q.b);
   });
   klick("nochmalAntworten", () => { g.ergebnis = null; g.status = ""; gespraechZeigen(); });
-  klick("gSicher", () => { gSicher(q.key); g.sicher = true; toast("🏆 Gemerkt – kommt erst in ein paar Monaten wieder."); gespraechZeigen(); });
+  klick("gSicher", () => { gSicher(q.key); g.sicher = true; toast("✓ Sitzt – kommt erst in ein paar Monaten wieder."); gespraechZeigen(); });
   klick("warRichtig", () => {
     // Nicht sofort als richtig zählen – die Antwort geht zur Prüfung ins Postfach; ist sie richtig, erkennt die App sie ab der nächsten Version
     g.korrigiert = true;
@@ -5316,7 +5345,7 @@ function lernstandZeile(id, r) {
   const z = zustand(id, r), name = { "it-de": "👂 lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" }[r];
   const sicher = istSicher(id, r);
   const ausR = ausAn(id + "|" + r);
-  const knoepfe = `<div class="ls-knoepfe"><button class="btn zweit klein-btn${ausR ? " an" : ""}" data-austoggle="${esc(id)}|${r}">${ausR ? "🗃️ aussortiert ✓" : "🗃️ Aussortieren"}</button><button class="btn zweit klein-btn${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}">🏆 Kann ich${sicher ? " ✓" : ""}</button>${z && (z.wdh || z.S) && !istLernstatus(fsrsBereit(z)) ? `<button class="btn zweit klein-btn" data-neulernen="${esc(id)}|${r}">↺ Nochmal lernen</button>` : ""}</div>`;
+  const knoepfe = `<div class="ls-knoepfe"><button class="btn zweit klein-btn${ausR ? " an" : ""}" data-austoggle="${esc(id)}|${r}">${ausR ? "🗃️ aussortiert ✓" : "🗃️ Aussortieren"}</button><button class="btn zweit klein-btn${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}">${sicher ? "✓" : "☐"} Sitzt</button>${z && (z.wdh || z.S) && !istLernstatus(fsrsBereit(z)) ? `<button class="btn zweit klein-btn" data-neulernen="${esc(id)}|${r}">↺ Nochmal lernen</button>` : ""}</div>`;
   if (!z || !z.wdh) return `<tr><td>${name}</td><td colspan="2" class="leise">${z ? "noch nicht gewusst" : "noch nicht gelernt"}${knoepfe}</td></tr>`;
   const tage = Math.round((z.faellig - Date.now()) / TAG);
   const wann = tage <= 0 ? "heute dran" : tage === 1 ? "morgen wieder" : `in ${tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten"} wieder`;

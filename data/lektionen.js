@@ -26,7 +26,7 @@ window.LEKTIONEN = [
 Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, ventotto, trentuno</i>.</p>` },
 
 { id: "l3", titel: "Im Café", icon: "☕", ziel: "Du kannst in der Bar etwas bestellen und bezahlen.",
-  themen: ["trinken", "p_verstaendigung"], grammatik: [{ artikel: true }], dialog: "bar", szene: "bar",
+  themen: ["p_verstaendigung"], grammatik: [{ artikel: true }], dialog: "bar", szene: "bar",
   fragen: ["Che cosa bevi la mattina?", "Che cosa prendi?", "Vuoi un caffè?", "Vuole qualcosa da bere?"],
   erklaerung: `<p><b>Höflich bestellen:</b> <i>Vorrei un caffè, per favore.</i> = Ich hätte gern einen Kaffee, bitte. <i>Vorrei</i> ist höflicher als <i>voglio</i> (ich will).</p>
 <p><b>„Ein/eine“:</b> männlich <i>un</i> caffè, weiblich <i>una</i> birra, vor Selbstlaut weiblich <i>un'</i>acqua.</p>
@@ -49,7 +49,7 @@ Vor <i>uno</i> und <i>otto</i> fällt der letzte Buchstabe weg: <i>ventuno, vent
 <p>Besonderheit: Bei <b>einem</b> Familienmitglied fällt der Artikel weg: <i>mia moglie, mio fratello</i> – aber <i>i miei genitori</i>.</p>` },
 
 { id: "l5", titel: "Essen & Restaurant", icon: "🍝", ziel: "Du kannst im Restaurant bestellen und sagen, was dir schmeckt.",
-  themen: ["essen", "restaurant", "p_restaurant"], grammatik: [{ luecke: "piacere" }, { artikel: true }], dialog: "ristorante", szene: "ristorante",
+  themen: ["restaurant", "p_restaurant"], grammatik: [{ luecke: "piacere" }, { artikel: true }], dialog: "ristorante", szene: "ristorante",
   fragen: ["Ti piace la pizza?", "Che cosa ti piace mangiare?", "Buongiorno, che cosa desidera?", "Ti piace cucinare?"],
   erklaerung: `<p><b>„Mögen“ heißt auf Italienisch „gefallen“:</b> <i>Mi piace la pizza.</i> = Mir gefällt die Pizza = Ich mag Pizza.</p>
 <table class="tab"><tr><td>eine Sache</td><td><b>Mi piace</b> la pasta.</td></tr><tr><td>mehrere Sachen</td><td><b>Mi piacciono</b> gli spaghetti.</td></tr>

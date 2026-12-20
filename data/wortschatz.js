@@ -264,6 +264,22 @@ la colazione | das Frühstück
 il pranzo | das Mittagessen
 la cena | das Abendessen
 la zuppa | die Suppe
+il cornetto | das Hörnchen (Croissant) | lk_l3:il cornetto
+il panino | das belegte Brötchen | lk_l3:il panino
+il tramezzino | das (dreieckige) Sandwich | lk_l3:il tramezzino
+la brioche | das süße Hörnchen | lk_l3:la brioche
+il limone | die Zitrone | lk_l3:il limone
+la bistecca | das Steak | lk_l5:la bistecca
+il risotto | das Risotto | lk_l5:il risotto
+la marmellata | die Marmelade | lk_l5:la marmellata
+gli spaghetti | die Spaghetti | lk_l5:gli spaghetti
+il tiramisù | das Tiramisu | lk_l5:il tiramisù
+il piatto preferito | das Lieblingsgericht | lk_l5:il piatto preferito
+fresco | frisch | lk_l5:fresco
+crudo | roh | lk_l5:crudo
+cotto | gekocht | lk_l5:cotto
+piccante | scharf | lk_l5:piccante
+buonissimo | sehr gut, köstlich | lk_l5:buonissimo
 ` },
 { id: "trinken", name: "Getränke", icon: "☕", liste: `
 l'acqua | das Wasser
@@ -281,6 +297,12 @@ la birra | das Bier
 il bicchiere | das Glas
 la bottiglia | die Flasche
 la tazza | die Tasse
+la spremuta | der frisch gepresste Saft | lk_l3:la spremuta
+l'aranciata | die Orangenlimonade | lk_l3:l'aranciata
+il caffè macchiato | der Espresso mit etwas Milchschaum | lk_l3:il caffè macchiato
+il decaffeinato | der koffeinfreie Kaffee | lk_l3:il decaffeinato
+il ghiaccio | das Eis (Eiswürfel) | lk_l3:il ghiaccio
+il vino della casa | der Hauswein | lk_l5:il vino della casa
 ` },
 { id: "restaurant", name: "Im Restaurant", icon: "🍽️", liste: `
 il ristorante | das Restaurant

@@ -476,6 +476,23 @@ Sì, certo! | Ja, klar! | grundwoerter:Sì, certo!
 Va bene, d'accordo. | Gut, einverstanden. | grundwoerter:Va bene, d'accordo.
 Purtroppo no. | Leider nicht. | grundwoerter:Purtroppo no.
 ` },
+{ id: "p_essen_trinken", name: "Essen & Trinken: Sätze", icon: "😋", liste: `
+Mi piace molto la pasta. | Ich mag Nudeln sehr. | lk_l5:Mi piace molto la pasta.
+Mi piacciono gli spaghetti al pomodoro. | Ich mag Spaghetti mit Tomatensoße. | lk_l5:Mi piacciono gli spaghetti al pomodoro.
+Non mi piace il pesce. | Ich mag keinen Fisch. | lk_l5:Non mi piace il pesce.
+Ti piace il vino rosso? | Magst du Rotwein? | lk_l5:Ti piace il vino rosso?
+Le patate non mi piacciono. | Kartoffeln mag ich nicht. | lk_l5:Le patate non mi piacciono.
+Il prosciutto crudo è buonissimo. | Der luftgetrocknete Schinken ist köstlich. | lk_l5:Il prosciutto crudo è buonissimo.
+La pizza è buonissima! | Die Pizza ist köstlich! | lk_l5:La pizza è buonissima!
+È piccante? | Ist das scharf? | lk_l5:È piccante?
+È fresco il pesce? | Ist der Fisch frisch? | lk_l5:È fresco il pesce?
+Qual è il tuo piatto preferito? | Was ist dein Lieblingsgericht? | lk_l5:Qual è il tuo piatto preferito?
+Il mio piatto preferito è la lasagna. | Mein Lieblingsgericht ist Lasagne. | lk_l5:Il mio piatto preferito è la lasagna.
+A colazione mangio pane e marmellata. | Zum Frühstück esse ich Brot mit Marmelade. | lk_l5:A colazione mangio pane e marmellata.
+Mi piace cucinare. | Ich koche gern. | lk_l5:Mi piace cucinare.
+Mi piace mangiare al ristorante. | Ich esse gern im Restaurant. | lk_l5:Mi piace mangiare al ristorante.
+Il caffè è buonissimo! | Der Kaffee ist super! | lk_l3:Il caffè è buonissimo!
+` },
 // A2: Vergangenheit (passato prossimo) – kommt im A1-Stoff nicht vor, die Karten behalten ihre Kennungen und ihren Lernstand
 { id: "p_a2_vergangenheit", name: "Vergangenheit (A2)", icon: "⏳", liste: `
 Che cosa hai fatto ieri? | Was hast du gestern gemacht? | lk_l11:Che cosa hai fatto ieri?

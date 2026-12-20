@@ -3531,7 +3531,8 @@ const THEMEN_UEBEN = [
   { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"], specs: [{ luecke: "adjektiv" }] },
   { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"], specs: [{ luecke: "possessiv" }, { luecke: "besitz" }, { luecke: "pronomen" }] },
   { id: "fragen", sym: "❓", name: "Fragewörter & Verbindungswörter", gruppen: ["fragen", "verbindung"], specs: [{ luecke: "fragewoerter" }] },
-  { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["essen", "trinken", "restaurant", "p_restaurant"], specs: [{ luecke: "piacere" }] },
+  { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["restaurant", "p_restaurant"], specs: [{ luecke: "piacere" }] },
+  { id: "essentrinken", sym: "🍎", name: "Essen & Trinken", gruppen: ["essen", "trinken", "p_essen_trinken"], specs: [{ luecke: "piacere" }] },
   { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"], specs: [{ luecke: "questo" }] },
   { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg", "p_aufforderung"], specs: [{ luecke: "ortsangaben" }, { luecke: "praep_ort" }, { luecke: "praep_laden" }, { luecke: "aufforderung" }] },
   { id: "reaktionen", sym: "💬", name: "Im Gespräch reagieren", gruppen: ["p_reaktionen"] },
@@ -3577,7 +3578,7 @@ const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
 // Jedes Thema: alle zugehörigen Karten, „🧭 Thema üben“ (nur dieses Thema, auch neue Karten – zählen zum Tageslimit)
 // „✨ Neues entdecken“ bei „Heute üben“ nimmt neue Karten automatisch aus den zuletzt geübten Themen.
 const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l5", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
-const THEMA_DANACH = { l1: ["reaktionen"], l2: ["fragen"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
+const THEMA_DANACH = { l1: ["reaktionen"], l2: ["fragen"], l5: ["essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
 const THEMEN_LISTE = (() => {
   const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
   const zuL = Object.fromEntries(Object.entries(THEMA_ZU_LEKTION).map(([t, l]) => [l, tNach[t]]));

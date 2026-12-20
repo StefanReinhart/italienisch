@@ -217,12 +217,9 @@ l3: {
     "farben:caldo", "farben:freddo", "essen:il prosciutto", "essen:il dolce", "p_restaurant:Posso pagare con la carta?", "p_restaurant:Dov'è il bagno?", "p_einkaufen:Nient'altro, grazie."],
   neu: `
 Dove sono i bagni? | Wo sind die Toiletten? | lk_l1:Dove sono i bagni?
-il cornetto | das Hörnchen (Croissant)
 al banco | an der Theke
 al tavolo | am Tisch
 la cassa | die Kasse
-la spremuta | der frisch gepresste Saft
-l'aranciata | die Orangenlimonade
 Vorrei un cappuccino e un cornetto. | Ich hätte gern einen Cappuccino und ein Hörnchen.
 Un'acqua naturale, per favore. | Ein stilles Wasser, bitte.
 Prendo un tè al limone. | Ich nehme einen Zitronentee.
@@ -234,13 +231,6 @@ Al banco o al tavolo? | An der Theke oder am Tisch?
 Per me una spremuta d'arancia. | Für mich einen frisch gepressten Orangensaft.
 Cosa prende? | Was nehmen Sie?
 Cosa prendi da bere? | Was nimmst du zu trinken?
-il caffè macchiato | der Espresso mit etwas Milchschaum
-il decaffeinato | der koffeinfreie Kaffee
-il panino | das belegte Brötchen
-il tramezzino | das (dreieckige) Sandwich
-la brioche | das süße Hörnchen
-il ghiaccio | das Eis (Eiswürfel)
-il limone | die Zitrone
 Un caffè macchiato, per favore. | Einen Espresso mit Milchschaum, bitte.
 Un decaffeinato, grazie. | Einen koffeinfreien Kaffee, danke.
 Anche per me. | Für mich auch.
@@ -257,7 +247,6 @@ Posso sedermi qui? | Kann ich mich hier hinsetzen?
 Basta così, grazie. | Das ist alles, danke.
 Quanto le devo? | Was schulde ich Ihnen?
 Tenga il resto. | Behalten Sie den Rest.
-Il caffè è buonissimo! | Der Kaffee ist super!
 Un altro caffè, per favore. | Noch einen Kaffee, bitte.
 Prendiamo due cappuccini. | Wir nehmen zwei Cappuccini.
 Attenzione, è caldo! | Vorsicht, das ist heiß!
@@ -356,15 +345,7 @@ Abbiamo prenotato un tavolo per due persone. | Wir haben einen Tisch für zwei P
 Sì, a nome Rossi. Per le otto. | Ja, auf den Namen Rossi. Für acht Uhr.
 Sì, a nome Rossi. | Ja, auf den Namen Rossi.
 Per le otto. | Für acht Uhr.
-la bistecca | das Steak
-il risotto | das Risotto
-la marmellata | die Marmelade
-fresco | frisch
-crudo | roh
-cotto | gekocht
-il vino della casa | der Hauswein
 il coperto | das Gedeck (Brot und Gedeck auf der Rechnung)
-il piatto preferito | das Lieblingsgericht
 Buon appetito! | Guten Appetit!
 Grazie, altrettanto. | Danke, gleichfalls.
 Salute! | Prost! / Gesundheit!
@@ -383,27 +364,9 @@ Basta, sono pieno. | Danke, ich bin satt.
 Il servizio è incluso? | Ist die Bedienung inbegriffen?
 Possiamo pagare separatamente? | Können wir getrennt zahlen?
 Offro io! | Ich lade ein!
-Qual è il tuo piatto preferito? | Was ist dein Lieblingsgericht?
-Il mio piatto preferito è la lasagna. | Mein Lieblingsgericht ist Lasagne.
-A colazione mangio pane e marmellata. | Zum Frühstück esse ich Brot mit Marmelade.
-Mi piace cucinare. | Ich koche gern.
-Il prosciutto crudo è buonissimo. | Der luftgetrocknete Schinken ist köstlich.
-È fresco il pesce? | Ist der Fisch frisch?
-gli spaghetti | die Spaghetti
-il tiramisù | das Tiramisu
-piccante | scharf
-buonissimo | sehr gut, köstlich
-Mi piace molto la pasta. | Ich mag Nudeln sehr.
-Mi piacciono gli spaghetti al pomodoro. | Ich mag Spaghetti mit Tomatensoße.
-Non mi piace il pesce. | Ich mag keinen Fisch.
-Ti piace il vino rosso? | Magst du Rotwein?
 Per primo prendo gli spaghetti. | Als ersten Gang nehme ich Spaghetti.
 Per secondo vorrei il pollo. | Als Hauptgang hätte ich gern das Hähnchen.
 Come dolce, un tiramisù. | Als Nachtisch ein Tiramisu.
-La pizza è buonissima! | Die Pizza ist köstlich!
-È piccante? | Ist das scharf?
-Mi piace mangiare al ristorante. | Ich esse gern im Restaurant.
-Le patate non mi piacciono. | Kartoffeln mag ich nicht.
 `,
   fragenPlus: ["Ti piacciono gli spaghetti?"]
 },

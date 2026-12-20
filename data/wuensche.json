@@ -28,5 +28,11 @@
   "id": "allgemein",
   "nachricht": "In die Buchstaben Leiste auch c'è, das ist immer so kompliziert zu schreiben",
   "zeit": "2026-12-20 18:56"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Das Feld für die Antwort zweizeilig",
+  "zeit": "2026-12-20 18:57"
  }
 ]

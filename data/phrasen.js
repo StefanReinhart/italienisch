@@ -476,6 +476,62 @@ Sì, certo! | Ja, klar! | grundwoerter:Sì, certo!
 Va bene, d'accordo. | Gut, einverstanden. | grundwoerter:Va bene, d'accordo.
 Purtroppo no. | Leider nicht. | grundwoerter:Purtroppo no.
 ` },
+{ id: "p_pron", name: "Pronomen: feste Wendungen", icon: "👤", liste: `
+Io sono tedesco, e tu? | Ich bin Deutscher, und du? | p_pron:iosonotedesco
+Tu sei italiana? | Bist du Italienerin? | p_pron:tuseiitaliana
+Lui è mio fratello. | Er ist mein Bruder. | p_pron:luimiofratello
+Lei è la mia amica. | Sie ist meine Freundin. | p_pron:leilamiaamica
+Noi abitiamo a Berlino. | Wir wohnen in Berlin. | p_pron:noiabitiamo
+Voi siete di Roma? | Seid ihr aus Rom? | p_pron:voisieteroma
+Loro sono i miei genitori. | Das sind meine Eltern. | p_pron:lorogenitori
+Lei è di Milano? | Sind Sie aus Mailand? | p_pron:leidimilano
+Sono io! | Ich bin's! | p_pron:sonoio
+Questo è il mio libro. | Das ist mein Buch. | p_pron:ilmiolibro
+Dov'è la tua borsa? | Wo ist deine Tasche? | p_pron:latuaborsa
+Ecco il suo passaporto. | Hier ist Ihr Pass (auch: sein / ihr Pass). | p_pron:ilsuopassaporto
+I miei amici sono qui. | Meine Freunde sind hier. | p_pron:imieiamici
+Le tue chiavi sono sul tavolo. | Deine Schlüssel liegen auf dem Tisch. | p_pron:letuechiavi
+Il mio telefono non funziona. | Mein Telefon funktioniert nicht. | p_pron:ilmiotelefono
+Questa è la nostra casa. | Das ist unser Haus. | p_pron:lanostracasa
+Dove sono le vostre valigie? | Wo sind eure Koffer? | p_pron:levostrevaligie
+Il loro cane è grande. | Ihr Hund ist groß. | p_pron:illorocane
+I nostri figli studiano a Roma. | Unsere Kinder studieren in Rom. | p_pron:inostrifigli
+mia madre | meine Mutter (ohne Artikel) | p_pron:miamadre
+mio padre | mein Vater (ohne Artikel) | p_pron:miopadre
+tua sorella | deine Schwester (ohne Artikel) | p_pron:tuasorella
+suo fratello | sein / ihr Bruder (ohne Artikel) | p_pron:suofratello
+i miei genitori | meine Eltern (Mehrzahl: mit Artikel) | p_pron:imieigenitori
+il mio amico Marco | mein Freund Marco (mit Artikel) | p_pron:ilmioamicomarco
+la mia amica Anna | meine Freundin Anna (mit Artikel) | p_pron:lamiaamicaanna
+il loro padre | ihr Vater (loro: immer mit Artikel) | p_pron:illoropadre
+Mi puoi aiutare? | Kannst du mir helfen? | p_pron:mipuoiaiutare
+Non ti capisco. | Ich verstehe dich nicht. | p_pron:nontticapisco
+Ti piace? | Gefällt es dir? / Magst du es? | p_pron:tipiace
+Mi dispiace. | Es tut mir leid. | p_pron:midispiace
+Ti chiamo domani. | Ich rufe dich morgen an. | p_pron:tichiamodomani
+Vi aspetto qui. | Ich warte hier auf euch. | p_pron:viaspettoqui
+La prendo. | Ich nehme sie / es. | p_pron:laprendo
+Li prendo. | Ich nehme sie (Mehrzahl, männlich). | p_pron:liprendo
+Le prendo. | Ich nehme sie (Mehrzahl, weiblich). | p_pron:leprendo
+Non lo trovo. | Ich finde ihn / es nicht. | p_pron:nonlotrovo
+Si chiama Anna. | Sie heißt Anna. | p_pron:sichiamaanna
+Ci chiamiamo Rossi. | Wir heißen Rossi. | p_pron:cichiamiamo
+Ti lavi le mani. | Du wäschst dir die Hände. | p_pron:tilavi
+Mi sento bene. | Ich fühle mich gut. | p_pron:misentobene
+Come ti senti? | Wie fühlst du dich? | p_pron:comeatisenti
+Mi diverto molto. | Ich habe viel Spaß. | p_pron:midivertomolto
+Questo è per te. | Das ist für dich. | p_pron:questoeperte
+Vengo con voi. | Ich komme mit euch. | p_pron:vengoconvoi
+Vado da lui. | Ich gehe zu ihm. | p_pron:vadodalui
+A me piace il caffè. | Mir schmeckt Kaffee. | p_pron:ameilcaffe
+E a te? | Und dir? | p_pron:eate
+Tra me e te | zwischen mir und dir | p_pron:trameete
+Siamo noi! | Wir sind's! | p_pron:siamonoi
+Ci vado domani. | Ich gehe morgen hin. | p_pron:civadodomani
+Ci sono molti turisti. | Es gibt viele Touristen. | p_pron:cisonoturisti
+Ci siamo. | Wir sind da. / Jetzt ist es soweit. | p_pron:cisiamo
+` },
+
 { id: "p_hoeflichkeit", name: "Höflichkeit", icon: "🙏", verweise: ["wb:piano", "wb:lentamente", "wb:significare"], liste: `
 Mi scusi! | Entschuldigen Sie! | lk_l1:Mi scusi!
 Permesso! | Darf ich (vorbei / herein)? | lk_l1:Permesso!

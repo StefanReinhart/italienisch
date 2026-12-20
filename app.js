@@ -1747,7 +1747,7 @@ function kartenMenue() {
 // Zentral: eine Karteikarten-Runde starten (alle Übungen benutzen diesen Baustein)
 function kartenRunde(liste, extra = {}) {
   sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, ...extra };
-  return geheZu("karte");
+  return extra.ersetzen ? ersetzeDurch("karte") : geheZu("karte");
 }
 function karteZeigen() {
   if (!sitzung) return abgelaufen("karten");
@@ -3567,11 +3567,23 @@ const UHR_ZEITEN = [];
 function themaUebenSeite(arg) {
   const Th = arg && themaFinden(arg);
   if (!Th) return ersetzeDurch("themen");
-  const aufgaben = themaUebenAufgaben(Th);
-  if (!aufgaben.length) { toast("Zu diesem Thema gibt es noch keine Aufgaben.", 3000); return ersetzeDurch("thema/" + Th.id); }
+  const modus = S.einstellungen.richtung, richt = richtungenFuer(modus), alle = themaAlleKarten(Th);
+  const plan = rundePlanen(alle, modus), n = heuteAnzahl("thema") || 10;
+  // wie überall: fällige Karten in allen eingestellten Richtungen, dazu neue bis zum Tageslimit
+  let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
+  let frei = false;
+  if (!liste.length) { frei = true; liste = mischen(ohneAussortierte(alle)).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })).filter((x) => x.r); }
+  liste = liste.slice(0, Math.max(n, 10));
+  const topf = themaTopf(Th);
+  if (Th.T && Th.T.uhr) UHR_ZEITEN.forEach(([h, m]) => topf.push({ gruppe: 99, key: `uhr:${h}:${m}`, bau: () => uhrAufgabe(h, m) }));
+  const zurueck = "thema/" + Th.id;
+  // danach: die Lückensätze und Grammatik-Aufgaben des Themas
+  const danach = topf.length ? () => { const a = ausTopf(topf, Math.min(8, topf.length)); return a.length ? quizStarten({ aufgaben: a, pos: 0, punkte: 0, zurueck, titel: Th.sym + " " + Th.name, nochmal: "themaueben/" + Th.id }) : geheZu(zurueck); } : null;
+  if (!liste.length && !danach) { toast("Zu diesem Thema gibt es noch keine Aufgaben.", 3000); return ersetzeDurch(zurueck); }
   themaGeuebtMerken(Th.id); // ab jetzt kommen bei „Heute üben“ neue Karten (auch) aus diesem Thema
   heuteAktiv = null; lektionAktiv = null;
-  return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "thema/" + Th.id, titel: Th.sym + " " + Th.name, nochmal: "themaueben/" + Th.id });
+  if (!liste.length) return quizStarten({ aufgaben: ausTopf(topf, Math.min(8, topf.length)), pos: 0, punkte: 0, zurueck, titel: Th.sym + " " + Th.name, nochmal: "themaueben/" + Th.id });
+  return kartenRunde(liste, { neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), zurueck, frei, danach, ersetzen: true });
 }
 
 // ---------- Lektionen: aufbauender Lernpfad ----------
@@ -3660,14 +3672,14 @@ function themaSeite(id) {
   setzeKopf(`${Th.sym} ${Th.name}`, "themen");
   heuteAktiv = null; lektionAktiv = null;
   const st = themaStand(Th), karten = themaAlleKarten(Th);
-  const neuFrei = Math.min(neueHeuteUebrig(), karten.filter((k) => istNeu(k.id, "it-de") && !istAussortiert(k.id, "it-de")).length, THEMA_NEU_MAX);
+  const neuFrei = Math.min(neueHeuteUebrig(), 10, ohneAussortierte(karten).filter((k) => istNeu(k.id, "it-de")).length);
   const zust = (k) => {
     if (istAussortiert(k.id)) return "🗃️ aussortiert";
     return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
   };
   zeige(`
     <button class="btn voll" id="thUeben" style="min-height:60px;font-size:19px">🧭 Thema üben</button>
-    <p class="leise" style="margin-top:4px">${heuteAnzahl("thema") || 10} gemischte Aufgaben nur aus diesem Thema: Hören, Diktat, Lückensätze${Th.T && Th.T.uhr ? ", Uhrzeiten" : ""}${neuFrei ? ` – dazu bis zu ${neuFrei} neue Karten (zählen zu deinen neuen Karten pro Tag)` : neueHeuteUebrig() ? "" : " – keine neuen Karten mehr, dein Tagesziel ist erreicht"}.</p>
+    <p class="leise" style="margin-top:4px">Karteikarten-Runde nur mit diesem Thema – fällige Karten in allen deinen Lernrichtungen${neuFrei ? `, dazu bis zu ${neuFrei} neue Karten (zählen zu deinen neuen Karten pro Tag)` : neueHeuteUebrig() ? "" : " – keine neuen Karten mehr, dein Tagesziel ist erreicht"}. Danach die Lückensätze und Aufgaben${Th.T && Th.T.uhr ? " (auch Uhrzeiten)" : ""} zum Thema.</p>
     <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
     ${Th.L ? `<details class="hilfe"><summary>📖 Kurz erklärt</summary><p><b>Ziel:</b> ${esc(Th.L.ziel)}</p>${Th.L.erklaerung || ""}</details>` : ""}
     ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px">${[Th.L.dialog, Th.L.dialog2].filter(Boolean).map((did) => { const dd = DIALOG_LISTE.find((x) => x.id === did); return `<button class="zeile" data-gehe="dialog/${did}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog${Th.L.dialog2 && dd ? ": " + esc(dd.titel) : ""}<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
@@ -3675,28 +3687,6 @@ function themaSeite(id) {
     <h2>Alle Karten (${karten.length})</h2>
     <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   document.getElementById("thUeben").onclick = () => geheZu("themaueben/" + Th.id);
-}
-// 🧭 Thema üben: nur dieses Thema. Neue Karten (höchstens THEMA_NEU_MAX, bis zur Tagesgrenze) als „Was bedeutet das?“ – zählen als neu gelernt.
-const THEMA_NEU_MAX = 3;
-function themaNeuAufgabe(k, pool) {
-  const a = kursLeseAufgabe(k, pool);
-  const lernen = (ok) => { if (istNeu(k.id, "it-de")) { bewerte(k.id, "it-de", ok ? 2 : 0); neueHeuteUebrig(); S.neueHeute.anzahl++; speichern(); } };
-  return { ...a, frage: a.frage.replace("👂 Was bedeutet das?", "✨ Neue Karte · Was bedeutet das?"), beiAntwort: (ok) => { lernen(ok); geuebt(); }, nichtGewusst: () => lernen(false) };
-}
-function themaUebenAufgaben(Th) {
-  const n = heuteAnzahl("thema") || 10, alle = ohneAussortierte(themaAlleKarten(Th));
-  const neu = alle.filter((k) => istNeu(k.id, "it-de") && !istAussortiert(k.id, "it-de")).slice(0, Math.min(neueHeuteUebrig(), THEMA_NEU_MAX, Math.ceil(n * 0.3)));
-  const bekannt = alle.filter((k) => !istNeu(k.id, "it-de"));
-  const topf = themaTopf(Th);
-  if (Th.T && Th.T.uhr) UHR_ZEITEN.forEach(([h, m]) => topf.push({ gruppe: 99, key: `uhr:${h}:${m}`, bau: () => uhrAufgabe(h, m) }));
-  const rest = n - neu.length;
-  // ungefähr die Hälfte Grammatik/Zahlen/Uhrzeit, der Rest Hören und Diktat mit bekannten Karten des Themas (Schwaches zuerst)
-  const nGram = topf.length ? Math.min(topf.length, bekannt.length >= 4 ? Math.ceil(rest / 2) : rest) : 0;
-  const gram = nGram ? ausTopf(topf, nGram) : [];
-  const gezogen = bekannt.length ? gewichtetZiehen(nebenPool(bekannt), hoerGewicht, Math.min(bekannt.length, rest - gram.length)) : [];
-  const pool = alle.length >= 4 ? alle : ALLE_KARTEN, kurz = (k) => k.it.split(/\s+/).length <= 5;
-  const kartenAuf = gezogen.map((k, i) => (i % 2 && kurz(k) ? diktatAufgabe(k) : hoerAufgabe(k, pool)));
-  return mischen(gram.concat(kartenAuf, neu.map((k) => themaNeuAufgabe(k, pool))));
 }
 const LEKTION_SCHRITTE = [
   { id: "erkl", sym: "📖", name: "Kurz erklärt", text: "Worum es geht, die Grammatik in einfachen Worten" },

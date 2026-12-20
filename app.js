@@ -3907,7 +3907,7 @@ function heuteSchritte() {
   const nNeu = heuteEntdeckenListe().length;
   const art = { schreiben: "schreiben", sprechen: "sprechen", beides: "schreiben oder sprechen" }[S.einstellungen.wdhArt || "beides"];
   // in ⚙️ Einstellungen auf 0 gestellt = Schritt ausgeschaltet
-  const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), praep: !heuteAnzahl("praep"), fare: !heuteAnzahl("fare"), pron: !heuteAnzahl("pron"), gespraech: !heuteAnzahl("fragen") };
+  const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), gespraech: !heuteAnzahl("fragen") };
   return [
     { id: "wiederholen", sym: "🔁", name: "Wiederholen", leer: !nWdh, text: nWdh ? `${st.erledigt.includes("wiederholen") ? "🔁 Weitere Runde möglich: " : ""}${nWdh} bekannte Karten, die heute fällig sind – ${art}` : !wdhHeuteUebrig() && anzahlFaellig() ? `Höchstzahl für heute erreicht (${S.einstellungen.wdhProTag} Wiederholungen – änderbar unter ⚙️)` : "heute nichts fällig" },
     { id: "fehler", sym: "🎯", name: "Fehler wiederholen", leer: !nFehler && !nTyp,
@@ -3915,7 +3915,6 @@ function heuteSchritte() {
     { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu, extra: !nNeu && !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length > 0,
       text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler${anzahlFaellig() > RUECKSTAU_HINWEIS ? ` · Hinweis: ${anzahlFaellig()} Wiederholungen sind fällig – lieber erst wiederholen?` : ""}`
         : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten der zuletzt geübten Themen kennengelernt – übe unter 📚 Themen ein neues Thema" },
-    ...KURSE().map((K) => { const n = kursAktivListe(K).length, sp = kursSchwerpunkt(K); return { id: K.id, sym: K.sym, name: K.mixTitel + " üben", text: `${heuteAnzahl(K.id)} Aufgaben aus ${n === 1 ? "1 Baustein" : n + " Bausteinen"}${sp ? ` – Schwerpunkt: ${sp.name}` : ""}` }; }),
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` }
   ].map((s) => (aus[s.id] ? { ...s, leer: true, text: "ausgeschaltet (⚙️ Einstellungen)" } : s));
 }
@@ -4014,11 +4013,6 @@ function heuteStarten(id) {
     const liste = heuteEntdeckenListe(n);
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
     return karten(liste, { entdecken: true, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
-  }
-  if (kursNach(id)) {
-    const K = kursNach(id), aufgaben = kursMixAufgaben(K, heuteAnzahl(id));
-    if (!aufgaben.length) { heuteAktiv = null; return heuteMenue(); }
-    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "heute", titel: K.sym + " " + K.mixTitel, nochmal: "heute" });
   }
   if (id === "gespraech") {
     gespraech = { liste: gZiehen(ALLE_FRAGEN, (q) => q.key, heuteAnzahl("fragen")), pos: 0 };

@@ -99,5 +99,12 @@
   "antwort": "Sì ho molta fame. andiamo a mangiare",
   "stufe": "falsch",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Hai fame?",
+  "frage": "Hai fame?",
+  "antwort": "Sì ho molta fame. andiamo a mangiare",
+  "zeit": "2026-12-20"
  }
 ]

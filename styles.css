@@ -437,3 +437,8 @@ div.g-zeile { cursor: default; }
 .uk-muster .sprechleiste { position: static; }
 .al-btn:disabled { opacity: .4; cursor: default; }
 .al-paar > .btn:disabled { opacity: .45; }
+/* Übungskarte: Inhalte bestehender Aufgaben (Anweisung klein, Haupttext groß) */
+.uk-karte .leise { font-size: 15px; color: var(--grau); }
+.uk-karte .gross { font-size: 28px; font-weight: 700; line-height: 1.25; }
+.uk-karte .mitte-zentriert { margin: 0; }
+.al-btn small { white-space: nowrap; }

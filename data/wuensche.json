@@ -219,5 +219,13 @@
   "frage": "Ci sono molti turisti nella tua città?",
   "antwort": "Sì nella mia città ci sono molti turisti soprattutto d'estate",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa prendi?",
+  "frage": "Che cosa prendi?",
+  "antwort": "prendo un caffè e un cornetto al pistacchio",
+  "stufe": "falsch",
+  "zeit": "2026-12-20"
  }
 ]

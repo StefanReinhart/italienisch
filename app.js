@@ -3858,24 +3858,9 @@ function heuteStand() {
 }
 // Lektionen, mit denen man schon angefangen hat (für „Gemischt“ über alle Lektionen)
 const begonneneLektionen = () => LEKTION_LISTE.filter((L) => { const st = lStand(L.id); return st.bestanden || st.schritte.length; });
-// Themen für „Grammatik & Hören“: die zuletzt geübten und solche, von denen man schon mindestens ein Viertel der Karten kennt
-const gemischtThemen = () => { const an = new Set(neuQuellThemen().map((t) => t.id)); return THEMEN_LISTE.filter((Th) => { if (an.has(Th.id)) return true; const st = themaStand(Th); return st.gesamt && st.kennen >= st.gesamt / 4; }); };
-function heuteGemischtAufgaben() {
-  const lek = gemischtThemen(); if (!lek.length) return [];
-  // Grammatik: reihum aus jedem dieser Themen (jedes Thema = eine Gruppe), Schwaches bevorzugt
-  const gesehen = new Set();
-  const topf = lek.flatMap((Th, i) => themaTopf(Th).map((x) => ({ ...x, gruppe: i }))).filter((x) => !gesehen.has(x.key) && gesehen.add(x.key));
-  const gram = ausTopf(topf, Math.ceil(heuteAnzahl("gemischt") / 2));
-  // Hören: Wörter dieser Themen, die schon einmal dran waren – fällige und schwache bevorzugt
-  const karten = [...new Map(lek.flatMap(themaAlleKarten).map((k) => [k.id, k])).values()];
-  const bekannt = karten.filter((k) => !istNeu(k.id, "it-de"));
-  const typ = typFehlerEinstreuen(1); // eine Aufgabe zu den eigenen typischen Fehlern
-  const hoeren = gewichtetZiehen(nebenPool(bekannt.length >= 4 ? bekannt : karten), hoerGewicht, heuteAnzahl("gemischt") - gram.length - typ.length).map((k) => hoerAufgabe(k, karten));
-  return mischen(gram.concat(hoeren, typ));
-}
 // ---------- „Heute üben“: 1 Wiederholen · 2 Fehler · 3 Neues entdecken · 4 Grammatik & Hören · 5 Frage & Antwort · Lektion weiter ----------
 // Anzahl je Schritt – unter ⚙️ Einstellungen änderbar (S.einstellungen.heute), 0 = Schritt ausgeschaltet
-const HEUTE_STANDARD = { wdh: 25, fehler: 15, nuesse: 8, typfehler: 8, gemischt: 10, praep: 12, fare: 10, pron: 12, fragen: 5, thema: 10 };
+const HEUTE_STANDARD = { wdh: 25, fehler: 15, nuesse: 8, typfehler: 8, praep: 12, fare: 10, pron: 12, fragen: 5, thema: 10 };
 function heuteAnzahl(k) { const v = ((S.einstellungen || {}).heute || {})[k]; return Number.isFinite(v) && v >= 0 ? v : HEUTE_STANDARD[k]; }
 // 1. Wiederholen: nur Karten, die man schon kennt und die heute fällig sind
 // 2. Fehler: oft falsch (nicht schon fällig) + harte Nüsse – danach Aufgaben zu den typischen Fehlern
@@ -3920,10 +3905,9 @@ function heuteSchritte() {
   const st = heuteStand();
   const nWdh = heuteWiederholenListe().length, nFehler = heuteFehlerKarten().length, nTyp = fehlerMusterListe().length ? Math.min(heuteAnzahl("typfehler"), heuteTypfehlerAufgaben().length) : 0;
   const nNeu = heuteEntdeckenListe().length;
-  const lek = gemischtThemen();
   const art = { schreiben: "schreiben", sprechen: "sprechen", beides: "schreiben oder sprechen" }[S.einstellungen.wdhArt || "beides"];
   // in ⚙️ Einstellungen auf 0 gestellt = Schritt ausgeschaltet
-  const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), gemischt: !heuteAnzahl("gemischt"), praep: !heuteAnzahl("praep"), fare: !heuteAnzahl("fare"), pron: !heuteAnzahl("pron"), gespraech: !heuteAnzahl("fragen") };
+  const aus = { wiederholen: !heuteAnzahl("wdh"), fehler: !heuteAnzahl("fehler") && !heuteAnzahl("typfehler"), praep: !heuteAnzahl("praep"), fare: !heuteAnzahl("fare"), pron: !heuteAnzahl("pron"), gespraech: !heuteAnzahl("fragen") };
   return [
     { id: "wiederholen", sym: "🔁", name: "Wiederholen", leer: !nWdh, text: nWdh ? `${st.erledigt.includes("wiederholen") ? "🔁 Weitere Runde möglich: " : ""}${nWdh} bekannte Karten, die heute fällig sind – ${art}` : !wdhHeuteUebrig() && anzahlFaellig() ? `Höchstzahl für heute erreicht (${S.einstellungen.wdhProTag} Wiederholungen – änderbar unter ⚙️)` : "heute nichts fällig" },
     { id: "fehler", sym: "🎯", name: "Fehler wiederholen", leer: !nFehler && !nTyp,
@@ -3931,8 +3915,6 @@ function heuteSchritte() {
     { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu, extra: !nNeu && !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length > 0,
       text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler${anzahlFaellig() > RUECKSTAU_HINWEIS ? ` · Hinweis: ${anzahlFaellig()} Wiederholungen sind fällig – lieber erst wiederholen?` : ""}`
         : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten der zuletzt geübten Themen kennengelernt – übe unter 📚 Themen ein neues Thema" },
-    { id: "gemischt", sym: "🧩", name: "Grammatik & Hören", leer: !lek.length,
-      text: lek.length ? `${heuteAnzahl("gemischt")} Aufgaben – Lückensätze, Hören, Diktat aus ${lek.length === 1 ? lek[0].name : lek.length + " Themen"}` : "ab dem ersten Thema" },
     ...KURSE().map((K) => { const n = kursAktivListe(K).length, sp = kursSchwerpunkt(K); return { id: K.id, sym: K.sym, name: K.mixTitel + " üben", text: `${heuteAnzahl(K.id)} Aufgaben aus ${n === 1 ? "1 Baustein" : n + " Bausteinen"}${sp ? ` – Schwerpunkt: ${sp.name}` : ""}` }; }),
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` }
   ].map((s) => (aus[s.id] ? { ...s, leer: true, text: "ausgeschaltet (⚙️ Einstellungen)" } : s));
@@ -4032,11 +4014,6 @@ function heuteStarten(id) {
     const liste = heuteEntdeckenListe(n);
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
     return karten(liste, { entdecken: true, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
-  }
-  if (id === "gemischt") {
-    const aufgaben = heuteGemischtAufgaben();
-    if (!aufgaben.length) { heuteAktiv = null; return heuteMenue(); }
-    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "heute", titel: "Grammatik & Hören", nochmal: "heute" });
   }
   if (kursNach(id)) {
     const K = kursNach(id), aufgaben = kursMixAufgaben(K, heuteAnzahl(id));
@@ -5344,7 +5321,6 @@ const HEUTE_REGLER = [ // [Schlüssel, Name, Einheit, Höchstwert, Schrittweite]
   ["fehler", "🎯 Fehler wiederholen", "Karten", 40, 5],
   ["nuesse", `${NUSS_ICON} davon harte Nüsse höchstens`, "Karten", 20, 1],
   ["typfehler", "🎯 Aufgaben zu typischen Fehlern", "Aufgaben", 20, 2],
-  ["gemischt", "🧩 Grammatik & Hören", "Aufgaben", 20, 2],
   ["praep", "🎓 Präpositionen gemischt üben", "Aufgaben", 30, 2],
   ["fare", "🔨 fare & Co. gemischt üben", "Aufgaben", 30, 2],
   ["pron", "👤 Pronomen gemischt üben", "Aufgaben", 30, 2],

@@ -1699,8 +1699,6 @@ function karteZeigen() {
   const vorne = itDe ? k.it : k.de, hinten = itDe ? k.de : k.it;
   const key = schluessel(k.id, r);
   const neu = sitzung.neuKeys.has(key) && istNeu(k.id, r);
-  // Antwortart (bei „Wiederholen“ wählbar): schreiben = nur tippen · sprechen = nur Mikrofon · beides
-  const art = sitzung.antwortArt;
   // ✍️ schreiben = eintippen · 🗣️ sprechen = Mikrofon (oder aufdecken) · 👂 lesen = aufdecken (Mikro: nachsprechen)
   const schreib = r === "de-it-s";
   const tippen = schreib && !sitzung.frei && !sitzung.entdecken;
@@ -1710,60 +1708,53 @@ function karteZeigen() {
   const markiert = !!(ein && ein.eingabe && !itDe && !["richtig", "akzent"].includes(ein.stufe));
   // richtig und schnell (unter ~2,5 s + Zeit fürs Tippen) → Vorschlag „Leicht“
   const vorschlag = ein ? (ein.stufe === "richtig" && ein.dauer && ein.dauer < 2500 + 250 * k.it.length ? 3 : VORSCHLAG[ein.stufe]) : -1;
-  const knopf = (n, cls, name) => `<button class="${cls}${n === vorschlag ? " vorschlag" : ""}" data-n="${n}">${name}<small>${abstandText(zustand(k.id, r), n)}</small></button>`;
-  zeige(`
-    ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
-    <div class="karte" id="karte">
-
-      <span class="leise">${neu ? "✨ Neu · " : ""}${r === "it-de-h" ? "🎧 Was hörst du – was heißt das?" : itDe ? "👂 Was heißt das?" : r === "de-it-s" ? "✍️ Wie schreibt man das auf Italienisch?" : "🗣️ Wie sagt man das auf Italienisch?"}</span>
-      ${lernstandHtml(k.id, r)}
-      ${hoerVerdeckt
-        ? `<div class="wort leise" style="font-size:22px">🎧 Hör zu …</div><div class="reihe" style="justify-content:center;margin:4px 0">${lautBtn(k.it)}${langsamBtn(k.it)}</div><button class="btn zweit" id="kText" style="margin-top:4px">👁️ Text einblenden</button>`
-        : `<div class="wort">${esc(vorne)}</div>${itDe ? lautBtn(k.it) : ""}`}
-      ${sitzung.aufgedeckt
-        ? `<div class="trenner"></div>
-           ${ein && ein.eingabe && !markiert ? `<div class="leise">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : ""}
-           ${ein ? `<div class="meldung ${ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info"}" style="margin:4px 0">${esc(ein.text)}</div>` : ""}
-           ${markiert ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(ein.ziel || k.it, String(ein.eingabe).replace(/^🎤 /, ""))}</div>` : `<div class="loesung">${esc(hinten)}</div>`}${itDe ? "" : lautBtn(k.it)}${hinweisHtml(k)}`
-        : tippen
-          ? `<input type="text" id="antwort" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Italienisch eintippen …" style="text-align:center;margin:6px 0 0">`
-          : `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>`}
-      ${!sitzung.aufgedeckt && mikro ? `<div id="kstatus" class="leise" style="min-height:1.2em"></div>` : ""}
-    </div>
-    ${sitzung.aufgedeckt && sitzung.entdecken
-      ? `<div class="reihe"><button class="btn zweit" data-ent="kannte">👍 Kannte ich schon</button><button class="btn" data-ent="neu">✨ Neu für mich</button></div>
-        <p class="leise" style="text-align:center">Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen.</p>`
-      : sitzung.aufgedeckt
-      ? `<div class="bewertung">
-          ${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}
-        </div>
-        ${aktionsLeiste({ sicher: !ein || ein.stufe !== "falsch" ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">✓ Sitzt<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "", id: k.id, r, fehlerKey: ein && ein.fehlerKey, pruefen: ein && ein.eingabe && !["richtig", "akzent"].includes(ein.stufe) ? ein.eingabe : null, nochmal: "kNochmal" })}
-        ${ein ? `<p class="leise" style="text-align:center">Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten.</p>` : ""}`
-      : tippen
-        ? `<div class="reihe"><button class="btn" id="pruefen">Prüfen</button>${mikro ? `<button class="btn zweit" id="ksprechen" title="Antwort sprechen" style="flex:0 0 64px">🎤</button>` : ""}<button class="btn zweit" id="weissnicht">Weiß ich nicht</button></div>`
-        : `<div class="reihe" style="margin-top:14px"><button class="btn" id="aufdecken">Aufdecken</button>${mikro ? `<button class="btn${r === "de-it" ? "" : " zweit"}" id="ksprechen">${itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen"}</button>` : ""}</div>`}
-    <div class="reihe sprechleiste">
-      <button class="btn zweit" id="kZurueck" ${(sitzung.verlauf || []).length ? "" : "disabled"}>‹ Zurück</button>
-      <button class="btn zweit" id="kWeiter" ${sitzung.pos < sitzung.liste.length - 1 ? "" : "disabled"}>Überspringen ›</button>
-    </div>
-  `);
+  const knopf = (n, cls, name) => ({ n, cls: cls + (n === vorschlag ? " vorschlag" : ""), name, klein: abstandText(zustand(k.id, r), n) });
+  const frage = r === "it-de-h" ? "🎧 Was hörst du – was heißt das?" : itDe ? "👂 Was heißt das?" : r === "de-it-s" ? "✍️ Wie schreibt man das auf Italienisch?" : "🗣️ Wie sagt man das auf Italienisch?";
+  const haupt = hoerVerdeckt
+    ? `<div class="uk-haupt" style="font-size:22px;color:var(--grau)">🎧 Hör zu …</div><div class="uk-ton">${lautBtn(k.it)}${langsamBtn(k.it)}</div><button class="btn zweit" data-uk="text">👁️ Text einblenden</button>`
+    : `<div class="uk-haupt">${esc(vorne)}</div>${itDe ? `<div class="uk-ton">${lautBtn(k.it)}</div>` : ""}`;
+  const hilfe = !sitzung.aufgedeckt && !tippen ? `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>` : "";
+  const art = ein ? (ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info") : null;
+  const sicherKnopf = sitzung.aufgedeckt && (!ein || ein.stufe !== "falsch") ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">☐ Sitzt<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "";
+  zeige(uebungsKarte({
+    fortschritt: [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt],
+    inhalt: `<div class="uk-kopf">${neu ? "✨ Neu · " : ""}${frage}</div>${lernstandHtml(k.id, r)}${haupt}${hilfe}`,
+    geloest: !!sitzung.aufgedeckt,
+    loesung: markiert ? antwortMarkiertHtml(ein.ziel || k.it, String(ein.eingabe).replace(/^🎤 /, "")) : `${esc(hinten)}${itDe ? "" : lautBtn(k.it)}`,
+    nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
+    meldung: ein && sitzung.aufgedeckt ? { art, ok: art === "gut", text: esc(ein.text), extra: ein.eingabe && !markiert ? `<div class="leise" style="text-align:center">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : "" } : null,
+    antwort: !sitzung.aufgedeckt
+      ? (tippen ? { art: "tippen", wert: "", platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it" })
+      : sitzung.entdecken
+        ? { art: "bewerten", reihe: true, knoepfe: [{ attr: "data-ent", wert: "kannte", cls: "btn zweit", name: "👍 Kannte ich schon" }, { attr: "data-ent", wert: "neu", cls: "btn", name: "✨ Neu für mich" }], fuss: "Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen." }
+        : { art: "bewerten", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")], fuss: ein ? "Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten." : null },
+    aktionen: { id: k.id, r, sicher: sicherKnopf, nochmal: "kNochmal", pruefen: ein && ein.eingabe ? ein.eingabe : null, pruefenAus: r === "it-de-h", fehlerKey: ein && ein.fehlerKey },
+    nichtGewusst: true,
+    nav: { zurueck: (sitzung.verlauf || []).length > 0, weiter: "Überspringen ›", primaer: false }
+  }));
+  const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // Zurück = die zuletzt bewerteten Karten noch einmal ansehen · Überspringen = diese Karte ans Ende der Runde
-  document.getElementById("kZurueck").onclick = () => { sitzung.rueck = sitzung.verlauf.length - 1; karteZeigen(); };
-  document.getElementById("kWeiter").onclick = () => {
+  q("zurueck").onclick = () => { sitzung.rueck = sitzung.verlauf.length - 1; karteZeigen(); };
+  q("navweiter").onclick = () => {
+    if (sitzung.pos >= sitzung.liste.length - 1) return toast("Das ist die letzte Karte.", 2000);
     sitzung.liste.push(sitzung.liste.splice(sitzung.pos, 1)[0]);
     sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
   };
+  // 🤷 Weiß nicht: noch zugedeckt → Lösung zeigen (als falsch) · schon aufgedeckt → wie „Nicht gewusst“ bzw. „Neu für mich“
+  q("nichtgewusst").onclick = () => {
+    if (!sitzung.aufgedeckt) { sitzung.eingabe = { stufe: "falsch", text: "Kein Problem – so heißt es:", eingabe: "" }; sitzung.aufgedeckt = true; return karteZeigen(); }
+    const b = $app.querySelector(sitzung.entdecken ? '[data-ent="neu"]' : '[data-n="0"]'); if (b) b.click();
+  };
   if (!sitzung.aufgedeckt && itDe && (S.einstellungen.automatischVorlesen || hoerVerdeckt) && sitzung.vorgelesenPos !== sitzung.pos) { sitzung.vorgelesenPos = sitzung.pos; sprich(k.it); }
   // Text eingeblendet → zählt nicht als 🎧 hören, sondern als 👂 lesen
-  const kt = document.getElementById("kText"); if (kt) kt.onclick = () => { sitzung.liste[sitzung.pos] = { k, r: "it-de" }; toast("👁️ Mit Text zählt diese Karte für 👂 lesen.", 2500); ohneSprung(karteZeigen); };
+  const kt = q("text"); if (kt) kt.onclick = () => { sitzung.liste[sitzung.pos] = { k, r: "it-de" }; toast("👁️ Mit Text zählt diese Karte für 👂 lesen.", 2500); ohneSprung(karteZeigen); };
   if (sitzung.aufgedeckt && !itDe && S.einstellungen.automatischVorlesen) sprich(k.it);
-  const auf = document.getElementById("aufdecken");
+  const auf = q("aufdecken");
   if (auf) auf.onclick = () => { sitzung.aufgedeckt = true; karteZeigen(); };
-  // Gesprochene Antwort: nochmal sprechen – Karte wieder zudecken und gleich zuhören
-  const kn = document.getElementById("kNochmal");
   // Nochmal: dieselbe Karte noch einmal beantworten (bewertet wird erst mit den Knöpfen darunter); gesprochen → gleich wieder zuhören
-  if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); sitzung.aufgedeckt = false; sitzung.eingabe = null; sitzung.start = Date.now(); karteZeigen(); const m = gespr && document.getElementById("ksprechen"); if (m) m.click(); };
-  const feld = document.getElementById("antwort");
+  const kn = document.getElementById("kNochmal");
+  if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); sitzung.aufgedeckt = false; sitzung.eingabe = null; sitzung.start = Date.now(); karteZeigen(); const m = gespr && q("mikro-text"); if (m) m.click(); };
+  const feld = q("feld");
   if (feld) {
     const pruefen = () => {
       sitzung.eingabe = { ...pruefeEingabe(feld.value, k), eingabe: feld.value.trim(), dauer: Date.now() - (sitzung.start || Date.now()) };
@@ -1772,16 +1763,15 @@ function karteZeigen() {
     };
     feld.focus();
     feld.onkeydown = (e) => { if (e.key === "Enter") pruefen(); };
-    document.getElementById("pruefen").onclick = pruefen;
-    document.getElementById("weissnicht").onclick = () => { sitzung.eingabe = { stufe: "falsch", text: "Kein Problem – so heißt es:", eingabe: "" }; sitzung.aufgedeckt = true; karteZeigen(); };
+    q("pruefen").onclick = pruefen;
   }
   // Sprechen ist immer Italienisch: bei Deutsch → Italienisch die Antwort, bei Italienisch → Deutsch das Wort nachsprechen (Aussprache)
-  const ksp = document.getElementById("ksprechen");
+  const ksp = q("mikro-text");
   if (ksp) ksp.onclick = () => {
     if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
     const lang = k.it.split(/\s+/).length > 3; // längere Sätze: weiter zuhören bis „⏹ Fertig“
     if (TTS) speechSynthesis.cancel();
-    const status = document.getElementById("kstatus");
+    const status = q("status");
     zuhoeren({
       sprache: "it-IT",
       lang, zwischen: (t) => { if (status) status.textContent = `„${t}“ – fertig? Dann ⏹ antippen.`; },
@@ -1798,7 +1788,7 @@ function karteZeigen() {
         if (!["richtig", "akzent"].includes(b.r.stufe)) { fehlerAusText(k.it, b.t, true); sitzung.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: b.t, gespr: true }); } // typische Verwechslung merken
         sitzung.aufgedeckt = true; karteZeigen();
       },
-      fehler: (text) => { if (status) status.textContent = text; ksp.textContent = tippen ? "🎤" : itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen"; },
+      fehler: (text) => { if (status) status.textContent = text; ksp.textContent = itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen"; },
       ende: () => ksp.classList.remove("hoert")
     });
   };
@@ -1834,44 +1824,38 @@ function karteZeigen() {
 function karteRueckblick() {
   const i = sitzung.rueck, eintrag = sitzung.verlauf[i], { k, r, n, eingabe } = eintrag, itDe = r === "it-de" || r === "it-de-h";
   const namen = ["✗ Nicht gewusst", "Schwer", "Gut", "Leicht", "✓ Sitzt"];
-  const knopf = (m, cls, name) => `<button class="${cls}${m === n ? " vorschlag" : ""}" data-neu="${m}">${name}</button>`;
+  const fort = [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt];
+  const nav = { zurueck: i > 0, weiter: "Weiter ›", primaer: true };
+  const haupt = `<div class="uk-haupt">${esc(itDe ? k.it : k.de)}</div>${itDe ? `<div class="uk-ton">${lautBtn(k.it)}</div>` : ""}`;
+  const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
+  const gehe = (rueck) => { sitzung.rueckUebung = null; sitzung.rueck = rueck; karteZeigen(); };
+  const verdrahten = () => {
+    q("zurueck").onclick = () => gehe(i - 1);
+    q("navweiter").onclick = () => gehe(i + 1 < sitzung.verlauf.length ? i + 1 : null);
+  };
   if (sitzung.rueckUebung === i) { // 🔁 Nochmal: Karte wieder zudecken und selbst prüfen – zählt nicht
-    zeige(`
-      ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
-      <div class="karte">
-        <span class="leise">🔁 Nochmal – zählt nicht</span>
-        <div class="wort">${esc(itDe ? k.it : k.de)}</div>${itDe ? lautBtn(k.it) : ""}
-        <button class="btn voll" id="kRAuf" style="margin-top:12px">Aufdecken</button>
-      </div>
-      <div class="reihe sprechleiste">
-        <button class="btn zweit" id="kZurueck" ${i ? "" : "disabled"}>‹ Zurück</button>
-        <button class="btn" id="kWeiter">Weiter ›</button>
-      </div>`);
-    const ende = (rueck) => { sitzung.rueckUebung = null; sitzung.rueck = rueck; karteZeigen(); };
-    document.getElementById("kRAuf").onclick = () => { sitzung.rueckUebung = null; karteZeigen(); };
-    document.getElementById("kZurueck").onclick = () => ende(i - 1);
-    document.getElementById("kWeiter").onclick = () => ende(i + 1 < sitzung.verlauf.length ? i + 1 : null);
+    zeige(uebungsKarte({ fortschritt: fort, inhalt: `<div class="uk-kopf">🔁 Nochmal – zählt nicht</div>${haupt}`, antwort: { art: "aufdecken" }, aktionen: { id: k.id, r, pruefenAus: true }, nichtGewusst: true, nichtGewusstAus: true, nav }));
+    verdrahten();
+    q("aufdecken").onclick = () => { sitzung.rueckUebung = null; karteZeigen(); };
     return;
   }
-  zeige(`
-    ${fortschrittsLeiste(Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt)}
-    <div class="karte">
-      <span class="leise">Rückblick · bewertet mit <b>${namen[n]}</b></span>
-      <div class="wort">${esc(itDe ? k.it : k.de)}</div>
-      <div class="trenner"></div>
-      ${eingabe ? `<div class="leise">Deine Antwort: <b>${esc(eingabe)}</b></div>` : ""}
-      <div class="loesung">${esc(itDe ? k.de : k.it)}</div>${lautBtn(k.it)}${hinweisHtml(k)}
-    </div>
-    <p class="leise" style="text-align:center;margin:6px 0 2px">Anders bewerten (ersetzt die erste Bewertung):</p>
-    <div class="bewertung">${knopf(0, "b-nochmal", "✗ Nicht gewusst")}${knopf(1, "b-schwer", "Schwer")}${knopf(2, "b-gut", "Gut")}${knopf(3, "b-leicht", "Leicht")}</div>
-    ${aktionsLeiste({ sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">✓ Sitzt</button>`, id: k.id, r, nochmal: "kRNochmal" })}
-    <div class="reihe sprechleiste">
-      <button class="btn zweit" id="kZurueck" ${i ? "" : "disabled"}>‹ Zurück</button>
-      <button class="btn" id="kWeiter">Weiter ›</button>
-    </div>`);
-  document.getElementById("kZurueck").onclick = () => { sitzung.rueckUebung = null; sitzung.rueck = i - 1; karteZeigen(); };
-  document.getElementById("kWeiter").onclick = () => { sitzung.rueckUebung = null; sitzung.rueck = i + 1 < sitzung.verlauf.length ? i + 1 : null; karteZeigen(); };
+  const knopf = (m, cls, name) => ({ attr: "data-neu", wert: m, cls: cls + (m === n ? " vorschlag" : ""), name });
+  zeige(uebungsKarte({
+    fortschritt: fort,
+    inhalt: `<div class="uk-kopf">Rückblick · bewertet mit <b>${namen[n]}</b></div>${haupt}`,
+    geloest: true,
+    loesung: `${esc(itDe ? k.de : k.it)}${lautBtn(k.it)}`,
+    nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""),
+    meldung: eingabe ? { art: "info", ok: false, text: `Deine Antwort: <b>${esc(eingabe)}</b>` } : null,
+    antwort: { art: "bewerten", titel: "Anders bewerten (ersetzt die erste Bewertung):", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")] },
+    aktionen: { id: k.id, r, sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">${n === 4 ? "✓" : "☐"} Sitzt</button>`, nochmal: "kRNochmal", pruefen: eingabe || null, pruefenAus: r === "it-de-h" },
+    nichtGewusst: true,
+    nav
+  }));
+  verdrahten();
   const krn = document.getElementById("kRNochmal"); if (krn) krn.onclick = () => { sitzung.rueckUebung = i; karteZeigen(); };
+  // 🤷 Weiß nicht = „Nicht gewusst“ bewerten
+  q("nichtgewusst").onclick = () => { if (n === 0) return toast("Schon als „Nicht gewusst“ bewertet.", 2500); const b = $app.querySelector('[data-neu="0"]'); if (b) b.click(); };
   // Neu bewerten: Stand von vor der ersten Bewertung wiederherstellen, dann neu bewerten
   $app.querySelectorAll("[data-neu]").forEach((b) => (b.onclick = () => {
     const m = +b.dataset.neu; if (m === n) return;
@@ -5643,9 +5627,9 @@ function uebungsKarte(c) {
     : a.art === "sprechen"
     ? `<div class="mitte-zentriert"><button class="mikro" data-uk="mikro" aria-label="Sprechen">🎤</button><div class="leise" data-uk="status">${esc(a.status || "Tippe aufs Mikrofon und sprich.")}</div></div>`
     : a.art === "aufdecken"
-    ? `<button class="btn voll" data-uk="aufdecken" style="min-height:56px;font-size:18px">Aufdecken</button>`
+    ? `<div class="reihe"><button class="btn" data-uk="aufdecken">Aufdecken</button>${a.mikro ? `<button class="btn${a.mikroHaupt ? "" : " zweit"}" data-uk="mikro-text">${a.mikro}</button>` : ""}</div>${a.mikro ? `<div class="leise" data-uk="status" style="min-height:1.2em;text-align:center"></div>` : ""}`
     : a.art === "bewerten"
-    ? `<div class="bewertung">${a.knoepfe.map((k) => `<button class="${k.cls}" data-uk="bewerten" data-n="${k.n}">${k.name}${k.klein ? `<small>${k.klein}</small>` : ""}</button>`).join("")}</div>`
+    ? `${a.titel ? `<p class="leise" style="text-align:center;margin:6px 0 2px">${a.titel}</p>` : ""}<div class="${a.reihe ? "reihe" : "bewertung"}">${a.knoepfe.map((k) => `<button class="${k.cls}" data-uk="bewerten" ${k.attr || "data-n"}="${k.wert != null ? k.wert : k.n}">${k.name}${k.klein ? `<small>${k.klein}</small>` : ""}</button>`).join("")}</div>${a.fuss ? `<p class="leise" style="text-align:center">${a.fuss}</p>` : ""}`
     : a.art === "ordnen"
     ? `<div class="antwortfeld">${(a.gewaehlt || []).map((w, i) => `<button class="baustein" data-uk="weg" data-weg="${i}">${esc(w)}</button>`).join("") || `<span class="leise">Tippe die Wörter unten in der richtigen Reihenfolge an.</span>`}</div><div class="bausteine">${a.woerter.map((w, k) => `<button class="baustein${(a.benutzt || []).includes(k) ? " weg" : ""}" data-uk="wort" data-k="${k}">${esc(w)}</button>`).join("")}</div><div class="reihe"><button class="btn" data-uk="pruefen">Prüfen</button></div>`
     : "";
@@ -5657,10 +5641,10 @@ function uebungsKarte(c) {
       ${fertig && c.hinweis ? `<div class="uk-hinweis">💡 ${c.hinweis}</div>` : ""}
       ${fertig && c.nach ? c.nach : ""}
     </div>
-    ${c.meldung ? `<div class="meldung ${c.meldung.ok ? "gut" : "schlecht"}">${c.meldung.text}</div>${c.meldung.extra || ""}` : ""}
+    ${c.meldung ? `<div class="meldung ${c.meldung.art || (c.meldung.ok ? "gut" : "schlecht")}">${c.meldung.text}</div>${c.meldung.extra || ""}` : ""}
     ${antwort}
     ${aktionsLeiste({ immer: true, bereit: fertig, weiss: c.nichtGewusst ? (c.nichtGewusstAus ? "aus" : c.nichtGewusstText ? "gemerkt" : "ok") : "aus", weissText: c.nichtGewusstText, ...(c.aktionen || {}) })}
-    ${c.nav ? `<div class="reihe sprechleiste"><button class="btn zweit" data-uk="zurueck"${c.nav.zurueck ? "" : " disabled"}>‹ Zurück</button><button class="btn${fertig ? "" : " zweit"}" data-uk="navweiter">${c.nav.weiter || (fertig ? "Weiter ›" : "Überspringen ›")}</button></div>` : ""}`;
+    ${c.nav ? `<div class="reihe sprechleiste"><button class="btn zweit" data-uk="zurueck"${c.nav.zurueck ? "" : " disabled"}>‹ Zurück</button><button class="btn${(c.nav.primaer != null ? c.nav.primaer : fertig) ? "" : " zweit"}" data-uk="navweiter">${c.nav.weiter || (fertig ? "Weiter ›" : "Überspringen ›")}</button></div>` : ""}`;
 }
 // 🎨 Übungs-Galerie: jede Übungsart einmal in der einheitlichen Übungskarte (nur Muster, die Knöpfe tun nichts)
 function galerieSeite() {

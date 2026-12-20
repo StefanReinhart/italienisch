@@ -442,3 +442,7 @@ div.g-zeile { cursor: default; }
 .uk-karte .gross { font-size: 28px; font-weight: 700; line-height: 1.25; }
 .uk-karte .mitte-zentriert { margin: 0; }
 .al-btn small { white-space: nowrap; }
+/* Übungskarte: Karteikarten (Lernstand-Zeile, Lösung mit Markierung) */
+.uk-karte .lernstand { margin: 0; }
+.uk-karte .uk-loesung .lautsprecher { vertical-align: middle; margin-left: 6px; }
+.uk-karte > .nuss, .uk-karte > .aussort { display: none; }

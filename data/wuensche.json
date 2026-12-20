@@ -106,5 +106,13 @@
   "frage": "Hai fame?",
   "antwort": "Sì ho molta fame. andiamo a mangiare",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Quanti giorni ha una settimana?",
+  "frage": "Quanti giorni ha una settimana?",
+  "antwort": "una settimana ha sette giorni",
+  "stufe": "richtig",
+  "zeit": "2026-12-20"
  }
 ]

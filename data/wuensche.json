@@ -62,5 +62,12 @@
   "de": "Entschuldigung, wissen Sie, wo der Dom ist?",
   "nachricht": "Was heißt sa",
   "zeit": "2026-12-20"
+ },
+ {
+  "id": "p_praep:impararea",
+  "it": "imparare a",
+  "de": "lernen zu",
+  "nachricht": "Die Merkhilfe hilft hier nicht.",
+  "zeit": "2026-12-20"
  }
 ]

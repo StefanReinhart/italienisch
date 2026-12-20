@@ -13,7 +13,7 @@ Che cosa significa? | Was bedeutet das? | p_verstaendigung:Che cosa significa?
 Sto imparando l'italiano. | Ich lerne Italienisch. | p_verstaendigung:Sto imparando l'italiano.
 Non lo so. | Ich weiß es nicht. | p_verstaendigung:Non lo so.
 ` },
-{ id: "p_restaurant", name: "Im Restaurant: Sätze", icon: "🍝", liste: `
+{ id: "p_restaurant", name: "Café & Restaurant: Sätze", icon: "🍝", liste: `
 Un tavolo per due, per favore. | Einen Tisch für zwei, bitte. | p_restaurant:Un tavolo per due, per favore.
 Ho una prenotazione. | Ich habe eine Reservierung. | p_restaurant:Ho una prenotazione.
 Il menù, per favore. | Die Speisekarte, bitte. | p_restaurant:Il menù, per favore.
@@ -30,6 +30,69 @@ Il conto, per favore. | Die Rechnung, bitte. | p_restaurant:Il conto, per favore
 Posso pagare con la carta? | Kann ich mit Karte zahlen? | p_restaurant:Posso pagare con la carta?
 Sono vegetariano. | Ich bin Vegetarier. | p_restaurant:Sono vegetariano.
 Dov'è il bagno? | Wo ist die Toilette? | p_restaurant:Dov'è il bagno?
+Dove sono i bagni? | Wo sind die Toiletten? | lk_l1:Dove sono i bagni?
+Vorrei un cappuccino e un cornetto. | Ich hätte gern einen Cappuccino und ein Hörnchen. | lk_l3:Vorrei un cappuccino e un cornetto.
+Un'acqua naturale, per favore. | Ein stilles Wasser, bitte. | lk_l3:Un'acqua naturale, per favore.
+Prendo un tè al limone. | Ich nehme einen Zitronentee. | lk_l3:Prendo un tè al limone.
+Quant'è? | Was macht das? | lk_l3:Quant'è?
+Pago alla cassa. | Ich zahle an der Kasse. | lk_l3:Pago alla cassa.
+Senza zucchero, grazie. | Ohne Zucker, danke. | lk_l3:Senza zucchero, grazie.
+Ecco a Lei! | Bitte schön (für Sie)! | lk_l3:Ecco a Lei!
+Al banco o al tavolo? | An der Theke oder am Tisch? | lk_l3:Al banco o al tavolo?
+Per me una spremuta d'arancia. | Für mich einen frisch gepressten Orangensaft. | lk_l3:Per me una spremuta d'arancia.
+Cosa prende? | Was nehmen Sie? | lk_l3:Cosa prende?
+Vuole qualcosa da bere? | Möchten Sie etwas zu trinken? | lk_l3:Vuole qualcosa da bere?
+Cosa prendi da bere? | Was nimmst du zu trinken? | lk_l3:Cosa prendi da bere?
+Un caffè macchiato, per favore. | Einen Espresso mit Milchschaum, bitte. | lk_l3:Un caffè macchiato, per favore.
+Un decaffeinato, grazie. | Einen koffeinfreien Kaffee, danke. | lk_l3:Un decaffeinato, grazie.
+Anche per me. | Für mich auch. | lk_l3:Anche per me.
+Lo stesso, per favore. | Das Gleiche, bitte. | lk_l3:Lo stesso, per favore.
+Per me niente, grazie. | Für mich nichts, danke. | lk_l3:Per me niente, grazie.
+Vorrei un panino al prosciutto. | Ich hätte gern ein Schinkenbrötchen. | lk_l3:Vorrei un panino al prosciutto.
+Avete qualcosa da mangiare? | Haben Sie etwas zu essen? | lk_l3:Avete qualcosa da mangiare?
+Che cosa avete? | Was haben Sie da? | lk_l3:Che cosa avete?
+Con ghiaccio? | Mit Eis? | lk_l3:Con ghiaccio?
+Senza ghiaccio, per favore. | Ohne Eis, bitte. | lk_l3:Senza ghiaccio, per favore.
+Un bicchiere d'acqua, per favore. | Ein Glas Wasser, bitte. | lk_l3:Un bicchiere d'acqua, per favore.
+Posso sedermi qui? | Kann ich mich hier hinsetzen? | lk_l3:Posso sedermi qui?
+È libero questo tavolo? | Ist dieser Tisch frei? | lk_l3:È libero questo tavolo?
+Basta così, grazie. | Das ist alles, danke. | lk_l3:Basta così, grazie.
+Quanto le devo? | Was schulde ich Ihnen? | lk_l3:Quanto le devo?
+Tenga il resto. | Behalten Sie den Rest. | lk_l3:Tenga il resto.
+Un altro caffè, per favore. | Noch einen Kaffee, bitte. | lk_l3:Un altro caffè, per favore.
+Prendiamo due cappuccini. | Wir nehmen zwei Cappuccini. | lk_l3:Prendiamo due cappuccini.
+Attenzione, è caldo! | Vorsicht, das ist heiß! | lk_l3:Attenzione, è caldo!
+Prego, accomodati. | Bitte, nimm Platz. | lk_l5:Prego, accomodati.
+Siediti! | Setz dich! | lk_l5:Siediti!
+Che cosa mi consigli? | Was empfiehlst du mir? | lk_l5:Che cosa mi consigli?
+Ti consiglio la pasta. | Ich empfehle dir die Pasta. | lk_l5:Ti consiglio la pasta.
+Prego, si accomodi. | Bitte, nehmen Sie Platz. | lk_l1:Prego, si accomodi.
+Abbiamo prenotato un tavolo per due persone. | Wir haben einen Tisch für zwei Personen reserviert. | lk_l5:Abbiamo prenotato un tavolo per due persone.
+Sì, a nome Rossi. Per le otto. | Ja, auf den Namen Rossi. Für acht Uhr. | lk_l5:Sì, a nome Rossi. Per le otto.
+Sì, a nome Rossi. | Ja, auf den Namen Rossi. | lk_l5:Sì, a nome Rossi.
+Per le otto. | Für acht Uhr. | lk_l5:Per le otto.
+Buon appetito! | Guten Appetit! | lk_l5:Buon appetito!
+Grazie, altrettanto. | Danke, gleichfalls. | lk_l5:Grazie, altrettanto.
+Salute! | Prost! / Gesundheit! | lk_l5:Salute!
+Avete un tavolo libero? | Haben Sie einen Tisch frei? | lk_l5:Avete un tavolo libero?
+Possiamo sederci fuori? | Können wir draußen sitzen? | lk_l5:Possiamo sederci fuori?
+Siete pronti per ordinare? | Möchten Sie bestellen? | lk_l5:Siete pronti per ordinare?
+Non ancora, un momento. | Noch nicht, einen Moment. | lk_l5:Non ancora, un momento.
+Da bere? | Zu trinken? | lk_l5:Da bere?
+Desidera qualcosa da bere? | Möchten Sie etwas trinken? | lk_l5:Desidera qualcosa da bere?
+Mezzo litro di vino della casa. | Einen halben Liter Hauswein. | lk_l5:Mezzo litro di vino della casa.
+Che cos'è questo? | Was ist das? | lk_l5:Che cos'è questo?
+Senza carne, per favore. | Ohne Fleisch, bitte. | lk_l5:Senza carne, per favore.
+La bistecca al sangue, per favore. | Das Steak blutig, bitte. | lk_l5:La bistecca al sangue, per favore.
+Ancora un po' di pane, per favore. | Noch etwas Brot, bitte. | lk_l5:Ancora un po' di pane, per favore.
+Era tutto buonissimo, grazie. | Es war alles köstlich, danke. | lk_l5:Era tutto buonissimo, grazie.
+Basta, sono pieno. | Danke, ich bin satt. | lk_l5:Basta, sono pieno.
+Il servizio è incluso? | Ist die Bedienung inbegriffen? | lk_l5:Il servizio è incluso?
+Possiamo pagare separatamente? | Können wir getrennt zahlen? | lk_l5:Possiamo pagare separatamente?
+Offro io! | Ich lade ein! | lk_l5:Offro io!
+Per primo prendo gli spaghetti. | Als ersten Gang nehme ich Spaghetti. | lk_l5:Per primo prendo gli spaghetti.
+Per secondo vorrei il pollo. | Als Hauptgang hätte ich gern das Hähnchen. | lk_l5:Per secondo vorrei il pollo.
+Come dolce, un tiramisù. | Als Nachtisch ein Tiramisu. | lk_l5:Come dolce, un tiramisù.
 ` },
 { id: "p_einkaufen", name: "Einkaufen", icon: "🛍️", liste: `
 Quanto costa? | Was kostet das? | p_einkaufen:Quanto costa?

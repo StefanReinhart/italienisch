@@ -3595,7 +3595,7 @@ const THEMEN_LISTE = (() => {
       Lm = { ...L, ziel: L.ziel + " Im Restaurant kannst du einen Tisch bekommen, bestellen, nach Empfehlungen fragen und zahlen.",
         kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))],
         grammatik: L.grammatik.concat(L5.grammatik.filter((g) => !L.grammatik.some((h) => JSON.stringify(h) === JSON.stringify(g)))),
-        fragen: (L.fragen || []).concat(L5.fragen || []), erklaerung: (L.erklaerung || "") + (L5.erklaerung || ""), dialog2: L5.dialog };
+        fragen: (L.fragen || []).concat(L5.fragen || []), erklaerung: (L.erklaerung || "") + (L5.erklaerung || ""), dialog2: L5.dialog, mitLektionen: ["l5"] };
     }
     aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L: Lm, T: zuL[L.id] || null });
     (THEMA_DANACH[L.id] || []).forEach((t) => tNach[t] && aus.push({ id: t, sym: tNach[t].sym, name: tNach[t].name, L: null, T: tNach[t] }));
@@ -3794,7 +3794,7 @@ function lektionKarten(L) {
   // über die feste Kennung (bleibt beim Bearbeiten gleich); alte Einträge mit reinem Text gehen zur Sicherheit auch
   const kern = (L.kern || []).map((t) => KARTE_NACH_ID[t] || KARTE_NACH_TEXT[t]).filter(Boolean);
   const eigene = GRUPPE_NACH_ID["lk_" + L.id] ? GRUPPE_NACH_ID["lk_" + L.id].eintraege : [];
-  return [...new Map(kern.concat(eigene, wbFuerLektion(L.id)).map((k) => [k.id, k])).values()];
+  return [...new Map(kern.concat(eigene, wbFuerLektion(L.id), (L.mitLektionen || []).flatMap(wbFuerLektion)).map((k) => [k.id, k])).values()];
 }
 // Wörterbuch-Karten der ersten Lektion zuordnen, in deren Wörtern/Sätzen sie (oder eine Verbform davon) vorkommen
 let WB_ZUORDNUNG = null;
@@ -3806,7 +3806,7 @@ function wbFuerLektion(lid) {
     const woerterDer = LEKTION_LISTE.map((L) => {
       const kern = (L.kern || []).map((t) => KARTE_NACH_ID[t] || KARTE_NACH_TEXT[t]).filter(Boolean);
       const eigene = GRUPPE_NACH_ID["lk_" + L.id] ? GRUPPE_NACH_ID["lk_" + L.id].eintraege : [];
-      const s = new Set(); kern.concat(eigene).forEach((k) => woerterVon(k.it).forEach((w) => s.add(w.n)));
+      const s = new Set(); kern.concat(eigene, eigene.length ? [] : kartenDerThemen(L.themen || [])).forEach((k) => woerterVon(k.it).forEach((w) => s.add(w.n))); // Lektion ohne eigene Gruppe (z. B. Café/Restaurant): ihre Themengruppen zählen
       return { id: L.id, s };
     });
     WB_GRUPPE.eintraege.forEach((e) => {

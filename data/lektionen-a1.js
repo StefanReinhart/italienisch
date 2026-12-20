@@ -192,41 +192,7 @@ l3: {
     "p_restaurant:Un caffè, per favore.", "p_restaurant:Il conto, per favore.", "p_restaurant:Una bottiglia d'acqua naturale.", "p_restaurant:Un bicchiere di vino rosso.", "p_verstaendigung:Può ripetere, per favore?", "p_verstaendigung:Più piano, per favore.",
     "farben:caldo", "farben:freddo", "p_restaurant:Posso pagare con la carta?", "p_restaurant:Dov'è il bagno?", "p_einkaufen:Nient'altro, grazie."],
   neu: `
-Dove sono i bagni? | Wo sind die Toiletten? | lk_l1:Dove sono i bagni?
-al banco | an der Theke
-al tavolo | am Tisch
-la cassa | die Kasse
-Vorrei un cappuccino e un cornetto. | Ich hätte gern einen Cappuccino und ein Hörnchen.
-Un'acqua naturale, per favore. | Ein stilles Wasser, bitte.
-Prendo un tè al limone. | Ich nehme einen Zitronentee.
-Quant'è? | Was macht das?
-Pago alla cassa. | Ich zahle an der Kasse.
-Senza zucchero, grazie. | Ohne Zucker, danke.
-Ecco a Lei! | Bitte schön (für Sie)!
-Al banco o al tavolo? | An der Theke oder am Tisch?
-Per me una spremuta d'arancia. | Für mich einen frisch gepressten Orangensaft.
-Cosa prende? | Was nehmen Sie?
-Vuole qualcosa da bere? | Möchten Sie etwas zu trinken?
-Cosa prendi da bere? | Was nimmst du zu trinken?
-Un caffè macchiato, per favore. | Einen Espresso mit Milchschaum, bitte.
-Un decaffeinato, grazie. | Einen koffeinfreien Kaffee, danke.
-Anche per me. | Für mich auch.
-Lo stesso, per favore. | Das Gleiche, bitte.
-Per me niente, grazie. | Für mich nichts, danke.
-Vorrei un panino al prosciutto. | Ich hätte gern ein Schinkenbrötchen.
-Avete qualcosa da mangiare? | Haben Sie etwas zu essen?
-Che cosa avete? | Was haben Sie da?
-Con ghiaccio? | Mit Eis?
-Senza ghiaccio, per favore. | Ohne Eis, bitte.
-Un bicchiere d'acqua, per favore. | Ein Glas Wasser, bitte.
-Posso sedermi qui? | Kann ich mich hier hinsetzen?
-È libero questo tavolo? | Ist dieser Tisch frei?
-Basta così, grazie. | Das ist alles, danke.
-Quanto le devo? | Was schulde ich Ihnen?
-Tenga il resto. | Behalten Sie den Rest.
-Un altro caffè, per favore. | Noch einen Kaffee, bitte.
-Prendiamo due cappuccini. | Wir nehmen zwei Cappuccini.
-Attenzione, è caldo! | Vorsicht, das ist heiß!
+
 `,
   grammatikPlus: [{ luecke: "unbestimmt" }],
   fragenPlus: ["Prendi un cornetto con il caffè?"],
@@ -312,38 +278,7 @@ l5: {
     "restaurant:l'antipasto", "restaurant:il piatto", "restaurant:la forchetta", "restaurant:il coltello", "restaurant:il cucchiaio", "restaurant:la mancia", "restaurant:la prenotazione",
     "p_restaurant:Ho una prenotazione.", "p_restaurant:Per me una pasta, per favore.", "p_restaurant:Un bicchiere di vino rosso.", "p_restaurant:Una bottiglia d'acqua naturale.", "p_alltag:Ho fame.", "p_alltag:Ho sete.", "farben:buono"],
   neu: `
-Prego, accomodati. | Bitte, nimm Platz.
-Siediti! | Setz dich!
-Che cosa mi consigli? | Was empfiehlst du mir?
-Ti consiglio la pasta. | Ich empfehle dir die Pasta.
-Prego, si accomodi. | Bitte, nehmen Sie Platz. | lk_l1:Prego, si accomodi.
-Abbiamo prenotato un tavolo per due persone. | Wir haben einen Tisch für zwei Personen reserviert.
-Sì, a nome Rossi. Per le otto. | Ja, auf den Namen Rossi. Für acht Uhr.
-Sì, a nome Rossi. | Ja, auf den Namen Rossi.
-Per le otto. | Für acht Uhr.
-il coperto | das Gedeck (Brot und Gedeck auf der Rechnung)
-Buon appetito! | Guten Appetit!
-Grazie, altrettanto. | Danke, gleichfalls.
-Salute! | Prost! / Gesundheit!
-Avete un tavolo libero? | Haben Sie einen Tisch frei?
-Possiamo sederci fuori? | Können wir draußen sitzen?
-Siete pronti per ordinare? | Möchten Sie bestellen?
-Non ancora, un momento. | Noch nicht, einen Moment.
-Da bere? | Zu trinken?
-Desidera qualcosa da bere? | Möchten Sie etwas trinken?
-Mezzo litro di vino della casa. | Einen halben Liter Hauswein.
-Che cos'è questo? | Was ist das?
-Senza carne, per favore. | Ohne Fleisch, bitte.
-La bistecca al sangue, per favore. | Das Steak blutig, bitte.
-Ancora un po' di pane, per favore. | Noch etwas Brot, bitte.
-Era tutto buonissimo, grazie. | Es war alles köstlich, danke.
-Basta, sono pieno. | Danke, ich bin satt.
-Il servizio è incluso? | Ist die Bedienung inbegriffen?
-Possiamo pagare separatamente? | Können wir getrennt zahlen?
-Offro io! | Ich lade ein!
-Per primo prendo gli spaghetti. | Als ersten Gang nehme ich Spaghetti.
-Per secondo vorrei il pollo. | Als Hauptgang hätte ich gern das Hähnchen.
-Come dolce, un tiramisù. | Als Nachtisch ein Tiramisu.
+
 `,
   fragenPlus: ["Ti piacciono gli spaghetti?"]
 },

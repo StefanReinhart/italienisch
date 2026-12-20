@@ -306,7 +306,7 @@ il decaffeinato | der koffeinfreie Kaffee | lk_l3:il decaffeinato
 il ghiaccio | das Eis (Eiswürfel) | lk_l3:il ghiaccio
 il vino della casa | der Hauswein | lk_l5:il vino della casa
 ` },
-{ id: "restaurant", name: "Im Restaurant: Wörter", icon: "🍽️", liste: `
+{ id: "restaurant", name: "Café & Restaurant: Wörter", icon: "🍽️", liste: `
 il ristorante | das Restaurant
 il bar | die Bar / das Café
 il cameriere | der Kellner
@@ -325,6 +325,10 @@ il primo | der erste Gang
 il secondo | der Hauptgang
 il contorno | die Beilage
 la prenotazione | die Reservierung
+al banco | an der Theke | lk_l3:al banco
+al tavolo | am Tisch | lk_l3:al tavolo
+la cassa | die Kasse | lk_l3:la cassa
+il coperto | das Gedeck (Brot und Gedeck auf der Rechnung) | lk_l5:il coperto
 ` },
 { id: "einkaufen", name: "Einkaufen", icon: "🛒", liste: `
 il negozio | das Geschäft

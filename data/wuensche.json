@@ -196,5 +196,13 @@
   "antwort": "Sì mi molto piace la musica italiana",
   "stufe": "falsch",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Di dove sei?",
+  "frage": "Di dove sei?",
+  "antwort": "zono di Berlino in Germania",
+  "stufe": "falsch",
+  "zeit": "2026-12-20"
  }
 ]

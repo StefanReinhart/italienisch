@@ -357,12 +357,12 @@ function aussortierenSetzen(id, aus, r) {
 }
 const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null }; }).filter((x) => KARTE_NACH_ID[x.id]);
 // Zentral: Aktionsleiste nach einer Antwort – überall gleich (Karteikarten, Hören/Diktat/Quiz, Sprechen)
-// oben nebeneinander „✓ Sitzt“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ❓ War richtig? · ✉️ Frage
+// oben nebeneinander „✓ Sitzt“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ⁉️ War richtig · ✉️ Frage
 // pruefen = eigene (als falsch bewertete) Antwort → Knopf „War meine Antwort richtig?“ schickt sie zur Prüfung an Claude
-function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true, pruefen = null, nochmal = null, immer = false, bereit = true, pruefenAus = false, paarHtml = null } = {}) {
+function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = true, pruefen = null, nochmal = null, immer = false, bereit = true, pruefenAus = false, paarHtml = null, weiss = "aus", weissText = null } = {}) {
   // nochmal = Kennung (id) des „🔁 Nochmal“-Knopfs (dieselbe Aufgabe noch einmal) – steht als Symbol neben der harten Nuss
   const karte = id && KARTE_NACH_ID[id];
-  if (immer) { // Übungskarte: ✓ Sitzt · 🗃️ Aussortieren · 🌰 Harte Nuss · 🔁 Nochmal · ❓ War richtig? · ✉️ Frage – immer sichtbar, nicht Passendes ausgegraut
+  if (immer) { // Übungskarte: ✓ Sitzt · 🗃️ Aussortieren · 🌰 Harte Nuss · 🔁 Nochmal · ⁉️ War richtig · ✉️ Frage – immer sichtbar, nicht Passendes ausgegraut
     const ziel = id && wunschZiel(id); // Karte, Wörterbuch-Eintrag oder Grammatik-Aufgabe
     const paarI = paarHtml || [bereit && sicher ? sicher : `<button class="btn zweit b-sicher" disabled>☐ Sitzt<small>nach richtiger Antwort</small></button>`,
       karte ? aussortKnopf(id, r) : `<button class="btn zweit voll b-aussort" disabled>🗃️ Aussortieren<small>muss ich nicht mehr lernen</small></button>`].join("");
@@ -370,7 +370,8 @@ function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = 
       ziel ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : `<button class="al-btn nuss" disabled>${NUSS_ICON}<small>Harte Nuss</small></button>`,
       `<button class="al-btn" ${bereit && nochmal ? `id="${nochmal}"` : "disabled"}>🔁<small>Nochmal</small></button>`,
       fehlerKey && (fehlerKandidaten[fehlerKey] || (S.fehlerLog && S.fehlerLog[fehlerKey])) ? `<button class="al-btn${fehlerGespeichert(fehlerKey) ? " an" : ""}" data-flog="${esc(fehlerKey)}">📊<small>${fehlerGespeichert(fehlerKey) ? "✓ In der Analyse" : "Fehleranalyse"}</small></button>` : "",
-      ziel && bereit && pruefen && !pruefenAus ? `<button class="al-btn" data-pruefen="${esc(id)}" data-antwort="${esc(String(pruefen).replace(/^🎤 /, ""))}">❓<small>War richtig?</small></button>` : `<button class="al-btn" disabled>❓<small>War richtig?</small></button>`,
+      ziel && bereit && pruefen && !pruefenAus ? `<button class="al-btn" data-pruefen="${esc(id)}" data-antwort="${esc(String(pruefen).replace(/^🎤 /, ""))}">⁉️<small>War richtig</small></button>` : `<button class="al-btn" disabled>⁉️<small>War richtig</small></button>`,
+      `<button class="al-btn" data-uk="nichtgewusst"${weiss === "ok" || weiss === "gemerkt" ? "" : " disabled"}>🤷<small>${weiss === "gemerkt" ? (weissText || "✓ Gemerkt") : "Weiß nicht"}</small></button>`,
       ziel ? `<button class="al-btn" data-wunsch="${esc(id)}">✉️<small>Frage</small></button>` : `<button class="al-btn" disabled>✉️<small>Frage</small></button>`
     ].filter(Boolean).join("");
     return `<div class="aktionsleiste"><div class="al-paar">${paarI}</div><div class="al-klein">${kleinI}</div></div>`;
@@ -380,7 +381,7 @@ function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = 
     karte ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : "",
     nochmal ? `<button class="al-btn" id="${nochmal}">🔁<small>Nochmal</small></button>` : "",
     fehlerKey && (fehlerKandidaten[fehlerKey] || (S.fehlerLog && S.fehlerLog[fehlerKey])) ? `<button class="al-btn${fehlerGespeichert(fehlerKey) ? " an" : ""}" data-flog="${esc(fehlerKey)}">📊<small>${fehlerGespeichert(fehlerKey) ? "✓ In der Analyse" : "Fehleranalyse"}</small></button>` : "",
-    karte && pruefen ? `<button class="al-btn" data-pruefen="${esc(id)}" data-antwort="${esc(String(pruefen).replace(/^🎤 /, ""))}">❓<small>War richtig?</small></button>` : "",
+    karte && pruefen ? `<button class="al-btn" data-pruefen="${esc(id)}" data-antwort="${esc(String(pruefen).replace(/^🎤 /, ""))}">⁉️<small>War richtig</small></button>` : "",
     karte ? `<button class="al-btn" data-wunsch="${esc(id)}">✉️<small>Frage</small></button>` : ""
   ].filter(Boolean).join("");
   if (!paar && !klein) return "";
@@ -2597,7 +2598,8 @@ function quizZeigen() {
       aktionen: { id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, sicher: sicherKnopf, paarHtml: a.gKey ? gQuizKnoepfe(a.gKey) : null, nochmal: "qNochmal",
         pruefen: e ? (e.eingabe || e.wahl || null) : null, pruefenAus: !!a.deutsch, fehlerKey: e && !ok ? a._fk : null },
       nichtGewusst: !!nichtGewusst,
-      nichtGewusstText: e && e.ng ? "✓ Gemerkt – kommt öfter wieder" : null,
+      nichtGewusstAus: !!(e && !ok && !e.ng), // falsch beantwortet: Fehler ist schon gezählt
+      nichtGewusstText: e && e.ng ? "✓ Gemerkt" : null,
       nav: { zurueck: quiz.pos > 0, weiter: e ? "Weiter ›" : "Überspringen ›" }
     }));
     // ‹ Zurück = vorige Aufgabe ansehen · Überspringen = Aufgabe ans Ende · Weiter = nächste Aufgabe
@@ -2681,7 +2683,7 @@ function quizZeigen() {
     if (ng) ng.onclick = () => {
       if (a._erg && a._erg.ng) return toast("Schon gemerkt – die Aufgabe kommt öfter wieder.", 2500);
       if (!beantwortet || richtigGezaehlt) nichtGewusst(); // falsche Antwort ist schon als Fehler gezählt
-      if (!beantwortet) { beantwortet = true; aufloesen(false, "🙈 Kein Problem – so ist es richtig:"); }
+      if (!beantwortet) { beantwortet = true; aufloesen(false, "🤷 Kein Problem – so ist es richtig:"); }
       if (a._erg) a._erg.ng = true;
       else if (richtigGezaehlt) { quiz.punkte--; richtigGezaehlt = false; } // geraten zählt nicht als gewusst
       toast("Gemerkt – kommt öfter wieder.");
@@ -5616,8 +5618,9 @@ function einstellungen(arg) {
 //     loesung: "…", hinweis: "…",     (HTML) erscheinen in der Karte, sobald geloest
 //     meldung: { ok, text },          Ergebnisband (✅ / ❌), optional
 //     antwort: { art: "wahl" | "tippen" | "sprechen" | "aufdecken" | "bewerten" | "ordnen", … },
-//     aktionen: { id, r, sicher, nochmal, pruefen, pruefenAus, fehlerKey }   immer sichtbar: ✓ Sitzt · 🗃️ Aussortieren · 🌰 Harte Nuss · 🔁 Nochmal ·\n//                                      ❓ War richtig? · ✉️ Frage (nicht Passendes ausgegraut; „pruefenAus“ z. B. beim Hören)
-//     nichtGewusst: true,             Knopf „🙈 Nicht gewusst“ (nichtGewusstText: anderer Text nach dem Antippen)
+//     aktionen: { id, r, sicher, nochmal, pruefen, pruefenAus, fehlerKey }   immer sichtbar: ✓ Sitzt · 🗃️ Aussortieren · 🌰 Harte Nuss · 🔁 Nochmal ·
+//                                      ⁉️ War richtig · ✉️ Frage (nicht Passendes ausgegraut; „pruefenAus“ z. B. beim Hören)
+//     nichtGewusst: true,             Knopf „🤷 Weiß nicht“ im Knopfband (nichtGewusstAus: ausgegraut, z. B. nach falscher Antwort · nichtGewusstText: Text nach dem Antippen)
 //     inhalt: "<html>",               statt kopf/haupt/neben: fertiger Inhalt der Karte (für bestehende Aufgaben)  ·  nach: Zusatz-Block in der Karte nach der Antwort
 //     nav: { zurueck: true, weiter: "Überspringen ›" }   unten fest: ‹ Zurück | Weiter ›
 //   }) → HTML. Alle Knöpfe tragen data-uk="…" zum Verdrahten. Nichts wird gesperrt, auch nicht nach „Zurück“.
@@ -5646,8 +5649,7 @@ function uebungsKarte(c) {
     </div>
     ${c.meldung ? `<div class="meldung ${c.meldung.ok ? "gut" : "schlecht"}">${c.meldung.text}</div>${c.meldung.extra || ""}` : ""}
     ${antwort}
-    ${aktionsLeiste({ immer: true, bereit: fertig, ...(c.aktionen || {}) })}
-    ${c.nichtGewusst ? `<div class="reihe"><button class="btn zweit voll uk-ng" data-uk="nichtgewusst">${c.nichtGewusstText || "🙈 Nicht gewusst – öfter üben"}</button></div>` : ""}
+    ${aktionsLeiste({ immer: true, bereit: fertig, weiss: c.nichtGewusst ? (c.nichtGewusstAus ? "aus" : c.nichtGewusstText ? "gemerkt" : "ok") : "aus", weissText: c.nichtGewusstText, ...(c.aktionen || {}) })}
     ${c.nav ? `<div class="reihe sprechleiste"><button class="btn zweit" data-uk="zurueck"${c.nav.zurueck ? "" : " disabled"}>‹ Zurück</button><button class="btn${fertig ? "" : " zweit"}" data-uk="navweiter">${c.nav.weiter || (fertig ? "Weiter ›" : "Überspringen ›")}</button></div>` : ""}`;
 }
 // 🎨 Übungs-Galerie: jede Übungsart einmal in der einheitlichen Übungskarte (nur Muster, die Knöpfe tun nichts)

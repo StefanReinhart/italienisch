@@ -182,5 +182,11 @@
   "frage": "Come vai in centro?",
   "antwort": "in centro vengo a piedi",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Die meldung unten wenn was an claude geschickt wurde kann weg, steht oben ja auch und verdeckt nur die Buttons",
+  "zeit": "2026-12-20 19:41"
  }
 ]

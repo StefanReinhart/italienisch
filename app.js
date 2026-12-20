@@ -34,9 +34,12 @@ function zeilen(text) {
 }
 const mitKennung = (t) => (e) => ({ it: e.it, de: e.de, id: e.kennung || t.id + ":" + e.it, thema: t.id });
 const THEMEN = WORTSCHATZ.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) }));
+// Namen der Themen, die aus den früheren Lektionen entstanden sind (sonst gilt der Lektionstitel)
+const THEMA_NAMEN = { l2: "Zahlen, Alter & Preise", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
+const lektionName = (L) => THEMA_NAMEN[L.id] || L.titel;
 // Eigene Wörter und Sätze jeder Lektion (aus lektionen-a1.js) – als eigene Gruppen, auch zum freien Üben
 const LEKTION_GRUPPEN = (window.LEKTIONEN || []).filter((l) => l.neu).map((l, i) => {
-  const g = { id: "lk_" + l.id, name: `Lektion ${i + 1}: ${l.titel}`, icon: l.icon };
+  const g = { id: "lk_" + l.id, name: THEMA_NAMEN[l.id] || l.titel, icon: l.icon };
   return { ...g, eintraege: zeilen(l.neu).map(mitKennung(g)) };
 });
 const PHRASEN_GRUPPEN = PHRASEN.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) })).concat(LEKTION_GRUPPEN);
@@ -3513,7 +3516,6 @@ const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
 // Jedes Thema: alle zugehörigen Karten, „🧭 Thema üben“ (nur dieses Thema, auch neue Karten – zählen zum Tageslimit)
 // „✨ Neues entdecken“ bei „Heute üben“ nimmt neue Karten automatisch aus den zuletzt geübten Themen.
 const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l5", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
-const THEMA_NAMEN = { l2: "Zahlen, Alter & Preise", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
 const THEMA_DANACH = { l1: ["reaktionen"], l2: ["fragen"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
 const THEMEN_LISTE = (() => {
   const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
@@ -3786,13 +3788,13 @@ function lektionenMenue() {
       const status = d ? `✓ durchgearbeitet` : L === akt ? `<b>▶ aktuell</b> · ${fertig} von ${LEKTION_SCHRITTE.length} Schritten` : aktiv.includes(L) ? `<b>läuft nebenher</b> · ${fertig} von ${LEKTION_SCHRITTE.length} Schritten` : fertig ? `${fertig} von ${LEKTION_SCHRITTE.length} Schritten` : "noch nicht begonnen";
       const fest = d || fertig || g.fest || g.lernen ? ` · <b>${g.prozent} % sitzen fest</b>${festBalken(g)}` : "";
       return `<button class="zeile${d ? " aktiv" : ""}" data-gehe="lektion/${L.id}"><span class="sym">${L.icon}</span>
-        <span class="mitte">${L.nr}. ${esc(L.titel)}<small>${status}${fest}</small></span><span class="pfeil">›</span></button>`;
+        <span class="mitte">${esc(lektionName(L))}<small>${status}${fest}</small></span><span class="pfeil">›</span></button>`;
     }).join("")}</div>
     <p class="leise" style="margin-top:14px">Danach kommt <b>A2</b>: die Vergangenheit (ho mangiato, sono andato), „mir/dir/ihm“-Wörter (mi, ti, gli …), mehr reflexive Verben, Vergleiche (più grande di …) und die Zukunft – sag Bescheid, wenn du so weit bist.</p>`);
 }
 function lektionZeigen(id) {
   const L = LEKTION_NACH_ID[id]; if (!L) return geheZu("lektionen");
-  setzeKopf(`Lektion ${L.nr}`, "lektionen");
+  setzeKopf(lektionName(L), "themen");
   lektionAktiv = null; lektionTiefe = tiefeJetzt();
   const st = lStand(L.id), offen = offeneSchritte(L), w = lektionWoerterStand(L);
   zeige(`
@@ -3821,8 +3823,8 @@ function lektionZeigen(id) {
     ${(() => { const n = lektionFehler(L).anzahl; return `<button class="zeile" data-gehe="lfehler/${L.id}" style="margin-top:8px${n ? "" : ";opacity:.6"}"><span class="sym">🎯</span><span class="mitte">Fehler dieser Lektion<small>${n ? `<b>${n} ${n === 1 ? "Sache" : "Dinge"}</b>, die oft falsch waren – gezielt üben` : "zurzeit nichts – sehr gut!"}</small></span><span class="pfeil">›</span></button>`; })()}
     <button class="btn zweit voll" id="lClaude" style="margin-top:12px">🤖 Passendes Rollenspiel mit Claude</button>
     <div class="reihe">
-      ${L.nr > 1 ? `<button class="btn zweit" data-gehe="lektion/${LEKTION_LISTE[L.nr - 2].id}">‹ Lektion ${L.nr - 1}</button>` : ""}
-      ${L.nr < LEKTION_LISTE.length ? `<button class="btn zweit" data-gehe="lektion/${LEKTION_LISTE[L.nr].id}">Lektion ${L.nr + 1} ›</button>` : ""}
+      ${L.nr > 1 ? `<button class="btn zweit" data-gehe="lektion/${LEKTION_LISTE[L.nr - 2].id}">‹ ${esc(lektionName(LEKTION_LISTE[L.nr - 2]))}</button>` : ""}
+      ${L.nr < LEKTION_LISTE.length ? `<button class="btn zweit" data-gehe="lektion/${LEKTION_LISTE[L.nr].id}">${esc(lektionName(LEKTION_LISTE[L.nr]))} ›</button>` : ""}
     </div>`);
   const weiter = document.getElementById("lWeiter");
   if (weiter) weiter.onclick = () => lektionStarten(L, offen[0].id === "woerter" ? "woerter-neu" : offen[0].id);
@@ -3889,7 +3891,7 @@ function lektionStarten(L, schritt) {
     return kartenRunde(liste, { neuKeys: new Set(neue.map((x) => schluessel(x.k.id, x.r))), zurueck, frei });
   }
   if (schritt === "grammatik") {
-    return quizStarten({ aufgaben: ausTopf(grammatikTopf(L.grammatik, L.themen), 8), pos: 0, punkte: 0, zurueck, titel: `Lektion ${L.nr}: Grammatik`, nochmal: zurueck });
+    return quizStarten({ aufgaben: ausTopf(grammatikTopf(L.grammatik, L.themen), 8), pos: 0, punkte: 0, zurueck, titel: `${lektionName(L)}: Grammatik`, nochmal: zurueck });
   }
   if (schritt === "dialog") return geheZu("dialog/" + L.dialog);
   if (schritt === "sprechen") {
@@ -3897,7 +3899,7 @@ function lektionStarten(L, schritt) {
     const fragen = () => { gespraech = { liste: mischen(lektionFragen(L)), pos: 0 }; neueFrage(); return geheZu("gespraech-ueben"); };
     const lk = lektionKarten(L), saetze = saetzeAuswaehlen(lk, LEKTION_SAETZE, new Set(lk.map((k) => k.id)));
     if (!saetze.length) return fragen();
-    return sprechenStarten(saetze, { fest: true, modusFuer: satzModus, endlich: true, danach: fragen, zurueck, titel: `Lektion ${L.nr}: Sätze sprechen` });
+    return sprechenStarten(saetze, { fest: true, modusFuer: satzModus, endlich: true, danach: fragen, zurueck, titel: `${lektionName(L)}: Sätze sprechen` });
   }
   if (schritt === "gemischt") {
     // Gemischt üben: Grammatik, Hören (auswählen) und Diktat (eintippen) – Fälliges und Schwieriges kommt bevorzugt
@@ -3918,7 +3920,7 @@ function lektionStarten(L, schritt) {
       return { ...a, beiAntwort: (ok) => { if (!ok) merk(); if (bA) bA(ok); else geuebt(); }, nichtGewusst: nG ? () => { merk(); nG(); } : undefined };
     });
     const falschListe = () => falsch.length ? `<div class="frage" style="text-align:left"><b>Das war falsch:</b><ul style="margin:6px 0 0;padding-left:20px">${falsch.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
-    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck, titel: `Lektion ${L.nr}: Gemischt üben`, nochmal: zurueck,
+    return quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck, titel: `${lektionName(L)}: Gemischt üben`, nochmal: zurueck,
       endeHinweis: () => falschListe()
         + (falsch.length ? `<button class="btn zweit voll" data-gehe="lfehler/${L.id}" style="margin-bottom:12px">🎯 Fehler dieser Lektion üben</button>` : "") });
   }
@@ -4041,7 +4043,7 @@ function schrittFertig() { // am Ende einer Übung aufrufen; true = kam aus "Heu
 function heuteWeiterKnopf() {
   if (letzterKontext === "lektion") {
     const L = LEKTION_NACH_ID[letzteLektion], offen = L ? offeneSchritte(L) : [];
-    return `<div class="reihe"><button class="btn voll" data-lektion-weiter="1">${offen.length ? `▶ Weiter mit Lektion ${L.nr}` : `📚 Zurück zu Lektion ${L ? L.nr : ""}`}</button></div>`;
+    return `<div class="reihe"><button class="btn voll" data-lektion-weiter="1">${offen.length ? `▶ Weiter mit ${esc(lektionName(L))}` : `📚 Zurück zu ${L ? esc(lektionName(L)) : "den Themen"}`}</button></div>`;
   }
   const offen = heuteSchritte().filter((s) => !s.leer && !heuteStand().erledigt.includes(s.id)).length;
   return `<div class="reihe"><button class="btn voll" data-heute-weiter="1">${offen ? "▶ Weiter mit „Heute üben“" : "🎉 Zu „Heute üben“ – alles geschafft!"}</button></div>`;
@@ -4655,7 +4657,7 @@ function fehleranalyseSeite() {
   const jeArt = {}; echt.forEach((e) => (jeArt[artName(e)] = (jeArt[artName(e)] || 0) + 1));
   // 4. je Lektion
   if (!fehleranalyseSeite.lek) { const m = {}; LEKTION_LISTE.forEach((L) => lektionKarten(L).forEach((k) => { if (!m[k.id]) m[k.id] = L.nr; })); fehleranalyseSeite.lek = m; }
-  const jeLek = {}; echt.forEach((e) => { const nr = e.id && fehleranalyseSeite.lek[e.id]; if (nr) jeLek["Lektion " + nr] = (jeLek["Lektion " + nr] || 0) + 1; });
+  const jeLek = {}; echt.forEach((e) => { const nr = e.id && fehleranalyseSeite.lek[e.id]; if (nr) { const nm = lektionName(LEKTION_LISTE[nr - 1]); jeLek[nm] = (jeLek[nm] || 0) + 1; } });
   const satzbau = echt.filter((e) => e.arten.includes("Satzbau (Wortstellung)")).slice(0, 8);
   const zeile = (e) => `<div class="fa-fehler">
       <div><small class="leise">${new Date(e.z).toLocaleDateString("de-DE")} · ${esc((e.arten || fehlerArten(e)).join(", "))}${e.gespr ? " · 🎤 gesprochen" : ""}</small></div>
@@ -4674,7 +4676,7 @@ function fehleranalyseSeite() {
     <div class="fa-verlauf">${wochen.map((w) => `<div><i style="height:${w.quote == null ? 0 : Math.max(4, Math.round((80 * w.quote) / maxQ))}px"></i><b>${w.quote == null ? "–" : w.quote}</b><small>${w.label}</small></div>`).join("")}</div>
     <p class="leise">Je Woche (ab dem genannten Tag). Wird die Zahl kleiner, lernst du aus deinen Fehlern.</p>
     <h2>Wo passieren die Fehler?</h2>${balken(Object.entries(jeArt).sort((a, b) => b[1] - a[1]), echt.length)}
-    ${Object.keys(jeLek).length ? `<h2>Je Lektion</h2>${balken(Object.entries(jeLek).sort((a, b) => b[1] - a[1]).slice(0, 8), echt.length)}` : ""}
+    ${Object.keys(jeLek).length ? `<h2>Je Thema</h2>${balken(Object.entries(jeLek).sort((a, b) => b[1] - a[1]).slice(0, 8), echt.length)}` : ""}
     ${satzbau.length ? `<h2>Satzbau-Beispiele</h2>${satzbau.map(zeile).join("")}` : ""}
     <h2>Häufigste Verwechslungen</h2>
     ${fehlerMusterListe().slice(0, 10).map((m) => `<div class="fa-zeile"><span>${esc(m.falsch)} statt <b>${esc(m.richtig)}</b></span><b>${m.anzahl}×</b></div>`).join("") || `<p class="leise">Noch keine.</p>`}
@@ -4818,13 +4820,13 @@ function lektionFehler(L) {
 }
 function lektionFehlerSeite(id) {
   const L = LEKTION_NACH_ID[id]; if (!L) return geheZu("lektionen");
-  setzeKopf(`Lektion ${L.nr}: Fehler`, "lektion/" + id);
+  setzeKopf(`${lektionName(L)}: Fehler`, "lektion/" + id);
   const f = lektionFehler(L), zurueck = "lfehler/" + id;
   const zeile = (zid, sym, name, n, text) => `<button class="zeile" id="${zid}" ${n ? "" : "disabled style='opacity:.5'"}><span class="sym">${sym}</span><span class="mitte">${name}<small>${n ? `<b>${n}</b> ${text[n === 1 ? 0 : 1]}` : "nichts – sehr gut!"}</small></span><span class="pfeil">›</span></button>`;
   const gramTexte = f.gram.map((x) => x.bau().erklaerung).filter(Boolean);
   zeige(`
-    <p>Hier übst du nur, was in <b>dieser Lektion</b> oft falsch war – aus allen Übungen, auch aus „Heute üben“. Was du ein paar Mal richtig hast, verschwindet von selbst aus der Liste. Gut zusammen mit „Gemischt üben“.</p>
-    ${f.anzahl ? "" : `<div class="meldung gut">🎉 In dieser Lektion gibt es zurzeit keine Fehler zu wiederholen.</div>`}
+    <p>Hier übst du nur, was in <b>diesem Thema</b> oft falsch war – aus allen Übungen, auch aus „Heute üben“. Was du ein paar Mal richtig hast, verschwindet von selbst aus der Liste. Gut zusammen mit „Gemischt üben“.</p>
+    ${f.anzahl ? "" : `<div class="meldung gut">🎉 In diesem Thema gibt es zurzeit keine Fehler zu wiederholen.</div>`}
     <div class="liste">
       ${zeile("lfKarten", "🗂️", "Wörter & Sätze", f.karten.length, ["Karte", "Karten"])}
       ${zeile("lfGram", "📘", "Grammatik", f.gram.length, ["Aufgabe", "Aufgaben"])}
@@ -4841,7 +4843,7 @@ function lektionFehlerSeite(id) {
     const liste = verteilen(f.karten.slice(0, 20).map(({ k, r }) => ({ k, r })));
     kartenRunde(liste, { zurueck });
   });
-  klick("lfGram", () => quizStarten({ aufgaben: mischen(f.gram.slice(0, 15).map((x) => x.bau())), pos: 0, punkte: 0, zurueck, titel: `Lektion ${L.nr}: Grammatik-Fehler`, nochmal: zurueck }));
+  klick("lfGram", () => quizStarten({ aufgaben: mischen(f.gram.slice(0, 15).map((x) => x.bau())), pos: 0, punkte: 0, zurueck, titel: `${lektionName(L)}: Grammatik-Fehler`, nochmal: zurueck }));
   klick("lfFragen", () => { gespraech = { liste: mischen(f.fragen), pos: 0, zurueck }; neueFrage(); geheZu("gespraech-ueben"); });
 }
 
@@ -5504,7 +5506,7 @@ function einstellungen(arg) {
       <input type="range" id="tempo" min="0.5" max="1.2" step="0.05" value="${E.tempo}"></div>
     <div class="einstellung"><label>Neue Karten pro Tag: <span id="neuWert">${E.neueProTag}</span></label>
       <input type="range" id="neu" min="5" max="40" step="5" value="${E.neueProTag}">
-      <p class="leise">Die eine Zahl für alles Neue: „Neues entdecken“, „Neue kennenlernen“ in den Lektionen und gemischte Runden zählen zusammen. Ist sie erreicht, fragt die App, ob du trotzdem 10 weitere möchtest – keine harte Sperre. Gezählt wird jede Richtung einzeln.</p></div>
+      <p class="leise">Die eine Zahl für alles Neue: „Neues entdecken“, „Neue kennenlernen“ in den Themen und gemischte Runden zählen zusammen. Ist sie erreicht, fragt die App, ob du trotzdem 10 weitere möchtest – keine harte Sperre. Gezählt wird jede Richtung einzeln.</p></div>
     <div class="einstellung"><label>Selbst sagen und schreiben bis: <span id="maxAWert">${maxAktivWoerter() ? maxAktivWoerter() + " Wörter" : "keine Grenze"}</span></label>
       <input type="range" id="maxA" min="0" max="15" step="1" value="${maxAktivWoerter()}">
       <p class="leise">Längere Sätze kommen nur noch zum 👂 Lesen und 🎧 Hören dran, nicht zum 🗣️ Sprechen und ✍️ Schreiben – kurze Wendungen lassen sich aktiv viel besser lernen. 0 = keine Grenze. Dein Lernstand bleibt erhalten.</p></div>

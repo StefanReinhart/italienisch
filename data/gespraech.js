@@ -144,7 +144,7 @@ window.GESPRAECH = [
   { f: "Quanti giorni ci sono in una settimana?", de: "Wie viele Tage gibt es in einer Woche?", b: "In una settimana ci sono sette giorni.", bde: "In einer Woche gibt es sieben Tage.",
     m: ["[in una settimana] [ci sono] sette [giorni] {rest}"] }
 ]},
-{ thema: "Aus den Lektionen", fragen: [
+{ thema: "Aus den Themen", fragen: [
   { f: "Prendi un cornetto con il caffè?", de: "Nimmst du ein Hörnchen zum Kaffee?", b: "Sì, prendo un cornetto.", bde: "Ja, ich nehme ein Hörnchen.",
     m: ["sì [prendo] [un] [cornetto] {rest}", "no [grazie] {rest}", "sì [grazie]", "volentieri [grazie]"] },
   { f: "Come si chiama tua madre?", de: "Wie heißt deine Mutter?", b: "Mia madre si chiama Maria.", bde: "Meine Mutter heißt Maria.",

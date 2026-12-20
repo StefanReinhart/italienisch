@@ -1217,7 +1217,7 @@ function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   inA1 += aIt.filter((id) => a1.has(id)).length + aDe.filter((id) => a1.has(id)).length;
   return { itde: Math.round(itde), deit: Math.round(deit), a1: Math.round(inA1) };
 }
-// A1 gilt als erreicht, wenn 90 % des Lektionsstoffs (Karten in den geübten Richtungen) abrufbar sind
+// A1 gilt als erreicht, wenn 90 % des A1-Stoffs (Karten in den geübten Richtungen) abrufbar sind
 const a1Ziel = () => Math.round(a1Ids().size * richtungenFuer(S.einstellungen.richtung).length * 0.9);
 const tagMinus = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
 // Tageswerte festhalten: heute gemessen, fehlende frühere Tage (seit dem ersten Übungstag) nachträglich geschätzt
@@ -1271,7 +1271,7 @@ function lernEmpfehlung(w7, wVor) {
   return e("passt", neu, `Behaltensquote ${w7.quote} % – im guten Bereich (80–92 %), kein Rückstand. ${neu} neue Karten pro Tag passen.`);
 }
 const prognoseText = (p) => !p ? "Für eine Prognose braucht es noch ein paar Übungstage mit Zuwachs."
-  : p.erreicht ? "🎉 Du hast A1 erreicht: 90 % des Lektionsstoffs sind abrufbar."
+  : p.erreicht ? "🎉 Du hast A1 erreicht: 90 % des A1-Stoffs sind abrufbar."
   : `Wenn du in diesem Tempo weiterlernst, erreichst du A1 voraussichtlich <b>${p.datum.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}</b> (in etwa ${p.tage < 21 ? Math.round(p.tage) + " Tagen" : p.tage < 120 ? Math.round(p.tage / 7) + " Wochen" : Math.round(p.tage / 30) + " Monaten"}).`
     + (p.begrenzt ? ` <small>Gerechnet mit ${S.einstellungen.neueProTag} neuen Karten pro Tag – schneller wächst der Wortschatz mit dieser Einstellung nicht.</small>` : "");
 
@@ -1461,7 +1461,7 @@ function lernkurveSeite() {
       <button data-gehe="statistik/neu"><b>${a.tempo == null ? "–" : (a.tempo >= 0 ? "+" : "") + a.tempo.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Zuwachs pro Tag${a.spanne ? ` (${a.spanne} ${a.spanne === 1 ? "Tag" : "Tage"})` : ""} ›</span></button>
     </div>
     <p class="leise" style="margin-top:-6px">Zahl antippen = Liste der Karten. Aussortierte Karten zählen als gewusst (100 %).</p>
-    <div class="meldung info">🎯 ${prognoseText(a.prognose)}<br><small>A1 = 90 % des Lektionsstoffs abrufbar: Ziel ${a.ziel}, jetzt ${a.jetzt.a1}.</small></div>
+    <div class="meldung info">🎯 ${prognoseText(a.prognose)}<br><small>A1 = 90 % des A1-Stoffs abrufbar: Ziel ${a.ziel}, jetzt ${a.jetzt.a1}.</small></div>
     <div class="meldung ${empfFarbe === "warnung" ? "schlecht" : empfFarbe}">💡 <b>Empfehlung: ${e.art === "weniger" ? "weniger neue Karten" : e.art === "mehr" ? "mehr neue Karten" : e.art === "passt" ? "weiter so" : "noch zu früh"}</b><br>${e.text}
       ${e.wert !== S.einstellungen.neueProTag ? `<br><button class="btn" id="empfJa" style="margin-top:8px">Übernehmen: ${e.wert} neue Karten pro Tag (bisher ${S.einstellungen.neueProTag})</button>` : ""}</div>
 
@@ -1588,8 +1588,7 @@ function lernwegSeite() {
 // ---------- Startseite ----------
 function startseite() {
   setzeKopf("Italienisch lernen", null);
-  heuteAktiv = null; lektionAktiv = null;
-  const akt = aktuelleLektion();
+  heuteAktiv = null;
   const hs = heuteSchritte(), hst = heuteStand();
   const hOffen = hs.filter((s) => !s.leer && !hst.erledigt.includes(s.id)).length;
   const verstanden = ALLE_KARTEN.filter((k) => istGelernt(k.id, "it-de")).length;
@@ -2158,7 +2157,7 @@ function kursMixAufgaben(K, n) {
   return kursAufgaben(K, liste.length ? liste : K.bausteine.slice(0, 1), n, kursSchwerpunkt(K));
 }
 function kursUebungStarten(K, B) {
-  heuteAktiv = null; lektionAktiv = null;
+  heuteAktiv = null;
   const n = heuteAnzahl(K.id) || 12;
   const aufgaben = B ? kursAufgaben(K, [B], n, B) : kursMixAufgaben(K, n);
   if (!aufgaben.length) return toast("Noch keine Aufgaben.", 2500);
@@ -2206,9 +2205,9 @@ function kursWendungenSeite(arg) {
     <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${karteStandText(k)}</small></span></button>`).join("")}</div>`);
   const zurueck = "kurswendungen/" + arg;
   const pn = document.getElementById("kwNeu");
-  if (pn) pn.onclick = () => { heuteAktiv = null; lektionAktiv = null; const l = neu.slice(0, 15).map((k) => ({ k, r: "it-de" })); kartenRunde(l, { zurueck, entdecken: true, neuKeys: new Set(l.map((x) => schluessel(x.k.id, x.r))) }); };
+  if (pn) pn.onclick = () => { heuteAktiv = null; const l = neu.slice(0, 15).map((k) => ({ k, r: "it-de" })); kartenRunde(l, { zurueck, entdecken: true, neuKeys: new Set(l.map((x) => schluessel(x.k.id, x.r))) }); };
   document.getElementById("kwKarten").onclick = () => {
-    heuteAktiv = null; lektionAktiv = null;
+    heuteAktiv = null;
     const bekannt = karten.filter((k) => !istNeu(k.id, "it-de")), basis = bekannt.length >= 5 ? bekannt : karten;
     const liste = ohneAussortierte(mischen(basis).slice(0, 15).flatMap((k) => richtungenFuerKarte(k, LERN_RICHTUNGEN).filter((r) => r === "it-de" || !istNeu(k.id, "it-de")).map((r) => ({ k, r }))));
     kartenRunde(verteilen(liste).slice(0, 20), { zurueck });
@@ -2246,7 +2245,7 @@ function kursQuerSeite(arg) {
     <div class="liste">${bs.map((b) => { const st = kursStand(K, b), ok = da.includes(b); return `<button class="zeile${ok ? "" : " gedimmt"}" data-gehe="kurs/${K.id}:${b.id}"><span class="sym">${ok ? "✓" : "○"}</span><span class="mitte">${esc(b.name)}<small>${ok ? st.prozent + " % sitzen" : "noch nicht begonnen"}</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>
     ${(q.regeln || []).length ? `<h2>Zum Nachlesen</h2><div class="hilfe regeln">${kursRegelHtml(K, q.regeln)}</div>` : ""}`);
   const los = () => {
-    heuteAktiv = null; lektionAktiv = null;
+    heuteAktiv = null;
     const aufgaben = kursAufgaben(K, da, n, null);
     if (!aufgaben.length) return toast("Noch keine Aufgaben.", 2500);
     quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "kursquer/" + arg, titel: q.sym + " " + q.name, nochmal: los });
@@ -3525,23 +3524,23 @@ function uebungStarten(titel, specs, zurueck, nochmal) {
 
 // ---------- Thema üben: ein Thema auswählen, gemischte Aufgaben (Hören, Diktat, Lückensätze, Zahlen, Uhrzeit) ----------
 const THEMEN_UEBEN = [
-  { id: "zahlen", sym: "🔢", name: "Zahlen & Preise", gruppen: ["zahlen", "menge"], specs: [{ zahlen: true }] },
-  { id: "uhrzeit", sym: "🕐", name: "Uhrzeit", gruppen: ["zeit"], lektionen: ["l8"], filter: /\b(ora|ore|orario|mezzo|mezza|quarto|mezzogiorno|mezzanotte|minut\w*|presto|tardi)\b/i, specs: [{ luecke: "uhrzeit" }], uhr: true },
-  { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit", "p_zeit_mal"], specs: [{ luecke: "praep_zeit" }, { luecke: "haeufigkeit" }] },
-  { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"], specs: [{ luecke: "wetter" }] },
-  { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"], specs: [{ luecke: "adjektiv" }] },
-  { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"], specs: [{ luecke: "possessiv" }, { luecke: "besitz" }, { luecke: "pronomen" }] },
-  { id: "fragen", sym: "❓", name: "Fragewörter & Verbindungswörter", gruppen: ["fragen", "verbindung"], specs: [{ luecke: "fragewoerter" }] },
-  { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["restaurant", "p_restaurant"], specs: [{ luecke: "piacere" }] },
+  { id: "zahlen", sym: "🔢", name: "Zahlen & Preise", gruppen: ["zahlen", "menge"] },
+  { id: "uhrzeit", sym: "🕐", name: "Uhrzeit", gruppen: ["zeit"], filter: /\b(ora|ore|orario|mezzo|mezza|quarto|mezzogiorno|mezzanotte|minut\w*|presto|tardi)\b/i },
+  { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit", "p_zeit_mal"] },
+  { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"] },
+  { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"] },
+  { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"] },
+  { id: "fragen", sym: "❓", name: "Fragewörter & Verbindungswörter", gruppen: ["fragen", "verbindung"] },
+  { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["restaurant", "p_restaurant"] },
   { id: "nahrung", sym: "🥖", name: "Grundnahrungsmittel", gruppen: ["grundnahrung"] },
-  { id: "essentrinken", sym: "🍎", name: "Essen & Trinken", gruppen: ["essen", "trinken", "p_essen_trinken"], specs: [{ luecke: "piacere" }] },
-  { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"], specs: [{ luecke: "questo" }] },
-  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg", "p_aufforderung"], specs: [{ luecke: "ortsangaben" }, { luecke: "praep_ort" }, { luecke: "praep_laden" }, { luecke: "aufforderung" }] },
+  { id: "essentrinken", sym: "🍎", name: "Essen & Trinken", gruppen: ["essen", "trinken", "p_essen_trinken"] },
+  { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"] },
+  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg", "p_aufforderung"] },
   { id: "hoeflich", sym: "🙏", name: "Höflichkeit & Verständigung", gruppen: ["p_hoeflichkeit", "p_verstaendigung"] },
   { id: "reaktionen", sym: "💬", name: "Im Gespräch reagieren", gruppen: ["p_reaktionen"] },
   { id: "reisen", sym: "🧳", name: "Reisen & Hotel", gruppen: ["verkehr", "p_reisen"] },
-  { id: "gesundheit", sym: "🩺", name: "Körper & Gesundheit", gruppen: ["koerper", "p_alltag"], specs: [{ luecke: "male" }] },
-  { id: "verben", sym: "🔤", name: "Wichtige Verben", gruppen: ["verben"], specs: [{ luecke: "infinitiv" }] }
+  { id: "gesundheit", sym: "🩺", name: "Körper & Gesundheit", gruppen: ["koerper", "p_alltag"] },
+  { id: "verben", sym: "🔤", name: "Wichtige Verben", gruppen: ["verben"] }
 ];
 // Uhrzeit auf Italienisch: 14:30 → „Sono le due e mezza“
 function uhrText(h, m) {
@@ -3573,16 +3572,11 @@ function themaUebenSeite(arg) {
   let frei = false;
   if (!liste.length) { frei = true; liste = mischen(ohneAussortierte(alle)).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })).filter((x) => x.r); }
   liste = liste.slice(0, Math.max(n, 10));
-  const topf = themaTopf(Th);
-  if (Th.T && Th.T.uhr) UHR_ZEITEN.forEach(([h, m]) => topf.push({ gruppe: 99, key: `uhr:${h}:${m}`, bau: () => uhrAufgabe(h, m) }));
   const zurueck = "thema/" + Th.id;
-  // danach: die Lückensätze und Grammatik-Aufgaben des Themas
-  const danach = topf.length ? () => { const a = ausTopf(topf, Math.min(8, topf.length)); return a.length ? quizStarten({ aufgaben: a, pos: 0, punkte: 0, zurueck, titel: Th.sym + " " + Th.name, nochmal: "themaueben/" + Th.id }) : geheZu(zurueck); } : null;
-  if (!liste.length && !danach) { toast("Zu diesem Thema gibt es noch keine Aufgaben.", 3000); return ersetzeDurch(zurueck); }
+  if (!liste.length) { toast("In diesem Thema gibt es noch nichts zu üben.", 3000); return ersetzeDurch(zurueck); }
   themaGeuebtMerken(Th.id); // ab jetzt kommen bei „Heute üben“ neue Karten (auch) aus diesem Thema
-  heuteAktiv = null; lektionAktiv = null;
-  if (!liste.length) return quizStarten({ aufgaben: ausTopf(topf, Math.min(8, topf.length)), pos: 0, punkte: 0, zurueck, titel: Th.sym + " " + Th.name, nochmal: "themaueben/" + Th.id });
-  return kartenRunde(liste, { neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), zurueck, frei, danach, ersetzen: true });
+  heuteAktiv = null;
+  return kartenRunde(liste, { neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), zurueck, frei, ersetzen: true });
 }
 
 // ---------- Lektionen: aufbauender Lernpfad ----------
@@ -3603,10 +3597,7 @@ const THEMEN_LISTE = (() => {
     let Lm = L;
     if (L.id === "l3") { // Café + Restaurant: Karten, Aufgaben, Fragen und Erklärung beider Lektionen
       const L5 = LEKTION_NACH_ID.l5;
-      Lm = { ...L, ziel: L.ziel + " Im Restaurant kannst du einen Tisch bekommen, bestellen, nach Empfehlungen fragen und zahlen.",
-        kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))],
-        grammatik: L.grammatik.concat(L5.grammatik.filter((g) => !L.grammatik.some((h) => JSON.stringify(h) === JSON.stringify(g)))),
-        fragen: (L.fragen || []).concat(L5.fragen || []), erklaerung: (L.erklaerung || "") + (L5.erklaerung || ""), dialog2: L5.dialog, mitLektionen: ["l5"] };
+      Lm = { ...L, kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))], dialog2: L5.dialog, mitLektionen: ["l5"] };
     }
     aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L: Lm, T: zuL[L.id] || null });
     (THEMA_DANACH[L.id] || []).forEach((t) => tNach[t] && aus.push({ id: t, sym: tNach[t].sym, name: tNach[t].name, L: null, T: tNach[t] }));
@@ -3620,27 +3611,25 @@ const themaFinden = (id) => THEMA_NACH_ID[id] || (THEMA_ZU_LEKTION[id] && THEMA_
 // alle Karten eines Themas (auch aussortierte – fürs Üben werden sie herausgefiltert), Lektionskarten zuerst
 function themaAlleKarten(Th) {
   const T = Th.T, tk = T ? kartenDerThemen(T.gruppen).filter((k) => !T.filter || T.filter.test(k.it)) : [];
-  // Lektion: ihre Kernkarten zuerst, danach die vollständigen Gruppen der Lektion (z. B. Haus, Freizeit)
+  // Kernkarten des Themas zuerst, danach die vollständigen Gruppen (z. B. Haus, Freizeit)
   return [...new Map((Th.L ? lektionKarten(Th.L).concat(kartenDerThemen(Th.L.themen)) : []).concat(tk).filter((k) => k && k.it).map((k) => [k.id, k])).values()];
-}
-function themaTopf(Th) {
-  const gesehen = new Set();
-  return (Th.L ? grammatikTopf(Th.L.grammatik, Th.L.themen) : []).concat(Th.T && Th.T.specs ? grammatikTopf(Th.T.specs) : []).filter((x) => !gesehen.has(x.key) && gesehen.add(x.key));
 }
 function themaStand(Th) {
   const karten = themaAlleKarten(Th);
-  const g = lektionGefestigt({ _karten: karten, _gram: themaTopf(Th).map((x) => x.key), _fragen: Th.L ? lektionFragen(Th.L).map((q) => q.key) : [] });
+  const g = lektionGefestigt({ _karten: karten });
   return { gesamt: karten.length, kennen: karten.filter((k) => !istNeu(k.id, "it-de") || istAussortiert(k.id, "it-de")).length, prozent: g.prozent };
 }
 // Zuletzt geübte Themen: S.themenGeuebt = { Thema: Zeitpunkt } (wird abgeglichen). „✨ Neues entdecken“ bei „Heute üben“
-// nimmt neue Karten aus den zuletzt geübten Themen (höchstens 3). Noch nie ein Thema geübt → die bisher laufenden Lektionen.
+// nimmt neue Karten aus den zuletzt geübten Themen (höchstens 3). Noch nie ein Thema geübt → die ersten Themen der Liste.
 const NEU_THEMEN_MAX = 3;
 function themaGeuebtMerken(id) { S.themenGeuebt = S.themenGeuebt || {}; S.themenGeuebt[id] = Date.now(); speichern(); }
 function neuQuellThemen() {
   const g = { ...(S.themenGeuebt || {}) };
   if (g.l5) g.l3 = Math.max(g.l3 || 0, g.l5); // Restaurant gehört jetzt zu „Im Café & Restaurant“
   const geuebt = THEMEN_LISTE.filter((t) => g[t.id]).sort((a, b) => g[b.id] - g[a.id]);
-  return (geuebt.length ? geuebt : aktiveLektionen().map((L) => THEMA_NACH_ID[L.id]).filter(Boolean)).slice(0, NEU_THEMEN_MAX);
+  // noch nie ein Thema geübt: die ersten Themen der Liste, in denen es noch neue Karten gibt
+  const offen = () => THEMEN_LISTE.filter((t) => ohneAussortierte(themaAlleKarten(t)).some((k) => istNeu(k.id, "it-de")));
+  return (geuebt.length ? geuebt : offen()).slice(0, NEU_THEMEN_MAX);
 }
 function geuebtText(id) {
   const z = (S.themenGeuebt || {})[id]; if (!z) return "";
@@ -3649,7 +3638,7 @@ function geuebtText(id) {
 }
 function themenSeite() {
   setzeKopf("📚 Themen", "start");
-  heuteAktiv = null; lektionAktiv = null;
+  heuteAktiv = null;
   const quelle = new Set(neuQuellThemen().map((t) => t.id)), faellig = new Set(faelligeKarten().map((x) => x.k.id));
   zeige(`
     <p>Thema antippen = alle Karten des Themas und <b>🧭 Thema üben</b>.</p>
@@ -3669,7 +3658,7 @@ function themaGruppenHtml(Th) {
 function themaSeite(id) {
   const Th = themaFinden(id); if (!Th) return geheZu("themen");
   setzeKopf(`${Th.sym} ${Th.name}`, "themen");
-  heuteAktiv = null; lektionAktiv = null;
+  heuteAktiv = null;
   const st = themaStand(Th), karten = themaAlleKarten(Th);
   const neuFrei = Math.min(neueHeuteUebrig(), 10, ohneAussortierte(karten).filter((k) => istNeu(k.id, "it-de")).length);
   const zust = (k) => {
@@ -3680,49 +3669,12 @@ function themaSeite(id) {
     <button class="btn voll" id="thUeben" style="min-height:60px;font-size:19px">🧭 Thema üben</button>
     <p class="leise" style="margin-top:4px">Karteikarten-Runde nur mit diesem Thema – fällige Karten in allen deinen Lernrichtungen${neuFrei ? `, dazu bis zu ${neuFrei} neue Karten (zählen zu deinen neuen Karten pro Tag)` : neueHeuteUebrig() ? "" : " – keine neuen Karten mehr, dein Tagesziel ist erreicht"}. Danach die Lückensätze und Aufgaben${Th.T && Th.T.uhr ? " (auch Uhrzeiten)" : ""} zum Thema.</p>
     <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
-    ${Th.L ? `<details class="hilfe"><summary>📖 Kurz erklärt</summary><p><b>Ziel:</b> ${esc(Th.L.ziel)}</p>${Th.L.erklaerung || ""}</details>` : ""}
     ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px">${[Th.L.dialog, Th.L.dialog2].filter(Boolean).map((did) => { const dd = DIALOG_LISTE.find((x) => x.id === did); return `<button class="zeile" data-gehe="dialog/${did}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog${Th.L.dialog2 && dd ? ": " + esc(dd.titel) : ""}<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
     ${themaGruppenHtml(Th)}
     <h2>Alle Karten (${karten.length})</h2>
     <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   document.getElementById("thUeben").onclick = () => geheZu("themaueben/" + Th.id);
 }
-const LEKTION_SCHRITTE = [
-  { id: "erkl", sym: "📖", name: "Kurz erklärt", text: "Worum es geht, die Grammatik in einfachen Worten" },
-  { id: "woerter", sym: "🗂️", name: "Karten", text: "Neue Karten der Lektion kennenlernen und fällige wiederholen" },
-  { id: "grammatik", sym: "📘", name: "Grammatik", text: "Übungen zum Grammatik-Schwerpunkt" },
-  { id: "dialog", sym: "🎧", name: "Hör-Dialog", text: "Ein kurzes Gespräch zum Thema" },
-  { id: "sprechen", sym: "🗣️", name: "Sprechen", text: "Sätze der Lektion sagen, dann Fragen beantworten" }
-];
-// „Gemischt üben“ ist kein Schritt zum Abhaken, sondern eine Wiederholung, die man beliebig oft machen kann
-const GEMISCHT_ANZAHL = 30;
-let lektionAktiv = null, lektionTiefe = null;
-function lStand(id) { S.lektionen = S.lektionen || {}; return (S.lektionen[id] = S.lektionen[id] || { schritte: [] }); }
-// Ist ein Schritt erledigt? „Neue Wörter“ erst, wenn ALLE Karten der Lektion kennengelernt sind (oder von Hand abgehakt) –
-// eine einzelne Runde mit 12 Karten reicht nicht. Die anderen Schritte: einmal gemacht oder abgehakt.
-function schrittErledigt(L, sid) {
-  const st = lStand(L.id);
-  if (sid === "woerter") { const w = lektionWoerterStand(L); return w.kennen >= w.gesamt || !!st.woerterVonHand; }
-  return st.schritte.includes(sid);
-}
-// Durchgearbeitet = alle Schritte erledigt.
-const durchgearbeitet = (L) => LEKTION_SCHRITTE.every((s) => schrittErledigt(L, s.id));
-// Bis zu drei Lektionen laufen parallel: Die nächste Lektion beginnt, sobald bei der vorigen alle Schritte außer
-// „Neue Wörter“ erledigt sind – deren restliche Wörter kommen nebenher dran. Mehr als drei unfertige Lektionen gibt es nicht.
-const MAX_PARALLEL = 3;
-const bereitFuerNaechste = (L) => LEKTION_SCHRITTE.every((s) => s.id === "woerter" || schrittErledigt(L, s.id));
-function aktiveLektionen() {
-  const aktiv = [];
-  for (const L of LEKTION_LISTE) {
-    if (durchgearbeitet(L)) continue;
-    aktiv.push(L);
-    if (aktiv.length >= MAX_PARALLEL || !bereitFuerNaechste(L)) break;
-  }
-  return aktiv;
-}
-// Die „aktuelle“ Lektion = die vorderste der aktiven (dort geht es mit neuen Schritten weiter)
-const aktuelleLektion = () => { const a = aktiveLektionen(); return a[a.length - 1] || null; };
-const offeneSchritte = (L) => LEKTION_SCHRITTE.filter((s) => !schrittErledigt(L, s.id));
 // Karten einer Lektion = Kernwortschatz (vorhandene Wörter/Sätze, über den italienischen Text gefunden) + eigene Lektions-Gruppe
 const KARTE_NACH_TEXT = {};
 ALLE_KARTEN.forEach((k) => { if (!k.thema.startsWith("lk_") && !KARTE_NACH_TEXT[k.it]) KARTE_NACH_TEXT[k.it] = k; });
@@ -3808,46 +3760,23 @@ function wbFuerLektion(lid) {
   }
   return WB_ZUORDNUNG[lid] || [];
 }
-// Fragen über ihre feste Kennung (id; bei noch nie bearbeiteten Fragen ist das der ursprüngliche Fragetext)
-const lektionFragen = (L) => L.fragen.map((f) => ALLE_FRAGEN.find((q) => (q.id || q.f) === f) || ALLE_FRAGEN.find((q) => q.f === f)).filter(Boolean);
-function lektionWoerterStand(L) {
-  const karten = lektionKarten(L);
-  return { gesamt: karten.length, kennen: karten.filter((k) => !istNeu(k.id, "it-de")).length,
-    neu: karten.filter((k) => istNeu(k.id, "it-de")).length, faellig: karten.filter((k) => RICHTUNGEN.some((r) => istFaellig(k.id, r))).length };
-}
-// Wie viel einer Lektion sitzt wirklich? Drei Teile, gewichtet:
-//  - Karten (60 %): kommen erst in einem halben Jahr oder später wieder
-//  - Grammatik-Aufgaben (25 %) und Fragen (15 %): ganz oben im Wiederholungsplan (120 Tage = sechsmal hintereinander richtig)
-// Dazu „im Lernen“: schon einmal gewusst, aber noch nicht fest.
-const GRAMMATIK_FEST = 120;
+// Wie viel eines Themas sitzt wirklich? Anteil der Karten (in den eingestellten Richtungen), die erst in einem halben Jahr oder später
+// wiederkommen. Dazu „im Lernen“: schon einmal gewusst, aber noch nicht fest.
 function festTeil(eintraege, istFest, istLernen) {
   let fest = 0, lernen = 0;
   eintraege.forEach((x) => { if (istFest(x)) fest++; else if (istLernen(x)) lernen++; });
   return { gesamt: eintraege.length, fest, lernen };
 }
-function lektionGefestigt(L) {
+function lektionGefestigt(L) { // L._karten = Karten des Themas (oder aller Themen)
   const richt = richtungenFuer(S.einstellungen.richtung);
   const paare = (L._karten || lektionKarten(L)).flatMap((k) => richt.map((r) => zustand(k.id, r)));
   const karten = festTeil(paare, (z) => stufeVon(z) === 4, (z) => z && z.wdh > 0);
-  const gFest = (g) => g && g.intervall >= GRAMMATIK_FEST, gLernen = (g) => g && g.richtig > 0;
-  const gram = festTeil((L._gram || grammatikTopf(L.grammatik, L.themen).map((x) => x.key)).map((k) => S.grammatik[k]), gFest, gLernen);
-  const fragen = festTeil((L._fragen || lektionFragen(L).map((q) => q.key)).map((k) => S.grammatik[k]), gFest, gLernen);
-  // gewichteter Mittelwert (Teile ohne Einträge zählen nicht)
-  const teile = [[karten, 0.6], [gram, 0.25], [fragen, 0.15]].filter(([t]) => t.gesamt);
-  const summe = teile.reduce((s, [, w]) => s + w, 0) || 1;
-  const anteil = (feld) => Math.floor(100 * teile.reduce((s, [t, w]) => s + (w * t[feld]) / t.gesamt, 0) / summe);
-  const pz = (t) => (t.gesamt ? Math.floor((100 * t.fest) / t.gesamt) : 0);
-  return { karten, gram, fragen, gesamt: karten.gesamt, fest: karten.fest, prozent: anteil("fest"), lernenProzent: anteil("lernen"),
-    teile: `Karten ${pz(karten)} % · Grammatik ${pz(gram)} % · Fragen ${pz(fragen)} %` };
+  const anteil = (feld) => (karten.gesamt ? Math.floor((100 * karten[feld]) / karten.gesamt) : 0);
+  return { karten, gesamt: karten.gesamt, fest: karten.fest, prozent: anteil("fest"), lernenProzent: anteil("lernen") };
 }
-// über alle Lektionen (jede Karte, Aufgabe und Frage nur einmal gezählt)
+// über alle Themen (jede Karte nur einmal gezählt)
 function gesamtGefestigt() {
-  const eins = (liste) => [...new Set(liste)];
-  return lektionGefestigt({
-    _karten: [...new Map(LEKTION_LISTE.flatMap(lektionKarten).map((k) => [k.id, k])).values()],
-    _gram: eins(LEKTION_LISTE.flatMap((L) => grammatikTopf(L.grammatik, L.themen).map((x) => x.key))),
-    _fragen: eins(LEKTION_LISTE.flatMap((L) => lektionFragen(L).map((q) => q.key)))
-  });
+  return lektionGefestigt({ _karten: [...new Map(THEMEN_LISTE.flatMap(themaAlleKarten).map((k) => [k.id, k])).values()] });
 }
 const festBalken = (g) => `<div class="balken" title="${g.prozent} % sitzen fest"><i style="width:${g.prozent}%"></i><i class="lernen" style="width:${g.lernenProzent}%"></i></div>`;
 // ---------- Heute üben: ein Tagesablauf von ca. 15 Minuten ----------
@@ -3856,9 +3785,7 @@ function heuteStand() {
   if (!S.heute || S.heute.datum !== heute()) S.heute = { datum: heute(), erledigt: [] };
   return S.heute;
 }
-// Lektionen, mit denen man schon angefangen hat (für „Gemischt“ über alle Lektionen)
-const begonneneLektionen = () => LEKTION_LISTE.filter((L) => { const st = lStand(L.id); return st.bestanden || st.schritte.length; });
-// ---------- „Heute üben“: 1 Wiederholen · 2 Fehler · 3 Neues entdecken · 4 Grammatik & Hören · 5 Frage & Antwort · Lektion weiter ----------
+// ---------- „Heute üben“: 1 Wiederholen · 2 Fehler · 3 Neues entdecken · 4 Grammatik & Hören · 5 Frage & Antwort ----------
 // Anzahl je Schritt – unter ⚙️ Einstellungen änderbar (S.einstellungen.heute), 0 = Schritt ausgeschaltet
 const HEUTE_STANDARD = { wdh: 25, fehler: 15, nuesse: 8, typfehler: 8, praep: 12, fare: 10, pron: 12, fragen: 5, thema: 10 };
 function heuteAnzahl(k) { const v = ((S.einstellungen || {}).heute || {})[k]; return Number.isFinite(v) && v >= 0 ? v : HEUTE_STANDARD[k]; }
@@ -3918,16 +3845,9 @@ function heuteSchritte() {
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` }
   ].map((s) => (aus[s.id] ? { ...s, leer: true, text: "ausgeschaltet (⚙️ Einstellungen)" } : s));
 }
-let letzterKontext = null, letzteLektion = null;
+let letzterKontext = null;
 function schrittFertig() { // am Ende einer Übung aufrufen; true = kam aus "Heute üben" oder einer Lektion
   let kam = false;
-  if (lektionAktiv) {
-    const ls = lStand(lektionAktiv.lid);
-    // „Gemischt üben“ ist kein Schritt zum Abhaken
-    // „Neue Wörter“ wird nicht abgehakt – er ist erledigt, sobald alle Karten der Lektion kennengelernt sind
-    if (LEKTION_SCHRITTE.some((s) => s.id === lektionAktiv.schritt) && lektionAktiv.schritt !== "woerter" && !ls.schritte.includes(lektionAktiv.schritt)) ls.schritte.push(lektionAktiv.schritt);
-    letzterKontext = "lektion"; letzteLektion = lektionAktiv.lid; lektionAktiv = null; kam = true;
-  }
   if (heuteAktiv) {
     const st = heuteStand();
     if (!st.erledigt.includes(heuteAktiv)) st.erledigt.push(heuteAktiv);
@@ -3951,7 +3871,7 @@ let heuteOptionenOffen = false;
 const heuteOptionenText = () => `${{ schreiben: "✍️ Schreiben", sprechen: "🎤 Sprechen", beides: "Schreiben + Sprechen" }[S.einstellungen.wdhArt || "beides"]} · ${nurHoeren() ? "🎧 Hören" : "👂 Lesen"} · Anzahl je Schritt`;
 function heuteMenue() {
   setzeKopf("Heute üben", "start");
-  heuteAktiv = null; lektionAktiv = null;
+  heuteAktiv = null;
   heuteTiefe = tiefeJetzt();
   const st = heuteStand(), schritte = heuteSchritte();
   const offen = schritte.filter((s) => !s.leer && !st.erledigt.includes(s.id));

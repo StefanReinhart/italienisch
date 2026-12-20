@@ -1,7 +1,6 @@
 // Ergänzungen der 12 Lektionen für das volle A1-Niveau (wird nach lektionen.js geladen).
 // kern = Wörter/Sätze aus Wortschatz und Phrasen, die zur Lektion gehören – über ihre feste Kennung (bleibt gleich, auch wenn der Text geändert wird)
 // neu  = neue Wörter und Beispielsätze der Lektion (Format je Zeile: italienisch | deutsch)
-// grammatikPlus / fragenPlus / erklaerungPlus werden an die Lektion in lektionen.js angehängt
 window.LEKTION_ERGAENZUNG = {
 l1: {
   kern: ["grundwoerter:ciao", "grundwoerter:buongiorno", "grundwoerter:buonasera", "grundwoerter:buonanotte", "grundwoerter:arrivederci", "personen:l'amico", "personen:l'amica", "freizeit:il nome", "lk_l4:Non ho figli.", "p_begruessung:Ciao, come stai?", "p_begruessung:Buongiorno, come sta?", "p_begruessung:Sto bene, grazie.", "p_begruessung:Non c'è male.", "p_begruessung:E tu?", "p_begruessung:Come ti chiami?", "p_begruessung:Mi chiamo Marco.", "p_begruessung:Piacere!", "p_begruessung:Di dove sei?", "p_begruessung:Sono tedesco.", "p_begruessung:A presto!", "p_begruessung:A domani!", "p_begruessung:Buona giornata!", "p_begruessung:Sono di Berlino.", "p_begruessung:Quanti anni hai?", "lk_l2:Quanti anni ha?", "lk_l4:Sei sposato?", "lk_l4:Hai figli?", "lk_l4:Hai fratelli o sorelle?",
@@ -128,16 +127,6 @@ A presto! | Bis bald! | p_begruessung:A presto!
 A domani! | Bis morgen! | p_begruessung:A domani!
 Buona giornata! | Einen schönen Tag! | p_begruessung:Buona giornata!
 `,
-  grammatikPlus: [{ luecke: "fragewoerter" }],
-  fragenPlus: ["Come si chiama?", "Che lavoro fai?", "Dove lavori?", "Quanti anni hai?", "Sei sposato?", "Hai figli?", "Hai fratelli o sorelle?", "Che cosa fai nel tempo libero?", "Ti piace l'Italia?"],
-  erklaerungPlus: `<p><b>Fragewörter:</b> <i>come</i> (wie) · <i>dove</i> (wo) · <i>di dove</i> (woher) · <i>chi</i> (wer) · <i>che cosa</i> (was) · <i>quando</i> (wann) · <i>quanto</i> (wie viel) · <i>perché</i> (warum).</p>
-<p><b>„Was?“ gibt es dreimal – alle richtig:</b> <i>Che cosa prendi?</i> (vollständig) · <i>Cosa prendi?</i> (im Alltag am häufigsten) · <i>Che prendi?</i> (ganz umgangssprachlich). Vor <i>è</i> wird zusammengezogen: <i>Cos'è?</i> = Was ist das?</p>
-<p><b>Verneinen:</b> einfach <b>non</b> vor das Verb: <i>Non sono italiano.</i> = Ich bin kein Italiener. <i>Non capisco.</i> = Ich verstehe nicht.</p>
-<p><b>Andere vorstellen:</b> <i>Questo è il mio amico Paolo.</i> (Mann) · <i>Questa è la mia amica Giulia.</i> (Frau) · <i>Lui si chiama Paolo. / Lei si chiama Giulia.</i> Antwort: <i>Piacere di conoscerti!</i> (du) bzw. <i>Piacere di conoscerLa!</i> (Sie).</p>
-<p><b>Herkunft – Mann / Frau:</b> <i>tedesco / tedesca</i>, <i>italiano / italiana</i>, <i>austriaco / austriaca</i>, <i>svizzero / svizzera</i>. <i>Sono di Monaco</i> (Stadt) · <i>Vengo dalla Germania</i> (Land mit Artikel).</p>
-<p><b>Du oder Sie?</b> <i>Possiamo darci del tu?</i> = Können wir uns duzen? – Fragen mit Sie benutzen die Form von „er/sie“: <i>Che lavoro fa Lei? Dove abita Lei?</i></p>
-<p><b>Mehr über dich erzählen:</b> <i>Quanti anni hai?</i> (Alter) · <i>Sei sposato/sposata?</i> · <i>Hai figli?</i> – <i>Sì, ho due figli.</i> / <i>Non ho figli.</i> · <i>Come si chiamano i tuoi figli?</i> – <i>Si chiamano Luca e Sara.</i> · <i>Che cosa fai nel tempo libero?</i> – <i>Mi piace leggere.</i> Mehr zur Familie in Lektion 4.</p>
-<p><b>Wer ist das?</b> <i>Chi è?</i> · <i>Chi è lui / lei?</i> · <i>Questi sono i miei figli.</i> (mehrere: questi).</p>`
 },
 l2: {
   kern: ["zahlen:uno", "zahlen:due", "zahlen:tre", "zahlen:quattro", "zahlen:cinque", "zahlen:sei", "zahlen:sette", "zahlen:otto", "zahlen:nove", "zahlen:dieci", "zahlen:undici", "zahlen:dodici", "zahlen:quindici", "zahlen:venti", "zahlen:ventuno", "zahlen:trenta", "zahlen:quaranta", "zahlen:cinquanta", "zahlen:sessanta", "zahlen:settanta", "zahlen:ottanta", "zahlen:novanta", "zahlen:cento", "zahlen:mille", "fragen:quanti", "fragen:quanta", "fragen:quante", "fragen:quanto", "zeit:l'anno",
@@ -194,11 +183,6 @@ l3: {
   neu: `
 
 `,
-  grammatikPlus: [{ luecke: "unbestimmt" }],
-  fragenPlus: ["Prendi un cornetto con il caffè?"],
-  erklaerungPlus: `<p><b>„ein/eine“ (unbestimmter Artikel):</b></p>
-<table class="tab"><tr><td>männlich</td><td><b>un</b> caffè, <b>un</b> amico</td></tr><tr><td>männlich vor z / s+Mitlaut</td><td><b>uno</b> zio, <b>uno</b> spumante</td></tr>
-<tr><td>weiblich</td><td><b>una</b> birra</td></tr><tr><td>weiblich vor Selbstlaut</td><td><b>un'</b>acqua, <b>un'</b>amica</td></tr></table>`
 },
 l4: {
   kern: ["personen:la famiglia", "personen:il padre", "personen:la madre", "personen:il figlio", "personen:la figlia", "personen:il fratello", "personen:la sorella", "personen:il marito", "personen:la moglie", "personen:il nonno", "personen:la nonna", "personen:lo zio", "personen:la zia", "personen:il cugino", "personen:i genitori", "personen:il bambino", "personen:la bambina", "personen:il ragazzo", "personen:la ragazza", "personen:l'uomo", "personen:la donna", "farben:grande", "farben:piccolo", "farben:giovane", "farben:vecchio", "farben:bello",
@@ -267,10 +251,6 @@ il mio fratellino | mein kleiner Bruder
 la mia mamma | meine Mama
 I nonni hanno un grande giardino. | Die Großeltern haben einen großen Garten.
 `,
-  grammatikPlus: [{ luecke: "possessiv2" }, { luecke: "adjektiv" }],
-  fragenPlus: ["Come si chiama tua madre?"],
-  erklaerungPlus: `<p><b>dein / sein / ihr:</b> <i>tuo / tua</i> (dein, deine) · <i>suo / sua</i> (sein, seine <b>und</b> ihr, ihre). Die Endung richtet sich nach dem <b>Wort</b>, nicht nach der Person: <i>sua madre</i> = seine Mutter oder ihre Mutter.</p>
-<p><b>Eigenschaftswörter</b> passen sich an: <i>il ragazzo alt<b>o</b>, la ragazza alt<b>a</b>, i ragazzi alt<b>i</b>, le ragazze alt<b>e</b></i>. Wörter auf -e haben nur zwei Formen: <i>grand<b>e</b> / grand<b>i</b></i>.</p>`
 },
 l5: {
   kern: ["p_praep:tazzadite", "p_praep:cremadipistacchio", "p_praep:gelatoalcioccolato", "p_praep:spaghettivongole", "p_praep:paninoprosciutto", "p_praep:qualcosadabere", "p_praep:qualcosadamangiare", "restaurant:il ristorante", "restaurant:il cameriere", "restaurant:il menù", "restaurant:il tavolo", "restaurant:il primo", "restaurant:il secondo", "restaurant:il contorno",
@@ -280,7 +260,6 @@ l5: {
   neu: `
 
 `,
-  fragenPlus: ["Ti piacciono gli spaghetti?"]
 },
 l6: {
   kern: ["einkaufen:il negozio", "einkaufen:il supermercato", "einkaufen:il mercato", "einkaufen:il prezzo", "einkaufen:i soldi", "einkaufen:l'euro", "einkaufen:il chilo", "einkaufen:il litro", "einkaufen:il pezzo", "einkaufen:aperto", "einkaufen:chiuso", "einkaufen:la carta di credito", "einkaufen:la borsa", "kleidung:la maglietta", "kleidung:la camicia", "kleidung:i pantaloni", "kleidung:la giacca", "kleidung:le scarpe", "kleidung:la taglia", "farben:rosso", "farben:blu", "farben:verde", "farben:giallo", "farben:bianco", "farben:nero", "farben:caro", "farben:economico",
@@ -344,12 +323,6 @@ Il negozio è chiuso la domenica. | Das Geschäft ist sonntags geschlossen.
 Ecco il resto. | Hier ist das Wechselgeld.
 Pago con la carta. | Ich zahle mit Karte.
 `,
-  grammatikPlus: [{ luecke: "questo" }, { luecke: "adjektiv" }],
-  fragenPlus: ["Di che colore è la tua giacca?"],
-  erklaerungPlus: `<p><b>dieser / diese:</b> <i>questo</i> libro · <i>questa</i> giacca · <i>questi</i> pantaloni · <i>queste</i> scarpe. Für „der/die dort“: <i>quello / quella</i>.</p>
-<table class="tab"><tr><th></th><th>Einzahl</th><th>Mehrzahl</th></tr><tr><td>männlich</td><td>ross<b>o</b></td><td>ross<b>i</b></td></tr><tr><td>weiblich</td><td>ross<b>a</b></td><td>ross<b>e</b></td></tr>
-<tr><td>auf -e (beide)</td><td>verd<b>e</b></td><td>verd<b>i</b></td></tr></table>
-<p><i>blu, rosa</i> und <i>arancione</i> ändern sich (fast) nie: <i>le scarpe blu</i>.</p>`
 },
 l7: {
   kern: ["p_praep:acasa", "p_praep:librosu", "p_praep:sopratavolo", "p_praep:piudi", "p_praep:aroma", "p_praep:initalia", "p_praep:incentro", "p_praep:incitta", "p_praep:inufficio", "p_praep:inbanca", "p_praep:infarmacia", "p_praep:ascuola", "p_praep:aletto", "p_praep:ateatro", "p_praep:alcinema", "p_praep:albar", "p_praep:alristorante", "p_praep:allastazione", "p_praep:allaeroporto", "p_praep:dalmedico", "p_praep:damarco", "p_praep:vadodalmedico", "p_praep:sonodamarco", "p_praep:abitoingermania", "p_praep:sultavolo", "p_praep:nellaborsa", "stadt:la città", "stadt:la strada", "stadt:la via", "stadt:la piazza", "stadt:il centro", "stadt:la chiesa", "stadt:il museo", "stadt:la banca", "stadt:la posta", "stadt:l'ospedale", "stadt:la stazione", "stadt:il parco", "weg:a destra", "weg:a sinistra", "weg:dritto", "weg:vicino", "weg:lontano", "weg:davanti", "weg:dietro", "weg:accanto", "weg:di fronte", "weg:l'angolo", "weg:il semaforo", "weg:l'incrocio",
@@ -402,13 +375,6 @@ Vado in centro con un amico. | Ich gehe mit einem Freund ins Zentrum.
 È la chiave di Marco. | Das ist Marcos Schlüssel.
 Questo autobus va in centro? | Fährt dieser Bus ins Zentrum?
 `,
-  grammatikPlus: [{ luecke: "praep" }, { luecke: "praep_ort" }, { luecke: "praep_dida" }, { luecke: "praep_artikel" }, { luecke: "aufforderung" }],
-  fragenPlus: ["C'è una farmacia vicino a casa tua?"],
-  erklaerungPlus: `<p><b>Vier wichtige kleine Wörter:</b> <i>di</i> (von, aus – Herkunft und Besitz: <i>sono di Monaco, la chiave di Marco</i>) · <i>da</i> (von … her: <i>vengo da Roma</i>) · <i>con</i> (mit) · <i>per</i> (für, nach: <i>un biglietto per Firenze</i>).</p>
-<p><b>Aufforderungen – du oder Sie?</b> Bei <i>-are</i>-Verben tauschen die Endungen: du → <b>-a</b>, Sie → <b>-i</b>: <i>Gira a destra!</i> (bieg ab) · <i>Giri a destra!</i> (biegen Sie ab). Bei <i>-ere/-ire</i>-Verben umgekehrt: du → <b>-i</b>, Sie → <b>-a</b>: <i>Prendi!</i> · <i>Prenda!</i>
-Unregelmäßig (Sie): <i>vada</i> (andare), <i>venga</i> (venire), <i>tenga</i> (tenere), <i>dica</i> (dire).</p>
-<p><b>a oder in?</b> Städte mit <i>a</i> (<i>a Roma</i>), Länder mit <i>in</i> (<i>in Italia</i>). <i>a casa, a scuola</i> – aber <i>in ufficio, in banca, in centro</i>. Verkehrsmittel mit <i>in</i>: <i>in macchina, in treno</i> – nur <i>a piedi</i>.</p>
-<p><b>Verschmelzung:</b> <i>a + il = al</i> (al cinema), <i>a + la = alla</i> (alla stazione), <i>da + il = dal</i> (dal medico = zum/beim Arzt), <i>in + la = nella</i>, <i>su + il = sul</i>. Die ganze Tabelle steht unter Grammatik → Präpositionen.</p>`
 },
 l8: {
   kern: ["p_praep:alleotto", "p_praep:dallenove", "p_praep:dallunedi", "p_praep:amaggio", "p_praep:inestate", "p_praep:dimattina", "p_praep:dinotte", "p_praep:fraduegiorni", "p_praep:trapoco", "p_praep:datreanni", "p_praep:perunasettimana", "p_praep:inritardo", "p_praep:inanticipo", "p_praep:intempo", "p_praep:tornofraunora", "p_praep:studiodaunmese", "zeit:il giorno", "zeit:la settimana", "zeit:il mese", "zeit:l'ora", "zeit:la mattina", "zeit:il pomeriggio", "zeit:la sera", "zeit:la notte", "zeit:lunedì", "zeit:martedì", "zeit:mercoledì", "zeit:giovedì", "zeit:venerdì", "zeit:sabato", "zeit:domenica", "zeit:il fine settimana", "zeit:presto", "zeit:tardi", "zeit:dopo", "zeit:prima",
@@ -468,13 +434,6 @@ Di solito arrivo alle otto. | Normalerweise komme ich um acht an.
 Mi lavo e faccio colazione. | Ich wasche mich und frühstücke.
 Noi parliamo italiano. | Wir sprechen Italienisch.
 `,
-  grammatikPlus: [{ luecke: "uhrzeit" }, { luecke: "praep_zeit" }, { luecke: "reflexiv" }],
-  erklaerungPlus: `<p><b>Reflexive Verben</b> („sich …“) – das kleine Wort steht <b>vor</b> dem Verb:</p>
-<table class="tab"><tr><td>io</td><td><b>mi</b> alzo</td><td>ich stehe auf</td></tr><tr><td>tu</td><td><b>ti</b> alzi</td><td>du stehst auf</td></tr>
-<tr><td>lui / lei</td><td><b>si</b> alza</td><td>er/sie steht auf</td></tr><tr><td>noi</td><td><b>ci</b> alziamo</td><td>wir stehen auf</td></tr></table>
-<p>So funktioniert auch <i>mi chiamo</i> (ich heiße, wörtlich: ich nenne mich).</p>
-<p><b>Wochentage:</b> <i>lunedì</i> = am Montag · <i>il lunedì</i> = montags (jeden Montag).</p>
-<p><b>Zeit mit Präpositionen:</b> <i>alle otto</i> (um acht) · <i>dalle nove alle cinque</i> (von … bis) · <i>a maggio, in estate</i> · <i>di sera</i> (abends) · <i>fra due giorni</i> (in zwei Tagen) · <i>da tre anni</i> (seit drei Jahren – das Verb bleibt in der Gegenwart: <i>Abito qui da tre anni.</i>) · <i>per una settimana</i> (eine Woche lang).</p>`
 },
 l9: {
   kern: ["p_praep:inmacchina", "p_praep:intreno", "p_praep:inautobus", "p_praep:inaereo", "p_praep:inbici", "p_praep:incampagna", "p_praep:inmontagna", "p_praep:almare", "p_praep:invacanza", "p_praep:occhialidasole", "p_praep:pensarea", "p_praep:parlaredi", "p_praep:telefonarea", "p_praep:cominciarea", "p_praep:smetteredi", "p_praep:pensoate", "verkehr:il treno", "verkehr:l'autobus", "verkehr:la macchina", "verkehr:la bicicletta", "verkehr:l'aereo", "verkehr:il taxi", "verkehr:la metropolitana", "verkehr:il biglietto", "verkehr:il binario", "verkehr:la fermata", "verkehr:la partenza", "verkehr:l'arrivo", "verkehr:il ritardo", "verkehr:la valigia", "verkehr:il passaporto", "verkehr:il viaggio", "verkehr:le vacanze",
@@ -526,9 +485,6 @@ Da dove vieni? | Woher kommst du?
 Vengono domani. | Sie kommen morgen.
 Dov'è la fermata dell'autobus? | Wo ist die Bushaltestelle?
 `,
-  grammatikPlus: [{ verben: ["uscire"] }, { luecke: "praep_mix" }],
-  erklaerungPlus: `<p><b>Präpositionen gemischt:</b> Unterwegs braucht man fast alle: <i>Vado <b>a</b> Roma <b>in</b> treno.</i> · <i>il treno <b>per</b> Napoli</i> (nach) · <i>il treno <b>da</b> Milano</i> (aus) · <i>vicino <b>alla</b> stazione</i>. Feste Verben: <i>pensare <b>a</b>, telefonare <b>a</b>, parlare <b>di</b>, smettere <b>di</b></i>. Die ganze Übersicht steht unter Grammatik → Präpositionen.</p>`,
-  fragenPlus: ["Come vai in centro?"]
 },
 l10: {
   kern: ["stadt:l'albergo", "verkehr:la camera", "verkehr:la chiave", "restaurant:la prenotazione", "essen:la colazione", "haus:il bagno", "haus:la doccia", "haus:il letto", "haus:la finestra", "verben:volere", "verben:potere", "verben:dovere",
@@ -578,8 +534,6 @@ Può chiamare un taxi? | Können Sie ein Taxi rufen?
 Potete aiutarmi? | Könnt ihr mir helfen?
 Non posso dormire, c'è rumore. | Ich kann nicht schlafen, es ist laut.
 `,
-  grammatikPlus: [{ luecke: "infinitiv" }],
-  fragenPlus: ["Vuole una camera singola o doppia?", "Posso pagare con la carta? (Antworte als Hotel)"]
 },
 l11: {
   kern: ["freizeit:la musica", "freizeit:il film", "freizeit:il cinema", "freizeit:il teatro", "freizeit:lo sport", "freizeit:il calcio", "freizeit:la partita", "freizeit:la festa", "wetter:il tempo", "wetter:il sole", "wetter:la pioggia", "wetter:la neve", "wetter:il vento", "wetter:la primavera", "wetter:l'estate", "wetter:l'autunno", "wetter:l'inverno", "verben:fare", "verben:leggere", "verben:scrivere", "verben:dormire", "verben:vedere",
@@ -625,14 +579,6 @@ Che cosa fai stasera? | Was machst du heute Abend?
 Preferisco il mare. | Ich bevorzuge das Meer.
 La domenica dormo fino alle nove. | Sonntags schlafe ich bis neun.
 `,
-  grammatikPlus: [{ luecke: "haeufigkeit" }, { luecke: "vergangenheit" }],
-  fragenPlus: ["Che cosa hai fatto ieri?"],
-  erklaerungPlus: `<p><b>Wie oft?</b> <i>sempre</i> (immer) · <i>spesso</i> (oft) · <i>qualche volta</i> (manchmal) · <i>non … mai</i> (nie): <i>Non bevo <b>mai</b> birra.</i> – das <i>non</i> steht vor dem Verb, <i>mai</i> dahinter.</p>
-<p><b>Vergangenheit</b> (<i>passato prossimo</i>) – wie im Deutschen „ich habe … gemacht“: <b>avere</b> + Mittelwort: <i>ho mangiato, hai dormito, abbiamo lavorato</i>.</p>
-<table class="tab"><tr><td>-are</td><td>→ <b>-ato</b></td><td>mangiare → mangi<b>ato</b></td></tr><tr><td>-ere</td><td>→ <b>-uto</b></td><td>avere → av<b>uto</b></td></tr><tr><td>-ire</td><td>→ <b>-ito</b></td><td>dormire → dorm<b>ito</b></td></tr></table>
-<p>Häufige unregelmäßige: <i>fare → fatto · vedere → visto · leggere → letto · scrivere → scritto · prendere → preso · perdere → perso · dire → detto · essere → stato</i>.</p>
-<p>Bei <b>Bewegung und Veränderung</b> mit <b>essere</b>: <i>andare, venire, arrivare, partire, uscire, tornare, stare, essere</i>. Dann passt sich die Endung an wie ein Eigenschaftswort: <i>sono andat<b>o</b></i> (Mann) · <i>sono andat<b>a</b></i> (Frau) · <i>siamo andat<b>i</b></i>.</p>
-<p>Zeitangaben: <i>ieri</i> (gestern) · <i>ieri sera</i> (gestern Abend) · <i>sabato scorso</i> (letzten Samstag) · <i>la settimana scorsa</i> (letzte Woche).</p>`
 },
 l12: {
   kern: ["koerper:la testa", "koerper:gli occhi", "koerper:il naso", "koerper:la bocca", "koerper:l'orecchio", "koerper:i denti", "koerper:il braccio", "koerper:la mano", "koerper:la gamba", "koerper:il piede", "koerper:la schiena", "koerper:lo stomaco", "koerper:il medico", "koerper:la medicina", "koerper:il dolore", "koerper:la febbre", "koerper:malato", "koerper:sano", "farben:stanco",
@@ -681,14 +627,9 @@ Ho caldo. | Mir ist warm.
 Sto meglio, grazie. | Es geht mir besser, danke.
 Dov'è il pronto soccorso? | Wo ist die Notaufnahme?
 `,
-  fragenPlus: ["Che cosa ti fa male?"],
-  erklaerungPlus: `<p><b>Mit „haben“ statt „sein“:</b> <i>Ho fame / sete / freddo / caldo.</i> = Ich habe Hunger / Durst, mir ist kalt / warm. · <i>Ho bisogno di …</i> = Ich brauche …</p>`
 }
 };
 LEKTIONEN.forEach((l) => {
   const e = window.LEKTION_ERGAENZUNG[l.id]; if (!e) return;
   l.kern = e.kern || []; l.neu = e.neu || "";
-  l.grammatik = l.grammatik.concat(e.grammatikPlus || []);
-  l.fragen = l.fragen.concat(e.fragenPlus || []);
-  l.erklaerung += e.erklaerungPlus || "";
 });

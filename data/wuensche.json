@@ -204,5 +204,13 @@
   "antwort": "zono di Berlino in Germania",
   "stufe": "falsch",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Ci sono molti turisti nella tua città?",
+  "frage": "Ci sono molti turisti nella tua città?",
+  "antwort": "Sì nella mia città ci sono molti turisti soprattutto d'estate",
+  "stufe": "falsch",
+  "zeit": "2026-12-20"
  }
 ]

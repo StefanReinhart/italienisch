@@ -576,6 +576,57 @@ function zuhoeren({ start, ergebnis, fehler, ende, sprache, lang, zwischen }) {
   versuch();
 }
 const WARTE_SEKUNDEN = 15; // so lange wartet das Mikrofon, bis man anfängt zu sprechen
+// Laufende Aufnahme verwerfen (ohne Ergebnis) – z. B. wenn man stattdessen ins Textfeld tippt
+function zuhoerenAbbrechen() { const a = erkennung; erkennung = null; aufnahme = null; if (a) try { a.abort(); } catch (e) {} }
+
+// ---------- Mikrofon: EIN gemeinsames Teil für alle Übungen ----------
+// Jede Übung verdrahtet ihren Mikrofon-Knopf nur noch damit – Aussehen, Texte und Ablauf sind überall gleich:
+//   antippen = Aufnahme startet · nochmal antippen (⏹) = fertig · Knopf pulsiert, solange er zuhört.
+// o.knopf   der Knopf (🎤 groß, klein neben dem Feld oder mit Beschriftung)
+// o.status  Zeile für die Statusmeldung (optional)
+// o.lang    true = lange Sätze: hört weiter zu, bis man ⏹ antippt oder 8 Sekunden Ruhe ist · false = ein Wort/kurze Antwort: endet von selbst
+// o.feld    Eingabefeld (optional): dann kommt der erkannte Text INS FELD, bleibt dort änderbar und wird erst mit „Prüfen“ gewertet;
+//           tippt man ins Feld, während das Mikrofon noch zuhört, stoppt es – dein Text wird nie überschrieben
+// o.wert(alt)  (mit Feld) wählt aus den Erkennungs-Vorschlägen den Text fürs Feld (Standard: der erste)
+// o.nachFeld(alt) (mit Feld) wird danach aufgerufen · o.ergebnis(alt) (ohne Feld) wertet den Text selbst aus
+// o.hoertText / o.hoertStatus / o.nachher / o.fehler: Feinheiten (Beschriftung beim Zuhören, eigener Text, Knopftext danach)
+function mikrofonVerdrahten(o) {
+  const { knopf, status, feld } = o, lang = !!o.lang;
+  if (!knopf) return;
+  const leer = knopf.innerHTML;
+  const sag = (t) => { if (status) status.textContent = t; };
+  let laeuft = false;
+  const zurueck = () => { laeuft = false; knopf.classList.remove("hoert"); knopf.innerHTML = o.nachher || leer; };
+  if (feld) feld.addEventListener("focus", () => {
+    if (!laeuft) return;
+    if (hoertGerade()) return zuhoerenFertig(); // lange Aufnahme: bisher Gesagtes übernehmen, dann ist das Feld frei
+    zuhoerenAbbrechen(); zurueck(); sag("Du schreibst selbst – tippe das Mikrofon an, wenn du lieber sprechen möchtest.");
+  });
+  knopf.onclick = () => {
+    if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
+    if (TTS) speechSynthesis.cancel();
+    laeuft = true;
+    zuhoeren({
+      sprache: o.sprache || "it-IT", lang,
+      zwischen: (t) => { if (feld) feld.value = t; sag(`„${t}“ – fertig? Dann ⏹ antippen.`); },
+      start: () => {
+        knopf.classList.add("hoert"); knopf.innerHTML = o.hoertText || (lang ? "⏹" : "🎤 …");
+        sag(o.hoertStatus || (lang ? "Ich höre zu … jetzt sprechen! Wenn du fertig bist: ⏹ antippen." : "Ich höre zu … jetzt sprechen!"));
+      },
+      ergebnis: (alt) => {
+        laeuft = false;
+        if (feld) {
+          feld.value = o.wert ? o.wert(alt) : alt[0];
+          feld.focus();
+          sag("✏️ Passt der Text? Bei Bedarf ändern, dann „Prüfen“ antippen.");
+          if (o.nachFeld) o.nachFeld(alt);
+        } else if (o.ergebnis) o.ergebnis(alt);
+      },
+      fehler: (text) => { sag(text); zurueck(); if (o.fehler) o.fehler(text); },
+      ende: zurueck
+    });
+  };
+}
 
 // ---------- Vergleich: Gesagtes ↔ Zielsatz ----------
 // Ziffern → italienisches Zahlwort (die Spracherkennung schreibt Zahlen oft als Ziffern, z. B. "54")
@@ -1753,7 +1804,7 @@ function karteZeigen() {
   if (auf) auf.onclick = () => { sitzung.aufgedeckt = true; karteZeigen(); };
   // Nochmal: dieselbe Karte noch einmal beantworten (bewertet wird erst mit den Knöpfen darunter); gesprochen → gleich wieder zuhören
   const kn = document.getElementById("kNochmal");
-  if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); sitzung.aufgedeckt = false; sitzung.eingabe = null; sitzung.start = Date.now(); karteZeigen(); const m = gespr && q("mikro-text"); if (m) m.click(); };
+  if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); sitzung.aufgedeckt = false; sitzung.eingabe = null; sitzung.start = Date.now(); karteZeigen(); const m = gespr && q("mikro"); if (m) m.click(); };
   const feld = q("feld");
   if (feld) {
     const pruefen = () => {
@@ -1766,32 +1817,28 @@ function karteZeigen() {
     q("pruefen").onclick = pruefen;
   }
   // Sprechen ist immer Italienisch: bei Deutsch → Italienisch die Antwort, bei Italienisch → Deutsch das Wort nachsprechen (Aussprache)
-  const ksp = q("mikro-text");
-  if (ksp) ksp.onclick = () => {
-    if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
+  const ksp = q("mikro");
+  if (ksp) {
     const lang = k.it.split(/\s+/).length > 3; // längere Sätze: weiter zuhören bis „⏹ Fertig“
-    if (TTS) speechSynthesis.cancel();
     const status = q("status");
-    zuhoeren({
-      sprache: "it-IT",
-      lang, zwischen: (t) => { if (status) status.textContent = `„${t}“ – fertig? Dann ⏹ antippen.`; },
-      start: () => { ksp.classList.add("hoert"); ksp.textContent = lang ? "⏹ Fertig" : "🎤 …"; if (status) status.textContent = itDe ? "Ich höre zu – sprich das italienische Wort nach." : "Ich höre zu – sag die Antwort auf Italienisch."; },
+    const mo = {
+      knopf: ksp, status, lang, hoertText: lang ? "⏹ Fertig" : "🎤 …",
+      hoertStatus: itDe ? "Ich höre zu – sprich das italienische Wort nach." : "Ich höre zu – sag die Antwort auf Italienisch.",
       ergebnis: (alternativen) => {
         if (itDe) { // nur Aussprache prüfen – aufgedeckt wird weiter von Hand
           const beste = alternativen.map((t) => ({ t, v: vergleiche(k.it, t) })).sort((a, b) => b.v.prozent - a.v.prozent)[0];
           if (status) status.innerHTML = `${beste.v.prozent >= 90 ? "🌟" : beste.v.prozent >= 70 ? "👍" : "🔁"} Aussprache ${beste.v.prozent} % – verstanden: „${esc(beste.t)}“`;
-          ksp.textContent = "🎤 Nochmal nachsprechen"; if (beste.v.prozent < 90) setTimeout(() => sprich(k.it), 400);
+          mo.nachher = "🎤 Nochmal nachsprechen"; if (beste.v.prozent < 90) setTimeout(() => sprich(k.it), 400);
           return;
         }
         const b = besteSprachAntwort(alternativen, k, false);
         sitzung.eingabe = { ...b.r, eingabe: "🎤 " + b.t, dauer: Date.now() - (sitzung.start || Date.now()) };
         if (!["richtig", "akzent"].includes(b.r.stufe)) { fehlerAusText(k.it, b.t, true); sitzung.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: b.t, gespr: true }); } // typische Verwechslung merken
         sitzung.aufgedeckt = true; karteZeigen();
-      },
-      fehler: (text) => { if (status) status.textContent = text; ksp.textContent = itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen"; },
-      ende: () => ksp.classList.remove("hoert")
-    });
-  };
+      }
+    };
+    mikrofonVerdrahten(mo);
+  }
   // „Neues entdecken“: Kannte ich schon → wie „Gut“ · Neu für mich → kommt bald zum Wiederholen, ohne als Fehler zu zählen
   const vorher = () => (S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null);
   $app.querySelectorAll("[data-ent]").forEach((b) => (b.onclick = () => {
@@ -2652,25 +2699,16 @@ function quizZeigen() {
       };
       feld.onkeydown = (ev) => { if (ev.key === "Enter") pruefen(); };
       q("pruefen").onclick = pruefen;
-      // Antwort sprechen: der passendste Erkennungs-Vorschlag kommt ins Feld und wird gleich geprüft
-      const qsp = q("mikro-klein");
-      if (qsp) qsp.onclick = () => {
-        const status = q("status");
-        zuhoeren({
-          start: () => { qsp.classList.add("hoert"); status.textContent = "Ich höre zu – sag die Antwort auf Italienisch."; },
-          ergebnis: (alt) => {
-            const zz = ohneAkzente(saeubern(a.richtig));
-            // oft erkennt das Handy ganze Sätze – dann das passende Wort darin suchen
-            const genau = alt.find((t) => ohneAkzente(saeubern(t)) === zz);
-            const imSatz = alt.find((t) => (" " + ohneAkzente(saeubern(t)) + " ").includes(" " + zz + " "));
-            a._gesprochen = true;
-            feld.value = genau || (imSatz ? a.richtig : alt[0]);
-            status.textContent = "Verstanden: „" + alt[0] + "“"; pruefen();
-          },
-          fehler: (text) => { status.textContent = text; },
-          ende: () => qsp.classList.remove("hoert")
-        });
-      };
+      // Antwort sprechen: der passendste Erkennungs-Vorschlag kommt INS FELD – dort lässt er sich noch ändern, dann „Prüfen“
+      mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), feld, lang: false,
+        wert: (alt) => {
+          const zz = ohneAkzente(saeubern(a.richtig));
+          // oft erkennt das Handy ganze Sätze – dann das passende Wort darin suchen
+          const genau = alt.find((t) => ohneAkzente(saeubern(t)) === zz);
+          const imSatz = alt.find((t) => (" " + ohneAkzente(saeubern(t)) + " ").includes(" " + zz + " "));
+          return genau || (imSatz ? a.richtig : alt[0]);
+        },
+        nachFeld: () => { a._gesprochen = true; } });
     }
     // 🙈 Nicht gewusst (zählt nur einmal)
     const ng = q("nichtgewusst");
@@ -3006,15 +3044,9 @@ function sprechenZeigen() {
   };
   // "Nur hören": Satz beim Erscheinen automatisch vorlesen
   if ((modus === "hoeren" || hoerVerdeckt) && !e && !sprechen.vorgelesen) { sprechen.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
-  const mikro = q("mikro"), status = q("status");
-  mikro.onclick = () => {
-    if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
-    if (TTS) speechSynthesis.cancel();
-    zuhoeren({
-      lang: true, // lange Sätze: hört zu, bis man ⏹ antippt oder 8 Sekunden Ruhe ist
-      zwischen: (t) => { status.textContent = `„${t}“ – fertig? Dann ⏹ antippen.`; },
-      start: () => { mikro.classList.add("hoert"); mikro.textContent = "⏹"; status.textContent = "Ich höre zu … jetzt sprechen! Wenn du fertig bist: ⏹ antippen."; },
-      ergebnis: (alternativen) => {
+  mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), lang: true,
+    fehler: () => { sprechen.status = ""; },
+    ergebnis: (alternativen) => {
         // die Variante nehmen, die dem Zielsatz am nächsten kommt – aus dem Gedächtnis zählen auch gleichbedeutende Sätze
         // (z. B. „Che cosa vuol dire?“ statt „Che cosa significa?“); bei Gleichstand gewinnt der Satz der Karte
         const ziele = verdeckt ? gleicheZiele(k).flatMap(zielFormen) : zielFormen(k.it);
@@ -3039,11 +3071,8 @@ function sprechenZeigen() {
         geuebt();
         sprechenZeigen();
         setTimeout(() => sprich(k.it), 500); // nach dem Sprechen immer die richtige Aussprache vorlesen – auch wenn es richtig war
-      },
-      fehler: (text) => { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; status.textContent = text; sprechen.status = ""; },
-      ende: () => { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; }
-    });
-  };
+    }
+  });
   const wechsel = (pos) => { sprechen.pos = pos; sprechen.ergebnis = null; sprechen.status = ""; sprechen.gezeigt = false; sprechen.gewertet = false; sprechen.fehlerKey = null; sprechen.vorgelesen = false; sprechen.nichtGewusst = false; sprechen.nichtOk = false; sprechen.sicher = false; sprechenZeigen(); };
   // Von Hand als "nicht gewusst" markieren: zählt als Fehler für "selbst sagen" und für die Auswahl beim Sprechen
   const ng = q("nichtgewusst");
@@ -3247,20 +3276,7 @@ function gespraechZeigen() {
     feld.onkeydown = (ev) => { if (ev.key === "Enter") pruefen(); };
     klick("pruefen", pruefen);
   }
-  const mikro = uk("mikro-klein"), status = uk("status");
-  if (mikro) mikro.onclick = () => {
-    if (hoertGerade()) return zuhoerenFertig(); // zweites Antippen = fertig gesprochen
-    if (TTS) speechSynthesis.cancel();
-    zuhoeren({
-      lang: true, // lange Antworten: hört zu, bis man ⏹ antippt oder 8 Sekunden Ruhe ist – der Text erscheint im Feld
-      zwischen: (t) => { if (feld) feld.value = t; status.textContent = "Ich höre zu … fertig? Dann ⏹ antippen."; },
-      start: () => { mikro.classList.add("hoert"); mikro.textContent = "⏹"; status.textContent = "Ich höre zu … jetzt antworten! Wenn du fertig bist: ⏹ antippen."; },
-      // mit Textfeld: Text steht im Feld – korrigieren und „Prüfen“ antippen; ohne Feld gleich auswerten
-      ergebnis: (alternativen) => { if (feld) { feld.value = alternativen[0]; feld.focus(); status.textContent = "✏️ Passt der Text? Bei Bedarf korrigieren, dann „Prüfen“ antippen."; } else auswerten(alternativen); },
-      fehler: (text) => { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; status.textContent = text; },
-      ende: () => { if (mikro) { mikro.classList.remove("hoert"); mikro.textContent = "🎤"; } }
-    });
-  };
+  mikrofonVerdrahten({ knopf: uk("mikro"), status: uk("status"), feld, lang: true, ergebnis: auswerten });
 }
 
 // ---------- Hör-Dialoge ----------
@@ -5623,11 +5639,11 @@ function uebungsKarte(c) {
   const antwort = !a ? "" : a.art === "wahl"
     ? `<div class="optionen${a.zwei ? " zwei" : ""}">${a.optionen.map((o) => { const k = fertig && o === a.richtig ? "richtig" : a.gewaehlt === o ? "falsch" : ""; return `<button data-uk="option" data-o="${esc(o)}"${k ? ` class="${k}"` : ""}>${esc(o)}</button>`; }).join("")}</div>`
     : a.art === "tippen"
-    ? `<div class="reihe uk-tippen"><input type="text" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}" value="${esc(a.wert || "")}">${a.mikro ? `<button class="btn zweit" data-uk="mikro-klein" title="Antwort sprechen">🎤</button>` : ""}<button class="btn" data-uk="pruefen">Prüfen</button></div><div class="leise" data-uk="status"></div>`
+    ? `<div class="reihe uk-tippen"><input type="text" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}" value="${esc(a.wert || "")}">${a.mikro ? `<button class="btn zweit" data-uk="mikro" title="Antwort sprechen">🎤</button>` : ""}<button class="btn" data-uk="pruefen">Prüfen</button></div><div class="leise" data-uk="status"></div>`
     : a.art === "sprechen"
     ? `<div class="mitte-zentriert"><button class="mikro" data-uk="mikro" aria-label="Sprechen">🎤</button><div class="leise" data-uk="status">${esc(a.status || "Tippe aufs Mikrofon und sprich.")}</div></div>`
     : a.art === "aufdecken"
-    ? `<div class="reihe"><button class="btn" data-uk="aufdecken">Aufdecken</button>${a.mikro ? `<button class="btn${a.mikroHaupt ? "" : " zweit"}" data-uk="mikro-text">${a.mikro}</button>` : ""}</div>${a.mikro ? `<div class="leise" data-uk="status" style="min-height:1.2em;text-align:center"></div>` : ""}`
+    ? `<div class="reihe"><button class="btn" data-uk="aufdecken">Aufdecken</button>${a.mikro ? `<button class="btn${a.mikroHaupt ? "" : " zweit"}" data-uk="mikro">${a.mikro}</button>` : ""}</div>${a.mikro ? `<div class="leise" data-uk="status" style="min-height:1.2em;text-align:center"></div>` : ""}`
     : a.art === "bewerten"
     ? `${a.titel ? `<p class="leise" style="text-align:center;margin:6px 0 2px">${a.titel}</p>` : ""}<div class="${a.reihe ? "reihe" : "bewertung"}">${a.knoepfe.map((k) => `<button class="${k.cls}" data-uk="bewerten" ${k.attr || "data-n"}="${k.wert != null ? k.wert : k.n}">${k.name}${k.klein ? `<small>${k.klein}</small>` : ""}</button>`).join("")}</div>${a.fuss ? `<p class="leise" style="text-align:center">${a.fuss}</p>` : ""}`
     : a.art === "ordnen"

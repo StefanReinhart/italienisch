@@ -188,5 +188,13 @@
   "id": "allgemein",
   "nachricht": "Die meldung unten wenn was an claude geschickt wurde kann weg, steht oben ja auch und verdeckt nur die Buttons",
   "zeit": "2026-12-20 19:41"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Ti piace la musica italiana?",
+  "frage": "Ti piace la musica italiana?",
+  "antwort": "Sì mi molto piace la musica italiana",
+  "stufe": "falsch",
+  "zeit": "2026-12-20"
  }
 ]

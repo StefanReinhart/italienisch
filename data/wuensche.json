@@ -42,5 +42,11 @@
   "nachricht": "Brot wird nicht verstanden wegen Spracheinstellungen italienisch.",
   "antwort": "si dice l'acqua è pronta si dice il pane",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Bei zurück soll auch ein aussortierte Karte angezeigt werden. Nur für zukünftiges lernen ausschließen",
+  "zeit": "2026-12-20 19:02"
  }
 ]

@@ -318,6 +318,16 @@ function tagesZaehlen(key, art, ok) {
   const d = (g.d = g.d || {}), z = (d[r] = d[r] || [0, 0, 0]);
   if (art === "neu") z[2]++; else { z[0]++; if (!ok) { z[1]++; g.fl = g.fl || []; if (!g.fl.includes(key) && g.fl.length < 300) g.fl.push(key); } }
 }
+// 🤷 Weiß nicht: führt die Aufgabe als „nicht gewusst“ aus und setzt danach die nächste Wiederholung auf genau einen Tag
+// (auch nach einer geratenen richtigen Antwort). Karten: alle Richtungen, die dadurch verändert wurden · Grammatik: die Aufgabe selbst.
+function weissNichtMorgen(a, fn) {
+  const vorher = a.karte ? RICHTUNGEN.map((r) => { const key = schluessel(a.karte.id, r); return [key, JSON.stringify(S.karten[key] || null)]; }) : [];
+  fn();
+  const morgen = startDesTages(Date.now() + TAG);
+  vorher.forEach(([key, v]) => { const z = S.karten[key]; if (z && JSON.stringify(z) !== v) { z.faellig = morgen; z.intervall = 1; } });
+  if (a.gKey) { const g = S.grammatik[a.gKey]; if (g) { g.intervall = 1; g.faellig = morgen; g.zuletzt = Date.now(); } }
+  speichern();
+}
 // Ergebnisse aus Nebenübungen (Hören, Diktat, Sprechen …) fließen vorsichtig ein
 function rueckmeldung(id, r, ok) {
   const key = schluessel(id, r), k = fsrsBereit(S.karten[key]);
@@ -2682,10 +2692,10 @@ function quizZeigen() {
     const ng = q("nichtgewusst");
     if (ng) ng.onclick = () => {
       if (a._erg && a._erg.ng) return toast("Schon gemerkt – die Aufgabe kommt öfter wieder.", 2500);
-      if (!beantwortet || richtigGezaehlt) nichtGewusst(); // falsche Antwort ist schon als Fehler gezählt
+      if (!beantwortet || richtigGezaehlt) weissNichtMorgen(a, nichtGewusst); // falsche Antwort ist schon als Fehler gezählt – Wiederholung in einem Tag
       if (!beantwortet) { beantwortet = true; aufloesen(false, "🤷 Kein Problem – so ist es richtig:"); }
       if (a._erg) a._erg.ng = true;
-      else if (richtigGezaehlt) { quiz.punkte--; richtigGezaehlt = false; } // geraten zählt nicht als gewusst
+      if (richtigGezaehlt) { quiz.punkte--; richtigGezaehlt = false; } // geraten zählt nicht als gewusst – der Punkt der Runde geht zurück
       toast("Gemerkt – kommt öfter wieder.");
       ohneSprung(zeichnen);
     };

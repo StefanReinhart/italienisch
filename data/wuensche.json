@@ -144,5 +144,13 @@
   "frage": "C'è un problema?",
   "antwort": "no tutto bene",
   "zeit": "2026-12-20"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Sei stanco?",
+  "frage": "Sei stanco?",
+  "antwort": "Sì sono molto stanco vengo a letto",
+  "stufe": "falsch",
+  "zeit": "2026-12-20"
  }
 ]

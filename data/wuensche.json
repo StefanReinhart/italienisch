@@ -14,5 +14,13 @@
   "nachricht": "Auch da quanto...?",
   "antwort": "Per quanto tempo resti",
   "zeit": "2026-12-21"
+ },
+ {
+  "id": "eigen:No, è la prima volta che vengo in Italia.",
+  "it": "No, è la prima volta che vengo in Italia.",
+  "de": "Nein, es ist das erste Mal, dass ich nach Italien komme.",
+  "nachricht": "Was bedeutet che, nur dass?",
+  "antwort": "No è la prima volta che vengo in Italia",
+  "zeit": "2026-12-21"
  }
 ]

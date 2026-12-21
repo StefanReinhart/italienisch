@@ -6,5 +6,13 @@
   "nachricht": "Erklärung",
   "antwort": "piu di trenta gradi",
   "zeit": "2026-12-21"
+ },
+ {
+  "id": "eigen:Per quanto tempo resti?",
+  "it": "Per quanto tempo resti?",
+  "de": "Wie lange bleibst du?",
+  "nachricht": "Auch da quanto...?",
+  "antwort": "Per quanto tempo resti",
+  "zeit": "2026-12-21"
  }
 ]

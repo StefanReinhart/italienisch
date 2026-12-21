@@ -36,5 +36,13 @@
   "id": "allgemein",
   "nachricht": "Beim Sprechen: der Text ist noch immer nicht per Tastatur editierbar. Verstehst du nicht was ich meine?",
   "zeit": "2026-12-21 19:33"
+ },
+ {
+  "id": "lk_l1:Che lavoro fai?",
+  "it": "Che lavoro fai?",
+  "de": "Was arbeitest du?",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "chè cosa lavori",
+  "zeit": "2026-12-21"
  }
 ]

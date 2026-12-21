@@ -52,5 +52,12 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "da quanto tempo resti",
   "zeit": "2026-12-21"
+ },
+ {
+  "id": "p_praep:bicchieredivino",
+  "it": "un bicchiere di vino",
+  "de": "ein Glas Wein",
+  "nachricht": "Ein weilnglas auch als Karte aufnehmen",
+  "zeit": "2026-12-21"
  }
 ]

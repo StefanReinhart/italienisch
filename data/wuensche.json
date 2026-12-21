@@ -30,5 +30,11 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "fa bel tempo",
   "zeit": "2026-12-21"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Beim Sprechen: der Text ist noch immer nicht per Tastatur editierbar. Verstehst du nicht was ich meine?",
+  "zeit": "2026-12-21 19:33"
  }
 ]

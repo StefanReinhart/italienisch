@@ -11,6 +11,9 @@ window.ABGELEHNTE_ANTWORTEN = {
 // KARTEN_ALTERNATIVEN: italienische Antworten (Deutsch → Italienisch), KARTEN_ALTERNATIVEN_DE: deutsche (Italienisch → Deutsch).
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
+  "eigen:sopra i trenta gradi": ["più di trenta gradi", "oltre i trenta gradi"],
+  "eigen:Per quanto tempo resti?": ["Quanto tempo resti?"],
+  "eigen:Fa bello.": ["Fa bel tempo."],
   // fare-Kurs: gleichwertige Formen
   "p_fare:farefesta": ["dare una festa"],
   "p_fare:farepausa": ["prendere una pausa"],
@@ -81,6 +84,10 @@ window.KARTEN_ALTERNATIVEN_DE = {
 };
 
 window.HINWEISE = {
+  "eigen:sopra i trenta gradi": "sopra i trenta gradi = über (oberhalb von) 30 Grad. Gleichbedeutend und genauso üblich: più di trenta gradi (mehr als 30 Grad) – beides zählt als richtig. Beispiele: Oggi ci sono più di trenta gradi. · Sopra i trenta gradi non esco.",
+  "eigen:Per quanto tempo resti?": "per quanto tempo = wie lange (Dauer, die noch bevorsteht): Per quanto tempo resti? – Resto per una settimana. Kurz geht auch: Quanto tempo resti? Nicht verwechseln: da quanto tempo = seit wann / seit wie langer Zeit (etwas läuft schon): Da quanto tempo abiti qui? – Abito qui da due anni.",
+  "eigen:No, è la prima volta che vengo in Italia.": "che hat viele Aufgaben. Hier = „dass / wo“: la prima volta che vengo = das erste Mal, dass ich komme. Sonst: der / die / das (la casa che vedi = das Haus, das du siehst) · dass nach Verben (Penso che sia vero.) · als beim Vergleich (più alto che largo) · Ausruf (Che bello!) · Che cosa? = Was? Beispiele: È la seconda volta che vengo qui. · L'amico che abita a Roma.",
+  "eigen:Fa bello.": "Fa bello. = Es ist schönes Wetter – gleichbedeutend mit Fa bel tempo. (beides zählt als richtig). Ebenso: fa caldo, fa freddo, fa brutto (schlechtes Wetter). Beispiele: Oggi fa bello. · Domani fa brutto.",
   "lk_l4:basso": "alto = hoch und bei Menschen auch „groß“: Sono alto un metro e ottanta. basso = niedrig / bei Menschen „klein“. Gegensatz zu grande / piccolo, das bei Dingen verwendet wird.",
   "lk_l4:alto": "alto = hoch und bei Menschen auch „groß“: Sono alto un metro e ottanta. basso = niedrig / bei Menschen „klein“. Gegensatz zu grande / piccolo, das bei Dingen verwendet wird.",
   "einkaufen:il chilo": "Gewichte: un etto = 100 g, mezzo chilo = 500 g = cinque etti = cinquecento grammi, un chilo = 1000 g. Beim Einkaufen sagt man meist etti: due etti di prosciutto.",
@@ -699,7 +706,7 @@ window.HINWEISE = {
   "lk_l7:in fondo": "in fondo = hinten, am Ende: in fondo a destra. Bildlich auch: eigentlich (In fondo hai ragione). Beispiele: Il bagno è in fondo a destra. = Die Toilette ist hinten rechts. · In fondo alla strada. = Am Ende der Straße.",
   // fare-Kurs: warum fare (oder avere / essere / stare), was noch richtig wäre
   "p_fare:checosafai": "fare = machen, tun. tu → fai (unregelmäßig: faccio, fai, fa, facciamo, fate, fanno). Beispiele: Che cosa fai stasera? = Was machst du heute Abend? · Che cosa fa Lei? = Was machen Sie?",
-  "lk_l1:Che lavoro fai?": "Nach dem Beruf fragt man mit fare: Che lavoro fai? Höflich: Che lavoro fa? Antwort: Faccio l'insegnante. = Ich bin Lehrer. Beispiele: Che lavoro fai? – Faccio il medico. = Ich bin Arzt. · Mia sorella fa la cuoca. = Meine Schwester ist Köchin.",
+  "lk_l1:Che lavoro fai?": "Nach dem Beruf fragt man mit fare: Che lavoro fai? Höflich: Che lavoro fa? Antwort: Faccio l'insegnante. = Ich bin Lehrer. Beispiele: Che lavoro fai? – Faccio il medico. = Ich bin Arzt. · Mia sorella fa la cuoca. = Meine Schwester ist Köchin. · Berufsfrage: Che lavoro fai? (wörtlich: welche Arbeit machst du?). Auch: Che cosa fai nella vita? · Di che cosa ti occupi? Falsch ist „Che cosa lavori?“ – lavorare hat kein Objekt. Antworten: Faccio l'insegnante. · Sono insegnante. · Lavoro in un ufficio.",
   "lk_l1:Che cosa stai facendo?": "gerade tun → stare + Gerundium: sto facendo, stai facendo. Beispiele: Che cosa stai facendo? – Sto cucinando. = Ich koche gerade. · Che cosa state facendo? = Was macht ihr gerade?",
   "lk_l8:fare colazione": "frühstücken = fare colazione – nicht „mangiare colazione“. Beispiele: Faccio colazione alle sette. = Ich frühstücke um sieben. · Facciamo colazione al bar? = Frühstücken wir in der Bar?",
   "p_fare:farelaspesa": "Lebensmittel einkaufen = fare la spesa. Shoppen (Kleidung): fare spese / fare shopping. Beispiele: Il sabato faccio la spesa. = Samstags kaufe ich ein. · Vado a fare la spesa. = Ich gehe einkaufen.",

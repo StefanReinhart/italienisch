@@ -3075,7 +3075,7 @@ function sprechenZeigen() {
       ${zeigeItalienisch ? "" : `<button class="btn zweit" data-uk="zeigen">${verdeckt ? "Lösung zeigen" : "👁️ Text einblenden"}</button>`}`,
     geloest: !!(e || sprechen.gezeigt),
     nach: hinweisS,
-    antwort: { art: "sprechen", status: sprechen.status || (verdeckt && !zeigeItalienisch ? "Tippe aufs Mikrofon und sag den Satz auf Italienisch." : "Erst anhören, dann aufs Mikrofon tippen und nachsprechen.") },
+    antwort: { art: "sprechen", wert: e ? e.text : "", status: sprechen.status || (verdeckt && !zeigeItalienisch ? "Tippe aufs Mikrofon und sag den Satz auf Italienisch." : "Erst anhören, dann aufs Mikrofon tippen und nachsprechen.") },
     unter: ergebnisHtml,
     aktionen: { id: k.id, r: "de-it", fehlerKey: sprechen.fehlerKey, pruefen: e ? e.text : null, nochmal: e ? "nochmalS" : null,
       sicher: verdeckt && e && e.prozent >= 80 && !sprechen.nichtGewusst ? `<button class="btn zweit b-sicher${sprechen.sicher ? " an" : ""}" data-uk="sitzt">${sprechen.sicher ? "✓" : "☐"} Sitzt<small>${sprechen.sicher ? "antippen = wieder normal üben" : "kommt in einem halben Jahr"}</small></button>` : "" },
@@ -3098,9 +3098,7 @@ function sprechenZeigen() {
   };
   // "Nur hören": Satz beim Erscheinen automatisch vorlesen
   if ((modus === "hoeren" || hoerVerdeckt) && !e && !sprechen.vorgelesen) { sprechen.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
-  mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), lang: true,
-    fehler: () => { sprechen.status = ""; },
-    ergebnis: (alternativen) => {
+  const auswerten = (alternativen) => {
         // die Variante nehmen, die dem Zielsatz am nächsten kommt – aus dem Gedächtnis zählen auch gleichbedeutende Sätze
         // (z. B. „Che cosa vuol dire?“ statt „Che cosa significa?“); bei Gleichstand gewinnt der Satz der Karte
         const ziele = verdeckt ? gleicheZiele(k).flatMap(zielFormen) : zielFormen(k.it);
@@ -3125,8 +3123,13 @@ function sprechenZeigen() {
         geuebt();
         sprechenZeigen();
         setTimeout(() => sprich(k.it), 500); // nach dem Sprechen immer die richtige Aussprache vorlesen – auch wenn es richtig war
-    }
-  });
+  };
+  // Das Mikrofon schreibt den erkannten Text INS FELD (änderbar); gewertet wird erst mit „Prüfen“ – oder man tippt den Satz selbst
+  const sFeld = q("feld");
+  mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), feld: sFeld, lang: true, fehler: () => { sprechen.status = ""; } });
+  const sPruefen = () => { if (sFeld && sFeld.value.trim()) auswerten([sFeld.value]); };
+  q("pruefen").onclick = sPruefen;
+  if (sFeld) sFeld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); sPruefen(); } };
   // Vor und zurück: der Stand jeder Karte (Ergebnis, Fehleranalyse …) wird gemerkt und beim Zurückkommen wieder angezeigt
   const SFELDER = ["ergebnis", "status", "gezeigt", "gewertet", "fehlerKey", "vorgelesen", "nichtGewusst", "nichtOk", "sicher"];
   const wechsel = (pos) => {
@@ -5401,7 +5404,7 @@ function uebungsKarte(c) {
     : a.art === "tippen"
     ? `<div class="reihe uk-tippen">${a.zeilen > 1 ? `<textarea rows="${a.zeilen}" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}">${esc(a.wert || "")}</textarea>` : `<input type="text" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(a.platzhalter || "Antwort eintippen …")}" value="${esc(a.wert || "")}">`}${a.mikro ? `<button class="btn zweit" data-uk="mikro" title="Antwort sprechen">🎤</button>` : ""}<button class="btn" data-uk="pruefen">Prüfen</button></div><div class="leise" data-uk="status"></div>`
     : a.art === "sprechen"
-    ? `<div class="mitte-zentriert"><button class="mikro" data-uk="mikro" aria-label="Sprechen">🎤</button><div class="leise" data-uk="status">${esc(a.status || "Tippe aufs Mikrofon und sprich.")}</div></div>`
+    ? `<div class="mitte-zentriert"><button class="mikro" data-uk="mikro" aria-label="Sprechen">🎤</button><div class="leise" data-uk="status">${esc(a.status || "Tippe aufs Mikrofon und sprich.")}</div></div><div class="reihe uk-tippen"><textarea rows="2" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Erkannter Text – hier änderbar, oder selbst tippen">${esc(a.wert || "")}</textarea><button class="btn" data-uk="pruefen">Prüfen</button></div>`
     : a.art === "aufdecken"
     ? `<div class="reihe"><button class="btn" data-uk="aufdecken">Aufdecken</button>${a.mikro ? `<button class="btn${a.mikroHaupt ? "" : " zweit"}" data-uk="mikro">${a.mikro}</button>` : ""}</div>${a.mikro ? `<div class="leise" data-uk="status" style="min-height:1.2em;text-align:center"></div>` : ""}`
     : a.art === "bewerten"

@@ -1124,6 +1124,7 @@ function standSeite(art) {
     ${umschalter("standArt", r === "it-de" ? "verstehen" : art, [["verstehen", "👁️ Lesen"], ["hoeren", "🎧 Hören"], ["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
     <p>Hier stehen alle Karten, die du schon gut kannst (${RICHTUNG_NAME[r]}). Sie kommen nur noch selten dran – immer dann, wenn sie wieder fällig sind.</p>
     <p class="leise">Karte antippen = Karte ansehen. Dort kannst du alles einstellen: ✓ sitzt, ↺ nochmal lernen, ${NUSS_ICON} harte Nuss, 🗃️ aussortieren. Sortiert danach, wann die Karte wiederkommt.</p>
+    <button class="btn zweit voll" data-gehe="lernen/${art === "verstehen" || art === "faellig" || art === "serie" ? "verstehen" : art}" style="margin-bottom:8px">📚 Karten im Lernen ansehen (wann kommt welche dran)</button>
     <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
     <div class="liste" id="sliste"></div>`);
   const feld = document.getElementById("ssuche"), aus = document.getElementById("sliste");
@@ -1138,6 +1139,43 @@ function standSeite(art) {
   };
   feld.oninput = zeichnen; zeichnen();
   $app.querySelectorAll("#standArt button").forEach((b) => (b.onclick = () => ersetzeDurch("stand/" + b.dataset.w)));
+}
+// ---------- Karten im Lernen: wann kommt welche Karte dran? ----------
+// Zeigt je Richtung alle Karten, die du gerade lernst (begonnen, nicht „Sitzt“, nicht aussortiert).
+// Fällige kommen zuerst. Ist nichts fällig und du übst „Trotzdem“, entscheidet das Gewicht – daraus kommt die Prozentzahl.
+function lernenSeite(art) {
+  art = ["verstehen", "hoeren", "sagen", "schreiben"].includes(art) ? art : "verstehen";
+  const r = art === "sagen" ? "de-it" : art === "schreiben" ? "de-it-s" : art === "hoeren" ? "it-de-h" : "it-de";
+  setzeKopf("Karten im Lernen", "statistik");
+  const jetzt = Date.now();
+  const lernend = ALLE_KARTEN.filter((k) => zustand(k.id, r) && richtungOk(k, r) && !istAussortiert(k.id, r))
+    .map((k) => { const z = zustand(k.id, r), st = kartenStand(k.id, r); return { k, z, faellig: z.faellig <= jetzt, sicher: st.sicher, w: lernGewicht(st) }; });
+  const imLernen = lernend.filter((x) => !x.sicher), sitzt = lernend.length - imLernen.length;
+  const fallig = imLernen.filter((x) => x.faellig).length;
+  const summe = imLernen.filter((x) => !x.faellig).reduce((a, x) => a + x.w, 0);
+  zeige(`
+    ${umschalter("lernenArt", art, [["verstehen", "👁️ Lesen"], ["hoeren", "🎧 Hören"], ["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
+    <div class="statistik"><button style="cursor:default"><b>${imLernen.length}</b><span>Karten lernst du gerade (${RICHTUNG_NAME[r]}) – davon ${fallig} fällig${sitzt ? ` · ${sitzt} sitzen fest` : ""}</span></button></div>
+    <p class="leise">Was fällig ist, kommt zuerst dran (das Wackeligste vorn). Ist nichts fällig und du übst „Trotzdem“, zeigt die Prozentzahl, wie wahrscheinlich die Karte als Nächstes kommt – junge, wackelige Karten oft, fast gefestigte selten, „Sitzt“ und Aussortiertes nie. Karte antippen = Karte ansehen.</p>
+    <input type="search" id="lsuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
+    <div class="liste" id="lliste"></div>`);
+  const feld = document.getElementById("lsuche"), aus = document.getElementById("lliste");
+  const n = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const zeichnen = () => {
+    standSuche = feld.value; const q = n(feld.value.trim());
+    const liste = imLernen.filter((x) => !q || n(x.k.it).includes(q) || n(x.k.de).includes(q))
+      .sort((a, b) => (b.faellig - a.faellig) || (b.w - a.w) || a.k.it.localeCompare(b.k.it, "it"));
+    aus.innerHTML = liste.length ? liste.map((x) => {
+      const tage = Math.max(0, Math.round((x.z.faellig - jetzt) / TAG));
+      const wann = x.faellig ? "fällig – kommt zuerst" : `kommt in ${tage <= 1 ? "1 Tag" : tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten"}`;
+      const p = !x.faellig && summe > 0 ? Math.round((x.w / summe) * 1000) / 10 : null;
+      const chance = x.faellig ? "" : p == null ? "" : x.w <= 0 ? " · bei „Trotzdem“: nie" : ` · bei „Trotzdem“: ${p.toLocaleString("de-DE", { maximumFractionDigits: 1 })} %`;
+      const vorne = r === "it-de" || r === "it-de-h" ? x.k.it : x.k.de, hinten = r === "it-de" || r === "it-de-h" ? x.k.de : x.k.it, st = stufeVon(x.z);
+      return `<button class="zeile" data-gehe="wort/${encodeURIComponent(x.k.id)}"><span class="mitte">${esc(vorne)}<small>${esc(hinten)} · ${punkteHtml(st)} ${STUFEN_NAMEN[st]} · ${wann}${chance}${istNuss(x.k.id) ? " · " + NUSS_ICON : ""}</small></span></button>`;
+    }).join("") : `<p class="leise">${q ? "Nichts gefunden." : "Hier ist noch keine Karte im Lernen."}</p>`;
+  };
+  feld.oninput = zeichnen; zeichnen();
+  $app.querySelectorAll("#lernenArt button").forEach((b) => (b.onclick = () => ersetzeDurch("lernen/" + b.dataset.w)));
 }
 // 🎧 Nur hören: Ist der Schalter an, werden 👁️-Karten, die man schon einmal gelesen verstanden hat, als 🎧 hören geübt
 // (eigener Lernstand). Ist er aus, bleiben 🎧-Termine für die Hörübungen und kommen nicht in die Karteikarten-Runden.
@@ -1500,6 +1538,7 @@ function lernkurveSeite() {
   const empfFarbe = e.art === "weniger" ? "warnung" : e.art === "mehr" ? "gut" : "info";
   zeige(`
     <button class="btn voll" data-gehe="statistik/tag" style="margin-bottom:10px">📅 Tagesstatistik: Fehler je Übungsart, neu entdeckte Karten …</button>
+    <button class="btn voll" data-gehe="lernen/verstehen" style="margin-bottom:10px">📚 Karten im Lernen: wann kommt welche Karte dran?</button>
     <div class="statistik">
       <button data-gehe="statistik/verstehen"><b>${a.jetzt.itde}</b><span>Wörter & Sätze verstehst du gerade (erwartet) ›</span></button>
       <button data-gehe="statistik/sicher"><b>${statKarten("sicher").length}</b><span>jetzt sicher gewusst (über 90 %) ›</span></button>
@@ -5571,7 +5610,7 @@ function route(zurueck) {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
+    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle

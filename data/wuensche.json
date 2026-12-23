@@ -96,5 +96,13 @@
   "de": "Was nimmst du? (z. B. in der Bar)",
   "nachricht": "Richtig? prendo un bicchiere di vino rosso e una lasagna",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Parli tedesco?",
+  "frage": "Parli tedesco?",
+  "antwort": "Sì parlo tedesco e un po' di italiano",
+  "stufe": "falsch",
+  "zeit": "2026-12-23"
  }
 ]

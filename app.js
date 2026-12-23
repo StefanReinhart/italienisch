@@ -1710,6 +1710,7 @@ function startseite() {
     <div class="kacheln">
       <button class="kachel" data-gehe="lernweg"><span class="sym">🛤️</span><b>Lernweg</b><small>Was als Nächstes sinnvoll ist</small></button>
       <button class="kachel" data-gehe="nachschlagen"><span class="sym">🔎</span><b>Wörterbuch</b><small>Alle Wörter suchen</small></button>
+      <button class="kachel" data-gehe="phrasenbuch"><span class="sym">💬</span><b>Phrasenbuch</b><small>Alle Phrasen &amp; Sätze</small></button>
       <button class="kachel breit" data-gehe="statistik"><span class="sym">📈</span><span><b>Statistik</b><br><small>${la.jetzt.itde} verstehen · ${la.jetzt.deit} sagen${prog}</small></span></button>
       <button class="kachel breit" data-gehe="claude"><span class="sym">🤖</span><span><b>Mit Claude üben</b><br><small>Rollenspiele, Korrektur, Fragen – über dein Claude-Abo</small></span></button>
     </div>
@@ -5374,9 +5375,55 @@ function nachschlagen() {
       if (rang >= 0) treffer.push({ e, rang });
     });
     treffer.sort((a, b) => a.rang - b.rang);
-    aus.innerHTML = treffer.slice(0, 80).map((t) => wbEintragHtml(t.e, q)).join("") || `<p class="leise">Nichts gefunden. Steht es vielleicht in einem Satz? Schau unter 💬 Phrasen – oder frag Claude bei einer Karte.</p>`;
+    aus.innerHTML = treffer.slice(0, 80).map((t) => wbEintragHtml(t.e, q)).join("") || `<p class="leise">Nichts gefunden. Steht es vielleicht in einem Satz? Schau im <a href="#phrasenbuch">💬 Phrasenbuch</a> – oder frag Claude bei einer Karte.</p>`;
   };
   feld.oninput = zeichnen; zeichnen();
+}
+
+// ---------- Phrasenbuch: alle Phrasen und Sätze zum Nachschlagen (das Gegenstück zum Wörterbuch) ----------
+let phrasenbuchSuche = "", phrasenbuchAnsicht = "az";
+function phrasenbuchListe() {
+  const gesehen = new Set(), aus = [];
+  ALLE_KARTEN.concat(Object.values(S.eigeneKarten || {}).map((e) => KARTE_NACH_ID[e.id]).filter(Boolean)).forEach((k) => {
+    const t = k.it.toLowerCase().trim();
+    const phraseGruppe = /^p_/.test(String(k.thema));
+    if (gesehen.has(t) || String(k.id).startsWith("wb:") || (istEinzelwort(k) && !phraseGruppe)) return; // Wörter stehen im Wörterbuch
+    gesehen.add(t); aus.push(k);
+  });
+  return aus;
+}
+function phrasenbuchSeite() {
+  setzeKopf("Phrasenbuch", "start");
+  const alle = phrasenbuchListe();
+  const n = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const ohneArt = (t) => n(t.replace(/^(il |lo |la |i |gli |le |l')/i, "").replace(/^[¿¡"„]+/, ""));
+  const gruppeVon = (k) => { const g = GRUPPE_NACH_ID[k.thema]; return g ? g.name : "Eigene Karten"; };
+  zeige(`<p class="leise">${alle.length} Phrasen und Sätze. Oben eintippen zum Suchen (Italienisch, Deutsch oder Thema) · 🔊 zum Anhören · antippen für Erklärung und Lernstand.</p>
+    <input type="search" id="psuche" placeholder="Phrase suchen …" autocomplete="off">
+    ${umschalter("pbAnsicht", phrasenbuchAnsicht, [["az", "A–Z"], ["gruppen", "Nach Themen"]])}
+    <div class="liste" id="ptreffer"></div>`);
+  const feld = document.getElementById("psuche"), aus = document.getElementById("ptreffer");
+  feld.value = phrasenbuchSuche;
+  const zeichnen = () => {
+    phrasenbuchSuche = feld.value; const q = n(feld.value.trim());
+    const liste = alle.filter((k) => !q || n(k.it).includes(q) || n(k.de).includes(q) || n(gruppeVon(k)).includes(q));
+    if (!liste.length) { aus.innerHTML = `<p class="leise">Nichts gefunden. Probier ein einzelnes Wort – oder schau im 🔎 Wörterbuch.</p>`; return; }
+    if (phrasenbuchAnsicht === "gruppen") {
+      const gruppen = [];
+      liste.forEach((k) => { const name = gruppeVon(k); let g = gruppen.find((x) => x.name === name); if (!g) gruppen.push((g = { name, icon: (GRUPPE_NACH_ID[k.thema] || {}).icon || "", eintraege: [] })); g.eintraege.push(k); });
+      aus.innerHTML = gruppen.map((g) => `<h2 class="abc-kopf">${g.icon} ${esc(g.name)} <small class="leise">· ${g.eintraege.length}</small></h2>${g.eintraege.map((k) => kachelHtml(k)).join("")}`).join("");
+    } else {
+      const sortiert = liste.slice().sort((a, b) => ohneArt(a.it).localeCompare(ohneArt(b.it), "it"));
+      const buchst = (k) => { const c = ohneArt(k.it).charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : "#"; };
+      const gruppen = [];
+      sortiert.forEach((k) => { const b = buchst(k); if (!gruppen.length || gruppen[gruppen.length - 1].b !== b) gruppen.push({ b, eintraege: [] }); gruppen[gruppen.length - 1].eintraege.push(k); });
+      aus.innerHTML = `${q ? "" : `<div class="abc">${gruppen.map((g) => `<button data-abc="${g.b}">${g.b}</button>`).join("")}</div>`}
+        ${gruppen.map((g) => `<h2 class="abc-kopf" id="pb-${g.b}">${g.b}</h2>${g.eintraege.map((k) => kachelHtml(k)).join("")}`).join("")}`;
+      aus.querySelectorAll("[data-abc]").forEach((b) => (b.onclick = () => document.getElementById("pb-" + b.dataset.abc).scrollIntoView({ behavior: "smooth" })));
+    }
+  };
+  feld.oninput = zeichnen; zeichnen();
+  $app.querySelectorAll("#pbAnsicht button").forEach((b) => (b.onclick = () => { phrasenbuchAnsicht = b.dataset.w; ohneSprung(phrasenbuchSeite); }));
 }
 
 const HEUTE_REGLER = [ // [Schlüssel, Name, Einheit, Höchstwert, Schrittweite]
@@ -5610,7 +5657,7 @@ function route(zurueck) {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
+    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), phrasenbuch: phrasenbuchSeite, wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle

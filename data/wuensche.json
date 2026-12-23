@@ -126,5 +126,13 @@
   "frage": "Che cosa fai nel tempo libero?",
   "antwort": "nel mio tempo libero faccio il Sport",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Vuole qualcosa da bere?",
+  "frage": "Vuole qualcosa da bere?",
+  "antwort": "Sì vorrei una spremuta",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

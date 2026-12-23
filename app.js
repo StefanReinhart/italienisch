@@ -2171,16 +2171,21 @@ function kursAufgaben(K, bausteine, n, schwerpunkt) {
   const gezogeneS = gZiehen(saetze, (x) => x.key, Math.min(saetze.length, nAus + nTipp), (x) => x.f);
   const aufgaben = [];
   gezogeneS.forEach((x, i) => aufgaben.push(i >= nAus && !String(x.x.a).includes("…") ? kursTippAufgabe(x.set, x.x) : lueckeAufgabe(x.set, x.x)));
-  const kWeight = (x) => gewicht(x.k.id, "it-de") * x.f;
+  // Jede Übungsart gehört zu EINER Richtung der Karte (sagen 🗣️, schreiben ✍️, hören/Diktat 🎧, lesen 👁️). „Sitzt“ und „aussortiert“
+  // gelten je Richtung: Eine Karte, die z. B. nur im Hören aussortiert ist, kommt zum Sagen weiter dran.
+  const arten = ["sagen", "schreiben", "diktat", "hoeren", "lesen"];
+  const artRichtung = (k, art) => (art === "sagen" ? "de-it" : art === "schreiben" ? "de-it-s" : art === "lesen" ? "it-de" : hoerRichtung(k, "it-de"));
+  const artMoeglich = (k, art) => (art === "sagen" || art === "schreiben" ? !langerSatz(k) && richtungOk(k, artRichtung(k, art)) : true);
+  const artenFuer = (k) => { const m = arten.filter((a) => artMoeglich(k, a)), f = m.filter((a) => gewicht(k.id, artRichtung(k, a)) > 0); return f.length ? f : m; };
+  const kWeight = (x) => Math.max(0, ...arten.filter((a) => artMoeglich(x.k, a)).map((a) => gewicht(x.k.id, artRichtung(x.k, a)))) * x.f;
   const kOffen = karten.filter((x) => kWeight(x) > 0), kPoolK = kOffen.length ? kOffen : karten.filter((x) => !istAussortiert(x.k.id));
   const gezogeneK = gewichtetZiehen(kPoolK.length ? kPoolK : karten, kWeight, Math.min(kPoolK.length || karten.length, n - aufgaben.length));
   // neue Wendungen erst kennenlernen (lesen/hören), bekannte in allen Übungsarten
-  const arten = ["sagen", "schreiben", "diktat", "hoeren", "lesen"];
   gezogeneK.forEach((x, i) => {
     const k = x.k;
     // immer das verwechselbare Wort abfragen (Präposition, Verb …), nicht nur die Bedeutung
     if (istNeu(k.id, "it-de")) return aufgaben.push(kursWahlAufgabe(K, k, kPool, i % 2 === 1));
-    const art = arten[i % arten.length];
+    const moegl = artenFuer(k), art = moegl[i % moegl.length] || "lesen";
     if ((art === "sagen" || art === "schreiben") && langerSatz(k)) return aufgaben.push(kursWahlAufgabe(K, k, kPool, false));
     aufgaben.push(art === "sagen" ? (SR ? kursDeItAufgabe(k, true) : kursDeItAufgabe(k, false)) : art === "schreiben" ? kursDeItAufgabe(k, false)
       : art === "diktat" ? diktatAufgabe(k) : art === "hoeren" ? kursWahlAufgabe(K, k, kPool, true) : kursWahlAufgabe(K, k, kPool, false));

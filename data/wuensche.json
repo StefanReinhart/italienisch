@@ -14,5 +14,11 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "ancora Sto imparando",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "In den Einstellungen steht drei lernstände pro Karte, hören fehlt in der Beschreibung. Ist das tatsächlich so?",
+  "zeit": "2026-12-23 17:37"
  }
 ]

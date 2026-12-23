@@ -4834,7 +4834,16 @@ function antwortProtokollieren(q, r) {
   S.wuensche = (S.wuensche || []).concat(w); speichern();
   clearTimeout(wunschHinzufuegen._t); wunschHinzufuegen._t = setTimeout(wuenscheSenden, 4000);
 }
-const rueckmeldungenZu = (key) => ((window.RUECKMELDUNGEN || {})[key] || []).slice().sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
+// Ins Archiv gelegte (oder gelöschte) Postfach-Nachrichten verschwinden auch bei der Karte
+const postWeg = (key) => { const s = ((S.postStatus || {})[key] || {}).status; return s === "archiv" || s === "geloescht"; };
+const rueckmeldungenZu = (key) => ((window.RUECKMELDUNGEN || {})[key] || []).filter((r) => !postWeg("r|" + key + "|" + r.datum + "|" + r.antwort)).sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
+// Die 💡-Erklärung einer Karte ist versteckt, wenn es dazu Postfach-Antworten gibt und alle im Archiv (oder gelöscht) sind
+function hinweisVersteckt(id) {
+  let gefunden = false;
+  for (const p of postEingang()) if (p.id === id) { gefunden = true; if (!postWeg("p|" + p.datum + "|" + (p.bezug || ""))) return false; }
+  for (const w of S.wuensche || []) if (w.id === id && !w.typ && !w.nachricht) { gefunden = true; if (!postWeg("w|" + wunschSchluessel(w))) return false; }
+  return gefunden;
+}
 function rueckmeldungHtml(r) {
   return `<div class="rueckmeldung">
     <div class="leise">💬 Claude zu deiner Antwort${r.datum ? " vom " + r.datum.split("-").reverse().join(".") : ""}: „${esc(r.antwort)}“</div>
@@ -5026,7 +5035,7 @@ function hinweisHtml(k, klein) {
   return hinweisHtmlOhne(k, klein);
 }
 function hinweisHtmlOhne(k, klein) {
-  const h = hinweisZu(k.id);
+  const h = hinweisVersteckt(k.id) ? undefined : hinweisZu(k.id);
   const offen = (S.wuensche || []).filter((w) => w.id === k.id && w.typ !== "antwort" && !w.erledigt).length;
   const frage = `<button class="wunsch${klein ? " klein" : ""}" data-wunsch="${esc(k.id)}">${h ? "✉️ Frage an Claude" : String(k.id).startsWith("fehler:") ? "💡 Erklärung anfordern" : "❓ Erklärung wünschen / Frage stellen"}</button>`;
   if (h) return `<div class="hinweis${klein ? " klein" : ""}">💡 ${esc(h)}</div>${frage}`;

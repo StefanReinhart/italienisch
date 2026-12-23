@@ -401,6 +401,11 @@ window.RUECKMELDUNGEN = {
       ] }
   ],
   "dialog:Sei stanco?": [
+    { datum: "2026-12-23 11:00", antwort: "Sì sono molto stanco ho lavorato tutto il giorno",
+      text: "Richtig – und genau der Satz, den ich vorgeschlagen hatte. Mit Satzzeichen: Sì, sono molto stanco. Ho lavorato tutto il giorno. (ho lavorato = ich habe gearbeitet, tutto il giorno = den ganzen Tag.) Die App erkannte den zweiten Teil noch nicht – jetzt zählt er. Auch „ogni giorno“ wäre grammatisch richtig, heißt aber „jeden Tag“.",
+      besser: "Sì, sono molto stanco. Ho lavorato tutto il giorno.",
+      besserDe: "Ja, ich bin sehr müde. Ich habe den ganzen Tag gearbeitet.",
+      gruppe: "p_alltag", lektion: "l8" },
     { datum: "2026-12-17 20:00", antwort: "Sì sono molto stanco",
       text: "Richtig! Eine Frau sagt stanca. Mit einem Grund klingt es noch natürlicher.",
       besser: "Sì, sono molto stanco: ho lavorato tutto il giorno.",
@@ -458,5 +463,29 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Tutto bene?", de: "Alles gut?" }
       ] }
-  ]
+  ],
+  "dialog:Che cosa bevi la mattina?": [
+    { datum: "2026-12-23 11:00", antwort: "la mattina bevo un cappuccino e un bicchiere di acqua naturale",
+      text: "Richtig! Eine kleine Verfeinerung: vor einem Selbstlaut kürzt man gern – un bicchiere d'acqua. „di acqua“ versteht jeder, d'acqua klingt natürlicher. Zählt jetzt (auch mit zwei Getränken).",
+      besser: "La mattina bevo un cappuccino e un bicchiere d'acqua naturale.",
+      besserDe: "Morgens trinke ich einen Cappuccino und ein Glas stilles Wasser.",
+      gruppe: "p_restaurant", lektion: "l3" }
+  ],
+  "dialog:Parli tedesco?": [
+    { datum: "2026-12-23 11:00", antwort: "Sì parlo tedesco e un po' di italiano",
+      text: "Richtig! „un po' di italiano“ = ein bisschen Italienisch – genau so sagt man es. Zählt jetzt.",
+      besser: "Sì, parlo tedesco e un po' di italiano. E tu?",
+      besserDe: "Ja, ich spreche Deutsch und ein bisschen Italienisch. Und du?",
+      gruppe: "p_verstaendigung", lektion: "l1",
+      karten: [ { it: "un po' di italiano", de: "ein bisschen Italienisch" } ] }
+  ],
+  "dialog:Che cosa fai nel tempo libero?": [
+    { datum: "2026-12-23 11:00", antwort: "nel mio tempo libero faccio il Sport",
+      text: "Fast – nur der Artikel stimmt nicht: Bei „Sport machen“ sagt man faccio sport, ganz ohne Artikel. Mit Artikel heißt es lo sport (vor sp- steht lo): Mi piace lo sport. Also: Nel mio tempo libero faccio sport.",
+      besser: "Nel mio tempo libero faccio sport e ascolto la musica.",
+      besserDe: "In meiner Freizeit mache ich Sport und höre Musik.",
+      gruppe: "p_alltag", lektion: "l8",
+      karten: [ { it: "Faccio sport.", de: "Ich mache Sport." } ] }
+  ],
+
 };

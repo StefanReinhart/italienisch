@@ -3411,7 +3411,7 @@ function gespraechMenue() {
   document.getElementById("alle").onclick = () => starten(ALLE_FRAGEN, 10);
   $app.querySelectorAll("[data-gthema]").forEach((b) => (b.onclick = () => { const t = GESPRAECH_THEMEN.find((x) => x.id === b.dataset.gthema); starten(t.fragen, t.fragen.length); }));
 }
-function neueFrage() { Object.assign(gespraech, { vorbelegt: "", ergebnis: null, gewertet: false, korrigiert: false, textGezeigt: false, deGezeigt: false, tippGezeigt: false, vorgelesen: false, status: "", nichtGewusst: false, alsRichtigGezaehlt: false, sicher: false }); }
+function neueFrage() { Object.assign(gespraech, { vorbelegt: "", ergebnis: null, gewertet: false, korrigiert: false, gesendet: "", textGezeigt: false, deGezeigt: false, tippGezeigt: false, vorgelesen: false, status: "", nichtGewusst: false, alsRichtigGezaehlt: false, sicher: false }); }
 function gespraechZeigen() {
   if (!gespraech) return abgelaufen("gespraech");
   setzeKopf("Frage & Antwort", "gespraech");
@@ -3438,7 +3438,7 @@ function gespraechZeigen() {
     nach: e ? `${rueckmeldungenZu(q.key).slice(0, 1).map(rueckmeldungHtml).join("")}${e.gefragt ? `<div class="meldung info">📨 Zur Prüfung geschickt – die Rückmeldung kommt ins 💬 Postfach. Ist die Antwort richtig, erkennt die App sie ab der nächsten Version.</div>` : ""}` : "",
     meldung: e ? { art, ok: art === "gut", text: `<b>${kopfText}</b>`, extra: `<p class="leise" style="text-align:center;margin-bottom:2px">Deine Antwort – du kannst sie ändern:</p><div class="reihe uk-tippen"><textarea rows="2" data-uk="korrektur" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${esc(e.text)}</textarea><button class="btn zweit" data-uk="neupruefen">Neu prüfen</button></div>${woerter}` } : null,
     antwort: e ? null : { art: "tippen", wert: g.vorbelegt || "", zeilen: 2, mikro: !!SR, platzhalter: "Antwort eintippen …" },
-    aktionen: { id: q.key, paarHtml: gQuizKnoepfe(q.key), nochmal: e ? "nochmalAntworten" : null, pruefen: e && !g.korrigiert ? e.text : null, pruefenKlick: "warrichtig", fehlerKey: e && e.fehlerKey },
+    aktionen: { id: q.key, paarHtml: gQuizKnoepfe(q.key), nochmal: e ? "nochmalAntworten" : null, pruefen: e ? e.text : null, pruefenKlick: "warrichtig", fehlerKey: e && e.fehlerKey },
     nichtGewusst: true, nichtGewusstText: g.nichtGewusst ? "✓ Gemerkt" : null,
     nav: { zurueck: g.pos > 0, weiter: e ? "Weiter ›" : "Überspringen ›", primaer: !!e }
   }));
@@ -3457,7 +3457,7 @@ function gespraechZeigen() {
   klick("dezeigen", () => { g.deGezeigt = true; gespraechZeigen(); });
   klick("tipp", () => { g.tippGezeigt = true; gespraechZeigen(); sprich(q.b); });
   // Vor und zurück: der Stand jeder Frage (Antwort, Ergebnis …) wird gemerkt und beim Zurückkommen wieder angezeigt
-  const FELDER = ["vorbelegt", "ergebnis", "gewertet", "korrigiert", "textGezeigt", "deGezeigt", "tippGezeigt", "vorgelesen", "status", "nichtGewusst", "alsRichtigGezaehlt", "sicher"];
+  const FELDER = ["vorbelegt", "ergebnis", "gewertet", "korrigiert", "gesendet", "textGezeigt", "deGezeigt", "tippGezeigt", "vorgelesen", "status", "nichtGewusst", "alsRichtigGezaehlt", "sicher"];
   const wechseln = (neu) => {
     g.staende = g.staende || {};
     g.staende[g.pos] = Object.fromEntries(FELDER.map((f) => [f, g[f]]));
@@ -3488,8 +3488,9 @@ function gespraechZeigen() {
   klick("neupruefen", () => { const t = (uk("korrektur") || {}).value || ""; if (t.trim()) auswerten([t]); });
   klick("warrichtig", () => {
     // Nicht sofort als richtig zählen – die Antwort geht zur Prüfung ins Postfach; ist sie richtig, erkennt die App sie ab der nächsten Version
-    g.korrigiert = true;
     const text = (g.ergebnis.text || "").trim();
+    if (text && g.gesendet === text) return toast("Diese Antwort ist schon zur Prüfung geschickt – die Rückmeldung kommt ins 💬 Postfach.", 3000);
+    g.korrigiert = true; g.gesendet = text; // der Knopf bleibt immer da – auch bei „richtig“ und nach einer geänderten Antwort
     if (text) antwortZurPruefung(q, text);
     g.ergebnis = { ...g.ergebnis, gefragt: true }; gespraechZeigen();
   });

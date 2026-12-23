@@ -432,7 +432,7 @@ window.HINWEISE = {
   "lk_l3:il caffè macchiato": "macchiato = „gefleckt“: Espresso mit einem Tupfer Milchschaum.",
   "lk_l3:la brioche": "In Norditalien sagt man brioche, im Süden cornetto – beides dasselbe Hörnchen.",
   "lk_l3:Quant'è?": "Kurz für „Quanto è?“ = Was macht das (zusammen)?",
-  "lk_l3:Ecco a Lei!": "Sagt man beim Überreichen: Bitte schön (für Sie).",
+  "lk_l3:Ecco a Lei!": "Ecco a Lei! = Bitte schön (förmlich) – wörtlich „hier an Sie“. ecco = hier ist / hier sind; a = an den Empfänger, wenn man jemandem etwas überreicht. Lei = Sie (höflich, gern groß geschrieben). Unter Freunden: Ecco a te! Merke: a + Person = an / für den, der etwas bekommt (wie bei telefonare a, rispondere a).",
   "lk_l4:la nipote": "nipote heißt beides: Enkelin und Nichte. Was gemeint ist, ergibt sich aus dem Zusammenhang.",
   "lk_l4:Sì, da trent'anni.": "da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.",
   "lk_l4:Sono figlio unico.": "Für eine Frau: Sono figlia unica.",

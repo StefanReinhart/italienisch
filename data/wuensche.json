@@ -89,5 +89,12 @@
   "antwort": "prendo un bicchiere di vino rosso e una lasagna",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "dialog:Che cosa prendi?",
+  "it": "Che cosa prendi?",
+  "de": "Was nimmst du? (z. B. in der Bar)",
+  "nachricht": "Richtig? prendo un bicchiere di vino rosso e una lasagna",
+  "zeit": "2026-12-23"
  }
 ]

@@ -51,5 +51,12 @@
   "antwort": "Sì c'è un supermercato vicino tra la banca e la Poste",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "dialog:C'è un supermercato vicino a casa tua?",
+  "it": "C'è un supermercato vicino a casa tua?",
+  "de": "Gibt es einen Supermarkt in der Nähe deiner Wohnung?",
+  "nachricht": "Richtig? Sì c'è un supermercato vicino. è tra la banca e la poste",
+  "zeit": "2026-12-23"
  }
 ]

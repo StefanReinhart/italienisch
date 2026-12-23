@@ -438,7 +438,27 @@ function grammatikStand(key) {
   return { neu: !g, aus: ausAn(key), sicher: !!g && gStand(key).art === "sitzt", faellig: !!g && g.faellig <= Date.now(), intervall: g ? g.intervall || 0 : 0, falsch: g ? g.falsch : 0, richtig: g ? g.richtig : 0, nuss: istNuss(key) };
 }
 // Für die freien Übungen (Hören, Diktat, Sprechen, Kurse …): nur Karten, die überhaupt dran sein können. Bleibt nichts übrig, nimmt man alle nicht aussortierten.
-const hoerRichtung = (k, r) => (r === "it-de" && zustand(k.id, "it-de-h") ? "it-de-h" : r);
+const hoerRichtung = (k, r) => (r === "it-de" ? hoerR(k) : r); // 🎧 überall gleich: Auswahl und Speichern nutzen dieselbe Richtung
+// ---------- Freies Üben = derselbe Plan wie „Heute üben“, nur auf EINE Richtung beschränkt ----------
+// Was in dieser Richtung fällig ist, kommt zuerst (Wackeligstes vorn, Karten im Lernen vor allem anderen).
+function faelligInRichtung(karten, richtungFn) {
+  const jetzt = Date.now();
+  return karten.map((k) => { const r = richtungFn(k); return { k, r, z: zustand(k.id, r) }; })
+    .filter(({ k, r, z }) => z && z.faellig <= jetzt && !istAussortiert(k.id, r) && richtungOk(k, r))
+    .map((x) => ({ ...x, w: istLernstatus(fsrsBereit(x.z)) ? -1 : abrufR(x.z) }))
+    .sort((a, b) => (a.w < 0 || b.w < 0) ? (a.w < 0 && b.w < 0 ? a.z.faellig - b.z.faellig : a.w < 0 ? -1 : 1) : a.w - b.w)
+    .map((x) => x.k);
+}
+// Ist in dieser Richtung nichts fällig, fragt die Übung nach: „Trotzdem üben“ zieht dann junge (und neue) Karten nach Gewicht.
+function nichtsFaelligSeite(titel, sym, trotzdem, zurueck) {
+  setzeKopf(titel, zurueck);
+  zeige(`<div class="karte"><div class="wort">${sym} Nichts fällig</div>
+      <p>Heute ist hier nichts mehr fällig – was du in dieser Richtung gelernt hast, hat noch Zeit.</p>
+      <p class="leise">Du kannst trotzdem üben: Es kommen junge und neue Karten dran, nie „Sitzt“. Richtige Antworten verschieben die Termine nicht, falsche setzen die Karte zurück.</p></div>
+    <button class="btn voll" id="trotzdemUeben" style="min-height:56px;font-size:18px">Trotzdem üben</button>
+    <div class="reihe"><button class="btn zweit voll" data-zurueck="${zurueck}">Zurück</button></div>`);
+  document.getElementById("trotzdemUeben").onclick = trotzdem;
+}
 function nebenPool(liste, r = "it-de") {
   liste = liste.filter((k) => !istAussortiert(k.id, r === "it-de" ? hoerR(k) : r));
   const f = liste.filter((k) => gewicht(k.id, hoerRichtung(k, r)) > 0);
@@ -2178,14 +2198,16 @@ function kursAufgaben(K, bausteine, n, schwerpunkt) {
   const artMoeglich = (k, art) => (art === "sagen" || art === "schreiben" ? !langerSatz(k) && richtungOk(k, artRichtung(k, art)) : true);
   const artenFuer = (k) => { const m = arten.filter((a) => artMoeglich(k, a)), f = m.filter((a) => gewicht(k.id, artRichtung(k, a)) > 0); return f.length ? f : m; };
   const kWeight = (x) => Math.max(0, ...arten.filter((a) => artMoeglich(x.k, a)).map((a) => gewicht(x.k.id, artRichtung(x.k, a)))) * x.f;
-  const kOffen = karten.filter((x) => kWeight(x) > 0), kPoolK = kOffen.length ? kOffen : karten.filter((x) => !istAussortiert(x.k.id));
+  const faelligeArten = (k) => arten.filter((a) => artMoeglich(k, a)).filter((a) => { const rr = artRichtung(k, a), z = zustand(k.id, rr); return z && z.faellig <= Date.now() && !istAussortiert(k.id, rr); });
+  const faelligOderNeu = karten.filter((x) => istNeu(x.k.id, "it-de") ? kWeight(x) > 0 : faelligeArten(x.k).length > 0); // wie „Heute üben“: Fälliges und Neues
+  const kOffen = faelligOderNeu.length ? faelligOderNeu : karten.filter((x) => kWeight(x) > 0), kPoolK = kOffen.length ? kOffen : karten.filter((x) => !istAussortiert(x.k.id));
   const gezogeneK = gewichtetZiehen(kPoolK.length ? kPoolK : karten, kWeight, Math.min(kPoolK.length || karten.length, n - aufgaben.length));
   // neue Wendungen erst kennenlernen (lesen/hören), bekannte in allen Übungsarten
   gezogeneK.forEach((x, i) => {
     const k = x.k;
     // immer das verwechselbare Wort abfragen (Präposition, Verb …), nicht nur die Bedeutung
     if (istNeu(k.id, "it-de")) return aufgaben.push(kursWahlAufgabe(K, k, kPool, i % 2 === 1));
-    const moegl = artenFuer(k), art = moegl[i % moegl.length] || "lesen";
+    const fa = faelligeArten(k), moegl = fa.length ? fa : artenFuer(k), art = moegl[i % moegl.length] || "lesen";
     if ((art === "sagen" || art === "schreiben") && langerSatz(k)) return aufgaben.push(kursWahlAufgabe(K, k, kPool, false));
     aufgaben.push(art === "sagen" ? (SR ? kursDeItAufgabe(k, true) : kursDeItAufgabe(k, false)) : art === "schreiben" ? kursDeItAufgabe(k, false)
       : art === "diktat" ? diktatAufgabe(k) : art === "hoeren" ? kursWahlAufgabe(K, k, kPool, true) : kursWahlAufgabe(K, k, kPool, false));
@@ -2564,7 +2586,9 @@ function ungesehen(key) {
 }
 function gNurOffen(liste, keyFn) {
   const gesehen = liste.filter((x) => !ungesehen(keyFn(x))), basis = gesehen.length ? gesehen : liste; // nie leer
-  const o = basis.filter((x) => gGewicht(keyFn(x)) > 0);
+  // wie bei den Karten: erst das Fällige und Neue; nur wenn es das nicht gibt, kommen junge Aufgaben nach Gewicht dran
+  const fn = basis.filter((x) => { const g = S.grammatik[keyFn(x)]; return gGewicht(keyFn(x)) > 0 && (!g || g.faellig <= Date.now()); });
+  const o = fn.length ? fn : basis.filter((x) => gGewicht(keyFn(x)) > 0);
   return o.length ? o : basis.filter((x) => !ausAn(keyFn(x)));
 }
 
@@ -2932,24 +2956,29 @@ function hoerenMenue() {
   document.getElementById("los").onclick = hoerenStart;
   document.getElementById("diktat").onclick = diktatStart;
 }
-function hoerenStart() {
+function hoerenStart(trotzdem) {
   const pool = kartenDerThemen(S.einstellungen.themen);
   if (pool.length < 4) return geheZu("hoeren");
-  const aufgaben = gewichtetZiehen(nebenPool(pool), hoerGewicht, 10).map((k) => hoerAufgabe(k, pool));
+  let karten;
+  if (trotzdem === true) karten = gewichtetZiehen(nebenPool(pool), hoerGewicht, 10);
+  else { const f = faelligInRichtung(pool, hoerR); if (!f.length) return nichtsFaelligSeite("Hören", "🎧", () => hoerenStart(true), "hoeren"); karten = f.slice(0, 10); }
+  const aufgaben = karten.map((k) => hoerAufgabe(k, pool));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "hoeren", titel: "Hören", nochmal: "hoeren-neu" });
 }
-function diktatStart() {
+function diktatStart(trotzdem) {
   const pool = kartenDerThemen(S.einstellungen.themen);
   if (!pool.length) return geheZu("hoeren");
-  // bekannte Karten bevorzugt – Diktat von ganz neuen Wörtern ist eher Raten
-  const aufgaben = gewichtetZiehen(nebenPool(pool), (k) => (istNeu(k.id, "it-de") ? 0.3 : hoerGewicht(k)), 10).map(diktatAufgabe);
+  let karten;
+  if (trotzdem === true) karten = gewichtetZiehen(nebenPool(pool), (k) => (istNeu(k.id, "it-de") ? 0.3 : hoerGewicht(k)), 10); // bekannte Karten bevorzugt – Diktat von ganz neuen Wörtern ist eher Raten
+  else { const f = faelligInRichtung(pool, hoerR); if (!f.length) return nichtsFaelligSeite("Diktat", "✍️", () => diktatStart(true), "hoeren"); karten = f.slice(0, 10); }
+  const aufgaben = karten.map(diktatAufgabe);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "hoeren", titel: "Diktat", nochmal: "hoeren" });
 }
 // Diktat: hören und auf Italienisch eintippen (Akzente dürfen fehlen)
 // Hörübungen (Hören, Diktat, Grammatik & Hören, Thema üben) zählen für 🎧 hören – sobald die Karte einmal gelesen verstanden wurde.
 // Vorher (ganz neue Phrase) wie bisher für 👁️ lesen.
 const hoerR = (k) => (hoerBereit(k.id) ? "it-de-h" : "it-de");
-const hoerGewicht = (k) => gewicht(k.id, zustand(k.id, "it-de-h") ? "it-de-h" : "it-de");
+const hoerGewicht = (k) => gewicht(k.id, hoerR(k));
 function hoerErgebnis(k, ok) {
   const r = hoerR(k);
   if (r === "it-de-h" && istNeu(k.id, r)) bewerte(k.id, r, ok ? 2 : 0); // erstes Mal gehört → 🎧 beginnt
@@ -2991,7 +3020,13 @@ function sprechGewicht(k) {
 // opt.fest: Reihenfolge übernehmen · opt.modusFuer(k): Modus je Satz · opt.endlich: mit Abschluss statt endlos
 // opt.danach: wird am Ende aufgerufen (z. B. Fragen im Lektionsschritt) · opt.zurueck: Ziel des Zurück-Knopfs
 function sprechenStarten(eintraege, opt = {}) {
-  const liste = opt.fest ? eintraege : (() => { const p = nebenPool(eintraege, "de-it"); return gewichtetZiehen(p, sprechGewicht, p.length); })();
+  let liste;
+  if (opt.fest) liste = eintraege;
+  else if (S.einstellungen.sprechenModus === "gedaechtnis" && !opt.trotzdem) { // aus dem Gedächtnis sagen = Lernstand 🗣️: Fälliges zuerst
+    const f = faelligInRichtung(eintraege, () => "de-it");
+    if (!f.length) return nichtsFaelligSeite("Sprechen", "🗣️", () => sprechenStarten(eintraege, { ...opt, trotzdem: true }), opt.zurueck || "sprechen");
+    liste = f;
+  } else liste = (() => { const p = nebenPool(eintraege, "de-it"); return gewichtetZiehen(p, sprechGewicht, p.length); })();
   sprechen = { liste, pos: 0, ergebnis: null, status: "", gezeigt: false, modi: opt.modusFuer ? liste.map(opt.modusFuer) : null,
     endlich: !!opt.endlich, danach: opt.danach || null, zurueck: opt.zurueck || null, titel: opt.titel || "Sprechen", gewusst: 0, gefragt: 0, wieder: {}, verfehlt: [] };
   geheZu("sprechen-ueben");
@@ -4241,7 +4276,7 @@ function fehlerMenue() {
   });
   klick("fGram", () => quizStarten({ aufgaben: mischen(gram.slice(0, 15)), pos: 0, punkte: 0, zurueck: "fehler", titel: "Grammatik-Fehler", nochmal: "fehler" }));
   klick("fSatz", () => { satz = null; geheZu("satzbau-fehler"); });
-  klick("fSprechen", () => sprechenStarten(sprechenListe));
+  klick("fSprechen", () => sprechenStarten(sprechenListe, { trotzdem: true })); // Fehlerliste: schwache Sätze, unabhängig vom Termin
   klick("fFragen", () => { gespraech = { liste: mischen(fragen), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); });
 }
 

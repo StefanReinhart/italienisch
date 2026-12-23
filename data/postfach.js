@@ -252,4 +252,10 @@ window.POSTFACH = [
     text: "Nicht ganz: „Che cosa lavori?“ gibt es nicht – lavorare (arbeiten) hat kein Objekt. Richtig ist Che lavoro fai? (wörtlich: welche Arbeit machst du?) oder Che cosa fai nella vita? Die Antwort: Faccio l'insegnante. / Sono insegnante. / Lavoro in un ufficio." },
   { datum: "2026-12-22 09:00", id: "p_praep:bicchieredivino", bezug: "Ein weilnglas auch als Karte aufnehmen",
     text: "Die Karte gibt es schon: „un bicchiere da vino“ = ein Weinglas (leer, Zweck: da). Sie steht bei den Präpositionen (Wendungen). Gefüllt heißt es un bicchiere di vino = ein Glas Wein (Inhalt: di). Bei beiden Karten steht jetzt die Gegenüberstellung als 💡." },
+  { datum: "2026-12-23 09:00", id: "eigen:Non so.", bezug: "War meine Antwort richtig?",
+    text: "Ja! „Non lo so.“ ist genauso richtig wie „Non so.“ – lo heißt „es“: Ich weiß es nicht. Ohne lo ist es allgemeiner: Ich weiß nicht. Beide zählen jetzt als richtig." },
+  { datum: "2026-12-23 09:00", id: "eigen:Imparo l'italiano perché amo l'Italia.", bezug: "War meine Antwort richtig?",
+    text: "Ja, „Studio l'italiano perché amo l'Italia.“ ist richtig und zählt jetzt: studiare heißt studieren / mit Büchern oder im Kurs lernen, imparare heißt etwas lernen, sich aneignen. Bei Sprachen sagt man beides." },
+  { datum: "2026-12-23 09:00", id: "p_reaktionen:menomale", bezug: "Wörtlich übersetzen",
+    text: "Wörtlich: meno = weniger, male = schlecht – „Meno male!“ heißt also „weniger schlecht“, nämlich: Es hätte schlimmer kommen können. Daraus wird: Zum Glück! / Gott sei Dank! Die Erklärung steht auch als 💡 bei der Karte." },
 ];

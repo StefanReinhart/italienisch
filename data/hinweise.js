@@ -11,6 +11,8 @@ window.ABGELEHNTE_ANTWORTEN = {
 // KARTEN_ALTERNATIVEN: italienische Antworten (Deutsch → Italienisch), KARTEN_ALTERNATIVEN_DE: deutsche (Italienisch → Deutsch).
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
+  "eigen:Non so.": ["Non lo so."],
+  "eigen:Imparo l'italiano perché amo l'Italia.": ["Studio l'italiano perché amo l'Italia."],
   "eigen:sopra i trenta gradi": ["più di trenta gradi", "oltre i trenta gradi"],
   "eigen:Per quanto tempo resti?": ["Quanto tempo resti?"],
   "eigen:Fa bello.": ["Fa bel tempo."],
@@ -84,6 +86,9 @@ window.KARTEN_ALTERNATIVEN_DE = {
 };
 
 window.HINWEISE = {
+  "p_reaktionen:menomale": "Wörtlich: meno = weniger, male = schlecht/übel – „weniger schlecht“, also: Es hätte schlimmer kommen können → Zum Glück! / Gott sei Dank! Beispiele: Meno male che sei qui! = Zum Glück bist du hier! · Meno male! Non è niente di grave. = Gott sei Dank, es ist nichts Schlimmes.",
+  "eigen:Non so.": "Non so. = Ich weiß nicht (allgemein). Non lo so. = Ich weiß es nicht (lo = es) – beides ist richtig und gleich üblich. Beispiele: Non so cosa dire. · Non lo so, mi dispiace.",
+  "eigen:Imparo l'italiano perché amo l'Italia.": "imparare = lernen (sich etwas aneignen), studiare = studieren / lernen mit Büchern, Kurs: Studio l'italiano heißt, dass du es gerade lernst/studierst – beides passt hier. perché + Indikativ = weil, Beispiel: Studio italiano perché voglio vivere a Roma.",
   "eigen:sopra i trenta gradi": "sopra i trenta gradi = über (oberhalb von) 30 Grad. Gleichbedeutend und genauso üblich: più di trenta gradi (mehr als 30 Grad) – beides zählt als richtig. Beispiele: Oggi ci sono più di trenta gradi. · Sopra i trenta gradi non esco.",
   "eigen:Per quanto tempo resti?": "per quanto tempo = wie lange (Dauer, die noch bevorsteht): Per quanto tempo resti? – Resto per una settimana. Kurz geht auch: Quanto tempo resti? Nicht verwechseln: da quanto tempo = seit wann / seit wie langer Zeit (etwas läuft schon): Da quanto tempo abiti qui? – Abito qui da due anni.",
   "eigen:No, è la prima volta che vengo in Italia.": "che hat viele Aufgaben. Hier = „dass / wo“: la prima volta che vengo = das erste Mal, dass ich komme. Sonst: der / die / das (la casa che vedi = das Haus, das du siehst) · dass nach Verben (Penso che sia vero.) · als beim Vergleich (più alto che largo) · Ausruf (Che bello!) · Che cosa? = Was? Beispiele: È la seconda volta che vengo qui. · L'amico che abita a Roma.",

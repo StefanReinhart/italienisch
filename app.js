@@ -1795,7 +1795,7 @@ function karteZeigen() {
     nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
     meldung: ein && sitzung.aufgedeckt ? { art, ok: art === "gut", text: esc(ein.text), extra: ein.eingabe && !markiert ? `<div class="leise" style="text-align:center">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : "" } : null,
     antwort: !sitzung.aufgedeckt
-      ? (tippen ? { art: "tippen", wert: "", zeilen: k.it.split(/\s+/).length > 3 ? 2 : 1, platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it" })
+      ? (tippen ? { art: "tippen", wert: "", zeilen: k.it.split(/\s+/).length > 3 ? 2 : 1, platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it", feld: !!mikro && !itDe })
       : sitzung.entdecken
         ? { art: "bewerten", reihe: true, knoepfe: [{ attr: "data-ent", wert: "kannte", cls: "btn zweit", name: "👍 Kannte ich schon" }, { attr: "data-ent", wert: "neu", cls: "btn", name: "✨ Neu für mich" }], fuss: "Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen." }
         : { art: "bewerten", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")], fuss: ein ? "Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten." : null },
@@ -1841,8 +1841,9 @@ function karteZeigen() {
   if (ksp) {
     const lang = k.it.split(/\s+/).length > 3; // längere Sätze: weiter zuhören bis „⏹ Fertig“
     const status = q("status");
+    const kFeld = itDe ? null : q("feld"); // beim Antworten: erkannter Text im Feld, änderbar – gewertet wird erst mit „Prüfen“
     const mo = {
-      knopf: ksp, status, lang, hoertText: lang ? "⏹ Fertig" : "🎤 …",
+      knopf: ksp, status, feld: kFeld, lang, hoertText: lang ? "⏹ Fertig" : "🎤 …",
       hoertStatus: itDe ? "Ich höre zu – sprich das italienische Wort nach." : "Ich höre zu – sag die Antwort auf Italienisch.",
       ergebnis: (alternativen) => {
         if (itDe) { // nur Aussprache prüfen – aufgedeckt wird weiter von Hand
@@ -1858,6 +1859,11 @@ function karteZeigen() {
       }
     };
     mikrofonVerdrahten(mo);
+    if (kFeld) {
+      const kPruefen = () => { if (kFeld.value.trim()) mo.ergebnis([kFeld.value]); };
+      q("pruefen").onclick = kPruefen;
+      kFeld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); kPruefen(); } };
+    }
   }
   // „Neues entdecken“: Kannte ich schon → wie „Gut“ · Neu für mich → kommt bald zum Wiederholen, ohne als Fehler zu zählen
   const vorher = () => (S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null);
@@ -5406,7 +5412,7 @@ function uebungsKarte(c) {
     : a.art === "sprechen"
     ? `<div class="mitte-zentriert"><button class="mikro" data-uk="mikro" aria-label="Sprechen">🎤</button><div class="leise" data-uk="status">${esc(a.status || "Tippe aufs Mikrofon und sprich.")}</div></div><div class="reihe uk-tippen"><textarea rows="2" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Erkannter Text – hier änderbar, oder selbst tippen">${esc(a.wert || "")}</textarea><button class="btn" data-uk="pruefen">Prüfen</button></div>`
     : a.art === "aufdecken"
-    ? `<div class="reihe"><button class="btn" data-uk="aufdecken">Aufdecken</button>${a.mikro ? `<button class="btn${a.mikroHaupt ? "" : " zweit"}" data-uk="mikro">${a.mikro}</button>` : ""}</div>${a.mikro ? `<div class="leise" data-uk="status" style="min-height:1.2em;text-align:center"></div>` : ""}`
+    ? `<div class="reihe"><button class="btn" data-uk="aufdecken">Aufdecken</button>${a.mikro ? `<button class="btn${a.mikroHaupt ? "" : " zweit"}" data-uk="mikro">${a.mikro}</button>` : ""}</div>${a.mikro ? `<div class="leise" data-uk="status" style="min-height:1.2em;text-align:center"></div>` : ""}${a.feld ? `<div class="reihe uk-tippen"><textarea rows="2" data-uk="feld" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Erkannter Text – hier änderbar, oder selbst tippen"></textarea><button class="btn" data-uk="pruefen">Prüfen</button></div>` : ""}`
     : a.art === "bewerten"
     ? `${a.titel ? `<p class="leise" style="text-align:center;margin:6px 0 2px">${a.titel}</p>` : ""}<div class="${a.reihe ? "reihe" : "bewertung"}">${a.knoepfe.map((k) => `<button class="${k.cls}" data-uk="bewerten" ${k.attr || "data-n"}="${k.wert != null ? k.wert : k.n}">${k.name}${k.klein ? `<small>${k.klein}</small>` : ""}</button>`).join("")}</div>${a.fuss ? `<p class="leise" style="text-align:center">${a.fuss}</p>` : ""}`
     : a.art === "ordnen"

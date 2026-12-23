@@ -1101,11 +1101,19 @@ function standSeite(art) {
 // 🎧 Nur hören: Ist der Schalter an, werden 👂-Karten, die man schon einmal gelesen verstanden hat, als 🎧 hören geübt
 // (eigener Lernstand). Ist er aus, bleiben 🎧-Termine für die Hörübungen und kommen nicht in die Karteikarten-Runden.
 const hoerBereit = (id) => { const z = zustand(id, "it-de"); return !!zustand(id, "it-de-h") || !!(z && z.wdh >= 1); };
-function hoerUmwandeln(liste) {
+// 🎧 hat einen EIGENEN Lernstand. Eine 👂-Karte wird deshalb nur dann als 🎧 gezeigt, wenn 🎧 selbst dran ist (fällig bzw. bei „Fehler“ schwach)
+// oder 🎧 noch nie begonnen wurde. Sonst käme die Karte nach jeder Antwort sofort wieder – denn bewertet wird nur 🎧, der 👂-Termin bleibt stehen.
+function hoerUmwandeln(liste, schwach = false) {
   if (!nurHoeren()) return liste.filter((x) => x.r !== "it-de-h");
   const schon = new Set(), aus = [];
   liste.forEach((x) => {
-    const r = x.r === "it-de" && hoerBereit(x.k.id) && !istAussortiert(x.k.id, "it-de-h") ? "it-de-h" : x.r, s = schluessel(x.k.id, r);
+    let r = x.r;
+    if (x.r === "it-de" && hoerBereit(x.k.id) && !istAussortiert(x.k.id, "it-de-h")) {
+      const z = zustand(x.k.id, "it-de-h");
+      if (z && !(schwach ? kartenSchwach(z) : z.faellig <= Date.now())) return; // 🎧 ist gerade nicht dran
+      r = "it-de-h";
+    }
+    const s = schluessel(x.k.id, r);
     if (!schon.has(s)) { schon.add(s); aus.push(r === x.r ? x : { k: x.k, r }); }
   });
   return aus;
@@ -4156,7 +4164,7 @@ const schwaecheWert = (st) => st.falsch * 2 - st.richtig + (st.vergessen || 0) *
 function schwacheKarten() {
   return hoerUmwandeln(Object.entries(S.karten).filter(([key, k]) => kartenSchwach(k) && KARTE_NACH_ID[key.split("|")[0]] && !istAussortiert(key.split("|")[0], key.split("|")[1]) && richtungOk(KARTE_NACH_ID[key.split("|")[0]], key.split("|")[1]))
     .sort((a, b) => schwaecheWert(b[1]) - schwaecheWert(a[1]))
-    .map(([key]) => { const [id, r] = key.split("|"); return { k: KARTE_NACH_ID[id], r }; }));
+    .map(([key]) => { const [id, r] = key.split("|"); return { k: KARTE_NACH_ID[id], r }; }), true);
 }
 function schwacheGrammatik() {
   const aufgaben = [];

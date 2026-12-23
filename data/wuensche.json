@@ -6,5 +6,13 @@
   "nachricht": "Wird der fehler in Satzbau registriert?",
   "antwort": "Wasser si dice in italiano l'acqua",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "eigen:Sto ancora imparando.",
+  "it": "Sto ancora imparando.",
+  "de": "Ich lerne noch.",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "ancora Sto imparando",
+  "zeit": "2026-12-23"
  }
 ]

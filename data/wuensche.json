@@ -6,5 +6,13 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "non lo so",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "eigen:Imparo l'italiano perché amo l'Italia.",
+  "it": "Imparo l'italiano perché amo l'Italia.",
+  "de": "Ich lerne Italienisch, weil ich Italien liebe.",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "studio l'italiano perché amo l'italia",
+  "zeit": "2026-12-23"
  }
 ]

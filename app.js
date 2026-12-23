@@ -266,6 +266,13 @@ function bewerte(id, r, note) {
   else { const t = terminPlanen(k.S, jetzt); k.intervall = t.tage; k.faellig = t.faellig; }
   k.ease = easeAus(k.D); k.letzte = jetzt; k.zuletzt = jetzt;
   S.karten[key] = k; geuebt();
+  if (note === 4) nussFreigebenWennSitzt(id);
+}
+// Sitzt eine harte Nuss in allen begonnenen Richtungen, ist sie keine Nuss mehr
+function nussFreigebenWennSitzt(id) {
+  const k = KARTE_NACH_ID[id]; if (!k || !istNuss(id)) return;
+  const begonnen = karteRichtungen(k).filter((r) => zustand(id, r));
+  if (begonnen.length && begonnen.every((r) => istSicher(id, r) || istAussortiert(id, r))) { nussSetzen(id, false); toast(`${NUSS_ICON} Sitzt in allen Richtungen – keine harte Nuss mehr.`, 3000); }
 }
 // Vorschau für die Bewertungsknöpfe: in wie vielen Tagen käme die Karte wieder? (0 = gleich wieder / in Minuten)
 function naechsterAbstand(k0, note) {
@@ -3812,7 +3819,7 @@ function heuteAnzahl(k) { const v = ((S.einstellungen || {}).heute || {})[k]; re
 function heuteFehlerKarten() {
   const richt = richtungenFuer(S.einstellungen.richtung), schon = new Set(), liste = [];
   const dazu = (x) => { const s = schluessel(x.k.id, x.r); if (!schon.has(s)) { schon.add(s); liste.push(x); } };
-  mischen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).map((r) => ({ k, r })))).slice(0, Math.min(heuteAnzahl("nuesse"), heuteAnzahl("fehler"))).forEach(dazu);
+  mischen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).filter((r) => !istSicher(k.id, r)).map((r) => ({ k, r })))).slice(0, Math.min(heuteAnzahl("nuesse"), heuteAnzahl("fehler"))).forEach(dazu);
   schwacheKarten().filter((x) => !istFaellig(x.k.id, x.r)).forEach((x) => { if (liste.length < heuteAnzahl("fehler")) dazu(x); });
   return verteilen(liste);
 }
@@ -4268,7 +4275,7 @@ function nuesseSeite() {
   const los = document.getElementById("nLos");
   if (los) los.onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung);
-    const liste = verteilen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).map((r) => ({ k, r })))).slice(0, 30);
+    const liste = verteilen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).filter((r) => !istSicher(k.id, r)).map((r) => ({ k, r })))).slice(0, 30);
     kartenRunde(liste, { zurueck: "nuesse" });
   };
 }

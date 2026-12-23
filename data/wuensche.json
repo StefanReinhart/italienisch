@@ -81,5 +81,13 @@
   "antwort": "vado in banca",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa prendi?",
+  "frage": "Che cosa prendi?",
+  "antwort": "prendo un bicchiere di vino rosso e una lasagna",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

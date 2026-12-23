@@ -21,5 +21,12 @@
   "nachricht": "Gibt es Karten für die Beispiele",
   "antwort": "in banca",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "eigen:Sai dov'è la stazione?",
+  "it": "Sai dov'è la stazione?",
+  "de": "Weißt du, wo der Bahnhof ist?",
+  "nachricht": "Wörtlich übersetzen",
+  "zeit": "2026-12-23"
  }
 ]

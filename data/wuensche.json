@@ -149,5 +149,13 @@
   "antwort": "in una settimana ci sono sette giorni",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Scusi, c'è un bagno qui?",
+  "frage": "Scusi, c'è un bagno qui?",
+  "antwort": "Sì c'è un bagno in fondo a destra",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

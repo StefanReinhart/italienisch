@@ -73,5 +73,13 @@
   "frage": "Che cosa bevi la mattina?",
   "antwort": "la mattina bevo un cappuccino e un bicchiere di acqua naturale",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Dove vai adesso?",
+  "frage": "Dove vai adesso?",
+  "antwort": "vado in banca",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

@@ -35,5 +35,13 @@
   "frage": "Sei stanco?",
   "antwort": "Sì sono molto stanco ho lavorato tutto il giorno",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Hai fame?",
+  "frage": "Hai fame?",
+  "antwort": "No non ho fame",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

@@ -5,5 +5,12 @@
   "de": "Ich lerne weiter.",
   "nachricht": "Eine zur Karte passende Erklärung statt die aktuelle Erklärung",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "lk_l3:Ecco a Lei!",
+  "it": "Ecco a Lei!",
+  "de": "Bitte schön (für Sie)!",
+  "nachricht": "Passende Erklärung für die Karte, auch für die anderen Präpositionen Karten",
+  "zeit": "2026-12-23"
  }
 ]

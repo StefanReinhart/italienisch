@@ -157,5 +157,13 @@
   "antwort": "Sì c'è un bagno in fondo a destra",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa c'è nel tuo frigorifero?",
+  "frage": "Che cosa c'è nel tuo frigorifero?",
+  "antwort": "nel mio frigorifero c'è il latte",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

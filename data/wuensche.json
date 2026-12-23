@@ -173,5 +173,13 @@
   "antwort": "Vorrei un cappuccino per favore",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa ti fa male?",
+  "frage": "Che cosa ti fa male?",
+  "antwort": "Ho mal di gola",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

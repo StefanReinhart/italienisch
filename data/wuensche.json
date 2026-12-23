@@ -141,5 +141,13 @@
   "de": "Möchten Sie etwas trinken?",
   "nachricht": "Auch richtig? Sì vorrei una spremuta",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Quanti giorni ci sono in una settimana?",
+  "frage": "Quanti giorni ci sono in una settimana?",
+  "antwort": "in una settimana ci sono sette giorni",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

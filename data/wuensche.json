@@ -104,5 +104,12 @@
   "antwort": "Sì parlo tedesco e un po' di italiano",
   "stufe": "falsch",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Parli tedesco?",
+  "frage": "Parli tedesco?",
+  "antwort": "Sì parlo tedesco e un po' di italiano",
+  "zeit": "2026-12-23"
  }
 ]

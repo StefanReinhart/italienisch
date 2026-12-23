@@ -581,15 +581,15 @@ function zuhoeren({ start, ergebnis, fehler, ende, sprache, lang, zwischen }) {
         const res = e.results[i];
         if (res.isFinal) {
           auf.vorher = auf.fest.trim();
-          auf.letzteAlt = []; for (let j = 0; j < res.length; j++) auf.letzteAlt.push(res[j].transcript.trim());
-          auf.fest = (auf.fest + " " + res[0].transcript).replace(/\s+/g, " ");
-        } else vorlaeufig += res[0].transcript;
+          auf.letzteAlt = []; for (let j = 0; j < res.length; j++) auf.letzteAlt.push(sprachZahlen(res[j].transcript.trim()));
+          auf.fest = (auf.fest + " " + sprachZahlen(res[0].transcript)).replace(/\s+/g, " ");
+        } else vorlaeufig += sprachZahlen(res[0].transcript);
       }
       auf.zuletztGesprochen = Date.now();
       zwischen && zwischen((auf.fest + " " + vorlaeufig).replace(/\s+/g, " ").trim());
       return;
     }
-    const alt = []; for (let i = 0; i < e.results[0].length; i++) alt.push(e.results[0][i].transcript);
+    const alt = []; for (let i = 0; i < e.results[0].length; i++) alt.push(sprachZahlen(e.results[0][i].transcript));
     ergebnis(alt);
   };
   r.onerror = (e) => {
@@ -715,7 +715,7 @@ function normWort(w) {
 // Zerlegt einen Satz in Wörter; "l'acqua" → "l'" + "acqua"
 function woerterVon(text) {
   const teile = [];
-  text.replace(/[’`´]/g, "'").replace(/(\d)\.(?=\d{3}\b)/g, "$1").replace(/(\d)[:.,](\d)/g, "$1 $2").split(/\s+/).forEach((w) => {
+  zahlenAusschreiben(text.replace(/[’`´]/g, "'").replace(/(\d)\.(?=\d{3}\b)/g, "$1").replace(/(\d)[:.,](\d)/g, "$1 $2")).split(/\s+/).forEach((w) => {
     const m = w.match(/^([^']+')(.+)$/);
     (m ? [m[1], m[2]] : [w]).forEach((x) => { const n = normWort(x); if (n) teile.push({ zeigen: x.replace(/^[¿¡«"(]+|[.,!?;:»")]+$/g, ""), n }); });
   });
@@ -804,7 +804,17 @@ function antwortMarkiertHtml(ziel, eingabe) {
 }
 // ---------- Eingetippte Antwort prüfen (Deutsch → Italienisch) ----------
 const ohneAkzente = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-const saeubern = (s) => zahlenAlsWorte(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»„“”()…]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
+// Zahlen: Das Mikrofon schreibt „70 anni“, die Karte sagt „settant'anni“ – beides wird zu „settanta anni“ (ebenso vent'anni = venti anni, ventun anni = ventuno anni)
+// Was das Mikrofon als Ziffern schreibt („99“, „10:30“), wird gleich ausgeschrieben („novantanove“, „dieci e trenta“) – so steht im Feld und im Ergebnis ein Wort
+function sprachZahlen(t) {
+  return zahlenAlsWorte(String(t).replace(/(\d{1,2})[:.](\d{2})\b/g, (m, h, mi) => (mi === "00" ? zahlMitAkzent(+h) : zahlMitAkzent(+h) + " e " + zahlMitAkzent(+mi))));
+}
+function zahlenAusschreiben(t) {
+  return zahlenAlsWorte(t)
+    .replace(/\b(vent|trent|quarant|cinquant|sessant|settant|ottant|novant|cent)['’]\s*(?=[aeiouàèéìòùh])/gi, (m, p) => (/^vent$/i.test(p) ? p + "i " : /^cent$/i.test(p) ? p + "o " : p + "a "))
+    .replace(/\b((?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)un)(?=\s)/gi, "$1o");
+}
+const saeubern = (s) => zahlenAusschreiben(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»„“”()…]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
 const ARTIKEL_RE = /^(il |lo |la |i |gli |le |l')/;
 // „Was?“ gibt es dreimal: che cosa / cosa / che (Cos'è = Che cos'è). Steht auf einer Seite cosa oder che cosa am Anfang,
 // gelten alle drei Formen als gleich. Nur dann – sonst könnte „che“ auch „welche“ heißen (Che ore sono?).

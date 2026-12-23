@@ -258,4 +258,12 @@ window.POSTFACH = [
     text: "Ja, „Studio l'italiano perché amo l'Italia.“ ist richtig und zählt jetzt: studiare heißt studieren / mit Büchern oder im Kurs lernen, imparare heißt etwas lernen, sich aneignen. Bei Sprachen sagt man beides." },
   { datum: "2026-12-23 09:00", id: "p_reaktionen:menomale", bezug: "Wörtlich übersetzen",
     text: "Wörtlich: meno = weniger, male = schlecht – „Meno male!“ heißt also „weniger schlecht“, nämlich: Es hätte schlimmer kommen können. Daraus wird: Zum Glück! / Gott sei Dank! Die Erklärung steht auch als 💡 bei der Karte." },
+  { datum: "2026-12-23 10:00", id: "p_pron:civadodomani", bezug: "Erklärung ci",
+    text: "ci = dorthin / dort – es ersetzt einen Ort, der schon klar ist: Vai a Roma? – Sì, ci vado domani. (= Ja, ich gehe morgen hin.) ci steht vor dem gebeugten Verb: Ci vado. · Ci vai? · Ci andiamo. Ohne ci („Vado domani.“) heißt es nur „Ich gehe morgen“ – das Ziel fehlt; deshalb zählt das bei dieser Karte nicht. Nicht verwechseln: ci = uns (Ci vedi domani?) und ci è / ci sono = es gibt. Die Erklärung steht auch als 💡 bei der Karte." },
+  { datum: "2026-12-23 10:00", id: "p_praep:contentodi", bezug: "Gibt es Karten für die Beispiele auf der Karte?",
+    text: "Bisher nicht – die beiden Beispielsätze standen nur im Hinweis. Mit dem Knopf unten kannst du sie als Karten aufnehmen (sie kommen zu den Präpositionen).", karten: [{ it: "Sono contento di vederti.", de: "Ich freue mich, dich zu sehen." }, { it: "Sono contenta del lavoro.", de: "Ich bin mit der Arbeit zufrieden." }], gruppe: "p_praep" },
+  { datum: "2026-12-23 10:00", id: "p_praep:inbanca", bezug: "Gibt es Karten für die Beispiele",
+    text: "Bisher nicht – die beiden Beispielsätze standen nur im Hinweis. Mit dem Knopf unten kannst du sie als Karten aufnehmen (sie kommen zu den Präpositionen).", karten: [{ it: "Lavoro in banca.", de: "Ich arbeite in einer Bank." }, { it: "Devo andare in banca.", de: "Ich muss zur Bank." }], gruppe: "p_praep" },
+  { datum: "2026-12-23 10:00", id: "eigen:Sai dov'è la stazione?", bezug: "Wörtlich übersetzen",
+    text: "Wörtlich: sai = du weißt, dov'è = dove è = wo ist – „Weißt du, wo ist der Bahnhof?“ Im Deutschen rutscht „ist“ ans Ende („wo der Bahnhof ist“), im Italienischen bleibt die Wortfolge wie bei der direkten Frage: Dov'è la stazione? Genauso: Sai dov'è Marco? · Sai dove abita? Die Erklärung steht auch als 💡 bei der Karte." },
 ];

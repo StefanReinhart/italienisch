@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "id": "p_pron:civadodomani",
+  "it": "Ci vado domani.",
+  "de": "Ich gehe morgen hin.",
+  "nachricht": "Erklärung ci",
+  "antwort": "vado domani",
+  "zeit": "2026-12-23"
+ }
+]

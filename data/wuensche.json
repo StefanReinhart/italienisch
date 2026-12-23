@@ -58,5 +58,13 @@
   "de": "Gibt es einen Supermarkt in der Nähe deiner Wohnung?",
   "nachricht": "Richtig? Sì c'è un supermercato vicino. è tra la banca e la poste",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa bevi la mattina?",
+  "frage": "Che cosa bevi la mattina?",
+  "antwort": "la mattina bevo un cappuccino e un bicchiere di acqua naturale",
+  "stufe": "falsch",
+  "zeit": "2026-12-23"
  }
 ]

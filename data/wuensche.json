@@ -13,5 +13,13 @@
   "de": "froh über / froh zu",
   "nachricht": "Gibt es Karten für die Beispiele auf der Karte?",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "p_praep:inbanca",
+  "it": "in banca",
+  "de": "in der Bank / zur Bank",
+  "nachricht": "Gibt es Karten für die Beispiele",
+  "antwort": "in banca",
+  "zeit": "2026-12-23"
  }
 ]

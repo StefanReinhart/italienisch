@@ -165,5 +165,13 @@
   "antwort": "nel mio frigorifero c'è il latte",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Buongiorno, che cosa desidera?",
+  "frage": "Buongiorno, che cosa desidera?",
+  "antwort": "Vorrei un cappuccino per favore",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

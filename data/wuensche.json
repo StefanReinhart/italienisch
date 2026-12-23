@@ -20,5 +20,13 @@
   "antwort": "Sì sono molto stanco ho lavorato ogni giorno",
   "stufe": "falsch",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Sei stanco?",
+  "frage": "Sei stanco?",
+  "antwort": "Sì sono molto stanco ho lavorato tutto il giorno",
+  "stufe": "falsch",
+  "zeit": "2026-12-23"
  }
 ]

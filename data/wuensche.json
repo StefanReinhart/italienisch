@@ -119,5 +119,12 @@
   "antwort": "nel mio tempo libero faccio il Sport",
   "stufe": "falsch",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Che cosa fai nel tempo libero?",
+  "frage": "Che cosa fai nel tempo libero?",
+  "antwort": "nel mio tempo libero faccio il Sport",
+  "zeit": "2026-12-23"
  }
 ]

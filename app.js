@@ -2915,7 +2915,7 @@ function diktatStart() {
   const pool = kartenDerThemen(S.einstellungen.themen);
   if (!pool.length) return geheZu("hoeren");
   // bekannte Karten bevorzugt – Diktat von ganz neuen Wörtern ist eher Raten
-  const aufgaben = gewichtetZiehen(pool, (k) => (istNeu(k.id, "it-de") ? 0.3 : hoerGewicht(k)), 10).map(diktatAufgabe);
+  const aufgaben = gewichtetZiehen(nebenPool(pool), (k) => (istNeu(k.id, "it-de") ? 0.3 : hoerGewicht(k)), 10).map(diktatAufgabe);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "hoeren", titel: "Diktat", nochmal: "hoeren" });
 }
 // Diktat: hören und auf Italienisch eintippen (Akzente dürfen fehlen)

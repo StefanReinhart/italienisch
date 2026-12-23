@@ -136,16 +136,16 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 // Jede Karte hat je Richtung ihren eigenen Stand:
 //  - intervall: nach wie vielen Tagen sie wiederkommt
 //  - ease: wie leicht sie dir fällt (1,3 = sehr schwer … 3,0 = sehr leicht); damit wird der Abstand jedes Mal malgenommen
-// Drei Lernstände je Karte: 👂 lesen (it-de) · 🗣️ sprechen (de-it) · ✍️ schreiben (de-it-s)
-const RICHTUNGEN = ["it-de", "de-it", "de-it-s", "it-de-h"]; // 👂 lesen · 🗣️ sprechen · ✍️ schreiben · 🎧 hören
+// Drei Lernstände je Karte: 👁️ lesen (it-de) · 🗣️ sprechen (de-it) · ✍️ schreiben (de-it-s)
+const RICHTUNGEN = ["it-de", "de-it", "de-it-s", "it-de-h"]; // 👁️ lesen · 🗣️ sprechen · ✍️ schreiben · 🎧 hören
 const LERN_RICHTUNGEN = ["it-de", "de-it", "de-it-s"]; // für Runden; 🎧 kommt über den Schalter „Nur hören“ und die Hörübungen dazu
 const RICHTUNG_NAME = { "it-de": "Italienisch → Deutsch (lesen)", "de-it": "Deutsch → Italienisch (sprechen)", "de-it-s": "Deutsch → Italienisch (schreiben)", "it-de-h": "Italienisch hören → Deutsch" };
-const RICHTUNG_SYM = { "it-de": "👂", "de-it": "🗣️", "de-it-s": "✍️", "it-de-h": "🎧" };
+const RICHTUNG_SYM = { "it-de": "👁️", "de-it": "🗣️", "de-it-s": "✍️", "it-de-h": "🎧" };
 const RICHTUNG_KURZ = { "it-de": "lesen", "de-it": "sprechen", "de-it-s": "schreiben", "it-de-h": "hören" };
 // Sehr kurze Einzelwörter (höchstens 3 Buchstaben, z. B. lì, qui, sì, già) erkennt die Spracherkennung allein kaum –
-// für sie gibt es kein 🗣️ sprechen, nur 👂 lesen und ✍️ schreiben.
+// für sie gibt es kein 🗣️ sprechen, nur 👁️ lesen und ✍️ schreiben.
 const kurzesWort = (k) => { const t = String(k.it).replace(/[!?.,;:…'’"«»¿¡()]/g, "").trim(); return !/\s/.test(t) && t.length <= 3; };
-// Lange Sätze nur verstehen (👂 lesen, 🎧 hören) – selbst sagen (🗣️) und schreiben (✍️) nur bis zu einer Wortzahl.
+// Lange Sätze nur verstehen (👁️ lesen, 🎧 hören) – selbst sagen (🗣️) und schreiben (✍️) nur bis zu einer Wortzahl.
 // Kurze Wendungen lassen sich aktiv viel besser lernen; bei langen Sätzen macht ein Fehler die ganze Karte falsch.
 // Einstellbar unter ⚙️ (0 = keine Grenze). Der Lernstand der langen Sätze bleibt erhalten.
 const MAX_AKTIV_STANDARD = 6;
@@ -457,7 +457,7 @@ function rundePlanen(karten, modus) {
   const reihen = Object.values(neuNachThema).map((t) => t.de.concat(t.it));
   const neue = [];
   for (let i = 0; reihen.some((x) => i < x.length); i++) reihen.forEach((x) => { if (i < x.length) neue.push(x[i]); });
-  // 🎧 Nur hören an: fällige 🎧-Karten dazu, bekannte 👂-Karten als 🎧 üben
+  // 🎧 Nur hören an: fällige 🎧-Karten dazu, bekannte 👁️-Karten als 🎧 üben
   const mitHoeren = nurHoeren() ? hoerUmwandeln(faellige.concat(ohneAussortierte(karten).filter((k) => istFaellig(k.id, "it-de-h") && !istAussortiert(k.id, "it-de-h")).map((k) => ({ k, r: "it-de-h" })))) : faellige;
   return { faellige: verteilen(mitHoeren).slice(0, wdhHeuteUebrig()), neue };
 }
@@ -918,9 +918,9 @@ function akzentLeisten() {
   });
 }
 function ohneSprung(fn) { scrollBehalten = true; try { fn(); } finally { scrollBehalten = false; } }
-// 🙈 Nur hören: italienische Sätze erst einmal nur vorlesen, Text auf Wunsch einblenden (👂 Karten, Sprechen, Hör-Dialoge)
+// 🙈 Nur hören: italienische Sätze erst einmal nur vorlesen, Text auf Wunsch einblenden (👁️ Karten, Sprechen, Hör-Dialoge)
 const nurHoeren = () => !!S.einstellungen.nurHoeren;
-const nurHoerenSchalter = () => `<div class="leise" style="margin:8px 0 4px">Verstehen üben mit:</div>${umschalter("nurHoerenWahl", nurHoeren() ? "an" : "aus", [["aus", "👂 Lesen"], ["an", "🎧 Nur hören"]])}`;
+const nurHoerenSchalter = () => `<div class="leise" style="margin:8px 0 4px">Verstehen üben mit:</div>${umschalter("nurHoerenWahl", nurHoeren() ? "an" : "aus", [["aus", "👁️ Lesen"], ["an", "🎧 Nur hören"]])}`;
 function nurHoerenVerdrahten(neu) {
   $app.querySelectorAll("#nurHoerenWahl button").forEach((b) => (b.onclick = () => { S.einstellungen.nurHoeren = b.dataset.w === "an"; speichern(); ohneSprung(neu); }));
 }
@@ -1080,7 +1080,7 @@ function standSeite(art) {
   const r = art === "sagen" ? "de-it" : art === "schreiben" ? "de-it-s" : art === "hoeren" ? "it-de-h" : "it-de";
   setzeKopf(art === "sagen" ? "Kann ich selbst sagen" : art === "schreiben" ? "Kann ich schreiben" : art === "hoeren" ? "Verstehe ich beim Hören" : "Verstehe ich", "start");
   zeige(`
-    ${umschalter("standArt", r === "it-de" ? "verstehen" : art, [["verstehen", "👂 Lesen"], ["hoeren", "🎧 Hören"], ["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
+    ${umschalter("standArt", r === "it-de" ? "verstehen" : art, [["verstehen", "👁️ Lesen"], ["hoeren", "🎧 Hören"], ["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
     <p>Hier stehen alle Karten, die du schon gut kannst (${RICHTUNG_NAME[r]}). Sie kommen nur noch selten dran – immer dann, wenn sie wieder fällig sind.</p>
     <p class="leise">Karte antippen = Karte ansehen. Dort kannst du alles einstellen: ✓ sitzt, ↺ nochmal lernen, ${NUSS_ICON} harte Nuss, 🗃️ aussortieren. Sortiert danach, wann die Karte wiederkommt.</p>
     <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
@@ -1098,11 +1098,11 @@ function standSeite(art) {
   feld.oninput = zeichnen; zeichnen();
   $app.querySelectorAll("#standArt button").forEach((b) => (b.onclick = () => ersetzeDurch("stand/" + b.dataset.w)));
 }
-// 🎧 Nur hören: Ist der Schalter an, werden 👂-Karten, die man schon einmal gelesen verstanden hat, als 🎧 hören geübt
+// 🎧 Nur hören: Ist der Schalter an, werden 👁️-Karten, die man schon einmal gelesen verstanden hat, als 🎧 hören geübt
 // (eigener Lernstand). Ist er aus, bleiben 🎧-Termine für die Hörübungen und kommen nicht in die Karteikarten-Runden.
 const hoerBereit = (id) => { const z = zustand(id, "it-de"); return !!zustand(id, "it-de-h") || !!(z && z.wdh >= 1); };
-// 🎧 hat einen EIGENEN Lernstand. Eine 👂-Karte wird deshalb nur dann als 🎧 gezeigt, wenn 🎧 selbst dran ist (fällig bzw. bei „Fehler“ schwach)
-// oder 🎧 noch nie begonnen wurde. Sonst käme die Karte nach jeder Antwort sofort wieder – denn bewertet wird nur 🎧, der 👂-Termin bleibt stehen.
+// 🎧 hat einen EIGENEN Lernstand. Eine 👁️-Karte wird deshalb nur dann als 🎧 gezeigt, wenn 🎧 selbst dran ist (fällig bzw. bei „Fehler“ schwach)
+// oder 🎧 noch nie begonnen wurde. Sonst käme die Karte nach jeder Antwort sofort wieder – denn bewertet wird nur 🎧, der 👁️-Termin bleibt stehen.
 function hoerUmwandeln(liste, schwach = false) {
   if (!nurHoeren()) return liste.filter((x) => x.r !== "it-de-h");
   const schon = new Set(), aus = [];
@@ -1118,7 +1118,7 @@ function hoerUmwandeln(liste, schwach = false) {
   });
   return aus;
 }
-// Runde mischen und dabei die Varianten derselben Karte (👂/🗣️/✍️) auseinanderziehen: mindestens zwei andere Karten dazwischen
+// Runde mischen und dabei die Varianten derselben Karte (👁️/🗣️/✍️) auseinanderziehen: mindestens zwei andere Karten dazwischen
 function verteilen(liste) {
   const rest = mischen(liste), aus = [];
   while (rest.length) {
@@ -1364,8 +1364,8 @@ function statistikListe(art) {
   const liste = karten ? statKarten(art) : statProtokoll(art);
   const datum = (z) => new Date(z).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
   const erklaer = {
-    verstehen: "Alle Karten, die du schon gelernt hast (👂 lesen), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente – deshalb ist sie kleiner als die Länge der Liste.",
-    sicher: "Karten (👂 lesen), die du gerade mit über 90 % Wahrscheinlichkeit weißt.",
+    verstehen: "Alle Karten, die du schon gelernt hast (👁️ lesen), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente – deshalb ist sie kleiner als die Länge der Liste.",
+    sicher: "Karten (👁️ lesen), die du gerade mit über 90 % Wahrscheinlichkeit weißt.",
     sagen: "Alle Karten, die du schon selbst sagen gelernt hast (🗣️), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente.",
     schreiben: "Alle Karten, die du schon schreiben gelernt hast (✍️), mit der Wahrscheinlichkeit, dass du sie gerade weißt. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente.",
     hoeren: "Alle Karten, die du schon beim Hören gelernt hast (🎧), mit der Wahrscheinlichkeit, dass du sie gerade verstehst. Die Zahl auf der Statistik-Seite ist die Summe dieser Prozente.",
@@ -1412,7 +1412,7 @@ function tagesStatistik() {
   const tag = statTagWahl || heute(), d = tagesDaten(tag), istHeute = tag === heute();
   setzeKopf("📅 Tagesstatistik", "statistik");
   const datum = new Date(tag + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-  const NAME = { "it-de": "👂 lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" };
+  const NAME = { "it-de": "👁️ lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" };
   const pz = (ok, ges) => (ges ? Math.round((100 * ok) / ges) + " %" : "–");
   const kGeuebt = RICHTUNGEN.reduce((s, r) => s + d.r[r][0], 0), kFehler = RICHTUNGEN.reduce((s, r) => s + d.r[r][1], 0), kNeu = RICHTUNGEN.reduce((s, r) => s + d.r[r][2], 0);
   const geuebt = kGeuebt + d.g, fehler = kFehler + d.gF;
@@ -1612,7 +1612,7 @@ function startseite() {
   zeige(`${schluesselWarnung()}${sicherungsHinweis()}${empfehlungHinweis(la)}${lernwegHinweis(lwv)}${neueNachrichten() ? `<button class="meldung info voll" id="startPost" style="text-align:left;width:100%;border:0;cursor:pointer">💬 <b>${neueNachrichten()} neue Nachricht${neueNachrichten() === 1 ? "" : "en"}</b> von Claude – antippen oder oben auf 💬</button>` : ""}
     <button class="start-haupt" data-gehe="heute"><b>▶ Heute üben</b>
       <small>${hOffen ? `${hs.length - hOffen} von ${hs.length} Schritten erledigt` : "🎉 Für heute geschafft!"} · ${anzahlFaellig()} Karten fällig · ${serie()} ${serie() === 1 ? "Tag" : "Tage"} am Stück</small></button>
-    <button class="start-stand" data-gehe="stand/verstehen"><span>👂 ${verstanden}</span><span>🎧 ${hoeren}</span><span>🗣️ ${sagen}</span><span>✍️ ${schreiben}</span><small>Lernstand ›</small></button>
+    <button class="start-stand" data-gehe="stand/verstehen"><span>👁️ ${verstanden}</span><span>🎧 ${hoeren}</span><span>🗣️ ${sagen}</span><span>✍️ ${schreiben}</span><small>Lernstand ›</small></button>
     <h3 class="start-gruppe">Lernen</h3>
     <div class="kacheln">
       <button class="kachel breit" data-gehe="themen"><span class="sym">📚</span><span><b>Themen</b><br><small>${gesamtGefestigt().prozent} % sitzen fest · je Thema: alle Karten + 🧭 Thema üben</small></span></button>
@@ -1621,7 +1621,7 @@ function startseite() {
     </div>
     <h3 class="start-gruppe">Hören &amp; sprechen</h3>
     <div class="kacheln">
-      <button class="kachel" data-gehe="hoeren"><span class="sym">👂</span><b>Hören</b><small>Hören, Diktat</small></button>
+      <button class="kachel" data-gehe="hoeren"><span class="sym">👁️</span><b>Hören</b><small>Hören, Diktat</small></button>
       <button class="kachel" data-gehe="dialoge"><span class="sym">🎧</span><b>Hör-Dialoge</b><small>Kurze Gespräche</small></button>
       <button class="kachel" data-gehe="sprechen"><span class="sym">🎤</span><b>Sprechen</b><small>Nachsprechen, aus dem Gedächtnis</small></button>
       <button class="kachel" data-gehe="gespraech"><span class="sym">🗣️</span><b>Frage &amp; Antwort</b><small>${gespr ? `<b>${gespr} zum Wiederholen</b>` : "Frei antworten"}</small></button>
@@ -1685,7 +1685,7 @@ function kategorieSeite(arg) {
     <button class="btn zweit voll" id="kErweitern" ${gewuenscht ? "disabled" : ""}>${gewuenscht ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (20 Karten)"}</button>
     <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 20 passende, hilfreiche Karten dazu – die Antwort steht im Postfach.</p>
     <div class="liste">${nachLernstand(g.eintraege).map(kachelMitStand).join("")}</div>
-    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👂 lesen · 🗣️ selbst sagen · ✓ sitzt (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
+    <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👁️ lesen · 🗣️ selbst sagen · ✓ sitzt (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
   document.getElementById("kUeben").onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
     let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
@@ -1721,7 +1721,7 @@ function kartenMenue() {
     ${f + neu ? "" : `<p class="leise">Für die gewählten Themen ist heute nichts mehr zu tun. Wähle weitere Themen oder erhöhe in den Einstellungen die Zahl der neuen Karten pro Tag.</p>
       <button class="btn zweit voll" id="extra">Trotzdem üben (10 zufällige Karten, ohne Wertung)</button>`}
     <details class="hilfe" style="margin-top:12px"><summary>So funktioniert das Wiederholen</summary>
-      <p>Jedes Wort hat <b>drei Lernstände</b>: 👂 lesen (Italienisch → Deutsch), 🗣️ sprechen und ✍️ schreiben (Deutsch → Italienisch). Alle drei werden getrennt geplant.</p>
+      <p>Jedes Wort hat <b>drei Lernstände</b>: 👁️ lesen (Italienisch → Deutsch), 🗣️ sprechen und ✍️ schreiben (Deutsch → Italienisch). Alle drei werden getrennt geplant.</p>
       <p>Nach jeder Karte sagst du, wie gut es ging. Daraus berechnet die App, <b>wann die Karte wiederkommt</b>: kurz bevor du sie vergessen würdest. Was dir leicht fällt, kommt in immer größeren Abständen (Tage, Wochen, Monate), was schwer fällt, öfter.</p>
       <p>Bei „Beide“ kommt ein neues Wort zuerst als Italienisch → Deutsch und erst später auch andersherum.</p>
       <p>Beim Schreiben tippst du die Antwort ein, beim Sprechen sagst du sie ins Mikrofon – das prägt sich besser ein als nur Nachdenken.</p>
@@ -1772,13 +1772,13 @@ function karteZeigen() {
   if (sitzung.rueck != null) return karteRueckblick();
   const { k, r } = sitzung.liste[sitzung.pos];
   if (sitzung.startPos !== sitzung.pos) { sitzung.startPos = sitzung.pos; sitzung.start = Date.now(); } // für „schnell gewusst“ → Leicht
-  const itDe = r === "it-de" || r === "it-de-h"; // 🎧 hören zeigt wie 👂 vorne Italienisch – aber erst nur zum Anhören
-  // 🙈 Nur hören: bei 👂 lesen den italienischen Satz erst nur vorlesen – Text auf Wunsch einblenden
+  const itDe = r === "it-de" || r === "it-de-h"; // 🎧 hören zeigt wie 👁️ vorne Italienisch – aber erst nur zum Anhören
+  // 🙈 Nur hören: bei 👁️ lesen den italienischen Satz erst nur vorlesen – Text auf Wunsch einblenden
   const hoerVerdeckt = r === "it-de-h" && !sitzung.aufgedeckt;
   const vorne = itDe ? k.it : k.de, hinten = itDe ? k.de : k.it;
   const key = schluessel(k.id, r);
   const neu = sitzung.neuKeys.has(key) && istNeu(k.id, r);
-  // ✍️ schreiben = eintippen · 🗣️ sprechen = Mikrofon (oder aufdecken) · 👂 lesen = aufdecken (Mikro: nachsprechen)
+  // ✍️ schreiben = eintippen · 🗣️ sprechen = Mikrofon (oder aufdecken) · 👁️ lesen = aufdecken (Mikro: nachsprechen)
   const schreib = r === "de-it-s";
   const tippen = schreib && !sitzung.frei && !sitzung.entdecken;
   const mikro = SR && !sitzung.entdecken && r === "de-it"; // Mikrofon nur, wenn Italienisch gesprochen wird (🗣️ sprechen)
@@ -1788,7 +1788,7 @@ function karteZeigen() {
   // richtig und schnell (unter ~2,5 s + Zeit fürs Tippen) → Vorschlag „Leicht“
   const vorschlag = ein ? (ein.stufe === "richtig" && ein.dauer && ein.dauer < 2500 + 250 * k.it.length ? 3 : VORSCHLAG[ein.stufe]) : -1;
   const knopf = (n, cls, name) => ({ n, cls: cls + (n === vorschlag ? " vorschlag" : ""), name, klein: abstandText(zustand(k.id, r), n) });
-  const frage = r === "it-de-h" ? "🎧 Was hörst du – was heißt das?" : itDe ? "👂 Was heißt das?" : r === "de-it-s" ? "✍️ Wie schreibt man das auf Italienisch?" : "🗣️ Wie sagt man das auf Italienisch?";
+  const frage = r === "it-de-h" ? "🎧 Was hörst du – was heißt das?" : itDe ? "👁️ Was heißt das?" : r === "de-it-s" ? "✍️ Wie schreibt man das auf Italienisch?" : "🗣️ Wie sagt man das auf Italienisch?";
   const haupt = hoerVerdeckt
     ? `<div class="uk-haupt" style="font-size:22px;color:var(--grau)">🎧 Hör zu …</div><div class="uk-ton">${lautBtn(k.it)}${langsamBtn(k.it)}</div><button class="btn zweit" data-uk="text">👁️ Text einblenden</button>`
     : `<div class="uk-haupt">${esc(vorne)}</div>${itDe ? `<div class="uk-ton">${lautBtn(k.it)}</div>` : ""}`;
@@ -1825,8 +1825,8 @@ function karteZeigen() {
     const b = $app.querySelector(sitzung.entdecken ? '[data-ent="neu"]' : '[data-n="0"]'); if (b) b.click();
   };
   if (!sitzung.aufgedeckt && itDe && (S.einstellungen.automatischVorlesen || hoerVerdeckt) && sitzung.vorgelesenPos !== sitzung.pos) { sitzung.vorgelesenPos = sitzung.pos; sprich(k.it); }
-  // Text eingeblendet → zählt nicht als 🎧 hören, sondern als 👂 lesen
-  const kt = q("text"); if (kt) kt.onclick = () => { sitzung.liste[sitzung.pos] = { k, r: "it-de" }; toast("👁️ Mit Text zählt diese Karte für 👂 lesen.", 2500); ohneSprung(karteZeigen); };
+  // Text eingeblendet → zählt nicht als 🎧 hören, sondern als 👁️ lesen
+  const kt = q("text"); if (kt) kt.onclick = () => { sitzung.liste[sitzung.pos] = { k, r: "it-de" }; toast("👁️ Mit Text zählt diese Karte für 👁️ lesen.", 2500); ohneSprung(karteZeigen); };
   if (sitzung.aufgedeckt && !itDe && S.einstellungen.automatischVorlesen) sprich(k.it);
   const auf = q("aufdecken");
   if (auf) auf.onclick = () => { sitzung.aufgedeckt = true; karteZeigen(); };
@@ -1993,7 +1993,7 @@ function grammatikGruppenHtml(hinweis) {
 // ---------- 🎓 Kurse: Bausteine nacheinander – eine gemeinsame Lernlogik für alle Kurse ----------
 // Die Kurse selbst sind nur Daten (KURSE_LISTE in data/grammatik-a1.js): Bausteine mit Lückensatz-Übungen (LUECKEN)
 // und kurzen Wendungen (Karten), dazu die passenden Teile einer Regelseite. Alles hier gilt für jeden Kurs gleich:
-// gemischte Übung mit allen Übungsarten (Lückensatz auswählen 👂 und eintippen ✍️, Wendung lesen/hören, Diktat,
+// gemischte Übung mit allen Übungsarten (Lückensatz auswählen 👁️ und eintippen ✍️, Wendung lesen/hören, Diktat,
 // auf Italienisch sagen 🗣️ oder schreiben ✍️), Häkchen je Baustein, Fortschritt, 85-%-Regel, eigener Schritt in „Heute üben“.
 const KURS_FREI_AB = 85;
 const KURSE = () => window.KURSE_LISTE || [];
@@ -2073,10 +2073,10 @@ function kursTippAufgabe(set, x) {
   const a = lueckeAufgabe(set, x);
   return { ...a, optionen: null, tippen: true, keinMikro: true, frage: a.frage.replace('<div class="leise">', '<div class="leise">✍️ Fehlendes Wort eintippen · ') };
 }
-// Wendung lesen (👂): italienischer Text, deutsche Bedeutung auswählen
+// Wendung lesen (👁️): italienischer Text, deutsche Bedeutung auswählen
 function kursLeseAufgabe(k, pool) {
   const a = hoerAufgabe(k, pool);
-  return { ...a, beimStart: null, frage: `<div class="leise">👂 Was bedeutet das?</div><div class="gross" style="font-size:26px">${esc(k.it)}</div>${lautBtn(k.it)}` };
+  return { ...a, beimStart: null, frage: `<div class="leise">👁️ Was bedeutet das?</div><div class="gross" style="font-size:26px">${esc(k.it)}</div>${lautBtn(k.it)}` };
 }
 // Das entscheidende kleine Wort einer Wendung finden (Präposition, Verb …) – laut der Verwechslungs-Liste des Kurses.
 // Ergebnis: { vor, wort, nach, elidiert } oder null. Wörter aus „verwechslungZuletzt“ (z. B. der Artikel il) nur, wenn sonst nichts passt.
@@ -2115,7 +2115,7 @@ function kursWahlAufgabe(K, k, pool, hoeren) {
   return {
     frage: hoeren
       ? `<div class="leise">🎧 Hör genau hin – welches Wort fehlt?</div><div class="mitte-zentriert" style="margin:8px 0;flex-direction:row;justify-content:center">${lautBtn(k.it)}${langsamBtn(k.it)}</div><div class="gross" style="font-size:24px">${luecke}</div>`
-      : `<div class="leise">👂 ${esc(k.de)}</div><div class="gross" style="font-size:26px">${luecke}</div>`,
+      : `<div class="leise">👁️ ${esc(k.de)}</div><div class="gross" style="font-size:26px">${luecke}</div>`,
     beimStart: hoeren ? () => setTimeout(() => sprich(k.it), 250) : null,
     optionen, richtig: s.wort, zwei: true, sprechen: k.it, erklaerung: `${k.it} = ${k.de}`, karte: k, nachHtml: hinweisHtml(k),
     sicher: () => bewerte(k.id, hoerR(k), 4),
@@ -2198,7 +2198,7 @@ function kursEinEbeneSeite(K) {
       <p>Ein <b>Lückensatz sitzt</b>, wenn du ihn zweimal hintereinander richtig hattest. Eine <b>Wendung sitzt</b>, wenn sie in einer Richtung (lesen, sprechen oder schreiben) gefestigt ist – oder aussortiert.</p></details>`);
   document.getElementById("pkLos").onclick = () => kursUebungStarten(K, null);
 }
-// Stand einer Karte in allen Übungsarten, z. B. „👂 jung · 🗣️ im Lernen“
+// Stand einer Karte in allen Übungsarten, z. B. „👁️ jung · 🗣️ im Lernen“
 function karteStandText(k) {
   if (istAussortiert(k.id)) return "🗃️ aussortiert";
   return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
@@ -2566,7 +2566,7 @@ const gHaken = (keys) => { const an = keys.every(gSitztEcht); return `<span clas
 const gAusKnopf = (keys) => `<span class="g-aus${keys.every(ausAn) ? " an" : ""}" data-gaus="${gKeysAttr(keys)}" role="button" title="${keys.every(ausAn) ? "Wieder aufnehmen" : "Aussortieren – kommt nie wieder"}">🗃️</span>`;
 // eine Listenzeile für eine Grammatik-Aufgabe: Häkchen · Text · 🗃️
 const gZeile = (key, haupt, klein) => { const st = gStand(key), stand = ["sitzt", "aus"].includes(st.art) ? "" : st.text; return `<div class="zeile g-zeile">${gHaken([key])}<span class="mitte">${haupt}<small>${[klein, stand].filter(Boolean).join(" · ")}</small></span>${gAusKnopf([key])}</div>`; };
-// Karten: ein Häkchen für alle Lernstände (👂 🗣️ ✍️ und 🎧, falls begonnen) – „Kann ich sicher“ (½ Jahr)
+// Karten: ein Häkchen für alle Lernstände (👁️ 🗣️ ✍️ und 🎧, falls begonnen) – „Kann ich sicher“ (½ Jahr)
 const karteRichtungen = (k) => LERN_RICHTUNGEN.filter((r) => richtungOk(k, r)).concat(zustand(k.id, "it-de-h") ? ["it-de-h"] : []);
 const karteSitzt = (k) => !istAussortiert(k.id) && karteRichtungen(k).every((r) => istSicher(k.id, r) || istAussortiert(k.id, r));
 function richtungSicherSetzen(id, r, an) {
@@ -2920,7 +2920,7 @@ function diktatStart() {
 }
 // Diktat: hören und auf Italienisch eintippen (Akzente dürfen fehlen)
 // Hörübungen (Hören, Diktat, Grammatik & Hören, Thema üben) zählen für 🎧 hören – sobald die Karte einmal gelesen verstanden wurde.
-// Vorher (ganz neue Phrase) wie bisher für 👂 lesen.
+// Vorher (ganz neue Phrase) wie bisher für 👁️ lesen.
 const hoerR = (k) => (hoerBereit(k.id) ? "it-de-h" : "it-de");
 const hoerGewicht = (k) => gewicht(k.id, zustand(k.id, "it-de-h") ? "it-de-h" : "it-de");
 function hoerErgebnis(k, ok) {
@@ -2935,7 +2935,7 @@ function diktatAufgabe(k) {
       <div class="mitte-zentriert" style="margin:8px 0;flex-direction:row;justify-content:center">${lautBtn(k.it)}${langsamBtn(k.it)}</div>`,
     beimStart: () => setTimeout(() => sprich(k.it), 250),
     sicher: () => bewerte(k.id, hoerR(k), 4), karte: k, nachHtml: hinweisHtml(k), // Erklärung der Karte nach der Antwort
-    // Diktat = hören und eintippen: zählt für 🎧 hören (vorher 👂) und – wenn schon begonnen – für ✍️ schreiben
+    // Diktat = hören und eintippen: zählt für 🎧 hören (vorher 👁️) und – wenn schon begonnen – für ✍️ schreiben
     beiAntwort: (ok) => { if (zustand(k.id, "it-de")) hoerErgebnis(k, ok); if (zustand(k.id, "de-it-s")) rueckmeldung(k.id, "de-it-s", ok); geuebt(); },
     nichtGewusst: () => { if (zustand(k.id, "it-de")) hoerErgebnis(k, false); }
   };
@@ -3485,7 +3485,7 @@ function zahlAufgabe(n) {
 }
 // Übungs-Topf einer Lektion (oder einer einzelnen Übung): Liste von { key, bau }
 // ---------- Grammatik: Übungsart steigt mit dem Lernstand ----------
-// neu oder zuletzt falsch → 👂 auswählen · schon einmal gewusst → ✍️ eintippen oder (bei Sätzen, abwechselnd) 🗣️ ganzen Satz sagen.
+// neu oder zuletzt falsch → 👁️ auswählen · schon einmal gewusst → ✍️ eintippen oder (bei Sätzen, abwechselnd) 🗣️ ganzen Satz sagen.
 // Ein Lernstand je Satz/Form – egal wie geübt wurde. Schalter „Nur auswählen“ (S.einstellungen.nurAuswaehlen) für unterwegs.
 let gStufeZaehler = 0;
 function gStufe(a, key, art) {
@@ -3497,7 +3497,7 @@ function gStufe(a, key, art) {
   const frage = a.frage.startsWith('<div class="leise">') ? a.frage.replace('<div class="leise">', `<div class="leise">${hinweis} · `) : `<div class="leise">${hinweis}</div>${a.frage}`;
   return { ...a, optionen: null, zwei: false, tippen: true, keinMikro: !sagen, frage };
 }
-const nurAuswaehlenSchalter = () => `${umschalter("nurausw", S.einstellungen.nurAuswaehlen ? "ja" : "nein", [["nein", "✍️ Schreiben & 🗣️ Sagen"], ["ja", "👂 Nur auswählen"]])}
+const nurAuswaehlenSchalter = () => `${umschalter("nurausw", S.einstellungen.nurAuswaehlen ? "ja" : "nein", [["nein", "✍️ Schreiben & 🗣️ Sagen"], ["ja", "👁️ Nur auswählen"]])}
   <p class="leise" style="margin-top:-4px">${S.einstellungen.nurAuswaehlen ? "Alle Aufgaben zum Auswählen – praktisch unterwegs." : "Neues und zuletzt Falsches: auswählen · schon Gewusstes: selbst eintippen oder den ganzen Satz sagen."}</p>`;
 // in der Übung: ✓ Sitzt und 🗃️ Aussortieren als Schalter (an und wieder aus)
 function gQuizKnoepfe(key) {
@@ -3819,7 +3819,7 @@ function heuteFehlerKarten() {
 const heuteTypfehlerAufgaben = () => mischen(fehlerMusterListe().slice(0, 5).flatMap((m) => musterAufgaben(m, 4))).slice(0, heuteAnzahl("typfehler"));
 // 3. Neues entdecken: neue Karten aus den aktiven Lektionen (älteste zuerst), zuerst in Richtung „verstehen“
 function heuteWiederholenListe() {
-  // Schreiben = 👂 + ✍️ · Sprechen = 👂 + 🗣️ · Beides = alle drei
+  // Schreiben = 👁️ + ✍️ · Sprechen = 👁️ + 🗣️ · Beides = alle drei
   const art = S.einstellungen.wdhArt || "beides";
   const richt = richtungenFuer(S.einstellungen.richtung).filter((r) => !(art === "schreiben" && r === "de-it") && !(art === "sprechen" && r === "de-it-s"));
   return verteilen(faelligeKarten().filter((x) => richt.includes(x.r) || x.r === "it-de-h").slice(0, Math.min(heuteAnzahl("wdh"), wdhHeuteUebrig())));
@@ -3886,7 +3886,7 @@ function zurueckZuHeute() {
 }
 // Optionen bei „Heute üben“ (eingeklappt) – kurze Zusammenfassung in der Überschrift
 let heuteOptionenOffen = false;
-const heuteOptionenText = () => `${{ schreiben: "✍️ Schreiben", sprechen: "🎤 Sprechen", beides: "Schreiben + Sprechen" }[S.einstellungen.wdhArt || "beides"]} · ${nurHoeren() ? "🎧 Hören" : "👂 Lesen"} · Anzahl je Schritt`;
+const heuteOptionenText = () => `${{ schreiben: "✍️ Schreiben", sprechen: "🎤 Sprechen", beides: "Schreiben + Sprechen" }[S.einstellungen.wdhArt || "beides"]} · ${nurHoeren() ? "🎧 Hören" : "👁️ Lesen"} · Anzahl je Schritt`;
 function heuteMenue() {
   setzeKopf("Heute üben", "start");
   heuteAktiv = null;
@@ -4291,7 +4291,7 @@ function schwierigSeite() {
     <div class="liste">${liste.length ? liste.map((s, i) => `<div class="eintrag kachel-wort" data-wort="${encodeURIComponent(s.k.id)}" role="button" tabindex="0">
       <div class="rang leise">${i + 1}.</div>
       <div class="mitte"><div class="it">${esc(s.k.it)}</div><div class="de">${esc(s.k.de)}</div>
-        <div class="ministand">${[rText(s.r["it-de"], "👂"), rText(s.r["de-it"], "🗣️"), rText(s.r["de-it-s"], "✍️")].filter(Boolean).join("<br>")}</div></div>
+        <div class="ministand">${[rText(s.r["it-de"], "👁️"), rText(s.r["de-it"], "🗣️"), rText(s.r["de-it-s"], "✍️")].filter(Boolean).join("<br>")}</div></div>
       ${nussBtn(s.k.id)}</div>`).join("") : `<p class="leise">Noch keine Fehler – sehr gut!</p>`}</div>`);
 }
 
@@ -5138,7 +5138,7 @@ function kachelHtml(e, gesucht) {
       ${form >= 0 ? `<div class="ministand">Form: <b>${esc(vf.formen[form])}</b> (${PERSONEN[form]})</div>` : ""}</div><span class="pfeil">›</span></div>`;
 }
 const wbEintragHtml = kachelHtml;
-// Kleiner Lernstand für die Kartenliste einer Kategorie: 👂/🗣️/✍️ übereinander (nur Anzeige – eingestellt wird auf der Kartenseite)
+// Kleiner Lernstand für die Kartenliste einer Kategorie: 👁️/🗣️/✍️ übereinander (nur Anzeige – eingestellt wird auf der Kartenseite)
 function miniStandHtml(id) {
   const zeile = (r, sym) => {
     const z = zustand(id, r), sicher = istSicher(id, r);
@@ -5147,7 +5147,7 @@ function miniStandHtml(id) {
     return `<div class="ms-zeile">${sym} ${punkte}</div>`;
   };
   if (istAussortiert(id)) return `<div class="ministufen"><span class="aussortiert-hinweis">🗃️ aussortiert</span></div>`;
-  return `<div class="ministufen">${zeile("it-de", "👂")}${sprechenMoeglich(id) ? zeile("de-it", "🗣️") : ""}${schreibenMoeglich(id) ? zeile("de-it-s", "✍️") : ""}${zustand(id, "it-de-h") ? zeile("it-de-h", "🎧") : ""}</div>`;
+  return `<div class="ministufen">${zeile("it-de", "👁️")}${sprechenMoeglich(id) ? zeile("de-it", "🗣️") : ""}${schreibenMoeglich(id) ? zeile("de-it-s", "✍️") : ""}${zustand(id, "it-de-h") ? zeile("it-de-h", "🎧") : ""}</div>`;
 }
 const kachelMitStand = (e) => kachelHtml(e).replace('<span class="pfeil">›</span>', miniStandHtml(e.id));
 // Sortierung nach Lernstand: schwach gelernte oben, gemeisterte (🏆) unten; bei Gleichstand die mit mehr Fehlern zuerst
@@ -5162,7 +5162,7 @@ function standWert(id) {
 const fehlerZahl = (id) => RICHTUNGEN.reduce((s, r) => s + ((zustand(id, r) || {}).falsch || 0), 0);
 const nachLernstand = (liste) => liste.slice().sort((a, b) => standWert(a.id) - standWert(b.id) || fehlerZahl(b.id) - fehlerZahl(a.id));
 function lernstandZeile(id, r) {
-  const z = zustand(id, r), name = { "it-de": "👂 lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" }[r];
+  const z = zustand(id, r), name = { "it-de": "👁️ lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" }[r];
   const sicher = istSicher(id, r);
   const ausR = ausAn(id + "|" + r);
   const knoepfe = `<div class="ls-knoepfe"><button class="btn zweit klein-btn${ausR ? " an" : ""}" data-austoggle="${esc(id)}|${r}">${ausR ? "🗃️ aussortiert ✓" : "🗃️ Aussortieren"}</button><button class="btn zweit klein-btn${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}">${sicher ? "✓" : "☐"} Sitzt</button>${z && (z.wdh || z.S) && !istLernstatus(fsrsBereit(z)) ? `<button class="btn zweit klein-btn" data-neulernen="${esc(id)}|${r}">↺ Nochmal lernen</button>` : ""}</div>`;
@@ -5284,14 +5284,14 @@ function einstellungen(arg) {
       <p class="leise">Die eine Zahl für alles Neue: „Neues entdecken“, „Neue kennenlernen“ in den Themen und gemischte Runden zählen zusammen. Ist sie erreicht, fragt die App, ob du trotzdem 10 weitere möchtest – keine harte Sperre. Gezählt wird jede Richtung einzeln.</p></div>
     <div class="einstellung"><label>Selbst sagen und schreiben bis: <span id="maxAWert">${maxAktivWoerter() ? maxAktivWoerter() + " Wörter" : "keine Grenze"}</span></label>
       <input type="range" id="maxA" min="0" max="15" step="1" value="${maxAktivWoerter()}">
-      <p class="leise">Längere Sätze kommen nur noch zum 👂 Lesen und 🎧 Hören dran, nicht zum 🗣️ Sprechen und ✍️ Schreiben – kurze Wendungen lassen sich aktiv viel besser lernen. 0 = keine Grenze. Dein Lernstand bleibt erhalten.</p></div>
+      <p class="leise">Längere Sätze kommen nur noch zum 👁️ Lesen und 🎧 Hören dran, nicht zum 🗣️ Sprechen und ✍️ Schreiben – kurze Wendungen lassen sich aktiv viel besser lernen. 0 = keine Grenze. Dein Lernstand bleibt erhalten.</p></div>
     <div class="einstellung"><label>Wiederholungen pro Tag höchstens: <span id="wdhPTWert">${E.wdhProTag || 200}</span></label>
       <input type="range" id="wdhPT" min="50" max="500" step="25" value="${E.wdhProTag || 200}">
       <p class="leise">Danach ist für heute Schluss mit Wiederholen. Gilt für alle Karteikarten-Runden zusammen.</p></div>
     <div class="einstellung schalter"><span><b>Nach einem Fehler ganz von vorn</b><br><small class="leise">Aus (empfohlen): Eine vergessene Karte verliert einen Teil ihres Abstands und kommt bald wieder. An: Sie fängt wie eine neue Karte von vorn an.</small></span><input type="checkbox" id="vonVorn" ${E.fehlerVonVorn ? "checked" : ""}></div>
     <div class="einstellung schalter"><span><b>Automatisch vorlesen</b><br><small class="leise">bei Karteikarten</small></span><input type="checkbox" id="auto" ${E.automatischVorlesen ? "checked" : ""}></div>
     <div class="einstellung schalter"><span><b>🎧 Nur hören</b><br><small class="leise">Bekannte Karten werden gehört statt gelesen und zählen für den eigenen Lernstand 🎧 hören. Auch bei Sprechen und Hör-Dialogen erst nur vorlesen – Text mit „👁️ Text einblenden“.</small></span><input type="checkbox" id="nurHoerenE" ${E.nurHoeren ? "checked" : ""}></div>
-    <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👂 lesen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
+    <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👁️ lesen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
     <h2>☁️ Lernstand sichern &amp; abgleichen</h2>
     ${githubSchluessel()
       ? `<p class="leise">Mit deinem GitHub-Schlüssel wird der Lernstand <b>automatisch online gesichert</b> und zwischen Handy und PC <b>abgeglichen</b> – beim Öffnen der App und etwa eine Minute nach dem Üben. Pro Karte gilt der zuletzt geübte Stand.<br>${esc(syncStatus || (S.letzteSicherung ? "Zuletzt gesichert: " + new Date(S.letzteSicherung).toLocaleString("de-DE") : "Noch nicht abgeglichen."))}</p>
@@ -5397,7 +5397,7 @@ function einstellungen(arg) {
 // Aussehen kommen hierher und wirken damit überall. Ansehen: ⚙️ Einstellungen → 🎨 Übungs-Galerie (zeigt jede Übungsart einmal).
 //   uebungsKarte({
 //     fortschritt: [Nr, Gesamt],      Fortschrittsleiste
-//     kopf: "👂 Was heißt das?",      kleine Anweisung über dem Haupttext
+//     kopf: "👁️ Was heißt das?",      kleine Anweisung über dem Haupttext
 //     haupt: "in Italia",             Haupttext (HTML)
 //     neben: "Ich wohne in Rom.",     zweite Zeile (HTML), optional
 //     ton: "in Italia",               🔊 und 🐢 zum Vorlesen, optional
@@ -5447,10 +5447,10 @@ function galerieSeite() {
   const akt = { sicher: sitzt, id: "p_praep:aroma", r: "it-de", nochmal: "galNochmal", pruefen: "meine Antwort" };
   const bew = [{ n: 0, cls: "b-nochmal", name: "✗ Nicht gewusst", klein: "1 Min" }, { n: 1, cls: "b-schwer", name: "Schwer", klein: "10 Min" }, { n: 2, cls: "b-gut", name: "Gut", klein: "3 Tage" }, { n: 3, cls: "b-leicht", name: "Leicht", klein: "8 Tage" }];
   const bsp = [
-    ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👂 Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nav: { zurueck: false } }],
-    ["2. Karteikarte – aufgedeckt, bewerten", { fortschritt: [1, 12], kopf: "👂 Was heißt das?", haupt: "in Italia", ton: "in Italia", geloest: true, loesung: "in Italien / nach Italien", hinweis: "Länder → in. Beispiele: Sono in Italia. · Vado in Italia in estate.", antwort: { art: "bewerten", knoepfe: bew }, aktionen: akt, nav: { zurueck: true, weiter: "Überspringen ›" } }],
-    ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👂 Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nichtGewusst: true, nav: { zurueck: true } }],
-    ["4. Quiz: Auswahl – richtig beantwortet", { fortschritt: [3, 10], kopf: "👂 Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;a&nbsp;&nbsp;</u> Roma.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: true, text: "✅ Richtig! <b>Abito a Roma.</b>" }, antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"], gewaehlt: "a", richtig: "a" }, aktionen: akt, nichtGewusst: true, nav: { zurueck: true } }],
+    ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nav: { zurueck: false } }],
+    ["2. Karteikarte – aufgedeckt, bewerten", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", geloest: true, loesung: "in Italien / nach Italien", hinweis: "Länder → in. Beispiele: Sono in Italia. · Vado in Italia in estate.", antwort: { art: "bewerten", knoepfe: bew }, aktionen: akt, nav: { zurueck: true, weiter: "Überspringen ›" } }],
+    ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👁️ Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["4. Quiz: Auswahl – richtig beantwortet", { fortschritt: [3, 10], kopf: "👁️ Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;a&nbsp;&nbsp;</u> Roma.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: true, text: "✅ Richtig! <b>Abito a Roma.</b>" }, antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"], gewaehlt: "a", richtig: "a" }, aktionen: akt, nichtGewusst: true, nav: { zurueck: true } }],
     ["5. Eintippen – falsch beantwortet", { fortschritt: [4, 10], kopf: "✍️ Fehlendes Wort eintippen", neben: "Ich fahre nach Mailand.", haupt: "Vado <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Milano.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: false, text: "❌ Leider falsch (du: „in“). Richtig: <b>Vado a Milano.</b>" }, antwort: { art: "tippen", wert: "in", mikro: true }, aktionen: { ...akt, pruefen: "in" }, nichtGewusst: true, nav: { zurueck: true } }],
     ["6. Hören", { fortschritt: [2, 10], kopf: "🎧 Hör genau hin", haupt: "Was bedeutet das?", ton: "in Italia", antwort: { art: "wahl", optionen: ["in Italien", "in der Stadt", "im Büro", "zu Hause"], gewaehlt: "in Italien", richtig: "in Italien" }, geloest: true, meldung: { ok: true, text: "✅ Richtig! <b>in Italia = in Italien</b>" }, aktionen: { ...akt, pruefen: null, pruefenAus: true }, nichtGewusst: true, nav: { zurueck: true } }],
     ["7. Sprechen", { fortschritt: [5, 15], kopf: "🗣️ Sag auf Italienisch", haupt: "Ich wohne in Rom.", antwort: { art: "sprechen", status: "Tippe aufs Mikrofon und sag den Satz." }, aktionen: { id: "p_praep:aroma", r: "de-it", nochmal: "galNochmal" }, nichtGewusst: true, nav: { zurueck: true } }],

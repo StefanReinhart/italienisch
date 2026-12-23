@@ -43,5 +43,13 @@
   "antwort": "No non ho fame",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:C'è un supermercato vicino a casa tua?",
+  "frage": "C'è un supermercato vicino a casa tua?",
+  "antwort": "Sì c'è un supermercato vicino tra la banca e la Poste",
+  "stufe": "richtig",
+  "zeit": "2026-12-23"
  }
 ]

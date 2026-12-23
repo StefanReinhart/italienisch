@@ -134,5 +134,12 @@
   "antwort": "Sì vorrei una spremuta",
   "stufe": "richtig",
   "zeit": "2026-12-23"
+ },
+ {
+  "id": "dialog:Vuole qualcosa da bere?",
+  "it": "Vuole qualcosa da bere?",
+  "de": "Möchten Sie etwas trinken?",
+  "nachricht": "Auch richtig? Sì vorrei una spremuta",
+  "zeit": "2026-12-23"
  }
 ]

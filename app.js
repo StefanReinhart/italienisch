@@ -16,7 +16,9 @@ function toast(text, ms = 2500) {
 }
 // Zieht n Einträge; Einträge mit höherem Gewicht kommen eher dran (wie Lose in einer Lostrommel)
 function gewichtetZiehen(liste, gewichtFn, n) {
-  const pool = liste.map((x) => ({ x, g: Math.max(0.05, gewichtFn(x)) }));
+  // Gewicht 0 („Sitzt“, aussortiert) heißt: nie – es sei denn, es gibt gar nichts anderes
+  const roh = liste.map((x) => ({ x, g: gewichtFn(x) })), positiv = roh.filter((p) => p.g > 0);
+  const pool = (positiv.length ? positiv : roh).map((p) => ({ x: p.x, g: Math.max(0.05, p.g) }));
   const aus = [];
   while (aus.length < n && pool.length) {
     let r = Math.random() * pool.reduce((s, p) => s + p.g, 0), i = 0;
@@ -413,20 +415,37 @@ function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = 
   if (!paar && !klein) return "";
   return `<div class="aktionsleiste">${paar ? `<div class="al-paar">${paar}</div>` : ""}${klein ? `<div class="al-klein">${klein}</div>` : ""}</div>`;
 }
-// Nebenübungen (Hören, Diktat, Sprechen, Thema üben) nehmen nur Karten, die fällig sind oder noch einen kurzen Abstand haben –
-// Karten, die erst in Wochen oder Monaten wieder dran sind, bleiben in Ruhe. Bleibt nichts übrig, wird die ganze Liste genommen.
-const nebenOk = (k, r = "it-de") => { if (r === "it-de" && zustand(k.id, "it-de-h")) r = "it-de-h"; const z = zustand(k.id, r); return !z || z.faellig <= Date.now() || z.intervall < 30; };
-function nebenPool(liste, r = "it-de") { liste = liste.filter((k) => !istAussortiert(k.id, r === "it-de" ? hoerR(k) : r)); const f = liste.filter((k) => nebenOk(k, r)); return f.length ? f : liste; }
-// Wie dringend ein Wort geübt werden sollte (für Hören und Sprechen)
-function gewicht(id, r) {
-  const k = zustand(id, r);
-  if (!k) return 1;
-  let g = 2;
-  if (k.faellig <= Date.now()) g += 4;
-  g += 4 * Math.min(1, k.falsch / (k.richtig + 1));
-  g -= Math.min(1.5, k.intervall / 20);
-  return Math.max(0.3, g);
+// ---------- EINE Auswahl-Formel für alles ----------
+// Wie wahrscheinlich eine Karte (in einer Richtung) oder eine Grammatik-Aufgabe drankommt – in JEDER Übung gleich:
+//   aussortiert oder „Sitzt“ → nie (0) · neu → mittel · fällig → hoch (nach einem Fehler am höchsten, plus Fehlerquote)
+//   noch nicht fällig → klein, nach 30 Tagen Abstand → 0 · 🌰 harte Nuss → immer +3
+// Karteikarten-Runden (Wiederholen, Kartengruppe, Thema üben) nehmen davon nur das Fällige und Neue („streng“, nach Plan);
+// alle anderen Übungen ziehen nach diesem Gewicht („locker“) – gewichtetZiehen lässt Gewicht 0 nie zu, solange es anderes gibt.
+function lernGewicht(s) {
+  if (s.aus || s.sicher) return 0;
+  const nuss = s.nuss ? 3 : 0;
+  if (s.neu) return 1.5 + nuss;
+  const fehler = Math.min(1, (s.falsch || 0) / ((s.richtig || 0) + 1));
+  if (s.faellig) return (s.intervall === 0 ? 8 : 5) + 3 * fehler + nuss;
+  return Math.max(0, 1 - s.intervall / 30) * (0.8 + 0.4 * fehler) + (s.intervall < 30 ? nuss : 0);
 }
+function kartenStand(id, r) {
+  const z = zustand(id, r);
+  return { neu: !z, aus: istAussortiert(id, r), sicher: !!z && stufeVon(z) === 4, faellig: !!z && z.faellig <= Date.now(), intervall: z ? z.intervall || 0 : 0, falsch: z ? z.falsch : 0, richtig: z ? z.richtig : 0, nuss: istNuss(id) };
+}
+function grammatikStand(key) {
+  const g = S.grammatik[key];
+  return { neu: !g, aus: ausAn(key), sicher: !!g && gStand(key).art === "sitzt", faellig: !!g && g.faellig <= Date.now(), intervall: g ? g.intervall || 0 : 0, falsch: g ? g.falsch : 0, richtig: g ? g.richtig : 0, nuss: istNuss(key) };
+}
+// Für die freien Übungen (Hören, Diktat, Sprechen, Kurse …): nur Karten, die überhaupt dran sein können. Bleibt nichts übrig, nimmt man alle nicht aussortierten.
+const hoerRichtung = (k, r) => (r === "it-de" && zustand(k.id, "it-de-h") ? "it-de-h" : r);
+function nebenPool(liste, r = "it-de") {
+  liste = liste.filter((k) => !istAussortiert(k.id, r === "it-de" ? hoerR(k) : r));
+  const f = liste.filter((k) => gewicht(k.id, hoerRichtung(k, r)) > 0);
+  return f.length ? f : liste;
+}
+// Wie dringend ein Wort geübt werden sollte (gilt für Hören, Diktat, Sprechen, Kurse – überall)
+const gewicht = (id, r) => lernGewicht(kartenStand(id, r));
 // Gemischte Runden: neue Karten nur bis zur Tagesgrenze „Neue Karten pro Tag“
 const neueErlaubt = () => neueHeuteUebrig();
 const EXTRA_NEUE = 10, RUECKSTAU_HINWEIS = 100;
@@ -484,13 +503,8 @@ function gSicher(key) {
   g.zuletzt = Date.now(); g.intervall = g.intervall >= 120 ? 365 : 120; g.faellig = startDesTages(Date.now() + g.intervall * TAG);
   S.grammatik[key] = g; speichern();
 }
-function gGewicht(key) {
-  const g = S.grammatik[key], nuss = istNuss(key) ? 3 : 0; // 🌰 harte Nuss: kommt öfter
-  if (ausAn(key)) return 0;                             // aussortiert: nie
-  if (!g) return 1.5 + nuss;                            // noch nie geübt
-  if (g.faellig <= Date.now()) return (g.intervall === 0 ? 8 : 5) + nuss; // zuletzt falsch / fällig
-  return g.intervall >= 7 ? 0 : 0.3 + nuss;             // sitzt: raus bis zum Termin · im Lernen: selten
-}
+// Grammatik-Aufgaben: dieselbe Formel wie bei den Karten (lernGewicht)
+const gGewicht = (key) => lernGewicht(grammatikStand(key));
 const gFaellig = (praefix) => Object.entries(S.grammatik).filter(([k, g]) => k.startsWith(praefix) && g.faellig <= Date.now() && !ausAn(k)).length;
 
 // ---------- Sprachausgabe (Vorlesen) ----------
@@ -2157,8 +2171,9 @@ function kursAufgaben(K, bausteine, n, schwerpunkt) {
   const gezogeneS = gZiehen(saetze, (x) => x.key, Math.min(saetze.length, nAus + nTipp), (x) => x.f);
   const aufgaben = [];
   gezogeneS.forEach((x, i) => aufgaben.push(i >= nAus && !String(x.x.a).includes("…") ? kursTippAufgabe(x.set, x.x) : lueckeAufgabe(x.set, x.x)));
-  const kWeight = (x) => (istNeu(x.k.id, "it-de") ? 1.5 : kursKarteSitzt(x.k) ? 0.5 : gewicht(x.k.id, "it-de")) * x.f;
-  const gezogeneK = gewichtetZiehen(karten, kWeight, Math.min(karten.length, n - aufgaben.length));
+  const kWeight = (x) => gewicht(x.k.id, "it-de") * x.f;
+  const kOffen = karten.filter((x) => kWeight(x) > 0), kPoolK = kOffen.length ? kOffen : karten.filter((x) => !istAussortiert(x.k.id));
+  const gezogeneK = gewichtetZiehen(kPoolK.length ? kPoolK : karten, kWeight, Math.min(kPoolK.length || karten.length, n - aufgaben.length));
   // neue Wendungen erst kennenlernen (lesen/hören), bekannte in allen Übungsarten
   const arten = ["sagen", "schreiben", "diktat", "hoeren", "lesen"];
   gezogeneK.forEach((x, i) => {
@@ -2965,7 +2980,8 @@ function hoerAufgabe(k, pool) {
 let sprechen = null;
 function sprechGewicht(k) {
   const a = S.aussprache[k.id];
-  return gewicht(k.id, "de-it") + (a && a.letzter < 70 ? 3 : 0) + (a ? 0 : 0.5);
+  const g = gewicht(k.id, "de-it");
+  return g > 0 ? g + (a && a.letzter < 70 ? 3 : 0) + (a ? 0 : 0.5) : 0; // „Sitzt“ / aussortiert bleibt 0
 }
 // opt.fest: Reihenfolge übernehmen · opt.modusFuer(k): Modus je Satz · opt.endlich: mit Abschluss statt endlos
 // opt.danach: wird am Ende aufgerufen (z. B. Fragen im Lektionsschritt) · opt.zurueck: Ziel des Zurück-Knopfs

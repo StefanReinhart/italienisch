@@ -111,5 +111,13 @@
   "frage": "Parli tedesco?",
   "antwort": "Sì parlo tedesco e un po' di italiano",
   "zeit": "2026-12-23"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa fai nel tempo libero?",
+  "frage": "Che cosa fai nel tempo libero?",
+  "antwort": "nel mio tempo libero faccio il Sport",
+  "stufe": "falsch",
+  "zeit": "2026-12-23"
  }
 ]

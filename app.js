@@ -2764,7 +2764,16 @@ function verbAufgabe(v, p) {
   const falsche = mischen([...new Set(formen.filter((f) => f !== richtig))]).slice(0, 3);
   return { frage: `<div class="leise">${esc(v.inf)} = ${esc(v.de)}</div><div class="gross">${PERSONEN[p]} ___</div><div class="leise">(${PERSONEN_DE[p]})</div>`,
     optionen: mischen([richtig, ...falsche]), richtig, sprechen: `${PERSONEN[p].split("/")[0]} ${richtig}`, erklaerung: `${PERSONEN[p]} ${richtig}`,
-    beiAntwort: (ok) => gBewerte(key, ok), sicher: () => gSicher(key), gKey: key, nachHtml: hinweisHtml({ id: key }) }; // 💡 Erklärung zur Form (z. B. paghiamo)
+    beiAntwort: (ok) => gBewerte(key, ok), sicher: () => gSicher(key), gKey: key,
+    nachHtml: hinweisZu(key) || !verbSchreibregel(v, p) ? hinweisHtml({ id: key }) : `<p class="meldung info" style="margin-top:6px">💡 ${esc(verbSchreibregel(v, p))}</p>` }; // 💡 Erklärung zur Form (z. B. paghiamo)
+}
+// Schreibregel bei regelmäßigen Verben auf -care/-gare (h vor i und e) und -iare (i fällt vor i weg): Erklärung für „du“ und „wir“ automatisch
+function verbSchreibregel(v, p) {
+  if (v.unreg || (p !== 1 && p !== 3)) return "";
+  const f = konjugiere(v), s = v.inf.slice(0, -3), liste = f.join(", ");
+  if (/[cg]are$/.test(v.inf)) return `Regelmäßig! Nur die Schreibung ändert sich: Vor i und e bekommt das Verb ein h, damit das ${v.inf.slice(-4, -3)} hart bleibt (wie in ${f[0]}): ${liste}. Die Endungen sind die ganz normalen -are-Endungen.`;
+  if (/iare$/.test(v.inf)) return `Regelmäßig! Das i von -iare fällt weg, wenn die Endung selbst mit i beginnt: ${liste}. Also ${f[p]}, nicht ${p === 1 ? s + "i" : s + "iamo"}.`;
+  return "";
 }
 const artikelAufgabe = (a) => ({
   frage: `<div class="leise">Welcher Artikel passt?</div><div class="gross">___ ${esc(a.nomen)}</div>`,

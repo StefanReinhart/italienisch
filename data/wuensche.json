@@ -6,5 +6,12 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "parlo un po' d'italiano",
   "zeit": "2026-12-24"
+ },
+ {
+  "id": "p_praep:trenodamilano",
+  "it": "il treno da Milano",
+  "de": "der Zug aus Mailand",
+  "nachricht": "Was heißt der zug nach Rom?... a Roma?",
+  "zeit": "2026-12-24"
  }
 ]

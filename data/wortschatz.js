@@ -560,6 +560,14 @@ abitare | wohnen
 comprare | kaufen
 pagare | bezahlen
 cercare | suchen
+dimenticare | vergessen
+spiegare | erklären
+cominciare | anfangen, beginnen
+iniziare | beginnen
+viaggiare | reisen
+lasciare | lassen, verlassen
+studiare | lernen, studieren
+sbagliare | einen Fehler machen, sich irren
 trovare | finden
 prendere | nehmen
 vedere | sehen

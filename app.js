@@ -3436,7 +3436,7 @@ function gespraechZeigen() {
       ${!e ? (g.tippGezeigt ? `<div class="uk-hinweis">💡 Zum Beispiel: <b>${esc(q.b)}</b><br><span class="leise">${esc(q.bde)}</span></div>` : `<button class="btn zweit" data-uk="tipp">💡 Beispielantwort zeigen</button>`) : ""}`,
     geloest: !!e,
     loesung: e ? `<div class="leise" style="font-size:15px;font-weight:400">${e.stufe === "richtig" ? "Eine weitere mögliche Antwort:" : "Beispielantwort:"}</div>${esc(q.b)}<div class="leise" style="font-size:16px;font-weight:400">${esc(q.bde)}</div><div class="uk-ton" style="margin-top:4px">${lautBtn(q.b)}${langsamBtn(q.b)}</div>` : null,
-    nach: e ? `${rueckmeldungenZu(q.key).slice(0, 1).map(rueckmeldungHtml).join("")}${e.gefragt ? `<div class="meldung info">📨 Zur Prüfung geschickt – die Rückmeldung kommt ins 💬 Postfach. Ist die Antwort richtig, erkennt die App sie ab der nächsten Version.</div>` : ""}` : "",
+    nach: e ? `${rueckmeldungenZu(q.key).slice(0, 1).map(rueckmeldungHtml).join("")}` : "",
     meldung: e ? { art, ok: art === "gut", text: `<b>${kopfText}</b>`, extra: `<p class="leise" style="text-align:center;margin-bottom:2px">Deine Antwort – du kannst sie ändern:</p><div class="reihe uk-tippen"><textarea rows="2" data-uk="korrektur" lang="it" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${esc(e.text)}</textarea><button class="btn zweit" data-uk="neupruefen">Neu prüfen</button></div>${woerter}` } : null,
     antwort: e ? null : { art: "tippen", wert: g.vorbelegt || "", zeilen: 2, mikro: !!SR, platzhalter: "Antwort eintippen …" },
     aktionen: { id: q.key, paarHtml: gQuizKnoepfe(q.key), nochmal: e ? "nochmalAntworten" : null, pruefen: e ? e.text : null, pruefenKlick: "warrichtig", fehlerKey: e && e.fehlerKey },

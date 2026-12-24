@@ -1559,6 +1559,7 @@ function lernkurveSeite() {
       <button data-gehe="statistik/hoeren"><b>${statSummeP("hoeren")}</b><span>verstehst du gerade beim Hören ›</span></button>
       <button data-gehe="statistik/quote"><b>${a.w7.quote == null ? "–" : a.w7.quote + " %"}</b><span>Behaltensquote (7 Tage) ›</span></button>
       <button data-gehe="statistik/neu"><b>${a.tempo == null ? "–" : (a.tempo >= 0 ? "+" : "") + a.tempo.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Zuwachs pro Tag${a.spanne ? ` (${a.spanne} ${a.spanne === 1 ? "Tag" : "Tage"})` : ""} ›</span></button>
+      <button data-gehe="aussortiert"><b>${aussortierteEintraege().length + aussortierteGrammatik().length}</b><span>aussortiert – musst du nicht mehr lernen ›</span></button>
     </div>
     <p class="leise" style="margin-top:-6px">Zahl antippen = Liste der Karten. Aussortierte Karten zählen als gewusst (100 %).</p>
     <div class="meldung info">🎯 ${prognoseText(a.prognose)}<br><small>A1 = 90 % des A1-Stoffs abrufbar: Ziel ${a.ziel}, jetzt ${a.jetzt.a1}.</small></div>
@@ -3830,7 +3831,7 @@ function themenSeite() {
     }).join("")}</div>
     <p class="leise">✨ = Aus diesen Themen kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken) – automatisch aus den ${NEU_THEMEN_MAX} zuletzt geübten Themen. Was du bei „Thema üben“ lernst, wird bei „Heute üben“ automatisch wiederholt, genau wie alle anderen Karten.</p>
     <h2>Aussortiert</h2>
-    <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
+    <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
 }
 // Kartengruppen eines Themas (Lektions-Gruppe, Wortschatz- und Phrasen-Gruppen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
 function themaGruppenHtml(Th) {
@@ -5404,11 +5405,19 @@ function lernstandZeile(id, r) {
   return `<tr><td>${name}</td><td>${lernstandHtml(id, r)}</td><td class="leise">${wann}<br>${z.richtig} × richtig · ${z.falsch} × falsch${knoepfe}</td></tr>`;
 }
 // Liste der aussortierten Karten – antippen öffnet die Karte, dort „↩️ Wieder aufnehmen“
+// Aussortierte Grammatik-Aufgaben (Verbformen, Zahlen, Artikel …): keine Karten, nur Kennungen wie „verb:avere:0“ ohne „|“
+const aussortierteGrammatik = () => Object.keys(S.aussortiert || {}).filter((k) => ausAn(k) && !k.includes("|") && !KARTE_NACH_ID[k]).map((k) => grammatikZiel(k)).filter(Boolean);
 function aussortiertSeite() {
   setzeKopf("🗃️ Aussortierte Karten", "themen");
-  const liste = aussortierteEintraege();
+  const liste = aussortierteEintraege(), gl = aussortierteGrammatik();
   zeige(`<p>Diese Karten musst du nicht mehr lernen – ganz oder nur für einen Lernstand (z. B. nur 🎧 hören). Dort kommen sie nicht mehr dran. Antippen öffnet die Karte; dort kannst du sie mit „↩️ Wieder aufnehmen“ zurückholen.</p>
-    <div class="liste">${liste.length ? liste.map((x) => kachelHtml(KARTE_NACH_ID[x.id]).replace(`<span class="pfeil">›</span>`, `<span class="leise" style="white-space:nowrap">${x.r ? RICHTUNG_SYM[x.r] + " nur " + RICHTUNG_KURZ[x.r] : "🗃️ ganz"}</span>`)).join("") : `<p class="leise">Noch keine Karte aussortiert. Aussortieren geht bei jeder Karte (🗃️ oben links auf der Karteikarte oder auf der Seite der Karte).</p>`}</div>`);
+    <div class="liste">${liste.length ? liste.map((x) => kachelHtml(KARTE_NACH_ID[x.id]).replace(`<span class="pfeil">›</span>`, `<span class="leise" style="white-space:nowrap">${x.r ? RICHTUNG_SYM[x.r] + " nur " + RICHTUNG_KURZ[x.r] : "🗃️ ganz"}</span>`)).join("") : gl.length ? "" : `<p class="leise">Noch keine Karte aussortiert. Aussortieren geht bei jeder Karte (🗃️ oben links auf der Karteikarte oder auf der Seite der Karte).</p>`}</div>
+    ${gl.length ? `<h2>Aussortierte Übungen (Grammatik)</h2><p class="leise">Verbformen, Zahlen und ähnliche Aufgaben – sie kommen in den Übungen nicht mehr dran.</p>
+    <div class="liste">${gl.map((g) => `<div class="eintrag"><div class="mitte"><div class="it">${esc(g.it)}</div><div class="de">${esc(g.de || "")}</div></div><button class="btn zweit" data-gwieder="${esc(g.id)}">↩️ Wieder aufnehmen</button></div>`).join("")}</div>` : ""}`);
+  $app.querySelectorAll("[data-gwieder]").forEach((b) => (b.onclick = () => {
+    S.aussortiert[b.dataset.gwieder] = { aus: false, zuletzt: Date.now() }; speichern();
+    toast("Wieder aufgenommen – die Übung kommt wieder dran."); ohneSprung(aussortiertSeite);
+  }));
 }
 function wortSeite(arg) {
   const id = decodeURIComponent(arg || ""), e = KARTE_NACH_ID[id] || WB_NACH_ID[id];

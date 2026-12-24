@@ -296,4 +296,6 @@ window.POSTFACH = [
     text: "Stimmt, „ein Weinglas“ konnte man auch als „ein Glas Wein“ verstehen. Jetzt steht auf der Karte „ein Weinglas (leer)“." },
   { datum: "2026-12-24 14:00", id: "p_praep:fraduegiorni", bezug: "Die Beispiele der Erklärung als Karten",
     text: "Mit den Knöpfen unten kannst du beide Beispielsätze als Karten aufnehmen (sie kommen zu den Präpositionen).", karten: [{ it: "Parto fra due giorni.", de: "Ich fahre in zwei Tagen ab." }, { it: "Torno tra due giorni.", de: "Ich komme in zwei Tagen zurück." }], gruppe: "p_praep" },
+  { datum: "2026-12-24 16:00", id: "lk:praep_verben:Sono stanco ___ aspettare.", bezug: "Passende Erklärung zur Karte",
+    text: "Die Erklärung steht jetzt auf der Karte (💡): „stanco di + Grundform“ heißt „etwas leid sein, keine Lust mehr haben“. Die Lücke ist „di“, wie bei finire di und smettere di. Mit einer Sache: Sono stanco del lavoro = Ich habe die Arbeit satt. Ohne „di“ heißt es nur „Sono stanco“ = Ich bin müde." },
 ];

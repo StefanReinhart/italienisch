@@ -13,5 +13,12 @@
   "de": "der Zug aus Mailand",
   "nachricht": "Was heißt der zug nach Rom?... a Roma?",
   "zeit": "2026-12-24"
+ },
+ {
+  "id": "p_praep:bicchieredavino",
+  "it": "un bicchiere da vino",
+  "de": "ein Weinglas",
+  "nachricht": "Die Frage ist nicht eindeutig, noch (leer) ergänzen",
+  "zeit": "2026-12-24"
  }
 ]

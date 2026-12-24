@@ -2764,7 +2764,7 @@ function verbAufgabe(v, p) {
   const falsche = mischen([...new Set(formen.filter((f) => f !== richtig))]).slice(0, 3);
   return { frage: `<div class="leise">${esc(v.inf)} = ${esc(v.de)}</div><div class="gross">${PERSONEN[p]} ___</div><div class="leise">(${PERSONEN_DE[p]})</div>`,
     optionen: mischen([richtig, ...falsche]), richtig, sprechen: `${PERSONEN[p].split("/")[0]} ${richtig}`, erklaerung: `${PERSONEN[p]} ${richtig}`,
-    beiAntwort: (ok) => gBewerte(key, ok), sicher: () => gSicher(key), gKey: key };
+    beiAntwort: (ok) => gBewerte(key, ok), sicher: () => gSicher(key), gKey: key, nachHtml: hinweisHtml({ id: key }) }; // 💡 Erklärung zur Form (z. B. paghiamo)
 }
 const artikelAufgabe = (a) => ({
   frage: `<div class="leise">Welcher Artikel passt?</div><div class="gross">___ ${esc(a.nomen)}</div>`,

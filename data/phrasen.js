@@ -366,6 +366,7 @@ andare a dormire | schlafen gehen | p_praep:andareadormire
 contento di | froh über / froh zu | p_praep:contentodi
 pronto a | bereit zu | p_praep:prontoa
 stanco di | es satt haben zu | p_praep:stancodi
+Sono stanco del lavoro. | Ich habe die Arbeit satt. | p_praep:stancodellavoro
 gentile con | nett zu | p_praep:gentilecon
 in mare | im Meer (im Wasser) / auf See | p_praep:inmare
 Sono in acqua. | Ich bin im Wasser. | p_praep:sonoinacqua

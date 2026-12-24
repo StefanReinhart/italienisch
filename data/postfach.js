@@ -298,4 +298,8 @@ window.POSTFACH = [
     text: "Mit den Knöpfen unten kannst du beide Beispielsätze als Karten aufnehmen (sie kommen zu den Präpositionen).", karten: [{ it: "Parto fra due giorni.", de: "Ich fahre in zwei Tagen ab." }, { it: "Torno tra due giorni.", de: "Ich komme in zwei Tagen zurück." }], gruppe: "p_praep" },
   { datum: "2026-12-24 16:00", id: "lk:praep_verben:Sono stanco ___ aspettare.", bezug: "Passende Erklärung zur Karte",
     text: "Die Erklärung steht jetzt auf der Karte (💡): „stanco di + Grundform“ heißt „etwas leid sein, keine Lust mehr haben“. Die Lücke ist „di“, wie bei finire di und smettere di. Mit einer Sache: Sono stanco del lavoro = Ich habe die Arbeit satt. Ohne „di“ heißt es nur „Sono stanco“ = Ich bin müde." },
+  { datum: "2026-12-24 18:00", bezug: "Sono stanco del lavoro als Karte mit Erklärung",
+    text: "Erledigt: „Sono stanco del lavoro.“ = „Ich habe die Arbeit satt.“ ist jetzt eine Karte bei den Präpositionen, mit Erklärung (del = di + il). Die Übersetzung in der Erklärung zu „stanco di“ habe ich dazu passend geändert." },
+  { datum: "2026-12-24 18:00", id: "verb:pagare:3", bezug: "Ist das unregelmäßig? Wegen dem .. hiamo",
+    text: "Nein, pagare ist regelmäßig – die Endungen sind die normalen -are-Endungen (-o, -i, -a, -iamo, -ate, -ano). Nur die Schreibung ändert sich: Vor i und e bekommt das Verb ein h, damit das g hart bleibt (wie in pago). Darum paghiamo und paghi, aber pago, paga, pagate, pagano. Genauso bei cercare (cerchiamo, cerchi). Bei mangiare fällt dafür ein i weg: mangiamo (nicht mangiiamo). Die Erklärung steht jetzt bei diesen Formen auf der Karte (💡)." },
 ];

@@ -79,6 +79,7 @@ const STANDARD = {
   eigeneKarten: {},    // „eigen:<it>“ → { it, de, gruppe, lektion } – per Knopf aus Claudes Vorschlägen
   postStatus: {},      // Postfach: Kennung → { status: "archiv" | "geloescht", zuletzt }
   fehlerMuster: {},    // „di→a“ → { falsch, richtig, anzahl, beispiele, … } – typische Verwechslungen
+  typWeg: {},          // „di→a§a§<Satz-Kennung>“ → { weg, zuletzt } – Aufgaben, die in den typischen Fehlern per ✓ Sitzt ausgeblendet sind
   lektionen: {},       // Lektions-ID → { schritte }  (alte Stände: bestanden = früherer Abschluss-Check)
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
@@ -108,7 +109,7 @@ function umstellen(roh) {
     s.einstellungen.richtung = "beide"; // neu: beide Richtungen üben
     s.version = 2;
   }
-  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.fehlerLog = s.fehlerLog || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.lektionen = s.lektionen || {}; s.wuensche = s.wuensche || [];
+  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.fehlerLog = s.fehlerLog || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.typWeg = s.typWeg || {}; s.lektionen = s.lektionen || {}; s.wuensche = s.wuensche || [];
   if (!s.einstellungen.sprechenModus) s.einstellungen.sprechenModus = s.einstellungen.sprechenVerdeckt ? "gedaechtnis" : "zeigen";
   // 25.11.2026: neuer Richtwert 25 neue Karten pro Tag (vorher 10) – einmalig umstellen, falls noch der alte Wert eingestellt ist
   // 16.12.2026: neuer Lernalgorithmus (FSRS) – vorher einmalig eine Sicherung des alten Lernstands auf diesem Gerät ablegen
@@ -2817,7 +2818,10 @@ function quizZeigen() {
     const e = a._erg, ok = !!(e && e.ok);
     const id = (a.karte && a.karte.id) || a.gKey || null;
     // ✓ Sitzt bei Karten-Aufgaben: nur nach richtiger Antwort; bei Grammatik gibt es ein fertiges Paar (Sitzt + Aussortieren)
-    const sicherKnopf = e && ok && a.sicher && !e.ng && !a.gKey
+    // Typische Fehler (a.typId): ✓ Sitzt blendet nur diese Aufgabe aus – auch bei Lückensätzen mit Grammatik-Kennung
+    const sicherKnopf = a.typId
+      ? (e && ok && !e.ng ? (e.sicher ? `<button class="btn zweit b-sicher an" data-uk="sitzt">✓ Sitzt<small>ausgeblendet – antippen = wieder zeigen</small></button>` : `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>blendet diese Aufgabe aus</small></button>`) : `<button class="btn zweit b-sicher" disabled>☐ Sitzt<small>nach richtiger Antwort</small></button>`)
+      : e && ok && a.sicher && !e.ng && !a.gKey
       ? (e.sicher ? `<button class="btn zweit b-sicher an" data-uk="sitzt">✓ Sitzt<small>antippen = wieder normal üben</small></button>` : `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>kommt erst in Monaten wieder</small></button>`)
       : "";
     const nichtGewusst = a.nichtGewusst || (a.gKey ? () => gBewerte(a.gKey, false) : null);
@@ -2828,7 +2832,7 @@ function quizZeigen() {
       nach: (a.nachHtml || "").replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
       meldung: e ? { ok, text: `${e.text} <b>${esc(a.erklaerung)}</b>`, extra: a.tippen && !ok && e.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, e.eingabe)}</div>` : "" } : null,
       antwort: a.tippen ? { art: "tippen", wert: e ? e.eingabe || "" : "", zeilen: String(a.richtig || "").split(/\s+/).length > 3 ? 2 : 1, mikro: !!SR && !a.keinMikro } : { art: "wahl", optionen: a.optionen, zwei: a.zwei, gewaehlt: e && e.wahl, richtig: a.richtig },
-      aktionen: { id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, sicher: sicherKnopf, paarHtml: a.gKey ? gQuizKnoepfe(a.gKey) : null, nochmal: "qNochmal",
+      aktionen: { id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, sicher: sicherKnopf, paarHtml: a.gKey ? gQuizKnoepfe(a.gKey, a.typId ? sicherKnopf : null) : null, nochmal: "qNochmal",
         pruefen: e ? (e.eingabe || e.wahl || null) : null, pruefenAus: !!a.deutsch, fehlerKey: e && !ok ? a._fk : null },
       nichtGewusst: !!nichtGewusst,
       nichtGewusstAus: !!(e && !ok && !e.ng), // falsch beantwortet: Fehler ist schon gezählt
@@ -2852,6 +2856,13 @@ function quizZeigen() {
     // Karten-Aufgaben: ✓ Sitzt (nochmal antippen = zurücknehmen, Stand von vorher kommt zurück)
     const qs = q("sitzt");
     if (qs) qs.onclick = () => {
+      if (a.typId) { // nur diese Aufgabe in den typischen Fehlern aus- bzw. wieder einblenden
+        const an = !a._erg.sicher;
+        typWegSetzen(a.typId, an); a._erg.sicher = an; speichern();
+        toast(an ? "✓ Sitzt – diese Aufgabe kommt bei den typischen Fehlern nicht mehr vor." : "Wieder eingeblendet – die Aufgabe kommt wieder vor.", 2800);
+        if (an) { quiz.pos++; return quizZeigen(); }
+        return ohneSprung(zeichnen);
+      }
       if (a._erg.sicher) {
         (a._erg.snap || []).forEach(([key, v]) => { if (v === "null") delete S.karten[key]; else S.karten[key] = JSON.parse(v); });
         a._erg.sicher = false; speichern(); toast("Haken weg – wird wieder normal geübt.", 2500);
@@ -3644,9 +3655,9 @@ function gStufe(a, key, art) {
 const nurAuswaehlenSchalter = () => `${umschalter("nurausw", S.einstellungen.nurAuswaehlen ? "ja" : "nein", [["nein", "✍️ Schreiben & 🗣️ Sagen"], ["ja", "👁️ Nur auswählen"]])}
   <p class="leise" style="margin-top:-4px">${S.einstellungen.nurAuswaehlen ? "Alle Aufgaben zum Auswählen – praktisch unterwegs." : "Neues und zuletzt Falsches: auswählen · schon Gewusstes: selbst eintippen oder den ganzen Satz sagen."}</p>`;
 // in der Übung: ✓ Sitzt und 🗃️ Aussortieren als Schalter (an und wieder aus)
-function gQuizKnoepfe(key) {
+function gQuizKnoepfe(key, sitztErsatz = null) { // sitztErsatz: eigener Sitzt-Knopf (typische Fehler: blendet nur die Aufgabe aus)
   const st = gStand(key).art, sitzt = st === "sitzt", aus = st === "aus";
-  return `<button class="btn zweit b-sicher${sitzt ? " an" : ""}" data-qgsitzt="${esc(key)}">${sitzt ? "✓ Sitzt" : "☐ Sitzt"}<small>${sitzt ? "antippen = wieder normal üben" : "kommt erst in 120 Tagen wieder"}</small></button><button class="btn zweit b-aussort${aus ? " an" : ""}" data-qgaus="${esc(key)}">🗃️ ${aus ? "Aussortiert" : "Aussortieren"}<small>${aus ? "antippen = wieder aufnehmen" : "kommt nie wieder"}</small></button>`;
+  return (sitztErsatz || `<button class="btn zweit b-sicher${sitzt ? " an" : ""}" data-qgsitzt="${esc(key)}">${sitzt ? "✓ Sitzt" : "☐ Sitzt"}<small>${sitzt ? "antippen = wieder normal üben" : "kommt erst in 120 Tagen wieder"}</small></button>`) + `<button class="btn zweit b-aussort${aus ? " an" : ""}" data-qgaus="${esc(key)}">🗃️ ${aus ? "Aussortiert" : "Aussortieren"}<small>${aus ? "antippen = wieder aufnehmen" : "kommt nie wieder"}</small></button>`;
 }
 function grammatikTopf(specs, themen) {
   const topf = [];
@@ -4680,7 +4691,8 @@ function musterBausteine(m, r, f) {
   const gross = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   Object.entries(LUECKEN).forEach(([setId, set]) => set.saetze.forEach((x) => {
     const opt = (x.o || set.optionen || []).map(musterNorm);
-    if (musterNorm(x.a) === r && opt.includes(f)) aufgaben.push(() => musterWerten(lueckeAufgabe(setId, x), m));
+    const tid = typId(m, r, "lk:" + setId + ":" + x.s);
+    if (musterNorm(x.a) === r && opt.includes(f) && !typWeg(tid)) aufgaben.push(() => musterWerten(lueckeAufgabe(setId, x), m, tid));
   }));
   const wortRe = new RegExp("(^|[\\s'’])(" + r.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=[\\s.,!?;:]|$)", "i");
   // Bei „il mio“ statt „mio“: Sätze mit „mio“ nur, wenn davor NICHT schon „il“ steht (sonst wäre „il mio“ die Lösung)
@@ -4690,7 +4702,7 @@ function musterBausteine(m, r, f) {
     const t = k.it.match(wortRe); if (!t) return false;
     return !vorwort || !k.it.slice(0, t.index + t[1].length).toLowerCase().trimEnd().endsWith(vorwort);
   };
-  ALLE_KARTEN.filter(passt).forEach((k) => aufgaben.push(() => {
+  ALLE_KARTEN.filter((k) => passt(k) && !typWeg(typId(m, r, k.id))).forEach((k) => aufgaben.push(() => {
     const treffer = k.it.match(wortRe), start = treffer.index + treffer[1].length;
     const satz = k.it.slice(0, start) + "___" + k.it.slice(start + treffer[2].length);
     const amAnfang = start === 0;
@@ -4700,15 +4712,21 @@ function musterBausteine(m, r, f) {
       frage: `<div class="leise">${esc(k.de)}</div><div class="gross" style="font-size:24px">${esc(satz).replace("___", "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</div>`,
       optionen: opts, richtig, zwei: true, sprechen: k.it, erklaerung: k.it, karte: k,
       beiAntwort: (ok) => { if (zustand(k.id, "de-it")) rueckmeldung(k.id, "de-it", ok); geuebt(); }
-    }, m);
+    }, m, typId(m, r, k.id));
   }));
   return aufgaben;
 }
 // In der gezielten Übung mitzählen, wie oft hintereinander richtig
-function musterWerten(a, m) {
+// ✓ Sitzt blendet in den typischen Fehlern nur DIESE Aufgabe aus (für immer, bis man sie auf der Seite des Fehlers zurückholt) –
+// Karte, Grammatik-Stand und der Fehler selbst bleiben unberührt. Kennung: Fehler § gesuchtes Wort § Satz (Karte bzw. Lückensatz)
+const typId = (m, r, satz) => m.key + "§" + r + "§" + satz;
+const typWeg = (id) => !!(S.typWeg[id] && S.typWeg[id].weg);
+function typWegSetzen(id, weg) { S.typWeg[id] = { weg, zuletzt: Date.now() }; }
+const typWegAnzahl = (key) => Object.keys(S.typWeg).filter((id) => id.startsWith(key + "§") && typWeg(id)).length;
+function musterWerten(a, m, tid) {
   const bA = a.beiAntwort, key = m.falsch + "→" + m.richtig;
   // Nach der Antwort: Erklärung zum typischen Fehler – oder, wenn es noch keine gibt, der Knopf, um eine anzufordern
-  a = { ...a, nachHtml: `<div class="tf-erkl">${hinweisHtml({ id: fehlerId(m) })}</div>` };
+  a = { ...a, nachHtml: `<div class="tf-erkl">${hinweisHtml({ id: fehlerId(m) })}</div>`, typId: tid };
   return { ...a, beiAntwort: (ok) => {
     const x = S.fehlerMuster[key];
     if (x) { x.serie = ok ? (x.serie || 0) + 1 : 0; x.zuletzt = Date.now(); }
@@ -4749,7 +4767,7 @@ function typFehlerEinstreuen(n) {
 }
 function musterUeben(ms, titel) {
   const aufgaben = mischen(ms.flatMap((m) => musterAufgaben(m, ms.length > 1 ? 4 : 12))).slice(0, 15);
-  if (!aufgaben.length) return toast("Dazu gibt es noch keine passenden Übungssätze.", 3000);
+  if (!aufgaben.length) return toast(ms.some((m) => typWegAnzahl(m.key)) ? "Alle Aufgaben dazu sind ausgeblendet – auf der Seite des Fehlers kannst du sie wieder zeigen." : "Dazu gibt es noch keine passenden Übungssätze.", 4000);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "typfehler", titel, nochmal: "typfehler" });
 }
 // Ein typischer Fehler im Detail: Beispiele, Erklärung, Üben, Herausnehmen
@@ -4767,8 +4785,14 @@ function typFehlerDetail(key) {
     <h2>Erklärung</h2>
     <div class="tf-erkl">${hinweisHtml({ id: fehlerId(m) })}</div>
     <button class="btn voll" id="tfUeben" style="margin-top:14px">🎯 Üben – Sätze mit ${esc(m.richtig)} und mit ${esc(m.falsch)}</button>
+    ${typWegAnzahl(key) ? `<p class="leise" style="margin-top:10px">✓ ${typWegAnzahl(key)} ${typWegAnzahl(key) === 1 ? "Aufgabe ist" : "Aufgaben sind"} per „Sitzt“ ausgeblendet und ${typWegAnzahl(key) === 1 ? "kommt" : "kommen"} hier nicht mehr vor.</p><button class="btn zweit voll" id="tfZurueck">↩️ Ausgeblendete Aufgaben wieder zeigen</button>` : ""}
     <button class="btn zweit voll" id="tfWeg" style="margin-top:8px">✕ Kein typischer Fehler – herausnehmen</button>`);
   document.getElementById("tfUeben").onclick = () => musterUeben([m], `${m.falsch} statt ${m.richtig}`);
+  const tz = document.getElementById("tfZurueck");
+  if (tz) tz.onclick = () => {
+    Object.keys(S.typWeg).filter((id) => id.startsWith(key + "§") && typWeg(id)).forEach((id) => typWegSetzen(id, false));
+    speichern(); toast("Die Aufgaben sind wieder da."); ohneSprung(() => typFehlerDetail(key));
+  };
   document.getElementById("tfWeg").onclick = () => {
     roh.geloescht = true; roh.zuletzt = Date.now(); speichern();
     toast(`„${m.falsch} statt ${m.richtig}“ herausgenommen.`); ersetzeDurch("typfehler");
@@ -5096,7 +5120,7 @@ function schluesselWarnung() {
 // pro Karte/Aufgabe gilt der zuletzt geübte Stand, Tage und Lektionsschritte werden vereinigt.
 const SYNC_API = "https://api.github.com/repos/StefanReinhart/italienisch", SYNC_ZWEIG = "lernstand", SYNC_DATEI = "lernstand.json";
 let syncSha = null, syncTimer = null, syncLaeuft = false, syncLetzterInhalt = null, syncStatus = "";
-const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt", "lernweg"];
+const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "typWeg", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt", "lernweg"];
 // Inhalt als Text mit sortierten Schlüsseln – so erkennt die App zuverlässig „nichts Neues“ und lädt nicht unnötig hoch
 const sortiert = (x) => (Array.isArray(x) ? x.map(sortiert) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => [k, sortiert(x[k])])) : x);
 const syncInhalt = (s) => JSON.stringify(sortiert(Object.fromEntries(SYNC_FELDER.map((f) => [f, s[f]]))));
@@ -5115,6 +5139,7 @@ function zusammenfuehren(lokal, fern) {
   lokal.eigeneKarten = mische(lokal.eigeneKarten, fern.eigeneKarten, juenger);
   lokal.postStatus = mische(lokal.postStatus, fern.postStatus, juenger);
   lokal.fehlerMuster = mische(lokal.fehlerMuster, fern.fehlerMuster, juenger);
+  lokal.typWeg = mische(lokal.typWeg || {}, fern.typWeg || {}, juenger);
   if ((fern.rueckGesehen || "") > (lokal.rueckGesehen || "")) lokal.rueckGesehen = fern.rueckGesehen; // gelesene Rückmeldungen
   lokal.tage = mische(lokal.tage, fern.tage, (a, b) => Math.max(a || 0, b || 0));
   // Statistik: je Tag und Gerät – vom selben Gerät gilt der weitere Stand

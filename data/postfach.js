@@ -288,4 +288,12 @@ window.POSTFACH = [
     text: "Beides stimmt: contenta ist die weibliche Form (spricht eine Frau), contento die männliche (spricht ein Mann). Die Karte zeigt die weibliche Form; ich habe contento bei der Karte als richtig aufgenommen und eine Erklärung dazugeschrieben. Merke: Bei Gefühlen und Eigenschaften richtet sich die Endung nach dem, der spricht – -o männlich, -a weiblich (auch stanco/stanca, felice bleibt gleich)." },
   { datum: "2026-12-24 12:00", bezug: "Contenta contento sind nicht im Wörterbuch",
     text: "Stimmt, die fehlten. Jetzt steht contento (weiblich: contenta) im Wörterbuch, mit dem Hinweis auf contento di. Wenn dir weitere Wörter fehlen, schick sie mir einfach." },
+  { datum: "2026-12-24 14:00", id: "p_verstaendigung:Parlo un po' di italiano.", bezug: "Richtig? parlo un po' d'italiano",
+    text: "Ja, richtig! un po' di italiano und un po' d'italiano sind beides richtige Schreibweisen. Das hatte ich bei einer anderen Karte schon eingetragen – jetzt gilt es überall: Die App behandelt d' + Vokal immer wie di (also d'acqua = di acqua, d'italiano = di italiano), egal bei welcher Karte." },
+  { datum: "2026-12-24 14:00", id: "p_praep:trenodamilano", bezug: "Was heißt der zug nach Rom?... a Roma?",
+    text: "Der Zug nach Rom heißt il treno per Roma – bei Zügen, Bussen und Flügen steht für das Ziel per (auch: il treno diretto a Roma). „a Roma“ steht, wenn du selbst hinfährst: Vado a Roma. = Ich fahre nach Rom. Das steht jetzt auch in der Erklärung bei der Karte." },
+  { datum: "2026-12-24 14:00", id: "p_praep:bicchieredavino", bezug: "Die Frage ist nicht eindeutig, noch (leer) ergänzen",
+    text: "Stimmt, „ein Weinglas“ konnte man auch als „ein Glas Wein“ verstehen. Jetzt steht auf der Karte „ein Weinglas (leer)“." },
+  { datum: "2026-12-24 14:00", id: "p_praep:fraduegiorni", bezug: "Die Beispiele der Erklärung als Karten",
+    text: "Mit den Knöpfen unten kannst du beide Beispielsätze als Karten aufnehmen (sie kommen zu den Präpositionen).", karten: [{ it: "Parto fra due giorni.", de: "Ich fahre in zwei Tagen ab." }, { it: "Torno tra due giorni.", de: "Ich komme in zwei Tagen zurück." }], gruppe: "p_praep" },
 ];

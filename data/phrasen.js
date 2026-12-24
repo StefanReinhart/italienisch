@@ -304,7 +304,7 @@ Sono di Roma. | Ich bin aus Rom. (Herkunft) | p_praep:sonodiroma
 Vengo da Roma. | Ich komme (gerade) aus Rom. | p_praep:vengodaroma
 la macchina di Paolo | Paolos Auto | p_praep:macchinadipaolo
 un bicchiere di vino | ein Glas Wein | p_praep:bicchieredivino
-un bicchiere da vino | ein Weinglas | p_praep:bicchieredavino
+un bicchiere da vino | ein Weinglas (leer) | p_praep:bicchieredavino
 un chilo di pane | ein Kilo Brot | p_praep:chilodipane
 di legno | aus Holz | p_praep:dilegno
 il costume da bagno | der Badeanzug | p_praep:costumedabagno

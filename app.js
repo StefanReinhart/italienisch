@@ -273,8 +273,8 @@ function bewerte(id, r, note) {
 // Sitzt eine harte Nuss in allen begonnenen Richtungen, ist sie keine Nuss mehr
 function nussFreigebenWennSitzt(id) {
   const k = KARTE_NACH_ID[id]; if (!k || !istNuss(id)) return;
-  const begonnen = karteRichtungen(k).filter((r) => zustand(id, r));
-  if (begonnen.length && begonnen.every((r) => istSicher(id, r) || istAussortiert(id, r))) { nussSetzen(id, false); toast(`${NUSS_ICON} Sitzt in allen Richtungen – keine harte Nuss mehr.`, 3000); }
+  const begonnen = karteRichtungen(k).filter((r) => zustand(id, r)); const betroffen = begonnen.filter((r) => (zustand(id, r).falsch || 0) > 0), pruef = betroffen.length ? betroffen : begonnen;
+  if (pruef.length && pruef.every((r) => istSicher(id, r) || istAussortiert(id, r))) { nussSetzen(id, false); toast(`${NUSS_ICON} Die Fehler-Richtungen sitzen – keine harte Nuss mehr.`, 3000); }
 }
 // Vorschau für die Bewertungsknöpfe: in wie vielen Tagen käme die Karte wieder? (0 = gleich wieder / in Minuten)
 function naechsterAbstand(k0, note) {
@@ -812,7 +812,8 @@ function sprachZahlen(t) {
 function zahlenAusschreiben(t) {
   return zahlenAlsWorte(t)
     .replace(/\b(vent|trent|quarant|cinquant|sessant|settant|ottant|novant|cent)['’]\s*(?=[aeiouàèéìòùh])/gi, (m, p) => (/^vent$/i.test(p) ? p + "i " : /^cent$/i.test(p) ? p + "o " : p + "a "))
-    .replace(/\b((?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)un)(?=\s)/gi, "$1o");
+    .replace(/\b((?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)un)(?=\s)/gi, "$1o")
+    .replace(/\bd['’]\s*(?=[aeiouàèéìòùh])/gi, "di "); // d'italiano = di italiano
 }
 const saeubern = (s) => zahlenAusschreiben(String(s).replace(/>/g, "ì")).toLowerCase().replace(/[’`´]/g, "'").replace(/[.,!?;:¿¡"«»„“”()…]/g, " ").replace(/'\s*/g, "'").replace(/\s+/g, " ").trim();
 const ARTIKEL_RE = /^(il |lo |la |i |gli |le |l')/;
@@ -3955,7 +3956,7 @@ function heuteAnzahl(k) { const v = ((S.einstellungen || {}).heute || {})[k]; re
 function heuteFehlerKarten() {
   const richt = richtungenFuer(S.einstellungen.richtung), schon = new Set(), liste = [];
   const dazu = (x) => { const s = schluessel(x.k.id, x.r); if (!schon.has(s)) { schon.add(s); liste.push(x); } };
-  mischen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).filter((r) => !istSicher(k.id, r)).map((r) => ({ k, r })))).slice(0, Math.min(heuteAnzahl("nuesse"), heuteAnzahl("fehler"))).forEach(dazu);
+  mischen(nussListe().flatMap((k) => nussRichtungen(k, richt).map((r) => ({ k, r })))).slice(0, Math.min(heuteAnzahl("nuesse"), heuteAnzahl("fehler"))).forEach(dazu);
   schwacheKarten().filter((x) => !istFaellig(x.k.id, x.r)).forEach((x) => { if (liste.length < heuteAnzahl("fehler")) dazu(x); });
   return verteilen(liste);
 }
@@ -4366,6 +4367,14 @@ const NUSS_ICON = "🌰";
 // Rein: die Kastanie auf einer Karte antippen. Raus: nur von Hand (Haken in der Liste wegnehmen oder auf der Karte nochmal antippen).
 const istNuss = (id) => !!(S.nuesse[id] && S.nuesse[id].drin);
 const nussListe = () => Object.keys(S.nuesse).filter((id) => istNuss(id) && KARTE_NACH_ID[id] && !istAussortiert(id)).map((id) => KARTE_NACH_ID[id]);
+// Eine harte Nuss wird nur in den Richtungen geübt, in denen es Fehler gab (und die noch nicht „Sitzt“ sind).
+// Ohne jeden Fehler (von Hand markiert) bleiben es alle Richtungen.
+function nussRichtungen(k, richt) {
+  const alle = richtungenFuerKarte(k, richt).filter((r) => !istSicher(k.id, r));
+  const mitFehler = alle.filter((r) => ((zustand(k.id, r) || {}).falsch || 0) > 0);
+  const hatFehler = richtungenFuerKarte(k, richt).some((r) => ((zustand(k.id, r) || {}).falsch || 0) > 0);
+  return hatFehler ? mitFehler : alle;
+}
 function nussBtn(id) {
   if (!KARTE_NACH_ID[id]) return "";
   const an = istNuss(id);
@@ -4397,7 +4406,7 @@ function nuesseSeite() {
   const anzahl = nussListe().length;
   const fehlerText = (id) => { const f = RICHTUNGEN.reduce((s, r) => s + ((zustand(id, r) || {}).falsch || 0), 0); return f ? ` · ${f} × falsch` : ""; };
   zeige(`
-    <p>Deine <b>harten Nüsse</b>: Karten, die du selbst mit ${NUSS_ICON} markiert hast. Hier übst du nur sie.</p>
+    <p>Deine <b>harten Nüsse</b>: Karten, die du selbst mit ${NUSS_ICON} markiert hast. Hier übst du nur sie – und zwar in den Richtungen, in denen du Fehler hattest (ohne Fehler in allen Richtungen).</p>
     <div class="meldung info">ℹ️ <b>Rein:</b> auf einer Karte (beim Üben oder im Wörterbuch) auf ${NUSS_ICON} tippen.<br>
     <b>Raus:</b> nur von Hand – Karte antippen und dort ${NUSS_ICON} ausschalten.</div>
     <button class="btn voll" id="nLos" ${anzahl ? "" : "disabled"}>${NUSS_ICON} Harte Nüsse üben (${anzahl})</button>
@@ -4411,7 +4420,7 @@ function nuesseSeite() {
   const los = document.getElementById("nLos");
   if (los) los.onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung);
-    const liste = verteilen(nussListe().flatMap((k) => richtungenFuerKarte(k, richt).filter((r) => !istSicher(k.id, r)).map((r) => ({ k, r })))).slice(0, 30);
+    const liste = verteilen(nussListe().flatMap((k) => nussRichtungen(k, richt).map((r) => ({ k, r })))).slice(0, 30);
     kartenRunde(liste, { zurueck: "nuesse" });
   };
 }

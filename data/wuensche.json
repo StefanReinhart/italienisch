@@ -28,5 +28,13 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "Sì parlo tedesco e un po' d'italiano",
   "zeit": "2026-12-24"
+ },
+ {
+  "id": "eigen:Sono contenta del lavoro.",
+  "it": "Sono contenta del lavoro.",
+  "de": "Ich bin mit der Arbeit zufrieden.",
+  "nachricht": "Warum contenta und nicht contento",
+  "antwort": "sono contento del lavoro",
+  "zeit": "2026-12-24"
  }
 ]

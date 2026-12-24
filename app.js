@@ -4363,10 +4363,40 @@ function fehlerMenue() {
     </div>`);
   const klick = (id, fn) => { const el = document.getElementById(id); if (el && !el.disabled) el.onclick = fn; };
   klick("fKarten", () => geheZu("fehlerkarten")); // erst die Liste, dort oben der Üben-Knopf
-  klick("fGram", () => quizStarten({ aufgaben: mischen(gram.slice(0, 15)), pos: 0, punkte: 0, zurueck: "fehler", titel: "Grammatik-Fehler", nochmal: "fehler" }));
-  klick("fSatz", () => { satz = null; geheZu("satzbau-fehler"); });
-  klick("fSprechen", () => sprechenStarten(sprechenListe, { trotzdem: true })); // Fehlerliste: schwache Sätze, unabhängig vom Termin
-  klick("fFragen", () => { gespraech = { liste: mischen(fragen), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); });
+  // überall dasselbe: erst die Liste mit Stand, oben der Knopf zum Üben
+  klick("fGram", () => geheZu("fehlerliste/gram"));
+  klick("fSatz", () => geheZu("fehlerliste/satz"));
+  klick("fSprechen", () => geheZu("fehlerliste/sprechen"));
+  klick("fFragen", () => geheZu("fehlerliste/fragen"));
+}
+// Grammatik, Satzbau, Sprechen, Frage & Antwort mit Fehlern: erst die Liste mit Stand, oben der Üben-Knopf
+function fehlerListeSeite(art) {
+  const gStandText = (g) => (g ? `${g.falsch || 0} × falsch · ${g.richtig || 0} × richtig` : "");
+  const sicht = {
+    gram: () => { const l = schwacheGrammatik(); return { titel: "Grammatik", einheit: ["Aufgabe", "Aufgaben"], n: l.length, text: "Diese Aufgaben hattest du oft falsch – oben die wackeligsten.",
+      zeilen: l.map((a) => ({ t: a.erklaerung, s: gStandText(S.grammatik[a.gKey]) })),
+      start: () => quizStarten({ aufgaben: mischen(l.slice(0, 15)), pos: 0, punkte: 0, zurueck: "fehlerliste/gram", titel: "Grammatik-Fehler", nochmal: "fehlerliste/gram" }) }; },
+    satz: () => { const l = schwacheSaetze(); return { titel: "Satzbau", einheit: ["Satz", "Sätze"], n: l.length, text: "Diese Sätze hast du beim Zusammensetzen oft falsch gehabt.",
+      zeilen: l.map((s) => ({ t: s.it, d: s.de, s: gStandText(S.grammatik["satz:" + s.it]) })),
+      start: () => { satz = null; geheZu("satzbau-fehler"); } }; },
+    sprechen: () => { const l = schwachesSprechen(); return { titel: "Sprechen", einheit: ["Wort oder Satz", "Wörter und Sätze"], n: l.length, text: "Diese Wörter und Sätze hat die Spracherkennung zuletzt nicht gut verstanden, oder du hattest sie beim Sagen oft falsch.",
+      zeilen: l.map((k) => { const a = S.aussprache[k.id], z = zustand(k.id, "de-it"); return { t: k.it, d: k.de, id: k.id, s: [a && a.versuche ? `🎤 zuletzt ${Math.round(a.letzter)} %` : "", z && z.falsch ? `🗣️ ${z.falsch} × falsch` : ""].filter(Boolean).join(" · ") }; }),
+      start: () => sprechenStarten(l, { trotzdem: true, zurueck: "fehlerliste/sprechen" }) }; }, // schwache Sätze, unabhängig vom Termin
+    fragen: () => { const l = schwacheFragen(); return { titel: "Frage & Antwort", einheit: ["Frage", "Fragen"], n: l.length, text: "Diese Fragen hast du oft falsch beantwortet.",
+      zeilen: l.map((q) => ({ t: q.f, d: q.de, s: gStandText(S.grammatik[q.key]) })),
+      start: () => { gespraech = { liste: mischen(l), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); } }; }
+  };
+  if (!sicht[art]) return geheZu("fehler");
+  const c = sicht[art]();
+  setzeKopf(c.titel, "fehler");
+  zeige(`
+    <p>${c.text} Üben startest du mit dem Knopf oben.</p>
+    ${c.n ? `<button class="btn voll" id="flUeben">▶ ${c.n} ${c.n === 1 ? c.einheit[0] : c.einheit[1]} üben</button>` : ""}
+    <div class="liste" style="margin-top:12px">${c.zeilen.length ? c.zeilen.map((z) => z.id
+      ? `<button class="zeile" data-gehe="wort/${encodeURIComponent(z.id)}"><span class="mitte">${esc(z.t)}<small>${esc(z.d || "")}${z.s ? `<br>${esc(z.s)}` : ""}</small></span><span class="pfeil">›</span></button>`
+      : `<div class="eintrag"><div class="mitte"><div class="it">${esc(z.t)}</div>${z.d ? `<div class="de">${esc(z.d)}</div>` : ""}${z.s ? `<div class="ministand">${esc(z.s)}</div>` : ""}</div></div>`).join("")
+      : `<p class="leise">Aktuell keine – sehr gut!</p>`}</div>`);
+  const u = document.getElementById("flUeben"); if (u) u.onclick = c.start;
 }
 
 // Vokabeln & Phrasen mit Fehlern: erst die Liste mit Stand, oben der Knopf zum Üben
@@ -5715,7 +5745,7 @@ function route(zurueck) {
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? lueckenSeite(arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
-    rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, fehlerkarten: fehlerKartenSeite, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
+    rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, fehlerkarten: fehlerKartenSeite, fehlerliste: () => fehlerListeSeite(arg), typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
     phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), phrasenbuch: phrasenbuchSeite, wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
   };
   (seiten[teil] || startseite)();

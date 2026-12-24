@@ -182,6 +182,7 @@ sedersi | sich setzen
 lavarsi | sich waschen
 svegliarsi | aufwachen
 sentirsi | sich fühlen
+contento | zufrieden, froh (weiblich: contenta; contento di = froh über)
 `;
 
 // Unregelmäßige Verben, die nicht schon in grammatik.js stehen: die sechs Formen im Präsens (io, tu, lui/lei, noi, voi, loro)

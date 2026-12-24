@@ -1812,7 +1812,7 @@ function kartenMenue() {
     ${f + neu ? "" : `<p class="leise">Für die gewählten Themen ist heute nichts mehr zu tun. Wähle weitere Themen oder erhöhe in den Einstellungen die Zahl der neuen Karten pro Tag.</p>
       <button class="btn zweit voll" id="extra">Trotzdem üben (10 zufällige Karten, ohne Wertung)</button>`}
     <details class="hilfe" style="margin-top:12px"><summary>So funktioniert das Wiederholen</summary>
-      <p>Jedes Wort hat <b>drei Lernstände</b>: 👁️ lesen (Italienisch → Deutsch), 🗣️ sprechen und ✍️ schreiben (Deutsch → Italienisch). Alle drei werden getrennt geplant.</p>
+      <p>Jedes Wort hat <b>vier Lernstände</b>: 👁️ lesen (Italienisch → Deutsch), 🎧 hören (Italienisch hören, Deutsch verstehen), 🗣️ sprechen und ✍️ schreiben (Deutsch → Italienisch). Alle vier werden getrennt geplant.</p>
       <p>Nach jeder Karte sagst du, wie gut es ging. Daraus berechnet die App, <b>wann die Karte wiederkommt</b>: kurz bevor du sie vergessen würdest. Was dir leicht fällt, kommt in immer größeren Abständen (Tage, Wochen, Monate), was schwer fällt, öfter.</p>
       <p>Bei „Beide“ kommt ein neues Wort zuerst als Italienisch → Deutsch und erst später auch andersherum.</p>
       <p>Beim Schreiben tippst du die Antwort ein, beim Sprechen sagst du sie ins Mikrofon – das prägt sich besser ein als nur Nachdenken.</p>
@@ -5489,7 +5489,7 @@ function einstellungen(arg) {
     <div class="einstellung schalter"><span><b>Nach einem Fehler ganz von vorn</b><br><small class="leise">Aus (empfohlen): Eine vergessene Karte verliert einen Teil ihres Abstands und kommt bald wieder. An: Sie fängt wie eine neue Karte von vorn an.</small></span><input type="checkbox" id="vonVorn" ${E.fehlerVonVorn ? "checked" : ""}></div>
     <div class="einstellung schalter"><span><b>Automatisch vorlesen</b><br><small class="leise">bei Karteikarten</small></span><input type="checkbox" id="auto" ${E.automatischVorlesen ? "checked" : ""}></div>
     <div class="einstellung schalter"><span><b>🎧 Nur hören</b><br><small class="leise">Bekannte Karten werden gehört statt gelesen und zählen für den eigenen Lernstand 🎧 hören. Auch bei Sprechen und Hör-Dialogen erst nur vorlesen – Text mit „👁️ Text einblenden“.</small></span><input type="checkbox" id="nurHoerenE" ${E.nurHoeren ? "checked" : ""}></div>
-    <div class="einstellung"><span><b>Drei Lernstände je Karte</b><br><small class="leise">👁️ lesen (aufdecken) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
+    <div class="einstellung"><span><b>Vier Lernstände je Karte</b><br><small class="leise">👁️ lesen (aufdecken) · 🎧 hören (Text hören und verstehen – kommt dazu, sobald du die Karte einmal gelesen hast) · 🗣️ sprechen (mit dem Mikrofon antworten) · ✍️ schreiben (eintippen). Jeder hat eigene Wiederholungen. Bei „Heute üben → Wiederholen“ wählst du Schreiben, Sprechen oder Beides.</small></span></div>
     <h2>☁️ Lernstand sichern &amp; abgleichen</h2>
     ${githubSchluessel()
       ? `<p class="leise">Mit deinem GitHub-Schlüssel wird der Lernstand <b>automatisch online gesichert</b> und zwischen Handy und PC <b>abgeglichen</b> – beim Öffnen der App und etwa eine Minute nach dem Üben. Pro Karte gilt der zuletzt geübte Stand.<br>${esc(syncStatus || (S.letzteSicherung ? "Zuletzt gesichert: " + new Date(S.letzteSicherung).toLocaleString("de-DE") : "Noch nicht abgeglichen."))}</p>

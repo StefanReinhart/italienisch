@@ -12,6 +12,9 @@ window.ABGELEHNTE_ANTWORTEN = {
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
   "eigen:Non so.": ["Non lo so."],
+  "eigen:„Wasser“ in italiano si dice „l'acqua“.": ["„Wasser“ si dice in italiano „l'acqua“.", "Wasser si dice in italiano l'acqua"],
+  "eigen:Sì, parlo tedesco e un po' di italiano.": ["Sì, parlo tedesco e un po' d'italiano."],
+  "eigen:Sono contenta del lavoro.": ["Sono contento del lavoro."],
   "eigen:Imparo l'italiano perché amo l'Italia.": ["Studio l'italiano perché amo l'Italia."],
   "eigen:sopra i trenta gradi": ["più di trenta gradi", "oltre i trenta gradi"],
   "eigen:Per quanto tempo resti?": ["Quanto tempo resti?"],
@@ -863,4 +866,6 @@ window.HINWEISE = {
   "p_praep:v2suigiornali": "su + i = sui. Beispiele: Lo leggo sui giornali. = Ich lese es in den Zeitungen. · Sui muri ci sono i disegni. = An den Wänden hängen die Zeichnungen.",
   "p_praep:v2suglialberi": "su + gli = sugli (gli alberi). Beispiele: Gli uccelli sono sugli alberi. = Die Vögel sind auf den Bäumen. · Sugli scaffali ci sono i libri. = Auf den Regalen stehen die Bücher.",
   "p_praep:v2sullemontagne": "su + le = sulle. Beispiele: Sulle montagne c'è la neve. = In den Bergen liegt Schnee. · Le chiavi sono sulle sedie. = Die Schlüssel liegen auf den Stühlen.",
+  "eigen:„Wasser“ in italiano si dice „l'acqua“.": "Im Italienischen ist die Wortstellung hier frei: „Wasser“ si dice in italiano „l'acqua“ ist genauso richtig. · si dice = man sagt (wörtlich: „es sagt sich“). · Fehler bei dieser Karte zählen nur für diese Karte (✍️ schreiben bzw. 🗣️ sprechen) und stehen in der Fehlerliste – nicht im Satzbau unter Grammatik.",
+  "eigen:Sono contenta del lavoro.": "contenta = weibliche Form (spricht eine Frau). Ein Mann sagt: Sono contento del lavoro. · Bei Gefühlen und Eigenschaften richtet sich die Endung nach dem, der spricht: -o männlich, -a weiblich (contento/contenta, stanco/stanca). · contento di + Sache = zufrieden mit; del = di + il. · Beide Formen gelten bei dieser Karte als richtig.",
 };

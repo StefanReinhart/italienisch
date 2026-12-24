@@ -20,5 +20,13 @@
   "id": "allgemein",
   "nachricht": "In den Einstellungen steht drei lernstände pro Karte, hören fehlt in der Beschreibung. Ist das tatsächlich so?",
   "zeit": "2026-12-23 17:37"
+ },
+ {
+  "id": "eigen:Sì, parlo tedesco e un po' di italiano.",
+  "it": "Sì, parlo tedesco e un po' di italiano.",
+  "de": "Ja, ich spreche Deutsch und ein bisschen Italienisch.",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "Sì parlo tedesco e un po' d'italiano",
+  "zeit": "2026-12-24"
  }
 ]

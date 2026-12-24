@@ -1302,22 +1302,26 @@ function aussortiertGewusst(r) {
 const a1Ids = () => A1_IDS || (A1_IDS = new Set(LEKTION_LISTE.flatMap(lektionKarten).concat(THEMEN_LISTE.flatMap(themaAlleKarten)).map((k) => k.id)));
 // Wie viele Karten könntest du zu diesem Zeitpunkt abrufen? (Summe der Wahrscheinlichkeiten)
 function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
-  const f = damals ? abrufWDamals : abrufW, a1 = a1Ids();
+  const f = damals ? abrufWDamals : abrufW, a1 = a1Ids(), zr = a1Richtungen();
   let itde = 0, deit = 0, inA1 = 0;
   for (const key in S.karten) {
     const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r) || !richtungOk(KARTE_NACH_ID[id], r)) continue; // aussortierte: unten mit 100 % · lange Sätze nicht für sagen
     const p = f(S.karten[key], zeitpunkt);
     if (r === "it-de") itde += p; else if (r === "de-it") deit += p; // ✍️ schreiben zählt nicht doppelt als „sagen“
-    if (a1.has(id)) inA1 += p;
+    if (a1.has(id) && zr.includes(r)) inA1 += p; // nur die Richtungen des A1-Ziels (🎧 hören zählt nicht mit)
   }
-  // Aussortiertes weiß man – zählt voll mit (auch ohne Wiederholen)
+  // Aussortiertes weiß man – zählt voll mit (auch ohne Wiederholen), je Richtung einzeln:
+  // nur für die Richtungen, für die es aussortiert ist (ganze Karte = alle), und nur wenn die Richtung zum Ziel gehört und bei der Karte möglich ist
   const aIt = aussortiertGewusst("it-de"), aDe = aussortiertGewusst("de-it");
   itde += aIt.length; deit += aDe.length;
-  inA1 += aIt.filter((id) => a1.has(id)).length + aDe.filter((id) => a1.has(id)).length;
+  zr.forEach((r) => { inA1 += aussortiertGewusst(r).filter((id) => a1.has(id) && richtungOk(KARTE_NACH_ID[id], r)).length; });
   return { itde: Math.round(itde), deit: Math.round(deit), a1: Math.round(inA1) };
 }
 // A1 gilt als erreicht, wenn 90 % des A1-Stoffs (Karten in den geübten Richtungen) abrufbar sind
-const a1Ziel = () => Math.round(a1Ids().size * richtungenFuer(S.einstellungen.richtung).length * 0.9);
+// Stand und Ziel beziehen sich auf dieselben Richtungen (die eingestellten Lernrichtungen, ohne 🎧 hören) –
+// und das Ziel zählt nur Richtungen, die bei der Karte überhaupt möglich sind (z. B. kein Sprechen bei sehr kurzen Wörtern)
+const a1Richtungen = () => richtungenFuer(S.einstellungen.richtung);
+const a1Ziel = () => { const zr = a1Richtungen(); let n = 0; a1Ids().forEach((id) => zr.forEach((r) => { if (richtungOk(KARTE_NACH_ID[id], r)) n++; })); return Math.round(n * 0.9); };
 const tagMinus = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
 // Tageswerte festhalten: heute gemessen, fehlende frühere Tage (seit dem ersten Übungstag) nachträglich geschätzt
 function verlaufAktualisieren() {

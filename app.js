@@ -1308,7 +1308,7 @@ function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
     const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r) || !richtungOk(KARTE_NACH_ID[id], r)) continue; // aussortierte: unten mit 100 % · lange Sätze nicht für sagen
     const p = f(S.karten[key], zeitpunkt);
     if (r === "it-de") itde += p; else if (r === "de-it") deit += p; // ✍️ schreiben zählt nicht doppelt als „sagen“
-    if (a1.has(id) && zr.includes(r)) inA1 += p; // nur die Richtungen des A1-Ziels (🎧 hören zählt nicht mit)
+    if (a1.has(id) && zr.includes(r)) inA1 += p; // nur die Richtungen des A1-Ziels (lesen, sprechen, schreiben, hören)
   }
   // Aussortiertes weiß man – zählt voll mit (auch ohne Wiederholen), je Richtung einzeln:
   // nur für die Richtungen, für die es aussortiert ist (ganze Karte = alle), und nur wenn die Richtung zum Ziel gehört und bei der Karte möglich ist
@@ -1318,9 +1318,9 @@ function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   return { itde: Math.round(itde), deit: Math.round(deit), a1: Math.round(inA1) };
 }
 // A1 gilt als erreicht, wenn 90 % des A1-Stoffs (Karten in den geübten Richtungen) abrufbar sind
-// Stand und Ziel beziehen sich auf dieselben Richtungen (die eingestellten Lernrichtungen, ohne 🎧 hören) –
+// Stand und Ziel beziehen sich auf dieselben Richtungen: die eingestellten Lernrichtungen plus 🎧 hören –
 // und das Ziel zählt nur Richtungen, die bei der Karte überhaupt möglich sind (z. B. kein Sprechen bei sehr kurzen Wörtern)
-const a1Richtungen = () => richtungenFuer(S.einstellungen.richtung);
+const a1Richtungen = () => [...new Set([...richtungenFuer(S.einstellungen.richtung), "it-de-h"])];
 const a1Ziel = () => { const zr = a1Richtungen(); let n = 0; a1Ids().forEach((id) => zr.forEach((r) => { if (richtungOk(KARTE_NACH_ID[id], r)) n++; })); return Math.round(n * 0.9); };
 const tagMinus = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
 // Tageswerte festhalten: heute gemessen, fehlende frühere Tage (seit dem ersten Übungstag) nachträglich geschätzt

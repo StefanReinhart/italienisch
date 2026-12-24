@@ -36,5 +36,11 @@
   "nachricht": "Warum contenta und nicht contento",
   "antwort": "sono contento del lavoro",
   "zeit": "2026-12-24"
+ },
+ {
+  "typ": "nachricht",
+  "id": "allgemein",
+  "nachricht": "Contenta contento sind nicht im Wörterbuch",
+  "zeit": "2026-12-24 10:51"
  }
 ]

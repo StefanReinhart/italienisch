@@ -20,5 +20,12 @@
   "de": "ein Weinglas",
   "nachricht": "Die Frage ist nicht eindeutig, noch (leer) ergänzen",
   "zeit": "2026-12-24"
+ },
+ {
+  "id": "p_praep:fraduegiorni",
+  "it": "fra due giorni",
+  "de": "in zwei Tagen",
+  "nachricht": "Die Beispiele der Erklärung als Karten",
+  "zeit": "2026-12-24"
  }
 ]

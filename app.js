@@ -4362,14 +4362,28 @@ function fehlerMenue() {
       ${zeile("fFragen", "🗣️", "Frage & Antwort", fragen.length, "Fragen")}
     </div>`);
   const klick = (id, fn) => { const el = document.getElementById(id); if (el && !el.disabled) el.onclick = fn; };
-  klick("fKarten", () => {
-    const liste = verteilen(karten.slice(0, 20));
-    kartenRunde(liste, { zurueck: "fehler" });
-  });
+  klick("fKarten", () => geheZu("fehlerkarten")); // erst die Liste, dort oben der Üben-Knopf
   klick("fGram", () => quizStarten({ aufgaben: mischen(gram.slice(0, 15)), pos: 0, punkte: 0, zurueck: "fehler", titel: "Grammatik-Fehler", nochmal: "fehler" }));
   klick("fSatz", () => { satz = null; geheZu("satzbau-fehler"); });
   klick("fSprechen", () => sprechenStarten(sprechenListe, { trotzdem: true })); // Fehlerliste: schwache Sätze, unabhängig vom Termin
   klick("fFragen", () => { gespraech = { liste: mischen(fragen), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); });
+}
+
+// Vokabeln & Phrasen mit Fehlern: erst die Liste mit Stand, oben der Knopf zum Üben
+function fehlerKartenSeite() {
+  setzeKopf("Vokabeln & Phrasen", "fehler");
+  const karten = schwacheKarten(), nach = new Map();
+  karten.forEach(({ k, r }) => { if (!nach.has(k.id)) nach.set(k.id, { k, rs: [] }); nach.get(k.id).rs.push(r); });
+  const eintraege = [...nach.values()];
+  const stand = (id, r) => { const z = zustand(id, r) || {}; return `${RICHTUNG_SYM[r]} ${z.falsch || 0} × falsch · ${z.richtig || 0} × richtig`; };
+  zeige(`
+    <p>Diese Karten hattest du <b>oft falsch</b> oder als „nicht gewusst“ markiert – oben die wackeligsten. Geübt wird nur in den Richtungen, in denen es Fehler gab. Antippen zeigt die Karte mit Erklärung.</p>
+    ${karten.length ? `<button class="btn voll" id="fkUeben">▶ ${eintraege.length} ${eintraege.length === 1 ? "Karte" : "Karten"} üben${karten.length > 20 ? " (die ersten 20 Aufgaben)" : karten.length !== eintraege.length ? ` (${karten.length} Aufgaben)` : ""}</button>` : ""}
+    <div class="liste" style="margin-top:12px">${eintraege.length ? eintraege.map(({ k, rs }) => `
+      <button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)}<br>${rs.map((r) => stand(k.id, r)).join("<br>")}</small></span><span class="pfeil">›</span></button>`).join("")
+      : `<p class="leise">Aktuell keine – sehr gut!</p>`}</div>`);
+  const u = document.getElementById("fkUeben");
+  if (u) u.onclick = () => kartenRunde(verteilen(karten.slice(0, 20)), { zurueck: "fehlerkarten" });
 }
 
 // ---------- Harte Nüsse: von Hand markierte Karten ----------
@@ -5701,7 +5715,7 @@ function route(zurueck) {
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? lueckenSeite(arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
-    rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
+    rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, fehlerkarten: fehlerKartenSeite, typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
     phrasen: () => (arg ? phrasenGruppe(arg) : phrasenMenue()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), phrasenbuch: phrasenbuchSeite, wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
   };
   (seiten[teil] || startseite)();

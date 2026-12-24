@@ -12,6 +12,7 @@ window.ABGELEHNTE_ANTWORTEN = {
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
   "eigen:Non so.": ["Non lo so."],
+  "eigen:Ha settant'anni.": ["Ha settanta anni."],
   "eigen:„Wasser“ in italiano si dice „l'acqua“.": ["„Wasser“ si dice in italiano „l'acqua“.", "Wasser si dice in italiano l'acqua"],
   "eigen:Sì, parlo tedesco e un po' di italiano.": ["Sì, parlo tedesco e un po' d'italiano."],
   "eigen:Sono contenta del lavoro.": ["Sono contento del lavoro."],

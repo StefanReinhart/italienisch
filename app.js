@@ -3828,7 +3828,9 @@ function themenSeite() {
       const st = themaStand(Th), f = themaAlleKarten(Th).filter((k) => faellig.has(k.id)).length, g = geuebtText(Th.id);
       return `<button class="zeile" data-gehe="thema/${Th.id}"><span class="sym">${Th.sym}</span><span class="mitte">${esc(Th.name)}<small>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest${f ? ` · <b>${f} fällig</b>` : ""}${g ? ` · ${g}` : ""}${quelle.has(Th.id) ? " · ✨" : ""}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
     }).join("")}</div>
-    <p class="leise">✨ = Aus diesen Themen kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken) – automatisch aus den ${NEU_THEMEN_MAX} zuletzt geübten Themen. Was du bei „Thema üben“ lernst, wird bei „Heute üben“ automatisch wiederholt, genau wie alle anderen Karten.</p>`);
+    <p class="leise">✨ = Aus diesen Themen kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken) – automatisch aus den ${NEU_THEMEN_MAX} zuletzt geübten Themen. Was du bei „Thema üben“ lernst, wird bei „Heute üben“ automatisch wiederholt, genau wie alle anderen Karten.</p>
+    <h2>Aussortiert</h2>
+    <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
 }
 // Kartengruppen eines Themas (Lektions-Gruppe, Wortschatz- und Phrasen-Gruppen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
 function themaGruppenHtml(Th) {
@@ -5403,7 +5405,7 @@ function lernstandZeile(id, r) {
 }
 // Liste der aussortierten Karten – antippen öffnet die Karte, dort „↩️ Wieder aufnehmen“
 function aussortiertSeite() {
-  setzeKopf("🗃️ Aussortierte Karten", "karten");
+  setzeKopf("🗃️ Aussortierte Karten", "themen");
   const liste = aussortierteEintraege();
   zeige(`<p>Diese Karten musst du nicht mehr lernen – ganz oder nur für einen Lernstand (z. B. nur 🎧 hören). Dort kommen sie nicht mehr dran. Antippen öffnet die Karte; dort kannst du sie mit „↩️ Wieder aufnehmen“ zurückholen.</p>
     <div class="liste">${liste.length ? liste.map((x) => kachelHtml(KARTE_NACH_ID[x.id]).replace(`<span class="pfeil">›</span>`, `<span class="leise" style="white-space:nowrap">${x.r ? RICHTUNG_SYM[x.r] + " nur " + RICHTUNG_KURZ[x.r] : "🗃️ ganz"}</span>`)).join("") : `<p class="leise">Noch keine Karte aussortiert. Aussortieren geht bei jeder Karte (🗃️ oben links auf der Karteikarte oder auf der Seite der Karte).</p>`}</div>`);

@@ -65,5 +65,12 @@
   "de": "Woher kommt ihr?",
   "nachricht": "Passende Erklärung zur Karte",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "eigen:Da quanto tempo studi l'italiano?",
+  "it": "Da quanto tempo studi l'italiano?",
+  "de": "Seit wann lernst du Italienisch?",
+  "nachricht": "Passende Erklärung zur Karte",
+  "zeit": "2026-12-25"
  }
 ]

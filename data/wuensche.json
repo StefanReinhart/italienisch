@@ -86,5 +86,12 @@
   "de": "Das Museum ist zehn Minuten zu Fuß entfernt.",
   "nachricht": "Passende Erklärung zur Karte",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk_l1:Vengo dalla Germania.",
+  "it": "Vengo dalla Germania.",
+  "de": "Ich komme aus Deutschland.",
+  "nachricht": "Bedeutet das ich komme gerade...?",
+  "zeit": "2026-12-25"
  }
 ]

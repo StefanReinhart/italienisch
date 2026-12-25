@@ -14,5 +14,13 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "mi piace di vederti",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "eigen:Parto fra due giorni.",
+  "it": "Parto fra due giorni.",
+  "de": "Ich fahre in zwei Tagen ab.",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "parto tra due giorni",
+  "zeit": "2026-12-25"
  }
 ]

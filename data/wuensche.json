@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "id": "eigen:Torno tra due giorni.",
+  "it": "Torno tra due giorni.",
+  "de": "Ich komme in zwei Tagen zurück.",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "ritorno tra due giorni",
+  "zeit": "2026-12-25"
+ }
+]

@@ -26,5 +26,12 @@
   "de": "in Italien / nach Italien",
   "nachricht": "Mache zwei Karten daraus, in Italien und nach Italien",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "satz:Voglio imparare l'italiano.",
+  "it": "Voglio imparare l'italiano.",
+  "de": "Ich will Italienisch lernen.",
+  "nachricht": "Bei Satzbau üben: das erste Wort nicht groß schreiben wenn es nicht groß geschrieben wird, sonst ist es es  ja zu einfach",
+  "zeit": "2026-12-25"
  }
 ]

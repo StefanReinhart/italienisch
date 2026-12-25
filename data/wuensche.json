@@ -12,5 +12,12 @@
   "de": "Bist du schon lange hier?",
   "nachricht": "Erklärung spezifisch an Karte anpassen",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "eigen:Sì, mi piace molto cucinare, soprattutto la pasta e il risotto.",
+  "it": "Sì, mi piace molto cucinare, soprattutto la pasta e il risotto.",
+  "de": "Ja, ich koche sehr gern, vor allem Pasta und Risotto.",
+  "antwort": "Sì mi molto piace cucinare soprattutto la pasta e il risotto",
+  "zeit": "2026-12-25"
  }
 ]

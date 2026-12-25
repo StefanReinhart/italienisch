@@ -84,7 +84,7 @@ const STANDARD = {
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
   claudeFehler: [],    // Fehler, die Claude in Gesprächen gefunden hat: { text, zeit, genutzt }
-  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 25, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
+  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 15, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
   tage: {},            // Datum → Anzahl geübter Aufgaben
   neueHeute: { datum: "", anzahl: 0 }
 };
@@ -115,6 +115,8 @@ function umstellen(roh) {
   // 16.12.2026: neuer Lernalgorithmus (FSRS) – vorher einmalig eine Sicherung des alten Lernstands auf diesem Gerät ablegen
   if (!s.fsrsUmstellung) { try { localStorage.setItem("italienisch-app-v1-vor-fsrs", JSON.stringify(roh)); } catch (e) {} s.fsrsUmstellung = Date.now(); }
   if (!s.einstellungen.neu25) { if (s.einstellungen.neueProTag === 10) s.einstellungen.neueProTag = 25; s.einstellungen.neu25 = true; }
+  // 25.12.2026: „Neue Karten pro Tag“ zählt jetzt ganze Karten (alle Richtungen zusammen) – Richtwert 15, einmalig umstellen
+  if (!s.einstellungen.neu15) { if (s.einstellungen.neueProTag === 25) s.einstellungen.neueProTag = 15; s.einstellungen.neu15 = true; }
   return s;
 }
 let datenStand = 0; // zählt jede Speicherung – Zwischenspeicher (z. B. fällige Karten) werden dann neu berechnet
@@ -1883,7 +1885,7 @@ function karteZeigen() {
     // „Heute üben → Wiederholen“: gleich die nächsten fälligen Karten anbieten (baut einen Rückstand schneller ab)
     const naechste = sitzung.wdhRunde && wdhHeuteUebrig() ? heuteWiederholenListe().length : 0;
     const nochRunde = naechste ? `<button class="btn voll" id="nochRunde" style="min-height:56px;font-size:18px">🔁 Noch eine Runde (${naechste} Karten · insgesamt ${anzahlFaellig()} fällig)</button>` : "";
-    zeige(`<div class="karte"><div class="wort">🎉 Geschafft!</div><p>Du hast ${sitzung.gesamt} Karten geübt.</p></div>${nochRunde}
+    zeige(`<div class="karte"><div class="wort">🎉 Geschafft!</div><p>Du hast ${sitzung.entdecken && sitzung.limit ? (sitzung.gezaehlt || 0) + " neue" : sitzung.gesamt} Karten ${sitzung.entdecken && sitzung.limit ? "kennengelernt" : "geübt"}.</p></div>${nochRunde}
       ${schrittFertig() ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" data-zurueck="${sitzung.zurueck || "karten"}">Zurück</button><button class="btn zweit" data-heim="1">Startseite</button></div>`}`);
     sitzung = null;
     const nr = document.getElementById("nochRunde"); if (nr) nr.onclick = () => heuteStarten("wiederholen");
@@ -1919,7 +1921,7 @@ function karteZeigen() {
   const art = ein ? (ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info") : null;
   const sicherKnopf = sitzung.aufgedeckt && (!ein || ein.stufe !== "falsch") ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">☐ Sitzt<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "";
   zeige(uebungsKarte({
-    fortschritt: [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt],
+    fortschritt: sitzung.entdecken && sitzung.limit ? [Math.min((sitzung.gezaehlt || 0) + 1, sitzung.limit), sitzung.limit] : [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt],
     inhalt: `<div class="uk-kopf">${neu ? "✨ Neu · " : ""}${frage}</div>${lernstandHtml(k.id, r)}${haupt}${hilfe}`,
     geloest: !!sitzung.aufgedeckt,
     loesung: markiert ? antwortMarkiertHtml(ein.ziel || k.it, String(ein.eingabe).replace(/^🎤 /, "")) : diktat ? `${esc(k.it)} ${lautBtn(k.it)}` : `${esc(hinten)}${itDe ? "" : lautBtn(k.it)}`,
@@ -1930,7 +1932,7 @@ function karteZeigen() {
       : sitzung.entdecken
         ? { art: "bewerten", reihe: true, knoepfe: [{ attr: "data-ent", wert: "kannte", cls: "btn zweit", name: "👍 Kannte ich schon" }, { attr: "data-ent", wert: "neu", cls: "btn", name: "✨ Neu für mich" }], fuss: "Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen." }
         : { art: "bewerten", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")], fuss: ein ? "Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten." : null },
-    aktionen: { id: k.id, r, sicher: sicherKnopf, nochmal: "kNochmal", pruefen: ein && ein.eingabe ? ein.eingabe : null, pruefenAus: r === "it-de-h", fehlerKey: ein && ein.fehlerKey },
+    aktionen: { id: k.id, r: sitzung.entdecken ? undefined : r, sicher: sicherKnopf, nochmal: "kNochmal", pruefen: ein && ein.eingabe ? ein.eingabe : null, pruefenAus: r === "it-de-h", fehlerKey: ein && ein.fehlerKey },
     nichtGewusst: true,
     nav: { zurueck: (sitzung.verlauf || []).length > 0, weiter: "Überspringen ›", primaer: false }
   }));
@@ -2005,20 +2007,24 @@ function karteZeigen() {
   }
   // „Neues entdecken“: Kannte ich schon → wie „Gut“ · Neu für mich → kommt bald zum Wiederholen, ohne als Fehler zu zählen
   const vorher = () => (S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null);
+  const vorherAlle = () => Object.fromEntries(RICHTUNGEN.map((rr) => [schluessel(k.id, rr), S.karten[schluessel(k.id, rr)] ? JSON.stringify(S.karten[schluessel(k.id, rr)]) : null]));
   $app.querySelectorAll("[data-ent]").forEach((b) => (b.onclick = () => {
-    const v = vorher();
-    if (istNeu(k.id, r)) { neueHeuteUebrig(); S.neueHeute.anzahl++; }
-    if (b.dataset.ent === "kannte") bewerte(k.id, r, 2);
-    else {
-      if (istNeu(k.id, r)) statZaehlen("neu");
-      S.karten[key] = { ease: 2.5, intervall: 0, wdh: 0, faellig: Date.now() + 10 * 60 * 1000, richtig: 0, falsch: 0, vergessen: 0, zuletzt: Date.now(), status: "lernen", S: FSRS_START_S[0], D: 5, letzte: Date.now(), fehler: 0 };
-      geuebt();
-    }
-    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: b.dataset.ent === "kannte" ? 2 : 0, eingabe: null, vorher: v });
-    sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern(); karteZeigen();
+    const v = vorher(), vAlle = vorherAlle(), kannte = b.dataset.ent === "kannte";
+    karteEntdecken(k, r, kannte); // gilt für die ganze Karte – zählt als EINE neue Karte des Tages
+    sitzung.gezaehlt = (sitzung.gezaehlt || 0) + 1;
+    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: kannte ? 2 : 0, eingabe: null, vorher: v, vorherAlle: vAlle, entdeckt: true, gezaehlt: true });
+    sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern();
+    if (sitzung.limit && sitzung.gezaehlt >= sitzung.limit) sitzung.pos = sitzung.liste.length; // Tagesziel erreicht
+    karteZeigen();
   }));
   $app.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => {
     const n = +b.dataset.n, v = vorher();
+    if (sitzung.entdecken && n === 4) { // ✓ Sitzt im „Neues entdecken“: ganze Karte, alle Richtungen – zählt nicht zu den neuen Karten des Tages
+      const vAlle = vorherAlle(); karteGanzSicher(k);
+      (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: 4, eingabe: null, vorher: v, vorherAlle: vAlle, entdeckt: true, gezaehlt: false });
+      toast("✓ Sitzt – die ganze Karte kommt erst in einem halben Jahr wieder.");
+      sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern(); return karteZeigen();
+    }
     const z0 = zustand(k.id, r), nochNichtFaellig = sitzung.trotzdem && z0 && z0.faellig > Date.now();
     if (nochNichtFaellig && n !== 4) { rueckmeldung(k.id, r, n > 0); geuebt(); }
     else if (!sitzung.frei || n === 4) {
@@ -2087,6 +2093,12 @@ function karteRueckblick() {
   $app.querySelectorAll("[data-neu]").forEach((b) => (b.onclick = () => {
     const m = +b.dataset.neu; if (m === n) return;
     const key = schluessel(k.id, r);
+    if (eintrag.vorherAlle) { // „Neues entdecken“: alle Richtungen der Karte zurücksetzen und die Antwort neu anwenden
+      Object.entries(eintrag.vorherAlle).forEach(([kk, vv]) => { if (vv) S.karten[kk] = JSON.parse(vv); else delete S.karten[kk]; });
+      const zaehlen = !eintrag.gezaehlt; eintrag.gezaehlt = true; if (zaehlen) sitzung.gezaehlt = (sitzung.gezaehlt || 0) + 1;
+      karteEntdecken(k, r, m > 0, m, zaehlen); eintrag.n = m; speichern();
+      toast(`Neu bewertet: ${namen[m]}`, 2000); return karteZeigen();
+    }
     if (eintrag.vorher) S.karten[key] = JSON.parse(JSON.stringify(eintrag.vorher)); else delete S.karten[key];
     bewerte(k.id, r, m);
     // „Nicht gewusst“ kommt in dieser Runde nochmal dran – beim Umbewerten entsprechend anpassen
@@ -4007,26 +4019,67 @@ function heuteWiederholenListe() {
   const richt = richtungenFuer(S.einstellungen.richtung).filter((r) => !(art === "schreiben" && r === "de-it") && !(art === "sprechen" && r === "de-it-s"));
   return verteilen(faelligeKarten().filter((x) => richt.includes(x.r) || x.r === "it-de-h").slice(0, Math.min(heuteAnzahl("wdh"), wdhHeuteUebrig())));
 }
-function heuteEntdeckenListe(anzahl = neueHeuteUebrig()) {
-  // bis zur Tagesgrenze „Neue Karten pro Tag“ – danach auf Nachfrage 10 weitere (keine harte Sperre)
-  const frei = anzahl;
-  const richt = richtungenFuer(S.einstellungen.richtung);
+// „Neues entdecken“: jede Karte wird nur EINMAL gezeigt – bevorzugt Deutsch → Italienisch (wer es sagen kann, versteht es auch).
+// Deine Antwort gilt für die ganze Karte (siehe karteEntdecken). puffer: so viele Kandidaten mehr, weil „Sitzt“ und „Aussortieren“
+// nicht zu den neuen Karten des Tages zählen.
+const lernRichtungenKarte = (k) => richtungenFuerKarte(k, richtungenFuer(S.einstellungen.richtung)).filter((r) => !istAussortiert(k.id, r));
+const entdeckRichtung = (alle) => (alle.includes("de-it") ? "de-it" : alle[0]);
+function heuteEntdeckenListe(anzahl = neueHeuteUebrig(), puffer = 1) {
+  // bis zur Tagesgrenze „Neue Karten pro Tag“ (jede Karte zählt einmal) – danach auf Nachfrage 10 weitere (keine harte Sperre)
   const quelle = ohneAussortierte(neuQuellThemen().flatMap(themaAlleKarten)); // zuletzt geübte Themen, das zuletzt geübte zuerst
-  const gesehen = new Set(), woerter = [], weiter = [];
-  quelle.forEach((k) => {
-    if (gesehen.has(k.id)) return; gesehen.add(k.id);
-    if (richt.includes("it-de") && istNeu(k.id, "it-de") && !istAussortiert(k.id, "it-de")) woerter.push({ k, r: "it-de" });
-    // schon verstanden (einmal gewusst) → jetzt auch 🗣️ sprechen bzw. ✍️ schreiben kennenlernen
-    const v = zustand(k.id, "it-de");
-    if (!richt.includes("it-de") || (v && v.wdh >= 1)) richtungenFuerKarte(k, ["de-it", "de-it-s"]).filter((r) => richt.includes(r) && istNeu(k.id, r) && !istAussortiert(k.id, r)).forEach((r) => weiter.push({ k, r }));
-  });
-  // abwechselnd: neue Karten und neue Richtungen schon bekannter Karten
-  const neue = [];
-  for (let i = 0; neue.length < frei && (i < woerter.length || i < weiter.length); i++) {
-    if (i < woerter.length) neue.push(woerter[i]);
-    if (neue.length < frei && i < weiter.length) neue.push(weiter[i]);
+  const gesehen = new Set(), neue = [];
+  for (const k of quelle) {
+    if (neue.length >= anzahl * puffer) break;
+    if (gesehen.has(k.id)) continue; gesehen.add(k.id);
+    const alle = lernRichtungenKarte(k);
+    if (alle.length && alle.every((r) => istNeu(k.id, r))) neue.push({ k, r: entdeckRichtung(alle) }); // nur ganz neue Karten
   }
   return neue;
+}
+// Eine Richtung für später vormerken: gilt beim ersten Bewerten als ganz neu (siehe bewerte), kommt erst an diesem Tag dran
+function richtungEinplanen(id, r, tage) {
+  const key = schluessel(id, r); if (S.karten[key]) return;
+  S.karten[key] = { ease: 2.5, intervall: 0, wdh: 0, faellig: startDesTages(Date.now() + tage * TAG), richtig: 0, falsch: 0, vergessen: 0, zuletzt: Date.now() };
+}
+// Antwort im „Neues entdecken“ – gilt für die GANZE Karte:
+//  · Kannte ich schon (gefragt Deutsch → Italienisch): 👁️ lesen und 🗣️ sprechen beginnen als „Gut“, ✍️ schreiben in 2 Tagen
+//  · Kannte ich schon (gefragt Italienisch → Deutsch): 👁️ lesen als „Gut“, 🗣️ sprechen in 1 Tag, ✍️ schreiben in 3 Tagen
+//  · Neu für mich: 👁️ lesen kommt in 10 Minuten (kein Fehler), 🗣️ sprechen in 1 Tag, ✍️ schreiben in 3 Tagen
+// zaehlen: die Karte zählt zu den neuen Karten des Tages (einmal je Karte, egal wie viele Richtungen)
+function karteEntdecken(k, r, kannte, note = 2, zaehlen = true) {
+  const alle = ["it-de", "de-it", "de-it-s"].filter((x) => lernRichtungenKarte(k).includes(x));
+  const neuR = (x) => alle.includes(x) && istNeu(k.id, x);
+  if (zaehlen) { neueHeuteUebrig(); S.neueHeute.anzahl++; }
+  let sofort = [];
+  if (kannte) {
+    sofort = (r === "it-de" ? ["it-de"] : ["it-de", "de-it"]).filter(neuR);
+    if (!sofort.length && alle.length) sofort = [alle.find(neuR)].filter(Boolean);
+    sofort.forEach((x) => bewerte(k.id, x, note));
+  } else {
+    const erste = alle.find(neuR);
+    if (erste) {
+      statZaehlen("neu");
+      S.karten[schluessel(k.id, erste)] = { ease: 2.5, intervall: 0, wdh: 0, faellig: Date.now() + 10 * 60 * 1000, richtig: 0, falsch: 0, vergessen: 0, zuletzt: Date.now(), status: "lernen", S: FSRS_START_S[0], D: 5, letzte: Date.now(), fehler: 0 };
+      sofort = [erste];
+      geuebt();
+    }
+  }
+  alle.filter(neuR).forEach((x) => richtungEinplanen(k.id, x, x === "de-it-s" && sofort.includes("de-it") ? 2 : x === "de-it-s" ? 3 : 1));
+}
+// ✓ Sitzt im „Neues entdecken“: für ALLE Richtungen (lesen, sprechen, schreiben, hören) – kommt in einem halben Jahr wieder
+function karteGanzSicher(k) {
+  [...new Set([...LERN_RICHTUNGEN.filter((x) => richtungOk(k, x)), "it-de-h"])].forEach((x) => { if (!istAussortiert(k.id, x)) richtungSicherSetzen(k.id, x, true); });
+}
+// Einmalig: Karten, bei denen 👁️ lesen schon läuft, 🗣️ sprechen / ✍️ schreiben aber noch ganz neu sind, werden gestaffelt eingeplant
+// (je Tag ein paar Karten) – sie tauchen im „Neues entdecken“ nicht mehr auf, sondern kommen von selbst beim Wiederholen dran.
+const EINPLAN_PRO_TAG = 8;
+function richtungenEinplanenEinmalig() {
+  if (S.einstellungen.richtungenGeplant) return;
+  const kandidaten = ALLE_KARTEN.filter((k) => zustand(k.id, "it-de") && !istAussortiert(k.id) && lernRichtungenKarte(k).some((r) => r !== "it-de" && istNeu(k.id, r)))
+    .sort((a, b) => (zustand(a.id, "it-de").zuletzt || 0) - (zustand(b.id, "it-de").zuletzt || 0));
+  kandidaten.forEach((k, i) => { const tag = 1 + Math.floor(i / EINPLAN_PRO_TAG), alle = lernRichtungenKarte(k); if (alle.includes("de-it") && istNeu(k.id, "de-it")) richtungEinplanen(k.id, "de-it", tag); if (alle.includes("de-it-s") && istNeu(k.id, "de-it-s")) richtungEinplanen(k.id, "de-it-s", tag + 2); });
+  S.einstellungen.richtungenGeplant = true;
+  speichern();
 }
 // Lektion weiter: nächster offener Schritt (Erklärung, Grammatik, Hör-Dialog, Sprechen) der vordersten aktiven Lektion
 function heuteSchritte() {
@@ -4131,9 +4184,9 @@ function heuteStarten(id) {
   }
   if (id === "entdecken") {
     const n = neueAnzahlFragen(); if (!n) { heuteAktiv = null; return heuteMenue(); }
-    const liste = heuteEntdeckenListe(n);
+    const liste = heuteEntdeckenListe(n, 4); // mehr Kandidaten als nötig: „Sitzt“ und „Aussortieren“ zählen nicht zu den neuen Karten
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
-    return karten(liste, { entdecken: true, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
+    return karten(liste, { entdecken: true, limit: n, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
   }
   if (id === "gespraech") {
     gespraech = { liste: gZiehen(ALLE_FRAGEN, (q) => q.key, heuteAnzahl("fragen")), pos: 0 };
@@ -5584,7 +5637,7 @@ function einstellungen(arg) {
       <input type="range" id="tempo" min="0.5" max="1.2" step="0.05" value="${E.tempo}"></div>
     <div class="einstellung"><label>Neue Karten pro Tag: <span id="neuWert">${E.neueProTag}</span></label>
       <input type="range" id="neu" min="5" max="40" step="5" value="${E.neueProTag}">
-      <p class="leise">Die eine Zahl für alles Neue: „Neues entdecken“, „Neue kennenlernen“ in den Themen und gemischte Runden zählen zusammen. Ist sie erreicht, fragt die App, ob du trotzdem 10 weitere möchtest – keine harte Sperre. Gezählt wird jede Richtung einzeln.</p></div>
+      <p class="leise">Die eine Zahl für alles Neue: „Neues entdecken“, „Neue kennenlernen“ in den Themen und gemischte Runden zählen zusammen. Ist sie erreicht, fragt die App, ob du trotzdem 10 weitere möchtest – keine harte Sperre. Im „Neues entdecken“ zählt jede Karte einmal – deine Antwort gilt dort für alle Richtungen (lesen, sprechen, schreiben). Die Zahl stellst du hier selbst ein.</p></div>
     <div class="einstellung"><label>Selbst sagen und schreiben bis: <span id="maxAWert">${maxAktivWoerter() ? maxAktivWoerter() + " Wörter" : "keine Grenze"}</span></label>
       <input type="range" id="maxA" min="0" max="15" step="1" value="${maxAktivWoerter()}">
       <p class="leise">Längere Sätze kommen nur noch zum 👁️ Lesen und 🎧 Hören dran, nicht zum 🗣️ Sprechen und ✍️ Schreiben – kurze Wendungen lassen sich aktiv viel besser lernen. 0 = keine Grenze. Dein Lernstand bleibt erhalten.</p></div>
@@ -5789,6 +5842,7 @@ function route(zurueck) {
 }
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
+richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)
 speichern(); // übernommenen Lernstand (Version 1 → 2) gleich sichern
 route();
 setTimeout(() => { schluesselPruefen(); wuenscheSenden(); abgleichen(); }, 3000); // Schlüssel prüfen, Wünsche nachsenden, Lernstand abgleichen

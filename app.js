@@ -1352,7 +1352,20 @@ function neuesTempo() {
   const start = alle[0] > tagMinus(7) ? alle[0] : tagMinus(7);
   if (start > ende) return { wert: S.einstellungen.neueProTag, echt: false };
   const tage = Math.round((Date.parse(ende) - Date.parse(start)) / TAG) + 1;
-  return { wert: statSumme(start, ende).n / tage, echt: true, tage };
+  return { wert: statSumme(start, ende).n / tage, echt: true, tage, start, ende };
+}
+// Was du durch Aussortieren pro Tag erledigt hast (Richtungen des A1-Ziels, im selben Zeitraum wie neuesTempo): aussortiert = schon gekonnt.
+// Es kommt zum Tempo dazu – wer viel aussortiert, hat weniger zu tun, und die Prognose rechnet damit weiter.
+function aussortiertTempo(neu) {
+  if (!neu.echt) return 0;
+  const von = new Date(neu.start + "T00:00:00").getTime(), bis = new Date(neu.ende + "T00:00:00").getTime() + TAG, zr = a1Richtungen(), a1 = a1Ids();
+  let punkte = 0;
+  Object.entries(S.aussortiert || {}).forEach(([key, x]) => {
+    if (!x || !x.aus || !(x.zuletzt >= von && x.zuletzt < bis)) return;
+    const [id, r] = key.split("|"), k = KARTE_NACH_ID[id]; if (!k || !a1.has(id)) return;
+    punkte += (r ? [r] : zr).filter((rr) => zr.includes(rr) && richtungOk(k, rr)).length;
+  });
+  return punkte / neu.tage;
 }
 function lernAnalyse() {
   if (verlaufAktualisieren()) { try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -1368,12 +1381,12 @@ function lernAnalyse() {
   // Schneller als du tatsächlich neue Karten lernst, kann der Wortschatz auf Dauer nicht wachsen
   // (jede neue Karte bringt gut 0,9 abrufbare Karten) – sonst wäre die Prognose nach einem fleißigen Start (viel Aussortiertes) zu optimistisch.
   // Maßstab: dein echter Durchschnitt neu gelernter Karten der letzten 7 Tage (ohne Daten: die Einstellung „neue Karten pro Tag“).
-  const neu = neuesTempo();
-  const obergrenze = neu.wert * 0.9;
+  const neu = neuesTempo(), aus = aussortiertTempo(neu);
+  const obergrenze = neu.wert * 0.9 + aus;
   const tempoPrognose = tempoA1 == null ? null : Math.min(tempoA1, obergrenze);
   let prognose = null;
   if (jetzt.a1 >= ziel) prognose = { erreicht: true };
-  else if (tempoPrognose > 0.5) { const tage = (ziel - jetzt.a1) / tempoPrognose; prognose = { tage, datum: new Date(Date.now() + tage * TAG), begrenzt: tempoA1 > obergrenze, neu }; }
+  else if (tempoPrognose > 0.5) { const tage = (ziel - jetzt.a1) / tempoPrognose; prognose = { tage, datum: new Date(Date.now() + tage * TAG), begrenzt: tempoA1 > obergrenze, neu, aus }; }
   return { jetzt, tempo, tempoA1, spanne, w7, wVor, ziel, prognose, empfehlung: lernEmpfehlung(w7, wVor) };
 }
 // Empfehlung: mehr oder weniger neue Karten – nach Behaltensquote, ihrem Trend und dem Rückstand an fälligen Karten
@@ -1392,7 +1405,7 @@ function lernEmpfehlung(w7, wVor) {
 const prognoseText = (p) => !p ? "Für eine Prognose braucht es noch ein paar Übungstage mit Zuwachs."
   : p.erreicht ? "🎉 Du hast A1 erreicht: 90 % des A1-Stoffs sind abrufbar."
   : `Wenn du in diesem Tempo weiterlernst, erreichst du A1 voraussichtlich <b>${p.datum.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}</b> (in etwa ${p.tage < 21 ? Math.round(p.tage) + " Tagen" : p.tage < 120 ? Math.round(p.tage / 7) + " Wochen" : Math.round(p.tage / 30) + " Monaten"}).`
-    + (p.begrenzt ? (p.neu.echt ? ` <small>Gerechnet mit deinem Durchschnitt: ${p.neu.wert.toLocaleString("de-DE", { maximumFractionDigits: 1 })} neue Karten pro Tag in den letzten ${p.neu.tage} ${p.neu.tage === 1 ? "Tag" : "Tagen"} – schneller wächst der Wortschatz mit diesem Tempo nicht.</small>` : ` <small>Gerechnet mit ${S.einstellungen.neueProTag} neuen Karten pro Tag (deine Einstellung) – schneller wächst der Wortschatz damit nicht.</small>`) : "");
+    + (p.begrenzt ? (p.neu.echt ? ` <small>Gerechnet mit deinem Durchschnitt: ${p.neu.wert.toLocaleString("de-DE", { maximumFractionDigits: 1 })} neue Karten pro Tag in den letzten ${p.neu.tage} ${p.neu.tage === 1 ? "Tag" : "Tagen"}${p.aus >= 0.5 ? `, dazu Aussortiertes (etwa ${Math.round(p.aus)} Richtungen pro Tag)` : ""} – schneller wächst der Wortschatz mit diesem Tempo nicht.</small>` : ` <small>Gerechnet mit ${S.einstellungen.neueProTag} neuen Karten pro Tag (deine Einstellung) – schneller wächst der Wortschatz damit nicht.</small>`) : "");
 
 // Kleine SVG-Diagramme ohne Bibliothek. Antippen oder Überfahren eines Punktes/Balkens zeigt den Wert darunter.
 const kurzDatum = (d) => d.slice(8, 10) + "." + d.slice(5, 7) + ".";

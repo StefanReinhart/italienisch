@@ -30,5 +30,12 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "siamo in cinque. i miei genitori, le miei due sorelle, e io",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "p_begruessung:A presto!",
+  "it": "A presto!",
+  "de": "Bis bald!",
+  "nachricht": "A dopo als Erklärung auf die Karte",
+  "zeit": "2026-12-25"
  }
 ]

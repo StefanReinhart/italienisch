@@ -6,5 +6,13 @@
   "nachricht": "War meine Antwort richtig?",
   "antwort": "ritorno tra due giorni",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "eigen:Sono contento di vederti.",
+  "it": "Sono contento di vederti.",
+  "de": "Ich freue mich, dich zu sehen.",
+  "nachricht": "War meine Antwort richtig?",
+  "antwort": "mi piace di vederti",
+  "zeit": "2026-12-25"
  }
 ]

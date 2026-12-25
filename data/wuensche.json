@@ -44,5 +44,12 @@
   "de": "Normalerweise komme ich um acht an.",
   "nachricht": "Erklärung an Karte anpassen",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk_l9:Ho solo un bagaglio a mano.",
+  "it": "Ho solo un bagaglio a mano.",
+  "de": "Ich habe nur Handgepäck.",
+  "nachricht": "Passende Erklärung zur Karte",
+  "zeit": "2026-12-25"
  }
 ]

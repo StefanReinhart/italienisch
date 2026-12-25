@@ -58,5 +58,12 @@
   "de": "Morgen fange ich an zu lernen.",
   "nachricht": "Passende Erklärung zur Karte",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk_l1:Di dove siete?",
+  "it": "Di dove siete?",
+  "de": "Woher kommt ihr?",
+  "nachricht": "Passende Erklärung zur Karte",
+  "zeit": "2026-12-25"
  }
 ]

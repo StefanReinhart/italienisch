@@ -19,5 +19,12 @@
   "de": "Ja, ich koche sehr gern, vor allem Pasta und Risotto.",
   "antwort": "Sì mi molto piace cucinare soprattutto la pasta e il risotto",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "p_praep:initalia",
+  "it": "in Italia",
+  "de": "in Italien / nach Italien",
+  "nachricht": "Mache zwei Karten daraus, in Italien und nach Italien",
+  "zeit": "2026-12-25"
  }
 ]

@@ -79,5 +79,12 @@
   "de": "Haben Sie etwas zu essen?",
   "nachricht": "Passende Erklärung zur Karte",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk:ortsangaben:Il museo è ___ dieci minuti a piedi.",
+  "it": "Il museo è a dieci minuti a piedi.",
+  "de": "Das Museum ist zehn Minuten zu Fuß entfernt.",
+  "nachricht": "Passende Erklärung zur Karte",
+  "zeit": "2026-12-25"
  }
 ]

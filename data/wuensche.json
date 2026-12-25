@@ -72,5 +72,12 @@
   "de": "Seit wann lernst du Italienisch?",
   "nachricht": "Passende Erklärung zur Karte",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk_l3:Avete qualcosa da mangiare?",
+  "it": "Avete qualcosa da mangiare?",
+  "de": "Haben Sie etwas zu essen?",
+  "nachricht": "Passende Erklärung zur Karte",
+  "zeit": "2026-12-25"
  }
 ]

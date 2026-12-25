@@ -84,7 +84,7 @@ const STANDARD = {
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
   claudeFehler: [],    // Fehler, die Claude in Gesprächen gefunden hat: { text, zeit, genutzt }
-  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 15, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
+  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 10, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
   tage: {},            // Datum → Anzahl geübter Aufgaben
   neueHeute: { datum: "", anzahl: 0 }
 };
@@ -117,6 +117,8 @@ function umstellen(roh) {
   if (!s.einstellungen.neu25) { if (s.einstellungen.neueProTag === 10) s.einstellungen.neueProTag = 25; s.einstellungen.neu25 = true; }
   // 25.12.2026: „Neue Karten pro Tag“ zählt jetzt ganze Karten (alle Richtungen zusammen) – Richtwert 15, einmalig umstellen
   if (!s.einstellungen.neu15) { if (s.einstellungen.neueProTag === 25) s.einstellungen.neueProTag = 15; s.einstellungen.neu15 = true; }
+  // „Sitzt“ und „Aussortieren“ zählen nicht mit – darum reichen 10 neue Karten pro Tag (einmalig umstellen, falls noch 15 eingestellt sind)
+  if (!s.einstellungen.neu10) { if (s.einstellungen.neueProTag === 15) s.einstellungen.neueProTag = 10; s.einstellungen.neu10 = true; }
   return s;
 }
 let datenStand = 0; // zählt jede Speicherung – Zwischenspeicher (z. B. fällige Karten) werden dann neu berechnet

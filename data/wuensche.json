@@ -51,5 +51,12 @@
   "de": "Ich habe nur Handgepäck.",
   "nachricht": "Passende Erklärung zur Karte",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk:praep_verben:Domani comincio ___ studiare.",
+  "it": "Domani comincio a studiare.",
+  "de": "Morgen fange ich an zu lernen.",
+  "nachricht": "Passende Erklärung zur Karte",
+  "zeit": "2026-12-25"
  }
 ]

@@ -5,5 +5,12 @@
   "de": "Tschüss, bis später!",
   "nachricht": "Hier auch die Erklärung zu a dopo, a presto...",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk_l1:Sei qui da molto?",
+  "it": "Sei qui da molto?",
+  "de": "Bist du schon lange hier?",
+  "nachricht": "Erklärung spezifisch an Karte anpassen",
+  "zeit": "2026-12-25"
  }
 ]

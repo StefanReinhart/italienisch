@@ -93,5 +93,12 @@
   "de": "Ich komme aus Deutschland.",
   "nachricht": "Bedeutet das ich komme gerade...?",
   "zeit": "2026-12-25"
+ },
+ {
+  "id": "lk_l2:Ho due figli, un maschio e una femmina.",
+  "it": "Ho due figli, un maschio e una femmina.",
+  "de": "Ich habe zwei Kinder, einen Jungen und ein Mädchen.",
+  "nachricht": "Auch ... Un figlo e una figlia?",
+  "zeit": "2026-12-25"
  }
 ]

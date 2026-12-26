@@ -203,7 +203,8 @@ sopra il tavolo | über dem Tisch / auf dem Tisch | p_praep:sopratavolo
 più di dieci euro | über (mehr als) zehn Euro | p_praep:piudi
 a casa | zu Hause / nach Hause | p_praep:acasa
 a Roma | in Rom / nach Rom | p_praep:aroma
-in Italia | in Italien / nach Italien | p_praep:initalia
+Sono in Italia. | Ich bin in Italien. | p_praep:initalia
+Vado in Italia. | Ich fahre nach Italien. | p_praep:vadoinitalia
 in centro | im Zentrum / ins Zentrum | p_praep:incentro
 in città | in der Stadt | p_praep:incitta
 in campagna | auf dem Land / aufs Land | p_praep:incampagna

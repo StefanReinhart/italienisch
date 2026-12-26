@@ -35,6 +35,7 @@ sul / sulla | auf dem, auf der (su + Artikel)
 mi | mir, mich
 ti | dir, dich
 ci | dort, dorthin; uns
+darci | uns geben (dare + ci) – darci del tu = sich duzen
 vi | euch
 si | sich; man
 me | mich, mir (betont: per me)

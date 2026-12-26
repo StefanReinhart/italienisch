@@ -2958,10 +2958,22 @@ function quizZeigen() {
 
 // Satzbau
 let satz = null;
+// Satzbau: Das erste Wort steht klein, wenn es mitten im Satz auch klein geschrieben würde – sonst verrät der Großbuchstabe den Anfang.
+// Namen und Länder (die irgendwo mitten im Satz groß vorkommen, z. B. Anna, Roma, Italia, Lei) bleiben groß.
+let GROSS_MITTEN = null;
+function kleinAnfang(w) {
+  if (!GROSS_MITTEN) {
+    GROSS_MITTEN = new Set();
+    ALLE_KARTEN.forEach((k) => k.it.split(/\s+/).slice(1).forEach((t) => { const x = t.replace(/^[«"'(]+|[.,;:?!»")]+$/g, ""); if (/^[A-ZÀ-Ý]/.test(x)) GROSS_MITTEN.add(x); }));
+  }
+  const nackt = w.replace(/[.,;:?!]+$/, "");
+  return GROSS_MITTEN.has(nackt) ? w : w.charAt(0).toLowerCase() + w.slice(1);
+}
 function satzbauStart(pool, verlauf) {
   pool = pool && pool.length ? pool : SAETZE_LISTE;
   const s = gZiehen(pool, (x) => "satz:" + x.it, 1)[0];
   const woerter = s.it.replace(/[.?!]$/, "").split(" ");
+  woerter[0] = kleinAnfang(woerter[0]);
   let gemischt = mischen(woerter.map((w, i) => ({ w, i })));
   if (gemischt.every((x, i) => x.i === i)) gemischt = gemischt.reverse();
   satz = { s, woerter, gemischt, gewaehlt: [], geprueft: false, pool, verlauf: verlauf || [], rueck: null };

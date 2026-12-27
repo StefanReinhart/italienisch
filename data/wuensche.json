@@ -11,5 +11,13 @@
   "de": "Bist du schon lange hier?",
   "nachricht": "Was heißt bist oft hier",
   "zeit": "2026-12-27"
+ },
+ {
+  "id": "lk_l1:Possiamo darci del tu?",
+  "it": "Possiamo darci del tu?",
+  "de": "Können wir uns duzen?",
+  "nachricht": "Duzen als Karte aufnehmen, ach siezen",
+  "antwort": "Possiamo darci il tu",
+  "zeit": "2026-12-27"
  }
 ]

@@ -968,7 +968,7 @@ function akzentLeisten() {
   });
 }
 function ohneSprung(fn) { scrollBehalten = true; try { fn(); } finally { scrollBehalten = false; } }
-// 🙈 Nur hören: italienische Sätze erst einmal nur vorlesen, Text auf Wunsch einblenden (👁️ Karten, Sprechen, Hör-Dialoge)
+// 🙈 Nur hören: italienische Sätze erst einmal nur vorlesen, Text auf Wunsch einblenden (👁️ Karten, Sprechen)
 const nurHoeren = () => !!S.einstellungen.nurHoeren;
 const nurHoerenSchalter = () => `<div class="leise" style="margin:8px 0 4px">Verstehen üben mit:</div>${umschalter("nurHoerenWahl", nurHoeren() ? "an" : "aus", [["aus", "👁️ Lesen"], ["an", "🎧 Nur hören"]])}`;
 function nurHoerenVerdrahten(neu) {
@@ -1634,8 +1634,7 @@ function lernwegStraenge() {
     ...KURSE().map((K) => ({ id: "kurs_" + K.id, sym: K.sym, name: K.titel, schritte: K.bausteine.map((B, i) => ({ id: `k_${K.id}_${B.id}`, name: `${i + 1}. ${B.name}`, ziel: K.titel, los: `kurs/${K.id}:${B.id}`, messen: () => kursStand(K, B).prozent })) })),
     { id: "themen", sym: "📚", name: "Themen (80 % der Karten kennengelernt)", schritte: THEMEN_LISTE.map((Th) => ({ id: "t_" + Th.id, name: Th.name, ziel: "alle Karten und 🧭 Thema üben", los: "thema/" + Th.id, messen: () => { const k = themaAlleKarten(Th); return pz(k.filter((x) => !istNeu(x.id, "it-de") || istAussortiert(x.id, "it-de")).length, k.length); } })) },
     { id: "wortschatz", sym: "📈", name: "Wortschatz & Sprechen", schritte: [
-      { id: "w_300", name: "300 Wörter und Sätze verstehen", ziel: "danach: Hör-Dialoge", los: "dialoge", ab: 100, messen: () => pz(verstandenZahl(), 300),
-        danach: { name: "Hör-Dialoge", ziel: "kurze Gespräche verstehen", los: "dialoge" } },
+      { id: "w_300", name: "300 Wörter und Sätze verstehen", ziel: "weiter mit neuen Karten", los: "themen", ab: 100, messen: () => pz(verstandenZahl(), 300) },
       { id: "w_500", name: "500 Wörter und Sätze verstehen", ziel: "danach: Rollenspiele mit Claude", los: "claude", ab: 100, messen: () => pz(verstandenZahl(), 500),
         danach: { name: "Rollenspiele mit Claude", ziel: "bestellen, nach dem Weg fragen, plaudern", los: "claude" } },
       { id: "w_a1", name: "Niveau A1", ziel: "90 % des A1-Stoffs abrufbar – danach: A2", los: "statistik", ab: 100, messen: () => { const a = lernAnalyse(); return a.ziel ? pz(a.jetzt.a1, a.ziel) : 0; },
@@ -1718,7 +1717,6 @@ function startseite() {
     <h3 class="start-gruppe">Hören &amp; sprechen</h3>
     <div class="kacheln">
       <button class="kachel" data-gehe="hoeren"><span class="sym">👁️</span><b>Hören</b><small>Hören, Diktat</small></button>
-      <button class="kachel" data-gehe="dialoge"><span class="sym">🎧</span><b>Hör-Dialoge</b><small>Kurze Gespräche</small></button>
       <button class="kachel" data-gehe="sprechen"><span class="sym">🎤</span><b>Sprechen</b><small>Nachsprechen, aus dem Gedächtnis</small></button>
       <button class="kachel" data-gehe="gespraech"><span class="sym">🗣️</span><b>Frage &amp; Antwort</b><small>${gespr ? `<b>${gespr} zum Wiederholen</b>` : "Frei antworten"}</small></button>
     </div>
@@ -3396,7 +3394,6 @@ function bekannteWoerter() {
   GESPRAECH.forEach((t) => t.fragen.forEach((q) => { add(q.f); add(q.b); q.m.forEach((m) => add(m.replace(/[\[\]{}|]/g, " "))); }));
   woerterbuchListe().forEach((e) => { add(e.it); const vf = verbFormen(e); if (vf) vf.formen.forEach(add); });
   ALLE_VERBEN.forEach((v) => konjugiere(v).forEach(add));
-  DIALOGE.forEach((d) => add(String(d.text).split("\n").map((z) => z.split("|")[1] || "").join(" ")));
   Object.values(LUECKEN).forEach((set) => set.saetze.forEach((x) => add(lueckeFuellen(x.s, x.a))));
   return (BEKANNTE_WOERTER = s);
 }
@@ -3552,99 +3549,6 @@ function gespraechZeigen() {
     klick("pruefen", pruefen);
   }
   mikrofonVerdrahten({ knopf: uk("mikro"), status: uk("status"), feld, lang: true, ergebnis: auswerten });
-}
-
-// ---------- Hör-Dialoge ----------
-const DIALOG_LISTE = DIALOGE.map((d) => {
-  const zeilen = String(d.text).split("\n").map((z) => z.trim()).filter((z) => z.includes("|"))
-    .map((z) => { const [wer, it, de] = z.split("|").map((s) => s.trim()); return { wer, it, de }; });
-  const sprecher = [...new Set(zeilen.map((z) => z.wer))];
-  return { ...d, zeilen, sprecher, key: "dlg:" + d.id };
-});
-const dialogGemacht = (d) => !!S.grammatik[d.key];
-let dialogAnsicht = { text: false, de: false, offen: new Set(), langsam: false, laeuft: false };
-function dialogeMenue() {
-  setzeKopf("Hör-Dialoge", "start");
-  zeige(`
-    <p>Kurze Alltagsgespräche zum Anhören. Erst <b>nur hören</b> und verstehen versuchen, dann den Text aufdecken, zum Schluss drei Fragen beantworten.</p>
-    <div class="liste">${DIALOG_LISTE.map((d) => {
-      const g = S.grammatik[d.key];
-      const stand = !g ? "neu" : g.faellig <= Date.now() ? "<b>zum Wiederholen</b>" : "✓ gemacht";
-      return `<button class="zeile" data-gehe="dialog/${d.id}"><span class="sym">${d.icon}</span><span class="mitte">${esc(d.titel)}<small>${esc(d.situation)} · ${stand}</small></span><span class="pfeil">›</span></button>`;
-    }).join("")}</div>`);
-}
-function dialogStimme(d, wer) {
-  const i = d.sprecher.indexOf(wer);
-  const it = stimmen.filter((v) => v.lang === "it-IT");
-  const auswahl = it.length >= 2 ? it : stimmen;
-  return { voice: auswahl.length ? auswahl[i % auswahl.length] : null, pitch: auswahl.length >= 2 ? 1 : (i % 2 ? 0.8 : 1.15) };
-}
-function dialogAbspielen(d, ab, nurEine) {
-  if (!TTS) return toast("Dieses Gerät kann nicht vorlesen.");
-  const meinLauf = (dialogAnsicht.lauf = (dialogAnsicht.lauf || 0) + 1); // ältere Abläufe stoppen sich dann selbst
-  speechSynthesis.cancel();
-  dialogAnsicht.laeuft = true;
-  let i = ab;
-  const markieren = (n) => document.querySelectorAll("[data-zeile]").forEach((el) => el.classList.toggle("aktiv", +el.dataset.zeile === n));
-  const naechste = () => {
-    if (dialogAnsicht.lauf !== meinLauf) return;
-    if (!dialogAnsicht.laeuft || i >= d.zeilen.length || (nurEine && i > ab)) { dialogAnsicht.laeuft = false; markieren(-1); knopfAktualisieren(); return; }
-    const z = d.zeilen[i], st = dialogStimme(d, z.wer);
-    const u = new SpeechSynthesisUtterance(z.it);
-    u.lang = "it-IT"; if (st.voice) u.voice = st.voice; u.pitch = st.pitch;
-    u.rate = dialogAnsicht.langsam ? 0.65 : S.einstellungen.tempo;
-    markieren(i);
-    u.onend = u.onerror = () => { i++; setTimeout(naechste, nurEine ? 0 : 450); };
-    speechSynthesis.speak(u);
-  };
-  const knopfAktualisieren = () => { const k = document.getElementById("abspielen"); if (k) k.textContent = dialogAnsicht.laeuft ? "⏹ Stopp" : "▶ Ganzen Dialog abspielen"; };
-  knopfAktualisieren();
-  naechste();
-}
-function dialogZeigen(id) {
-  const d = DIALOG_LISTE.find((x) => x.id === id);
-  if (!d) return geheZu("dialoge");
-  if (dialogAnsicht.id !== id) dialogAnsicht = { id, text: false, de: false, offen: new Set(), langsam: false, laeuft: false };
-  const A = dialogAnsicht;
-  setzeKopf(d.titel, "dialoge");
-  zeige(`
-    <div class="frage" style="text-align:left"><div class="leise">${d.icon} Situation</div><div>${esc(d.situation)}</div></div>
-    <div class="reihe">
-      <button class="btn" id="abspielen">${A.laeuft ? "⏹ Stopp" : "▶ Ganzen Dialog abspielen"}</button>
-    </div>
-    ${umschalter("tempo", A.langsam ? "langsam" : "normal", [["normal", "Normal"], ["langsam", "🐢 Langsam"]])}
-    ${umschalter("anzeige", A.de ? "de" : A.text ? "it" : "nichts", [["nichts", "Nur hören"], ["it", "Italienisch"], ["de", "+ Deutsch"]])}
-    <p class="leise">Tipp: Erst ein- oder zweimal nur hören. Eine Zeile antippen spielt sie einzeln ab${A.text ? "" : nurHoeren() ? " – 👁️ zeigt ihren Text" : " und deckt sie auf"}.</p>
-    ${nurHoerenSchalter()}
-    <div class="liste">${d.zeilen.map((z, i) => {
-      const zeigeIt = A.text || A.offen.has(i);
-      return `<div class="eintrag dialogzeile" data-zeile="${i}" style="cursor:pointer;align-items:flex-start">
-        <div class="mitte"><div class="leise" style="font-size:14px">${esc(z.wer)}</div>
-        <div class="it">${zeigeIt ? esc(z.it) : nurHoeren() ? `<span class="leise">• • • (antippen = hören)</span> <button class="btn zweit klein-btn" data-zeigezeile="${i}">👁️ Text</button>` : `<span class="leise">• • • (antippen)</span>`}</div>
-        ${A.de && zeigeIt ? `<div class="de">${esc(z.de)}</div>` : ""}</div></div>`;
-    }).join("")}</div>
-    <button class="btn voll" id="fragen" style="margin-top:14px">❓ Fragen zum Dialog beantworten</button>`);
-  document.getElementById("abspielen").onclick = () => {
-    if (A.laeuft) { A.laeuft = false; speechSynthesis.cancel(); ohneSprung(() => dialogZeigen(id)); } else dialogAbspielen(d, 0);
-  };
-  $app.querySelectorAll("#tempo button").forEach((b) => (b.onclick = () => { A.langsam = b.dataset.w === "langsam"; ohneSprung(() => dialogZeigen(id)); }));
-  nurHoerenVerdrahten(() => dialogZeigen(id));
-  $app.querySelectorAll("#anzeige button").forEach((b) => (b.onclick = () => { A.text = b.dataset.w !== "nichts"; A.de = b.dataset.w === "de"; ohneSprung(() => dialogZeigen(id)); }));
-  $app.querySelectorAll("[data-zeigezeile]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); A.offen.add(+b.dataset.zeigezeile); ohneSprung(() => dialogZeigen(id)); }));
-  $app.querySelectorAll("[data-zeile]").forEach((el) => (el.onclick = () => {
-    const i = +el.dataset.zeile;
-    if (!A.offen.has(i) && !nurHoeren()) { A.offen.add(i); ohneSprung(() => dialogZeigen(id)); } // bei 🙈 Nur hören: antippen spielt nur ab
-    A.laeuft = false; dialogAbspielen(d, i, true);
-  }));
-  document.getElementById("fragen").onclick = () => {
-    A.laeuft = false; if (TTS) speechSynthesis.cancel();
-    const aufgaben = d.fragen.map((f) => ({
-      frage: `<div class="leise">${d.icon} ${esc(d.titel)}</div><div style="font-size:21px;font-weight:600">${esc(f.f)}</div>`,
-      optionen: mischen(f.o), richtig: f.o[f.r], erklaerung: f.o[f.r]
-    }));
-    quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: heuteAktiv === "dialog" ? "heute" : "dialoge", titel: d.titel, nochmal: "dialog/" + d.id,
-      beimEnde: (p, n) => gBewerte(d.key, p === n) });
-  };
 }
 
 // ---------- Weitere Grammatik-Übungen: Lückensätze und Zahlen ----------
@@ -3805,7 +3709,7 @@ const THEMEN_LISTE = (() => {
     let Lm = L;
     if (L.id === "l3") { // Café + Restaurant: Karten, Aufgaben, Fragen und Erklärung beider Lektionen
       const L5 = LEKTION_NACH_ID.l5;
-      Lm = { ...L, kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))], dialog2: L5.dialog };
+      Lm = { ...L, kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))] };
     }
     aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L: Lm, T: zuL[L.id] || null });
     (THEMA_DANACH[L.id] || []).forEach((t) => tNach[t] && aus.push({ id: t, sym: tNach[t].sym, name: tNach[t].name, L: null, T: tNach[t] }));
@@ -3963,7 +3867,6 @@ function themaSeite(id) {
     <p class="leise" style="margin-top:4px">Wiederholt die fälligen Karten dieses Themas – genau wie „Heute üben → Wiederholen“. Welche Karte dran ist, entscheidet nur ihr Lernstand.</p>
     ${neueKarten ? `<button class="btn zweit voll" id="thNeu" style="margin-top:8px">✨ Neue Karten entdecken (${neueKarten} neu im Thema)</button><p class="leise" style="margin-top:4px">Bis zu ${EXTRA_NEUE} Karten, jede nur einmal – sie kommen dann ins Lernen. Sie zählen zu deinen neuen Karten des Tages, aber ohne Sperre.</p>` : ""}
     <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
-    ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px">${[Th.L.dialog, Th.L.dialog2].filter(Boolean).map((did) => { const dd = DIALOG_LISTE.find((x) => x.id === did); return `<button class="zeile" data-gehe="dialog/${did}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog${Th.L.dialog2 && dd ? ": " + esc(dd.titel) : ""}<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
     ${themaGruppenHtml(Th)}
     <h2>Alle Karten (${karten.length})</h2>
     <div class="liste">${karten.map((k) => `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
@@ -4160,7 +4063,7 @@ function richtungenEinplanenEinmalig() {
   S.einstellungen.richtungenGeplant = true;
   speichern();
 }
-// Lektion weiter: nächster offener Schritt (Erklärung, Grammatik, Hör-Dialog, Sprechen) der vordersten aktiven Lektion
+// Lektion weiter: nächster offener Schritt (Erklärung, Grammatik, Sprechen) der vordersten aktiven Lektion
 function heuteSchritte() {
   const st = heuteStand();
   const nWdh = heuteWiederholenListe().length, nFehler = heuteFehlerKarten().length, nTyp = fehlerMusterListe().length ? Math.min(heuteAnzahl("typfehler"), heuteTypfehlerAufgaben().length) : 0;
@@ -5923,14 +5826,13 @@ function galerieSeite() {
 // ---------- Navigation ----------
 function route(zurueck) {
   if (TTS) speechSynthesis.cancel();
-  dialogAnsicht.laeuft = false;
   if (erkennung) { const alt = erkennung; erkennung = null; try { alt.abort(); } catch (e) {} }
   const h = location.hash.replace(/^#/, "") || "start";
   const [teil, arg] = h.split("/");
   const seiten = {
     start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: () => verbenMenue(arg),
     tabellen: verbTabellen, verb: () => verbSeite(arg), regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), kurssaetze: () => kursSaetzeSeite(arg), kurswendungen: () => kursWendungenSeite(arg), kursquer: () => kursQuerSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceListe, verbsatz: vsatzListe, satzliste: satzbauListe,
-    heute: heuteMenue, dialoge: dialogeMenue, dialog: () => dialogZeigen(arg), claude: claudeMenue,
+    heute: heuteMenue, claude: claudeMenue,
     lektionen: () => ersetzeDurch("themen"), lektion: () => ersetzeDurch(arg ? "thema/" + arg : "themen"), themen: themenSeite, thema: () => themaSeite(arg), lerkl: () => lektionErklaerung(arg),
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? lueckenSeite(arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,

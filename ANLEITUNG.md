@@ -9,14 +9,10 @@ Man kann sie sich wie ein Buch vorstellen, das einmal ins Handy kopiert wird und
 
 ## Was die App kann
 
-- **📚 Lektionen**: ein aufbauender Lernpfad mit 12 Lektionen (A1) – von „Begrüßen & Vorstellen“ bis „Gesundheit“.
-  Jede Lektion hat 6 Schritte: kurz erklärt → neue Wörter → Grammatik → Hör-Dialog → Sprechen → Abschluss-Check
-  (ab 80 % gilt sie als geschafft). Alle Lektionen sind offen; die App empfiehlt die nächste.
-  Zu jeder Lektion gibt es ein passendes Rollenspiel mit Claude.
+- **📚 Themen**: Jede Karte gehört zu genau einem Thema (von „Begrüßen & Vorstellen“ bis „Gesundheit“, dazu Präpositionen, Pronomen u. a.).
+  Mit dem Häkchen vorn bestimmst du, aus welchen Themen „Neues entdecken“ neue Karten nimmt. „Thema üben“ wiederholt die fälligen Karten des Themas.
 - **▶ Heute üben** (oben auf der Startseite): eine Runde von etwa 15 Minuten – fällige Karteikarten, Fehler,
-  zwei Schritte der aktuellen Lektion und Frage & Antwort. Am besten täglich; so geht es jeden Tag ein Stück voran.
-- **🎧 Hör-Dialoge**: 8 kurze Alltagsgespräche (Bar, Bahnhof, Hotel, Restaurant, Markt, Weg, Kennenlernen, Apotheke).
-  Erst nur hören, dann Zeile für Zeile oder ganz aufdecken (mit Übersetzung), zum Schluss drei Verständnisfragen.
+  neue Karten zum Entdecken und Frage & Antwort. Am besten täglich; so geht es jeden Tag ein Stück voran.
 - **🎯 Fehler wiederholen**: nur das, was oft falsch war oder als „nicht gewusst“ markiert wurde.
 - **🤖 Mit Claude üben**: fertige Anweisungen für die Claude-App (über das eigene Claude-Abo, ohne Zusatzkosten) –
   Rollenspiele in 9 Alltagssituationen, freies Gespräch, Sätze korrigieren lassen, Grammatikfragen, eine Geschichte mit

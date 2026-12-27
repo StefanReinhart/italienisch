@@ -4052,6 +4052,13 @@ function kartenUmziehen() {
   });
   if (geaendert) speichern();
 }
+// Die Hör-Dialoge gibt es nicht mehr: ihre Merker (dlg:…) aus dem Lernstand entfernen. Läuft bei jedem Start, ohne Schaden.
+function dialogMerkerEntfernen() {
+  const weg = Object.keys(S.grammatik).filter((k) => k.startsWith("dlg:"));
+  if (!weg.length) return;
+  weg.forEach((k) => delete S.grammatik[k]);
+  speichern();
+}
 // Einmalig: Karten, bei denen 👁️ lesen schon läuft, 🗣️ sprechen / ✍️ schreiben aber noch ganz neu sind, werden gestaffelt eingeplant
 // (je Tag ein paar Karten) – sie tauchen im „Neues entdecken“ nicht mehr auf, sondern kommen von selbst beim Wiederholen dran.
 const EINPLAN_PRO_TAG = 8;
@@ -5846,6 +5853,7 @@ function route(zurueck) {
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
 kartenUmziehen(); // Lernstand alter Kennungen zur neuen Karte umziehen
+dialogMerkerEntfernen(); // Merker der entfernten Hör-Dialoge aus dem Lernstand löschen
 richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)
 neuThemenVorbelegen(); // einmalig: Themen mit begonnenen Karten für „Neues entdecken“ vorab anhaken
 satzFehlerNachholen(); // Wortstellungs-Fehler aus der Fehleranalyse auch bei „Satzbau“ vormerken (je Eintrag einmal)

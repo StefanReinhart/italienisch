@@ -115,7 +115,7 @@ Die Inhalte bearbeitet man am PC, z. B. mit dem Editor oder Visual Studio Code (
 | Verben, Grammatik-Erklärungen | `data/grammatik.js` |
 | Frage & Antwort | `data/gespraech.js` |
 
-Jede Karte ist eine Zeile in `data/karten.js`: `Kennung | Thema | Art | italienisch | deutsch`. Die Kennung (erste Spalte) nie ändern – sie verbindet die Karte mit dem Lernstand. Thema = Kennung aus `themen.js`, Art = `W` (Wort) oder `P` (Phrase/Satz). Text und Thema darf man frei ändern.
+Jede Karte ist eine Zeile in `data/karten.js`: `Kennung | Thema | Niveau | Art | italienisch | deutsch`. Die Kennung (erste Spalte, eine UUID) nie ändern – sie verbindet die Karte mit dem Lernstand. Thema = UUID aus `themen.js`, Niveau = `A1` oder `A2`, Art = `W` (Wort) oder `P` (Phrase/Satz). Text und Thema darf man frei ändern.
 
 **Testen** (optional): Rechtsklick auf `lokal-starten.ps1` → „Mit PowerShell ausführen“.
 

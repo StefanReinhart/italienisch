@@ -213,6 +213,6 @@ window.GRAMMATIK_HILFE.pron = `<p>Pronomen sind die kleinen Wörter für Persone
 
 window.KURSE_LISTE.push({
   id: "pron", titel: "Pronomen", sym: "👤", mixTitel: "Pronomen gemischt", intro: "Ich, mein, mir, mich – die Pronomen in 9 kleinen Bausteinen, jeder einzeln übbar:",
-  thema: "pron", regel: "pron", regelTitel: "Regeln der Pronomen", verwechslung: PRONOMEN_VERWECHSLUNG, verwechslungZuletzt: ["lo", "la", "li", "le"],
+  thema: "6ab59e53-86b4-5f05-9627-ae728b2b700f", regel: "pron", regelTitel: "Regeln der Pronomen", verwechslung: PRONOMEN_VERWECHSLUNG, verwechslungZuletzt: ["lo", "la", "li", "le"],
   einEbene: true, bausteine: PRONOMEN_KURS
 });

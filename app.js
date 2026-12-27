@@ -34,14 +34,15 @@ function zeilen(text) {
   return text.split("\n").map((z) => z.trim()).filter((z) => z && z.includes("|"))
     .map((z) => { const [it, de, id] = z.split("|").map((s) => s.trim()); return { it, de, kennung: id || "" }; });
 }
-// Karten (data/karten.js): "Kennung | Thema | Art (W = Wort, P = Phrase) | Italienisch | Deutsch" – jede Karte gehört zu genau einem Thema
+// Karten (data/karten.js): "Kennung | Thema | Niveau | Art (W = Wort, P = Phrase) | Italienisch | Deutsch" – jede Karte gehört zu genau einem Thema
 const kartenZeilen = (text) => text.split("\n").map((z) => z.trim()).filter((z) => z && !z.startsWith("#") && z.includes("|"))
-  .map((z) => { const [id, thema, art, it, de] = z.split("|").map((s) => s.trim()); return { id, thema, art, it, de }; });
-const THEMEN_LISTE = window.THEMEN_DATEN.map((t) => ({ id: t.id, sym: t.sym, name: t.name, ohneA1: !!t.ohneA1 }));
+  .map((z) => { const [id, thema, niveau, art, it, de] = z.split("|").map((s) => s.trim()); return { id, thema, niveau, art, it, de }; });
+const THEMEN_LISTE = window.THEMEN_DATEN.map((t) => ({ id: t.id, sym: t.sym, name: t.name, auffang: !!t.auffang }));
+const AUFFANG_THEMA = THEMEN_LISTE.find((t) => t.auffang) || THEMEN_LISTE[0]; // hierhin kommen Karten ohne gültiges Thema
 const THEMA_NACH_ID = Object.fromEntries(THEMEN_LISTE.map((t) => [t.id, t]));
 const themaFinden = (id) => THEMA_NACH_ID[id] || null;
 const ALLE_KARTEN = kartenZeilen(window.KARTEN);
-ALLE_KARTEN.forEach((k) => { if (!THEMA_NACH_ID[k.thema]) k.thema = "sonstiges"; if (k.art !== "W") k.art = "P"; }); // Tippfehler in der Datei fangen
+ALLE_KARTEN.forEach((k) => { if (!THEMA_NACH_ID[k.thema]) k.thema = AUFFANG_THEMA.id; if (k.art !== "W") k.art = "P"; if (k.niveau !== "A2") k.niveau = "A1"; }); // Tippfehler in der Datei fangen (die Prüfung beim Veröffentlichen meldet sie)
 const KARTE_NACH_ID = Object.fromEntries(ALLE_KARTEN.map((k) => [k.id, k]));
 const ALLE_WOERTER = ALLE_KARTEN.filter((k) => k.art === "W");
 const SAETZE_LISTE = zeilen(SAETZE);
@@ -61,6 +62,57 @@ const gruppenPhrasen = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tp_" + t.id
 // ---------- Kennungen: jede Karte hat eine UUID (data/karten.js, erste Spalte) ----------
 // Neue Karten bekommen eine Zufalls-UUID.
 const neueUuid = () => crypto.randomUUID();
+// ---------- Umstellung der Themen-Kennungen (vorübergehend) ----------
+// Die Themen hatten kurze Kennungen (l1, praep …) und haben jetzt UUIDs. Alte Einträge im Lernstand (angehakte Themen, zuletzt geübtes Thema,
+// Auswahl für Hören/Sprechen, Lernweg, eigene Karten) werden beim Start und vor jedem Abgleich umgestellt – ohne Schaden mehrfach möglich.
+// Wenn alle Geräte umgestellt sind, kann dieser Block weg.
+const THEMA_UMZUG = {
+  "l1": "6376adc3-f05f-5b2e-b9c8-7f482dcf9c07",
+  "hoeflich": "d4144f6a-5f54-52ff-93dd-a9d361ffb5ba",
+  "reaktionen": "94762c7f-e4cc-512e-8427-1f208cd0b5c4",
+  "l2": "d0ea8285-6a14-56c3-a761-0409b07e68ed",
+  "mengen": "cb9d6c1e-4a73-5499-95c9-ba58c288f523",
+  "fragen": "d0807af9-a73e-59d4-bcaf-f5ed57aa8a91",
+  "l3": "0566f9b3-5638-5395-b69b-98f585d161b1",
+  "nahrung": "53e71eba-66d9-5d4f-8d97-52cdc084b050",
+  "essentrinken": "71404246-41e7-551b-8ace-28398f40db6a",
+  "l4": "bea3c62e-0905-578a-b174-9d14e3acf064",
+  "l6": "88a3f032-b0b9-52e2-9710-026bbb9d3d45",
+  "farben": "9141073c-8aac-570c-91a2-3ea95729bd41",
+  "l7": "2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6",
+  "l8": "4a89fc88-8a59-5dd5-9057-46d44de72ee5",
+  "tage": "a2a908bc-9958-50dd-99d9-f416df51d46c",
+  "verben": "8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1",
+  "l9": "2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926",
+  "l10": "6e40ce93-15bf-56b1-a2d8-a15080795a32",
+  "l11": "d5d371fc-dc9e-55b4-b39c-24b9a8eab904",
+  "l12": "317b0653-99d6-510e-a888-0f65338d3ece",
+  "praep": "a540b287-836e-5bc8-a609-351b1acf1e5d",
+  "fare": "eb791380-98fc-5e12-9780-0826bcf344f4",
+  "pron": "6ab59e53-86b4-5f05-9627-ae728b2b700f",
+  "sonstiges": "2ff2ebb3-02ae-5438-b9fa-2c95a909ba04",
+  "a2": "8e987ef8-bf91-556f-b823-453b76c210d8",
+};
+function themenUmstellen(s) { // true = etwas geändert
+  let geaendert = false;
+  const juenger = (a, b) => ((b && b.zuletzt) || 0) > ((a && a.zuletzt) || 0);
+  const umbenennen = (obj, neuerSchluessel) => {
+    if (!obj) return;
+    Object.keys(obj).forEach((k) => {
+      const nk = neuerSchluessel(k); if (!nk || nk === k) return;
+      if (!(nk in obj) || juenger(obj[nk], obj[k])) obj[nk] = obj[k];
+      delete obj[k]; geaendert = true;
+    });
+  };
+  umbenennen(s.neuThemen, (k) => THEMA_UMZUG[k]);
+  umbenennen(s.themenGeuebt, (k) => THEMA_UMZUG[k]);
+  if (s.lernweg) ["gemeldet", "spaeter"].forEach((f) => umbenennen(s.lernweg[f], (k) => k.startsWith("t_") && THEMA_UMZUG[k.slice(2)] ? "t_" + THEMA_UMZUG[k.slice(2)] : null));
+  const auswahl = ((s.einstellungen || {}).themen || []).map((g) => { const m = /^(tw_|tp_)(.+)$/.exec(g); return m && THEMA_UMZUG[m[2]] ? m[1] + THEMA_UMZUG[m[2]] : g; });
+  if (s.einstellungen && s.einstellungen.themen && auswahl.some((g, i) => g !== s.einstellungen.themen[i])) { s.einstellungen.themen = auswahl; geaendert = true; }
+  Object.values(s.eigeneKarten || {}).forEach((e) => { if (e && THEMA_UMZUG[e.thema]) { e.thema = THEMA_UMZUG[e.thema]; geaendert = true; } });
+  return geaendert;
+}
+
 // ---------- Speichern im Handy ----------
 const SPEICHER_KEY = "italienisch-app-v1";
 const STANDARD = {
@@ -79,7 +131,7 @@ const STANDARD = {
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
   claudeFehler: [],    // Fehler, die Claude in Gesprächen gefunden hat: { text, zeit, genutzt }
-  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 10, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["tw_l1", "tp_l1"] },
+  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 10, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["tw_" + THEMEN_LISTE[0].id, "tp_" + THEMEN_LISTE[0].id] },
   tage: {},            // Datum → Anzahl geübter Aufgaben
   neueHeute: { datum: "", anzahl: 0 }
 };
@@ -114,6 +166,9 @@ function umstellen(roh) {
   if (!s.einstellungen.neu15) { if (s.einstellungen.neueProTag === 25) s.einstellungen.neueProTag = 15; s.einstellungen.neu15 = true; }
   // „Sitzt“ und „Aussortieren“ zählen nicht mit – darum reichen 10 neue Karten pro Tag (einmalig umstellen, falls noch 15 eingestellt sind)
   if (!s.einstellungen.neu10) { if (s.einstellungen.neueProTag === 15) s.einstellungen.neueProTag = 10; s.einstellungen.neu10 = true; }
+  // Themen-Kennungen: kurze Kennungen → UUIDs (vorher einmalig eine Sicherung des bisherigen Lernstands auf diesem Gerät ablegen)
+  if (!s.themenUmstellung) { try { localStorage.setItem("italienisch-app-v1-vor-themen-uuid", JSON.stringify(roh)); } catch (e) {} s.themenUmstellung = Date.now(); }
+  themenUmstellen(s);
   return s;
 }
 let datenStand = 0; // zählt jede Speicherung – Zwischenspeicher (z. B. fällige Karten) werden dann neu berechnet
@@ -1300,7 +1355,7 @@ function aussortiertGewusst(r) {
   return [...ids];
 }
 // A1-Stoff = Karten aller Themen (außer den Themen, die nicht zum A1-Ziel zählen)
-const a1Ids = () => A1_IDS || (A1_IDS = new Set(THEMEN_LISTE.filter((t) => !t.ohneA1).flatMap(themaAlleKarten).map((k) => k.id)));
+const a1Ids = () => A1_IDS || (A1_IDS = new Set(ALLE_KARTEN.filter((k) => k.niveau === "A1").map((k) => k.id)));
 // Wie viele Karten könntest du zu diesem Zeitpunkt abrufen? (Summe der Wahrscheinlichkeiten)
 function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   const f = damals ? abrufWDamals : abrufW, a1 = a1Ids(), zr = a1Richtungen();
@@ -1772,7 +1827,7 @@ function kategorieSeite(arg) {
   const ids = g.eintraege.map((e) => e.id);
   const vers = ids.filter((id) => istGelernt(id, "it-de")).length, neu = ids.filter((id) => RICHTUNGEN.every((r) => istNeu(id, r))).length;
   const neueKarten = ohneAussortierte(g.eintraege).filter(ganzNeu).length;
-  const bitte = `Bitte erweitere die Kategorie „${g.name}“ (${g.id}) um 20 sinnvolle, hilfreiche Karten.`;
+  const bitte = `Bitte erweitere die Kategorie „${g.name}“ um 20 sinnvolle, hilfreiche Karten.`;
   const gewuenscht = (S.wuensche || []).some((w) => w.nachricht === bitte && !postEingang().some((p) => p.bezug === bitte));
   zeige(`
     <p>${g.icon || ""} <b>${ids.length} Karten</b> · ${vers} verstehst du schon · ${neu} noch nie geübt</p>
@@ -3695,7 +3750,7 @@ function neuThemenVorbelegen() {
   const erster = !Object.keys(S.neuThemen).length; let neu = false;
   THEMEN_LISTE.forEach((Th) => {
     if (S.neuThemen[Th.id]) return;
-    S.neuThemen[Th.id] = { an: !Th.ohneA1 && themaStand(Th).kennen > 0 && ohneAussortierte(themaAlleKarten(Th)).some(ganzNeu), zuletzt: 1 }; neu = true;
+    S.neuThemen[Th.id] = { an: themaStand(Th).kennen > 0 && ohneAussortierte(themaAlleKarten(Th)).some(ganzNeu), zuletzt: 1 }; neu = true;
   });
   if (erster && !THEMEN_LISTE.some((t) => neuThemaAn(t.id))) S.neuThemen[THEMEN_LISTE[0].id] = { an: true, zuletzt: 1 };
   if (neu) speichern();
@@ -3755,13 +3810,13 @@ function themaSeite(id) {
   };
 }
 // ---------- Eigene Karten: aus Claudes Vorschlägen per Knopf hinzugefügt ----------
-// S.eigeneKarten["<UUID>"] = { it, de, thema (Kennung eines Themas), art (W oder P), zuletzt, geloescht }
+// S.eigeneKarten["<UUID>"] = { it, de, thema (UUID eines Themas), niveau (A1 oder A2), art (W oder P), zuletzt, geloescht }
 // Sie werden beim Start in ihr Thema einsortiert und kommen sofort zum Üben dran.
 function eigeneKartenEinbauen() {
   Object.entries(S.eigeneKarten || {}).forEach(([id, e]) => {
     if (e.geloescht || KARTE_NACH_ID[id]) return;
-    const Th = THEMA_NACH_ID[e.thema] || THEMA_NACH_ID.sonstiges;
-    const k = { it: e.it, de: e.de, id, thema: Th.id, art: e.art === "W" ? "W" : "P" };
+    const Th = THEMA_NACH_ID[e.thema] || AUFFANG_THEMA;
+    const k = { it: e.it, de: e.de, id, thema: Th.id, niveau: e.niveau === "A2" ? "A2" : "A1", art: e.art === "W" ? "W" : "P" };
     ALLE_KARTEN.push(k); KARTE_NACH_ID[id] = k;
     GRUPPE_NACH_ID[(k.art === "W" ? "tw_" : "tp_") + Th.id].eintraege.push(k); themaKartenBilden(Th.id);
   });
@@ -3797,7 +3852,7 @@ function eigeneKarteHinzufuegen(v) {
   if (da) { karteEinplanen(da.id); speichern(); return toast("Diese Karte gibt es schon – sie kommt jetzt beim Üben dran.", 3000); }
   const id = neueUuid();
   S.eigeneKarten = S.eigeneKarten || {};
-  S.eigeneKarten[id] = { it: v.it, de: v.de, thema: THEMA_NACH_ID[v.thema] ? v.thema : "sonstiges", art: v.art || kartenArt(v.it, v.de), zuletzt: Date.now() };
+  S.eigeneKarten[id] = { it: v.it, de: v.de, thema: THEMA_NACH_ID[v.thema] ? v.thema : AUFFANG_THEMA.id, niveau: v.niveau === "A2" ? "A2" : "A1", art: v.art || kartenArt(v.it, v.de), zuletzt: Date.now() };
   eigeneKartenEinbauen(); karteEinplanen(id); speichern();
   const g = themaVonKarte(KARTE_NACH_ID[id]);
   if (v.still) return;
@@ -4942,7 +4997,7 @@ function postEintraege() {
 function postAntwortHtml(p) {
   return `<div>${esc(p.text).replace(/\n/g, "<br>")}</div>
     ${(p.karten || []).length ? `<div class="rm-teile">${p.karten.map((v) => `<div class="rm-teil">
-      <span><b>${esc(v.it)}</b> ${lautBtn(v.it, true)}<br><span class="leise">${esc(v.de)}</span></span>${karteKnopf({ thema: p.thema, ...v }, "Karte")}</div>`).join("")}</div>` : ""}`;
+      <span><b>${esc(v.it)}</b> ${lautBtn(v.it, true)}<br><span class="leise">${esc(v.de)}</span></span>${karteKnopf({ thema: p.thema || (KARTE_NACH_ID[p.id] || {}).thema, ...v }, "Karte")}</div>`).join("")}</div>` : ""}`;
 }
 // Archiv / gelöscht: S.postStatus[kennung] = { status: "archiv" | "geloescht" | "", zuletzt }
 const postStatus = (key) => ((S.postStatus || {})[key] || {}).status || "";
@@ -5154,6 +5209,7 @@ async function syncHolen() {
   const j = await r.json(); syncSha = j.sha;
   const fern = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))));
   const vorher = syncInhalt(S);
+  themenUmstellen(fern); // das andere Gerät hat evtl. noch die alten Themen-Kennungen
   zusammenfuehren(S, fern);
   eigeneKartenEinbauen(); // Karten, die auf dem anderen Gerät hinzugefügt wurden
   syncLetzterInhalt = syncInhalt(fern);

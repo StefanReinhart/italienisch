@@ -59,6 +59,38 @@ try {
     }
   }
 
+  # Karten und Themen: Kennungen eindeutig, jede Karte zeigt auf ein vorhandenes Thema, Niveau und Art gültig
+  $uuid = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  $themenText = [IO.File]::ReadAllText("$PSScriptRoot\data\themen.js", $utf8)
+  $themen = @([regex]::Matches($themenText, '(?m)^\s*\{ id: "([^"]*)"') | ForEach-Object { $_.Groups[1].Value })
+  $probleme = New-Object System.Collections.Generic.List[string]
+  if ($themen.Count -eq 0) { $probleme.Add("In data\themen.js wurden keine Themen gefunden.") }
+  foreach ($t in $themen) { if ($t -notmatch $uuid) { $probleme.Add("Themen-Kennung ist keine UUID: $t") } }
+  foreach ($g in ($themen | Group-Object | Where-Object { $_.Count -gt 1 })) { $probleme.Add("Doppelte Themen-Kennung in data\themen.js: $($g.Name)") }
+  if (@([regex]::Matches($themenText, 'auffang: true')).Count -ne 1) { $probleme.Add("In data\themen.js muss genau ein Thema 'auffang: true' haben.") }
+  $gesehen = @{}; $nr = 0; $anzahl = 0
+  foreach ($zeile in ([IO.File]::ReadAllText("$PSScriptRoot\data\karten.js", $utf8) -split "`n")) {
+    $nr++; $z = $zeile.Trim()
+    if ($z -eq '' -or $z.StartsWith('#') -or $z.StartsWith('//') -or $z.StartsWith('window.') -or $z.StartsWith('`') -or -not $z.Contains(' | ')) { continue }
+    $anzahl++; $f = $z -split ' \| ', 6; $kurz = "Zeile ${nr} in data\karten.js"
+    if ($f.Count -ne 6) { $probleme.Add("$kurz hat nicht 6 Spalten: " + $z.Substring(0, [Math]::Min(40, $z.Length))); continue }
+    if ($f[0] -notmatch $uuid) { $probleme.Add("$kurz : Kennung ist keine UUID ($($f[0]))") }
+    elseif ($gesehen.ContainsKey($f[0])) { $probleme.Add("$kurz : Kennung kommt doppelt vor ($($f[0]), erste Zeile $($gesehen[$f[0]]))") }
+    else { $gesehen[$f[0]] = $nr }
+    if ($themen -notcontains $f[1]) { $probleme.Add("$kurz : Thema gibt es nicht ($($f[1]))") }
+    if ($f[2] -ne 'A1' -and $f[2] -ne 'A2') { $probleme.Add("$kurz : Niveau muss A1 oder A2 sein ($($f[2]))") }
+    if ($f[3] -ne 'W' -and $f[3] -ne 'P') { $probleme.Add("$kurz : Art muss W oder P sein ($($f[3]))") }
+    if ($f[4] -eq '' -or $f[5] -eq '') { $probleme.Add("$kurz : Italienisch oder Deutsch fehlt") }
+  }
+  if ($anzahl -eq 0) { $probleme.Add("In data\karten.js wurden keine Karten gefunden.") }
+  foreach ($datei in "data\postfach.js", "data\rueckmeldungen.js", "data\grammatik.js", "data\grammatik-a1.js", "data\grammatik-pron.js") {
+    foreach ($m in [regex]::Matches([IO.File]::ReadAllText("$PSScriptRoot\$datei", $utf8), '\bthema: "([^"]*)"')) {
+      if ($themen -notcontains $m.Groups[1].Value) { $probleme.Add("In $datei steht ein Thema, das es nicht gibt: $($m.Groups[1].Value)") }
+    }
+  }
+  if ($probleme.Count -gt 0) { Fehler ("Die Karten oder Themen sind nicht in Ordnung - nichts wurde hochgeladen:`n  " + (($probleme | Select-Object -First 8) -join "`n  ") + $(if ($probleme.Count -gt 8) { "`n  ... und $($probleme.Count - 8) weitere" } else { "" })) }
+  Write-Host "      $anzahl Karten und $($themen.Count) Themen geprüft: alles in Ordnung."
+
   Write-Host "3/5 Erhöhe die Versionsnummer ..."
   $sw = [IO.File]::ReadAllText("$PSScriptRoot\sw.js", $utf8)
   $m = [regex]::Match($sw, 'italienisch-v(\d+)')

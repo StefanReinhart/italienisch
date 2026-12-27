@@ -29,17 +29,18 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
    - Einträge mit `"typ": "nachricht"` (`id: "allgemein"`) sind Nachrichten aus dem **Postfach** der App (Wünsche,
      Fragen, „Mache eine Karte: …“, Fehlermeldungen): umsetzen bzw. beantworten; wenn unklar oder größer, erst im
      Chat nachfragen.
-   - „Bitte erweitere die Kategorie „…“ (<id>) um 20 sinnvolle, hilfreiche Karten.“ kommt vom Knopf „Sinnvoll
-     erweitern“: genau dieser Gruppe (`tw_<Thema>` = Wörter, `tp_<Thema>` = Phrasen dieses Themas) 20 neue,
-     alltagsnahe A1/A2-Karten in `data/karten.js` hinzufügen (Thema und Art wie die Gruppe) – vorher auf Doppelte prüfen.
+   - „Bitte erweitere die Kategorie „<Thema>: Wörter|Phrasen“ um 20 sinnvolle, hilfreiche Karten.“ kommt vom Knopf „Sinnvoll
+     erweitern“: genau diesem Thema (Name in `data/themen.js`; „Wörter“ = Art `W`, „Phrasen“ = Art `P`) 20 neue,
+     alltagsnahe A1/A2-Karten in `data/karten.js` hinzufügen (Thema, Niveau und Art passend) – vorher auf Doppelte prüfen.
      Danach Antwort ins Postfach.
    - **Antwort ins Postfach:** Auf JEDE Nachricht mit Text (`typ: "nachricht"` und Karten-/Fehler-Fragen mit
      `nachricht`) eine Antwort in `data/postfach.js` (`window.POSTFACH`) schreiben:
      `{ datum: "JJJJ-MM-TT HH:MM", id: "<Kennung der Karte, bei freien Nachrichten weglassen>", bezug: "<genau der Text aus nachricht>", text, karten, thema }`.
      `bezug` muss exakt der Nachrichtentext sein (daran hängt die App die Antwort an die Nachricht). Bei „Mache eine
      Karte: …“: die Karte(n) in `karten` vorschlagen (`{ it, de }`, natürliches Italienisch, ggf. du- und Sie-Form)
-     mit passendem `thema` (Kennung aus `data/themen.js`, z. B. `l3` Café & Restaurant, `l9` Reisen, `l6` Einkaufen,
-     `l7` Stadt & Weg, `hoeflich`, `reaktionen`, `l1` Begrüßen) – der Nutzer übernimmt sie per ➕ und sie kommen sofort dran. Alle Antworten stehen lassen (Verlauf).
+     – gehört die Antwort zu einer Karte (`id`), landen die Vorschläge automatisch im Thema dieser Karte. Nur bei freien
+     Nachrichten (ohne `id`) braucht es `thema` (UUID aus `data/themen.js`, am besten mit dem Namen als Kommentar dahinter);
+     ohne `thema` kommt die Karte nach „Sonstiges“. Der Nutzer übernimmt sie per ➕ und sie kommen sofort dran. Alle Antworten stehen lassen (Verlauf).
      Bei reinen Erklärungs-Wünschen ohne Text reicht der Hinweis in hinweise.js (die App zeigt ihn im Postfach an).
      **Wunsch des Nutzers:** Jede Antwort auf eine Frage zu einer Karte steht IMMER zusätzlich als Hinweis (💡) in
      dieser Karte (hinweise.js) – nicht nur im Postfach. Gilt eine genannte Variante als richtig, auch in
@@ -59,8 +60,8 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
    - `besser`: eine ausführlichere, natürliche Antwort auf A1/A2-Niveau, die auf seiner Antwort aufbaut; `besserDe` = Übersetzung.
    - **Datenschutz:** Die Dateien sind öffentlich. Echte Namen, Adressen, Orte o. Ä. aus seinen Antworten NICHT
      übernehmen – durch Platzhalter ersetzen (z. B. „a nome Rossi“, „Monaco“ ist ok, Familiennamen nicht).
-   - `thema`: wohin eine daraus gemachte Karte gehört (Kennung aus `data/themen.js`, z. B. `l3` Café & Restaurant,
-     `l10` Hotel, `l7` Stadt & Weg; ob Wort oder Phrase, erkennt die App selbst). Der Nutzer
+   - `thema`: wohin eine daraus gemachte Karte gehört (UUID aus `data/themen.js`, am besten mit dem Namen als Kommentar dahinter;
+     ob Wort oder Phrase, erkennt die App selbst; das Niveau ist A1, wenn nichts anderes dasteht). Der Nutzer
      übernimmt `besser` und die `karten` selbst per Knopf „➕ Als Karte üben“ – dafür NICHT selbst Karten anlegen.
    - `karten`: 2–4 lohnende Teile aus `besser` als eigene Karten-Vorschläge (`{ it, de }`), z. B. „abbiamo prenotato“,
      „a nome Rossi“ – kurze, wiederverwendbare Bausteine, keine Sätze, die es schon als Karte gibt.
@@ -85,11 +86,12 @@ zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, i
 ## Wichtige Regeln
 
 - Verknüpfungen immer über feste Kennungen (IDs), nie über Texte.
-- **Karten** stehen alle in `data/karten.js`, eine Zeile pro Karte: `Kennung | Thema | Art | Italienisch | Deutsch`.
-  Thema = Kennung aus `data/themen.js` (jede Karte genau ein Thema, unsichere in `sonstiges`). Art = `W` (Wort: was auf
-  Deutsch ein Wort ist, z. B. fare la spesa = einkaufen, oder Artikel + Nomen) oder `P` (Phrase/Satz). Die Kennung ist
-  eine **UUID** (neue z. B. mit PowerShell `[guid]::NewGuid().ToString()`); eine vorhandene Kennung NIE ändern (daran
-  hängt der Lernstand). Karte zu einem Text finden: in `data/karten.js` nach dem Text suchen, die UUID steht vorn. Hinweise
+- **Karten** stehen alle in `data/karten.js`, eine Zeile pro Karte: `Kennung | Thema | Niveau | Art | Italienisch | Deutsch`.
+  Thema = UUID aus `data/themen.js` (jede Karte genau ein Thema, unsichere nach „Sonstiges“; die Überschriften `#` in `karten.js`
+  nennen den Namen). Niveau = `A1` oder `A2` (das A1-Ziel zählt nur A1-Karten). Art = `W` (Wort: was auf Deutsch ein Wort ist,
+  z. B. fare la spesa = einkaufen, oder Artikel + Nomen) oder `P` (Phrase/Satz). **Alle Kennungen im Projekt sind UUIDs** (Karten und
+  Themen; neue z. B. mit PowerShell `[guid]::NewGuid().ToString()`); eine vorhandene Kennung NIE ändern (daran hängt der Lernstand).
+  `veroeffentlichen.ps1` prüft vor dem Hochladen: UUIDs gültig und eindeutig, jedes Thema gibt es, Niveau und Art stimmen. Karte zu einem Text finden: in `data/karten.js` nach dem Text suchen, die UUID steht vorn. Hinweise
   (`data/hinweise.js`) stehen unter der UUID, dahinter als Kommentar der italienische Text (`"<uuid>": "…", // Text`).
   Wörterbuch und Phrasenbuch
   sind Ansichten über alle Karten (Art W bzw. P) – dafür nichts extra pflegen. Neue Grundformen also als `W`-Karte

@@ -79,6 +79,7 @@ const STANDARD = {
   eigeneKarten: {},    // „eigen:<it>“ → { it, de, gruppe, lektion } – per Knopf aus Claudes Vorschlägen
   postStatus: {},      // Postfach: Kennung → { status: "archiv" | "geloescht", zuletzt }
   fehlerMuster: {},    // „di→a“ → { falsch, richtig, anzahl, beispiele, … } – typische Verwechslungen
+  neuThemen: {},       // Thema-Kennung → { an, zuletzt } – aus diesen Themen kommen im „Neues entdecken“ neue Karten (Häkchen auf der Themen-Seite)
   typWeg: {},          // „di→a§a§<Satz-Kennung>“ → { weg, zuletzt } – Aufgaben, die in den typischen Fehlern per ✓ Sitzt ausgeblendet sind
   lektionen: {},       // Lektions-ID → { schritte }  (alte Stände: bestanden = früherer Abschluss-Check)
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
@@ -109,7 +110,7 @@ function umstellen(roh) {
     s.einstellungen.richtung = "beide"; // neu: beide Richtungen üben
     s.version = 2;
   }
-  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.fehlerLog = s.fehlerLog || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.typWeg = s.typWeg || {}; s.lektionen = s.lektionen || {}; s.wuensche = s.wuensche || [];
+  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.fehlerLog = s.fehlerLog || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.typWeg = s.typWeg || {}; s.neuThemen = s.neuThemen || {}; s.lektionen = s.lektionen || {}; s.wuensche = s.wuensche || [];
   if (!s.einstellungen.sprechenModus) s.einstellungen.sprechenModus = s.einstellungen.sprechenVerdeckt ? "gedaechtnis" : "zeigen";
   // 25.11.2026: neuer Richtwert 25 neue Karten pro Tag (vorher 10) – einmalig umstellen, falls noch der alte Wert eingestellt ist
   // 16.12.2026: neuer Lernalgorithmus (FSRS) – vorher einmalig eine Sicherung des alten Lernstands auf diesem Gerät ablegen
@@ -1058,6 +1059,8 @@ $app.addEventListener("click", (e) => {
   // ✓ sitzt / 🗃️ aussortieren in den Übersichtslisten (Grammatik: Schlüssel mit ||| getrennt · Karten: Kennung)
   const na = e.target.closest("#nurausw [data-w]");
   if (na) { S.einstellungen.nurAuswaehlen = na.dataset.w === "ja"; speichern(); ohneSprung(route); return; }
+  const nt = e.target.closest("[data-neuthema]"); // Häkchen auf der Themen-Seite: aus diesem Thema neue Karten bei „Neues entdecken“
+  if (nt) { e.stopPropagation(); e.preventDefault(); const tid = nt.dataset.neuthema; neuThemaSetzen(tid, !neuThemaAn(tid)); ohneSprung(route); return; }
   const gs = e.target.closest("[data-gsitzt]"), ga = e.target.closest("[data-gaus]"), ks = e.target.closest("[data-ksitzt]");
   if (gs || ga || ks) {
     e.stopPropagation(); e.preventDefault();
@@ -1790,7 +1793,7 @@ function kategorieSeite(arg) {
     <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👁️ lesen · 🗣️ selbst sagen · ✓ sitzt (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
   document.getElementById("kUeben").onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
-    let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
+    let liste = verteilen(plan.faellige); // neue Karten kommen über „✨ Neue Karten entdecken“ (Themen-Seite) und „Heute üben“
     let frei = false;
     if (!liste.length) { frei = true; liste = mischen(ohneAussortierte(g.eintraege)).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })); }
     liste = liste.slice(0, 25);
@@ -3789,7 +3792,7 @@ function themaUebenSeite(arg) {
   if (!liste.length) { toast("In diesem Thema gibt es noch nichts zu üben.", 3000); return ersetzeDurch(zurueck); }
   themaGeuebtMerken(Th.id); // ab jetzt kommen bei „Heute üben“ neue Karten (auch) aus diesem Thema
   heuteAktiv = null;
-  return kartenRunde(liste, { neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), zurueck, frei, ersetzen: true });
+  return kartenRunde(liste, { neuKeys: new Set(), zurueck, frei, ersetzen: true });
 }
 
 // ---------- Lektionen: aufbauender Lernpfad ----------
@@ -3836,18 +3839,22 @@ function themaStand(Th) {
 // nimmt neue Karten aus den zuletzt geübten Themen (höchstens 3). Noch nie ein Thema geübt → die ersten Themen der Liste.
 const NEU_THEMEN_MAX = 3;
 function themaGeuebtMerken(id) { S.themenGeuebt = S.themenGeuebt || {}; S.themenGeuebt[id] = Date.now(); speichern(); }
-function neuQuellThemen() {
-  const g = { ...(S.themenGeuebt || {}) };
-  if (g.l5) g.l3 = Math.max(g.l3 || 0, g.l5); // Restaurant gehört jetzt zu „Im Café & Restaurant“
-  const geuebt = THEMEN_LISTE.filter((t) => g[t.id]).sort((a, b) => g[b.id] - g[a.id]);
-  // Themen mit noch ganz neuen Karten: zuerst die zuletzt geübten, danach die nächsten der Liste – so geht es weiter,
-  // auch wenn die zuletzt geübten Themen schon ganz kennengelernt sind
-  const hatNeu = (t) => ohneAussortierte(themaAlleKarten(t)).some(ganzNeu);
-  const aktiv = geuebt.filter(hatNeu);
-  return [...aktiv, ...THEMEN_LISTE.filter((t) => !aktiv.includes(t) && hatNeu(t))].slice(0, NEU_THEMEN_MAX);
-}
+// „Neues entdecken“ nimmt neue Karten aus den Themen, die du auf der Themen-Seite angehakt hast – abwechselnd aus allen.
+const neuThemaAn = (id) => !!(S.neuThemen[id] && S.neuThemen[id].an);
+function neuThemaSetzen(id, an) { S.neuThemen[id] = { an, zuletzt: Date.now() }; speichern(); }
+const neuQuellThemen = () => THEMEN_LISTE.filter((t) => neuThemaAn(t.id));
 // Karte, bei der noch keine Richtung begonnen oder eingeplant ist
 const ganzNeu = (k) => { const alle = lernRichtungenKarte(k); return alle.length > 0 && alle.every((r) => istNeu(k.id, r)); };
+// Einmalig vorbelegen: Themen, in denen du schon Karten kennst und es noch ganz neue gibt (noch nichts begonnen: das erste Thema).
+// zuletzt = 1: Jede eigene Wahl (auch von einem anderen Gerät) gilt vor dieser Vorbelegung.
+function neuThemenVorbelegen() {
+  if (S.einstellungen.neuThemenVorbelegt) return;
+  const offen = THEMEN_LISTE.filter((Th) => themaStand(Th).kennen > 0 && ohneAussortierte(themaAlleKarten(Th)).some(ganzNeu)).map((t) => t.id);
+  const ids = offen.length ? offen : THEMEN_LISTE.slice(0, 1).map((t) => t.id);
+  THEMEN_LISTE.forEach((Th) => { if (!S.neuThemen[Th.id]) S.neuThemen[Th.id] = { an: ids.includes(Th.id), zuletzt: 1 }; });
+  S.einstellungen.neuThemenVorbelegt = true;
+  speichern();
+}
 function geuebtText(id) {
   const z = (S.themenGeuebt || {})[id]; if (!z) return "";
   const t = Math.round((startDesTages(Date.now()) - startDesTages(z)) / TAG);
@@ -3856,14 +3863,14 @@ function geuebtText(id) {
 function themenSeite() {
   setzeKopf("📚 Themen", "start");
   heuteAktiv = null;
-  const quelle = new Set(neuQuellThemen().map((t) => t.id)), faellig = new Set(faelligeKarten().map((x) => x.k.id));
+  const faellig = new Set(faelligeKarten().map((x) => x.k.id));
   zeige(`
-    <p>Thema antippen = alle Karten des Themas und <b>🧭 Thema üben</b>.</p>
+    <p>Thema antippen = alle Karten des Themas, <b>🧭 Thema üben</b> und <b>✨ neue Karten entdecken</b>. Mit dem <b>Häkchen</b> vorn bestimmst du, aus welchen Themen „Heute üben → Neues entdecken“ neue Karten nimmt (abwechselnd aus allen angehakten Themen).</p>
     <div class="liste">${THEMEN_LISTE.map((Th) => {
       const st = themaStand(Th), f = themaAlleKarten(Th).filter((k) => faellig.has(k.id)).length, g = geuebtText(Th.id);
-      return `<button class="zeile" data-gehe="thema/${Th.id}"><span class="sym">${Th.sym}</span><span class="mitte">${esc(Th.name)}<small>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest${f ? ` · <b>${f} fällig</b>` : ""}${g ? ` · ${g}` : ""}${quelle.has(Th.id) ? " · ✨" : ""}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
+      return `<button class="zeile g-zeile" data-gehe="thema/${Th.id}"><span class="haken haken-gross" data-neuthema="${Th.id}" role="checkbox" aria-checked="${neuThemaAn(Th.id)}" title="Aus diesem Thema neue Karten bei „Neues entdecken“">${neuThemaAn(Th.id) ? "✓" : ""}</span><span class="sym">${Th.sym}</span><span class="mitte">${esc(Th.name)}<small>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest${f ? ` · <b>${f} fällig</b>` : ""}${g ? ` · ${g}` : ""}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
     }).join("")}</div>
-    <p class="leise">✨ = Aus diesen Themen kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken) – automatisch aus den ${NEU_THEMEN_MAX} zuletzt geübten Themen, in denen es noch neue Karten gibt – sind sie durch, folgen die nächsten Themen der Liste. Was du bei „Thema üben“ lernst, wird bei „Heute üben“ automatisch wiederholt, genau wie alle anderen Karten.</p>
+    <p class="leise">Karten, die du bei „Neues entdecken“ oder im Thema kennenlernst, kommen ins Lernen und werden bei „Heute üben“ wie alle anderen wiederholt.</p>
     <h2>Aussortiert</h2>
     <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
 }
@@ -3879,20 +3886,28 @@ function themaSeite(id) {
   setzeKopf(`${Th.sym} ${Th.name}`, "themen");
   heuteAktiv = null;
   const st = themaStand(Th), karten = themaAlleKarten(Th);
-  const neuFrei = Math.min(neueHeuteUebrig(), 10, ohneAussortierte(karten).filter((k) => istNeu(k.id, "it-de")).length);
+  const neueKarten = ohneAussortierte(karten).filter(ganzNeu).length;
   const zust = (k) => {
     if (istAussortiert(k.id)) return "🗃️ aussortiert";
     return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
   };
   zeige(`
     <button class="btn voll" id="thUeben" style="min-height:60px;font-size:19px">🧭 Thema üben</button>
-    <p class="leise" style="margin-top:4px">Karteikarten-Runde nur mit diesem Thema – fällige Karten in allen deinen Lernrichtungen${neuFrei ? `, dazu bis zu ${neuFrei} neue Karten (zählen zu deinen neuen Karten pro Tag)` : neueHeuteUebrig() ? "" : " – keine neuen Karten mehr, dein Tagesziel ist erreicht"}. Danach die Lückensätze und Aufgaben${Th.T && Th.T.uhr ? " (auch Uhrzeiten)" : ""} zum Thema.</p>
+    <p class="leise" style="margin-top:4px">Karteikarten-Runde nur mit diesem Thema – fällige Karten in allen deinen Lernrichtungen.</p>
+    ${neueKarten ? `<button class="btn zweit voll" id="thNeu" style="margin-top:8px">✨ Neue Karten entdecken (${neueKarten} neu im Thema)</button><p class="leise" style="margin-top:4px">Bis zu ${EXTRA_NEUE} Karten, jede nur einmal – sie kommen dann ins Lernen. Sie zählen zu deinen neuen Karten des Tages, aber ohne Sperre.</p>` : ""}
     <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
     ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px">${[Th.L.dialog, Th.L.dialog2].filter(Boolean).map((did) => { const dd = DIALOG_LISTE.find((x) => x.id === did); return `<button class="zeile" data-gehe="dialog/${did}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog${Th.L.dialog2 && dd ? ": " + esc(dd.titel) : ""}<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
     ${themaGruppenHtml(Th)}
     <h2>Alle Karten (${karten.length})</h2>
     <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   document.getElementById("thUeben").onclick = () => geheZu("themaueben/" + Th.id);
+  const tn = document.getElementById("thNeu");
+  if (tn) tn.onclick = () => {
+    const liste = reihumKarten([ohneAussortierte(karten).filter(ganzNeu)], EXTRA_NEUE * 4); // Puffer: „Sitzt“ und „Aussortieren“ zählen nicht mit
+    if (!liste.length) return toast("In diesem Thema gibt es keine neuen Karten mehr.", 3000);
+    themaGeuebtMerken(Th.id); heuteAktiv = null;
+    kartenRunde(liste, { zurueck: "thema/" + Th.id, entdecken: true, limit: EXTRA_NEUE, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
+  };
 }
 // Karten einer Lektion = Kernwortschatz (vorhandene Wörter/Sätze, über den italienischen Text gefunden) + eigene Lektions-Gruppe
 const KARTE_NACH_TEXT = {};
@@ -4032,12 +4047,13 @@ const lernRichtungenKarte = (k) => richtungenFuerKarte(k, richtungenFuer(S.einst
 const entdeckRichtung = (alle) => (alle.includes("de-it") ? "de-it" : alle[0]);
 function heuteEntdeckenListe(anzahl = neueHeuteUebrig(), puffer = 1) {
   // bis zur Tagesgrenze „Neue Karten pro Tag“ (jede Karte zählt einmal) – danach auf Nachfrage 10 weitere (keine harte Sperre)
-  const quelle = ohneAussortierte(neuQuellThemen().flatMap(themaAlleKarten)); // zuletzt geübte Themen, das zuletzt geübte zuerst
+  return reihumKarten(neuQuellThemen().map((Th) => ohneAussortierte(themaAlleKarten(Th)).filter(ganzNeu)), anzahl * puffer);
+}
+// Karten abwechselnd aus mehreren Reihen (Themen) – jede Karte nur einmal
+function reihumKarten(reihen, max) {
   const gesehen = new Set(), neue = [];
-  for (const k of quelle) {
-    if (neue.length >= anzahl * puffer) break;
-    if (gesehen.has(k.id)) continue; gesehen.add(k.id);
-    if (ganzNeu(k)) neue.push({ k, r: entdeckRichtung(lernRichtungenKarte(k)) }); // nur ganz neue Karten
+  for (let i = 0; neue.length < max && reihen.some((x) => i < x.length); i++) {
+    reihen.forEach((x) => { if (i < x.length && neue.length < max && !gesehen.has(x[i].id)) { gesehen.add(x[i].id); neue.push({ k: x[i], r: entdeckRichtung(lernRichtungenKarte(x[i])) }); } });
   }
   return neue;
 }
@@ -4100,7 +4116,7 @@ function heuteSchritte() {
       text: nFehler || nTyp ? [nFehler ? `${nFehler} Karten (oft falsch und ${NUSS_ICON} harte Nüsse)` : "", nTyp ? `${nTyp} Aufgaben zu typischen Fehlern` : ""].filter(Boolean).join(" + ") : "keine Fehler offen – sehr gut!" },
     { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu, extra: !nNeu && !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length > 0,
       text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler${anzahlFaellig() > RUECKSTAU_HINWEIS ? ` · Hinweis: ${anzahlFaellig()} Wiederholungen sind fällig – lieber erst wiederholen?` : ""}`
-        : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten kennengelernt oder aussortiert" },
+        : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : neuQuellThemen().length ? "in den angehakten Themen gibt es keine neuen Karten mehr – hake unter 📚 Themen weitere an" : "kein Thema angehakt – hake unter 📚 Themen die Themen an, aus denen neue Karten kommen" },
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` }
   ].map((s) => (aus[s.id] ? { ...s, leer: true, text: "ausgeschaltet (⚙️ Einstellungen)" } : s));
 }
@@ -5272,7 +5288,7 @@ function schluesselWarnung() {
 // pro Karte/Aufgabe gilt der zuletzt geübte Stand, Tage und Lektionsschritte werden vereinigt.
 const SYNC_API = "https://api.github.com/repos/StefanReinhart/italienisch", SYNC_ZWEIG = "lernstand", SYNC_DATEI = "lernstand.json";
 let syncSha = null, syncTimer = null, syncLaeuft = false, syncLetzterInhalt = null, syncStatus = "";
-const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "typWeg", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt", "lernweg"];
+const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "typWeg", "neuThemen", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt", "lernweg"];
 // Inhalt als Text mit sortierten Schlüsseln – so erkennt die App zuverlässig „nichts Neues“ und lädt nicht unnötig hoch
 const sortiert = (x) => (Array.isArray(x) ? x.map(sortiert) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => [k, sortiert(x[k])])) : x);
 const syncInhalt = (s) => JSON.stringify(sortiert(Object.fromEntries(SYNC_FELDER.map((f) => [f, s[f]]))));
@@ -5292,6 +5308,7 @@ function zusammenfuehren(lokal, fern) {
   lokal.postStatus = mische(lokal.postStatus, fern.postStatus, juenger);
   lokal.fehlerMuster = mische(lokal.fehlerMuster, fern.fehlerMuster, juenger);
   lokal.typWeg = mische(lokal.typWeg || {}, fern.typWeg || {}, juenger);
+  lokal.neuThemen = mische(lokal.neuThemen || {}, fern.neuThemen || {}, juenger);
   if ((fern.rueckGesehen || "") > (lokal.rueckGesehen || "")) lokal.rueckGesehen = fern.rueckGesehen; // gelesene Rückmeldungen
   lokal.tage = mische(lokal.tage, fern.tage, (a, b) => Math.max(a || 0, b || 0));
   // Statistik: je Tag und Gerät – vom selben Gerät gilt der weitere Stand
@@ -5870,6 +5887,7 @@ function route(zurueck) {
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
 richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)
+neuThemenVorbelegen(); // einmalig: Themen mit begonnenen Karten für „Neues entdecken“ vorab anhaken
 satzFehlerNachholen(); // Wortstellungs-Fehler aus der Fehleranalyse auch bei „Satzbau“ vormerken (je Eintrag einmal)
 speichern(); // übernommenen Lernstand (Version 1 → 2) gleich sichern
 route();

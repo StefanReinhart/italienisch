@@ -4161,6 +4161,27 @@ function karteEntdecken(k, r, kannte, note = 2, zaehlen = true) {
 function karteGanzSicher(k) {
   [...new Set([...LERN_RICHTUNGEN.filter((x) => richtungOk(k, x)), "it-de-h"])].forEach((x) => { if (!istAussortiert(k.id, x)) richtungSicherSetzen(k.id, x, true); });
 }
+// Lebt eine Karte unter neuer Kennung weiter (z. B. ein Wörterbuch-Eintrag wurde zur richtigen Karte), zieht ihr Lernstand mit um.
+// Nichts wird überschrieben: Hat die neue Karte schon einen Stand, bleibt er, der alte Eintrag verschwindet. Läuft bei jedem Start, ohne Schaden.
+const KARTEN_UMZUG = { "wb:studiare": "verben:studiare", "wb:quante": "fragen:quante", "lk_l1:Salve!": "lk_l1:salve" };
+function kartenUmziehen() {
+  let geaendert = false;
+  Object.entries(KARTEN_UMZUG).forEach(([alt, neu]) => {
+    if (!KARTE_NACH_ID[neu]) return;
+    Object.keys(S.karten).filter((k) => k.startsWith(alt + "|")).forEach((k) => {
+      const nk = schluessel(neu, k.split("|")[1]);
+      if (!S.karten[nk]) S.karten[nk] = { ...S.karten[k], zuletzt: Date.now() };
+      delete S.karten[k]; geaendert = true;
+    });
+    Object.keys(S.aussortiert).filter((k) => k === alt || k.startsWith(alt + "|")).forEach((k) => {
+      const nk = neu + k.slice(alt.length);
+      if (!S.aussortiert[nk]) S.aussortiert[nk] = { ...S.aussortiert[k], zuletzt: Date.now() };
+      delete S.aussortiert[k]; geaendert = true;
+    });
+    if (S.nuesse[alt]) { if (!S.nuesse[neu]) S.nuesse[neu] = { ...S.nuesse[alt], zuletzt: Date.now() }; delete S.nuesse[alt]; geaendert = true; }
+  });
+  if (geaendert) speichern();
+}
 // Einmalig: Karten, bei denen 👁️ lesen schon läuft, 🗣️ sprechen / ✍️ schreiben aber noch ganz neu sind, werden gestaffelt eingeplant
 // (je Tag ein paar Karten) – sie tauchen im „Neues entdecken“ nicht mehr auf, sondern kommen von selbst beim Wiederholen dran.
 const EINPLAN_PRO_TAG = 8;
@@ -5956,6 +5977,7 @@ function route(zurueck) {
 }
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
+kartenUmziehen(); // Lernstand alter Kennungen zur neuen Karte umziehen
 richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)
 neuThemenVorbelegen(); // einmalig: Themen mit begonnenen Karten für „Neues entdecken“ vorab anhaken
 satzFehlerNachholen(); // Wortstellungs-Fehler aus der Fehleranalyse auch bei „Satzbau“ vormerken (je Eintrag einmal)

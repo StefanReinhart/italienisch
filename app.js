@@ -1793,7 +1793,7 @@ function kategorieSeite(arg) {
     <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👁️ lesen · 🗣️ selbst sagen · ✓ sitzt (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
   document.getElementById("kUeben").onclick = () => {
     const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
-    let liste = verteilen(plan.faellige); // neue Karten kommen über „✨ Neue Karten entdecken“ (Themen-Seite) und „Heute üben“
+    let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
     let frei = false;
     if (!liste.length) { frei = true; liste = mischen(ohneAussortierte(g.eintraege)).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })); }
     liste = liste.slice(0, 25);
@@ -3781,18 +3781,14 @@ const UHR_ZEITEN = [];
 function themaUebenSeite(arg) {
   const Th = arg && themaFinden(arg);
   if (!Th) return ersetzeDurch("themen");
-  const modus = S.einstellungen.richtung, richt = richtungenFuer(modus), alle = themaAlleKarten(Th);
-  const plan = rundePlanen(alle, modus), n = heuteAnzahl("thema") || 10;
-  // wie überall: fällige Karten in allen eingestellten Richtungen, dazu neue bis zum Tageslimit
-  let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
-  let frei = false;
-  if (!liste.length) { frei = true; liste = mischen(ohneAussortierte(alle)).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })).filter((x) => x.r); }
-  liste = liste.slice(0, Math.max(n, 10));
   const zurueck = "thema/" + Th.id;
-  if (!liste.length) { toast("In diesem Thema gibt es noch nichts zu üben.", 3000); return ersetzeDurch(zurueck); }
-  themaGeuebtMerken(Th.id); // ab jetzt kommen bei „Heute üben“ neue Karten (auch) aus diesem Thema
+  // Genau wie „Heute üben → Wiederholen“ (derselbe Code), nur mit den Karten dieses Themas:
+  // was dran ist, entscheidet allein der Lernstand der Karte (je Richtung) – keine neuen Karten, kein Zufall, nichts mit „Sitzt“.
+  const liste = heuteWiederholenListe(new Set(themaAlleKarten(Th).map((k) => k.id)));
+  if (!liste.length) { toast(wdhHeuteUebrig() ? "In diesem Thema ist gerade nichts zu wiederholen." : "Das Tageslimit für Wiederholungen ist für heute erreicht.", 3500); return ersetzeDurch(zurueck); }
+  themaGeuebtMerken(Th.id);
   heuteAktiv = null;
-  return kartenRunde(liste, { neuKeys: new Set(), zurueck, frei, ersetzen: true });
+  return kartenRunde(liste, { antwortArt: S.einstellungen.wdhArt || "beides", zurueck, ersetzen: true });
 }
 
 // ---------- Lektionen: aufbauender Lernpfad ----------
@@ -3893,7 +3889,7 @@ function themaSeite(id) {
   };
   zeige(`
     <button class="btn voll" id="thUeben" style="min-height:60px;font-size:19px">🧭 Thema üben</button>
-    <p class="leise" style="margin-top:4px">Karteikarten-Runde nur mit diesem Thema – fällige Karten in allen deinen Lernrichtungen.</p>
+    <p class="leise" style="margin-top:4px">Wiederholt die fälligen Karten dieses Themas – genau wie „Heute üben → Wiederholen“. Welche Karte dran ist, entscheidet nur ihr Lernstand.</p>
     ${neueKarten ? `<button class="btn zweit voll" id="thNeu" style="margin-top:8px">✨ Neue Karten entdecken (${neueKarten} neu im Thema)</button><p class="leise" style="margin-top:4px">Bis zu ${EXTRA_NEUE} Karten, jede nur einmal – sie kommen dann ins Lernen. Sie zählen zu deinen neuen Karten des Tages, aber ohne Sperre.</p>` : ""}
     <div class="fortschritt"><span>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest</span>${kursBalken(st.prozent)}</div>
     ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px">${[Th.L.dialog, Th.L.dialog2].filter(Boolean).map((did) => { const dd = DIALOG_LISTE.find((x) => x.id === did); return `<button class="zeile" data-gehe="dialog/${did}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog${Th.L.dialog2 && dd ? ": " + esc(dd.titel) : ""}<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
@@ -4034,11 +4030,11 @@ function heuteFehlerKarten() {
 }
 const heuteTypfehlerAufgaben = () => mischen(fehlerMusterListe().slice(0, 5).flatMap((m) => musterAufgaben(m, 4))).slice(0, heuteAnzahl("typfehler"));
 // 3. Neues entdecken: neue Karten aus den aktiven Lektionen (älteste zuerst), zuerst in Richtung „verstehen“
-function heuteWiederholenListe() {
+function heuteWiederholenListe(nurIds) { // nurIds: nur Karten mit diesen Kennungen (z. B. ein Thema) – sonst alle
   // Schreiben = 👁️ + ✍️ · Sprechen = 👁️ + 🗣️ · Beides = alle drei
   const art = S.einstellungen.wdhArt || "beides";
   const richt = richtungenFuer(S.einstellungen.richtung).filter((r) => !(art === "schreiben" && r === "de-it") && !(art === "sprechen" && r === "de-it-s"));
-  return verteilen(faelligeKarten().filter((x) => richt.includes(x.r) || x.r === "it-de-h").slice(0, Math.min(heuteAnzahl("wdh"), wdhHeuteUebrig())));
+  return verteilen(faelligeKarten().filter((x) => (!nurIds || nurIds.has(x.k.id)) && (richt.includes(x.r) || x.r === "it-de-h")).slice(0, Math.min(heuteAnzahl("wdh"), wdhHeuteUebrig())));
 }
 // „Neues entdecken“: jede Karte wird nur EINMAL gezeigt – bevorzugt Deutsch → Italienisch (wer es sagen kann, versteht es auch).
 // Deine Antwort gilt für die ganze Karte (siehe karteEntdecken). puffer: so viele Kandidaten mehr, weil „Sitzt“ und „Aussortieren“

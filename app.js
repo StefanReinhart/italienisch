@@ -62,57 +62,6 @@ const gruppenPhrasen = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tp_" + t.id
 // ---------- Kennungen: jede Karte hat eine UUID (data/karten.js, erste Spalte) ----------
 // Neue Karten bekommen eine Zufalls-UUID.
 const neueUuid = () => crypto.randomUUID();
-// ---------- Umstellung der Themen-Kennungen (vorübergehend) ----------
-// Die Themen hatten kurze Kennungen (l1, praep …) und haben jetzt UUIDs. Alte Einträge im Lernstand (angehakte Themen, zuletzt geübtes Thema,
-// Auswahl für Hören/Sprechen, Lernweg, eigene Karten) werden beim Start und vor jedem Abgleich umgestellt – ohne Schaden mehrfach möglich.
-// Wenn alle Geräte umgestellt sind, kann dieser Block weg.
-const THEMA_UMZUG = {
-  "l1": "6376adc3-f05f-5b2e-b9c8-7f482dcf9c07",
-  "hoeflich": "d4144f6a-5f54-52ff-93dd-a9d361ffb5ba",
-  "reaktionen": "94762c7f-e4cc-512e-8427-1f208cd0b5c4",
-  "l2": "d0ea8285-6a14-56c3-a761-0409b07e68ed",
-  "mengen": "cb9d6c1e-4a73-5499-95c9-ba58c288f523",
-  "fragen": "d0807af9-a73e-59d4-bcaf-f5ed57aa8a91",
-  "l3": "0566f9b3-5638-5395-b69b-98f585d161b1",
-  "nahrung": "53e71eba-66d9-5d4f-8d97-52cdc084b050",
-  "essentrinken": "71404246-41e7-551b-8ace-28398f40db6a",
-  "l4": "bea3c62e-0905-578a-b174-9d14e3acf064",
-  "l6": "88a3f032-b0b9-52e2-9710-026bbb9d3d45",
-  "farben": "9141073c-8aac-570c-91a2-3ea95729bd41",
-  "l7": "2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6",
-  "l8": "4a89fc88-8a59-5dd5-9057-46d44de72ee5",
-  "tage": "a2a908bc-9958-50dd-99d9-f416df51d46c",
-  "verben": "8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1",
-  "l9": "2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926",
-  "l10": "6e40ce93-15bf-56b1-a2d8-a15080795a32",
-  "l11": "d5d371fc-dc9e-55b4-b39c-24b9a8eab904",
-  "l12": "317b0653-99d6-510e-a888-0f65338d3ece",
-  "praep": "a540b287-836e-5bc8-a609-351b1acf1e5d",
-  "fare": "eb791380-98fc-5e12-9780-0826bcf344f4",
-  "pron": "6ab59e53-86b4-5f05-9627-ae728b2b700f",
-  "sonstiges": "2ff2ebb3-02ae-5438-b9fa-2c95a909ba04",
-  "a2": "8e987ef8-bf91-556f-b823-453b76c210d8",
-};
-function themenUmstellen(s) { // true = etwas geändert
-  let geaendert = false;
-  const juenger = (a, b) => ((b && b.zuletzt) || 0) > ((a && a.zuletzt) || 0);
-  const umbenennen = (obj, neuerSchluessel) => {
-    if (!obj) return;
-    Object.keys(obj).forEach((k) => {
-      const nk = neuerSchluessel(k); if (!nk || nk === k) return;
-      if (!(nk in obj) || juenger(obj[nk], obj[k])) obj[nk] = obj[k];
-      delete obj[k]; geaendert = true;
-    });
-  };
-  umbenennen(s.neuThemen, (k) => THEMA_UMZUG[k]);
-  umbenennen(s.themenGeuebt, (k) => THEMA_UMZUG[k]);
-  if (s.lernweg) ["gemeldet", "spaeter"].forEach((f) => umbenennen(s.lernweg[f], (k) => k.startsWith("t_") && THEMA_UMZUG[k.slice(2)] ? "t_" + THEMA_UMZUG[k.slice(2)] : null));
-  const auswahl = ((s.einstellungen || {}).themen || []).map((g) => { const m = /^(tw_|tp_)(.+)$/.exec(g); return m && THEMA_UMZUG[m[2]] ? m[1] + THEMA_UMZUG[m[2]] : g; });
-  if (s.einstellungen && s.einstellungen.themen && auswahl.some((g, i) => g !== s.einstellungen.themen[i])) { s.einstellungen.themen = auswahl; geaendert = true; }
-  Object.values(s.eigeneKarten || {}).forEach((e) => { if (e && THEMA_UMZUG[e.thema]) { e.thema = THEMA_UMZUG[e.thema]; geaendert = true; } });
-  return geaendert;
-}
-
 // ---------- Speichern im Handy ----------
 const SPEICHER_KEY = "italienisch-app-v1";
 const STANDARD = {
@@ -166,9 +115,6 @@ function umstellen(roh) {
   if (!s.einstellungen.neu15) { if (s.einstellungen.neueProTag === 25) s.einstellungen.neueProTag = 15; s.einstellungen.neu15 = true; }
   // „Sitzt“ und „Aussortieren“ zählen nicht mit – darum reichen 10 neue Karten pro Tag (einmalig umstellen, falls noch 15 eingestellt sind)
   if (!s.einstellungen.neu10) { if (s.einstellungen.neueProTag === 15) s.einstellungen.neueProTag = 10; s.einstellungen.neu10 = true; }
-  // Themen-Kennungen: kurze Kennungen → UUIDs (vorher einmalig eine Sicherung des bisherigen Lernstands auf diesem Gerät ablegen)
-  if (!s.themenUmstellung) { try { localStorage.setItem("italienisch-app-v1-vor-themen-uuid", JSON.stringify(roh)); } catch (e) {} s.themenUmstellung = Date.now(); }
-  themenUmstellen(s);
   return s;
 }
 let datenStand = 0; // zählt jede Speicherung – Zwischenspeicher (z. B. fällige Karten) werden dann neu berechnet
@@ -5209,7 +5155,6 @@ async function syncHolen() {
   const j = await r.json(); syncSha = j.sha;
   const fern = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))));
   const vorher = syncInhalt(S);
-  themenUmstellen(fern); // das andere Gerät hat evtl. noch die alten Themen-Kennungen
   zusammenfuehren(S, fern);
   eigeneKartenEinbauen(); // Karten, die auf dem anderen Gerät hinzugefügt wurden
   syncLetzterInhalt = syncInhalt(fern);

@@ -1306,7 +1306,7 @@ function aussortiertGewusst(r) {
   return [...ids];
 }
 // A1-Stoff = Karten der Lektionen und aller Themen (auch der Themen ohne eigene Lektion)
-const a1Ids = () => A1_IDS || (A1_IDS = new Set(LEKTION_LISTE.flatMap(lektionKarten).concat(THEMEN_LISTE.flatMap(themaAlleKarten)).map((k) => k.id)));
+const a1Ids = () => A1_IDS || (A1_IDS = new Set(THEMEN_LISTE.filter((t) => !t.ohneA1).flatMap(themaAlleKarten).map((k) => k.id)));
 // Wie viele Karten könntest du zu diesem Zeitpunkt abrufen? (Summe der Wahrscheinlichkeiten)
 function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   const f = damals ? abrufWDamals : abrufW, a1 = a1Ids(), zr = a1Richtungen();
@@ -3820,16 +3820,73 @@ const THEMEN_LISTE = (() => {
   });
   return aus;
 })();
+// Themen ohne Lektion: Sammlungen, die sonst in keinem Thema stünden, und „Sonstiges“ für alles, was nicht eindeutig passt
+[{ id: "praep", sym: "🔗", name: "Präpositionen & feste Wendungen" }, { id: "fare", sym: "🧩", name: "fare, avere, stare" }, { id: "pron", sym: "👤", name: "Pronomen" },
+  { id: "sonstiges", sym: "🧺", name: "Sonstiges" }, { id: "a2", sym: "⏳", name: "Vergangenheit (A2)", ohneA1: true }]
+  .forEach((t) => THEMEN_LISTE.push({ id: t.id, sym: t.sym, name: t.name, L: null, T: null, ohneA1: !!t.ohneA1 }));
 const THEMA_NACH_ID = Object.fromEntries(THEMEN_LISTE.map((t) => [t.id, t]));
 THEMA_NACH_ID.l5 = THEMA_NACH_ID.l3; // alte Kennung „Essen & Restaurant“ führt zum zusammengelegten Thema
 // alte „Thema üben“-Kennungen (zahlen, essen …) → Thema
 const themaFinden = (id) => THEMA_NACH_ID[id] || (THEMA_ZU_LEKTION[id] && THEMA_NACH_ID[THEMA_ZU_LEKTION[id]]) || null;
-// alle Karten eines Themas (auch aussortierte – fürs Üben werden sie herausgefiltert), Lektionskarten zuerst
-function themaAlleKarten(Th) {
-  const T = Th.T, tk = T ? kartenDerThemen(T.gruppen).filter((k) => !T.filter || T.filter.test(k.it)) : [];
-  // Kernkarten des Themas zuerst, danach die vollständigen Gruppen (z. B. Haus, Freizeit)
-  return [...new Map((Th.L ? lektionKarten(Th.L).concat(kartenDerThemen(Th.L.themen)) : []).concat(tk).filter((k) => k && k.it).map((k) => [k.id, k])).values()];
+// ---------- Jede Karte gehört zu GENAU EINEM Thema ----------
+// Das Thema bestimmt sich nach der Gruppe, aus der die Karte stammt (Karte.thema). Wörter aus Phrasen (Gruppe „wb“) kommen in das Thema der
+// Phrase, in der sie am häufigsten vorkommen. Was nicht eindeutig passt, landet in „Sonstiges“. Jedes Thema hat zwei Kartengruppen: Wörter und Phrasen.
+const GRUPPE_THEMA = {
+  verbindung: "fragen", fragen: "fragen", wo: "l7", zahlen_zusatz: "l2", zahlen: "l2", p_zahlen: "l2", menge: "mengen", p_mengen: "mengen",
+  personen: "l4", zeit: "tage", p_zeit_mal: "tage", farben: "farben", essen: "essentrinken", trinken: "essentrinken", p_essen_trinken: "essentrinken",
+  grundnahrung: "nahrung", restaurant: "l3", p_restaurant: "l3", einkaufen: "l6", kleidung: "l6", p_einkaufen: "l6", stadt: "l7", weg: "l7", p_weg: "l7",
+  p_esgibt: "l7", verkehr: "l9", p_reisen: "l9", haus: "l10", koerper: "l12", wetter: "l11", freizeit: "l11", verben: "verben",
+  p_verstaendigung: "hoeflich", p_hoeflichkeit: "hoeflich", p_reaktionen: "reaktionen", p_praep: "praep", p_fare: "fare", p_pron: "pron", p_a2_vergangenheit: "a2",
+  lk_l1: "l1", grundwoerter: "l1", p_begruessung: "l1", lk_l2: "l2", lk_l3: "l3", lk_l5: "l3", lk_l4: "l4", lk_l6: "l6", lk_l7: "l7", lk_l8: "l8", lk_l9: "l9", lk_l10: "l10", lk_l11: "l11", lk_l12: "l12"
+};
+// „Alltag & Notfall“ ist gemischt: Uhrzeit, Wetter, Befinden/Notfall und Höfliches gehören in verschiedene Themen
+const ALLTAG_THEMA = { "Ho fame.": "l12", "Ho sete.": "l12", "Sono stanco.": "l12", "Aiuto!": "l12", "Chiami un medico!": "l12", "Mi sento male.": "l12", "Mi fa male la testa.": "l12", "Che ore sono?": "l8", "Sono le tre.": "l8", "Che tempo fa?": "l11", "Fa caldo.": "l11", "Fa freddo.": "l11", "Non c'è problema.": "reaktionen", "Va bene, grazie.": "reaktionen", "Mi piace molto.": "reaktionen" };
+const WB_SONDER = { "il papà": "l4", "la sorellina": "l4", "il dito": "l12", "fare male": "l12", "farsi male": "l12" }; // Wörter aus Phrasen, die in keinem Satz vorkommen
+function themaFuerKarte(k) {
+  if (k.thema === "p_alltag") return ALLTAG_THEMA[k.it] || (k.lektion && GRUPPE_THEMA["lk_" + k.lektion]) || "sonstiges"; // gemischte Gruppe: bekannte Karten fest, eigene nach ihrer Lektion
+  if (k.thema === "p_aufforderung") return /destra|sinistra|dritto|strada|vada|giri|gira\b|prend|va'/i.test(k.it) ? "l7" : "hoeflich"; // Wegbeschreibung oder Einladung
+  if (GRUPPE_THEMA[k.thema]) return GRUPPE_THEMA[k.thema];
+  if (k.thema === "eigen" && k.lektion && GRUPPE_THEMA["lk_" + k.lektion]) return GRUPPE_THEMA["lk_" + k.lektion]; // eigene Karte ohne Gruppe: Thema der Lektion
+  return k.thema === "wb" ? null : "sonstiges";
 }
+let THEMA_KARTEN = null, THEMA_KARTEN_N = -1;
+function themenZuordnen() {
+  if (THEMA_KARTEN && THEMA_KARTEN_N === ALLE_KARTEN.length) return;
+  const thema = new Map(), offen = [];
+  ALLE_KARTEN.forEach((k) => { const t = themaFuerKarte(k); if (t && THEMA_NACH_ID[t]) thema.set(k.id, t); else offen.push(k); });
+  const norm = (s) => s.toLowerCase().replace(/[’`´]/g, "'");
+  const saetze = ALLE_KARTEN.filter((k) => thema.has(k.id)).map((k) => ({ t: thema.get(k.id), s: " " + norm(k.it).replace(/[.,;:!?«»"()]/g, " ").replace(/\s+/g, " ") + " " }));
+  offen.forEach((k) => {
+    const formen = norm(k.it).split("/").map((f) => f.trim()).filter(Boolean);
+    let t = "sonstiges";
+    if (k.thema === "wb") {
+      if (formen.length && formen.every((f) => PRAEP_WOERTER.has(f))) t = "praep";
+      else if (formen.length && formen.every((f) => PRONOMEN_WOERTER.has(f))) t = "pron";
+      else {
+        // Suchwörter: Wortstämme ohne Artikel (la mamma → „mamm“ passt zu „mamma“ und „mamme“); es müssen alle Stämme im Satz vorkommen
+        const stimmen = {}, artikel = new Set(["il", "lo", "la", "l'", "i", "gli", "le", "un", "uno", "una", "un'", "di", "a", "da", "in", "per", "con"]);
+        formen.forEach((f) => {
+          const stamm = f.replace(/[.,;:!?]/g, " ").split(/\s+/).map((w) => w.replace(/^(l'|un'|d')/, "")).filter((w) => w && !artikel.has(w)).map((w) => (w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w)).filter((w) => w.length >= 3);
+          if (!stamm.length) return;
+          const res = stamm.map((w) => new RegExp("(^|[^\\p{L}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u"));
+          saetze.forEach((x) => { if (res.every((re) => re.test(x.s))) stimmen[x.t] = (stimmen[x.t] || 0) + 1; });
+        });
+        t = Object.keys(stimmen).sort((a, b) => stimmen[b] - stimmen[a])[0] || WB_SONDER[k.it] || (/^\p{L}+(are|ere|ire|arsi|ersi|irsi)$/u.test(k.it.trim()) ? "verben" : "sonstiges"); // sonst: einzelne Verben → Verben, der Rest → Sonstiges
+      }
+    }
+    thema.set(k.id, t);
+  });
+  const istWort = (k) => !/[.?!…]$/.test(k.it.trim()) && k.it.trim().split(/\s+/).length <= 3;
+  THEMA_KARTEN = {};
+  THEMEN_LISTE.forEach((Th) => {
+    const alle = ALLE_KARTEN.filter((k) => thema.get(k.id) === Th.id), w = alle.filter(istWort), p = alle.filter((k) => !istWort(k));
+    THEMA_KARTEN[Th.id] = w.concat(p);
+    [["tw_", "Wörter", w], ["tp_", "Phrasen", p]].forEach(([vor, name, ks]) => { GRUPPE_NACH_ID[vor + Th.id] = { id: vor + Th.id, name: Th.name + ": " + name, kurz: name, icon: Th.sym, liste: "", eintraege: ks }; });
+  });
+  THEMA_KARTEN_N = ALLE_KARTEN.length;
+}
+// alle Karten eines Themas (auch aussortierte – fürs Üben werden sie herausgefiltert): erst die Wörter, dann die Phrasen
+function themaAlleKarten(Th) { themenZuordnen(); return THEMA_KARTEN[Th.id] || []; }
 function themaStand(Th) {
   const karten = themaAlleKarten(Th);
   const g = lektionGefestigt({ _karten: karten });
@@ -3845,15 +3902,16 @@ function neuThemaSetzen(id, an) { S.neuThemen[id] = { an, zuletzt: Date.now() };
 const neuQuellThemen = () => THEMEN_LISTE.filter((t) => neuThemaAn(t.id));
 // Karte, bei der noch keine Richtung begonnen oder eingeplant ist
 const ganzNeu = (k) => { const alle = lernRichtungenKarte(k); return alle.length > 0 && alle.every((r) => istNeu(k.id, r)); };
-// Einmalig vorbelegen: Themen, in denen du schon Karten kennst und es noch ganz neue gibt (noch nichts begonnen: das erste Thema).
-// zuletzt = 1: Jede eigene Wahl (auch von einem anderen Gerät) gilt vor dieser Vorbelegung.
+// Vorbelegen: Themen, in denen du schon Karten kennst und es noch ganz neue gibt, sind angehakt (noch nichts begonnen: das erste Thema).
+// Nur für Themen ohne Eintrag; zuletzt = 1: Jede eigene Wahl (auch von einem anderen Gerät) gilt vor dieser Vorbelegung.
 function neuThemenVorbelegen() {
-  if (S.einstellungen.neuThemenVorbelegt) return;
-  const offen = THEMEN_LISTE.filter((Th) => themaStand(Th).kennen > 0 && ohneAussortierte(themaAlleKarten(Th)).some(ganzNeu)).map((t) => t.id);
-  const ids = offen.length ? offen : THEMEN_LISTE.slice(0, 1).map((t) => t.id);
-  THEMEN_LISTE.forEach((Th) => { if (!S.neuThemen[Th.id]) S.neuThemen[Th.id] = { an: ids.includes(Th.id), zuletzt: 1 }; });
-  S.einstellungen.neuThemenVorbelegt = true;
-  speichern();
+  const erster = !Object.keys(S.neuThemen).length; let neu = false;
+  THEMEN_LISTE.forEach((Th) => {
+    if (S.neuThemen[Th.id]) return;
+    S.neuThemen[Th.id] = { an: !Th.ohneA1 && themaStand(Th).kennen > 0 && ohneAussortierte(themaAlleKarten(Th)).some(ganzNeu), zuletzt: 1 }; neu = true;
+  });
+  if (erster && !THEMEN_LISTE.some((t) => neuThemaAn(t.id))) S.neuThemen[THEMEN_LISTE[0].id] = { an: true, zuletzt: 1 };
+  if (neu) speichern();
 }
 function geuebtText(id) {
   const z = (S.themenGeuebt || {})[id]; if (!z) return "";
@@ -3875,12 +3933,12 @@ function themenSeite() {
     <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
 }
 // Kartengruppen eines Themas (Lektions-Gruppe, Wortschatz- und Phrasen-Gruppen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
-const themaGruppenIds = (Th) => [...new Set([Th.L ? "lk_" + Th.L.id : null, ...(Th.L ? Th.L.themen : []), ...(Th.T ? Th.T.gruppen : [])].filter((id) => id && GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length))];
+const themaGruppenIds = (Th) => { themenZuordnen(); return ["tw_", "tp_"].map((v) => v + Th.id).filter((id) => GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length); };
 function themaGruppenHtml(Th) {
   const ids = themaGruppenIds(Th);
   if (!ids.length) return "";
   return `<h2>🗂️ Kartengruppen</h2><p class="leise" style="margin-top:-6px">Gruppe antippen = ihre Karten ansehen und „✨ Sinnvoll erweitern“.</p>
-    <div class="liste">${ids.map((id) => { const g = GRUPPE_NACH_ID[id]; return `<button class="zeile" data-gehe="kategorie/${encodeURIComponent(id)}"><span class="sym">${g.icon || "🗂️"}</span><span class="mitte">${esc(g.name)}<small>${id.startsWith("p_") ? "Sätze & Wendungen" : id.startsWith("lk_") ? "Wörter und Sätze der Lektion" : "Wörter"} · ${g.eintraege.length} Karten</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>`;
+    <div class="liste">${ids.map((id) => { const g = GRUPPE_NACH_ID[id]; return `<button class="zeile" data-gehe="kategorie/${encodeURIComponent(id)}"><span class="sym">${g.icon || "🗂️"}</span><span class="mitte">${esc(g.kurz || g.name)}<small>${id.startsWith("tw_") ? "einzelne Wörter" : "Phrasen und Sätze"} · ${g.eintraege.length} Karten</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>`;
 }
 function themaSeite(id) {
   const Th = themaFinden(id); if (!Th) return geheZu("themen");
@@ -3922,13 +3980,13 @@ function eigeneKartenEinbauen() {
   Object.entries(S.eigeneKarten || {}).forEach(([id, e]) => {
     if (e.geloescht || KARTE_NACH_ID[id]) return;
     const gruppe = GRUPPE_NACH_ID[e.gruppe] ? e.gruppe : "eigen";
-    const k = { it: e.it, de: e.de, id, thema: gruppe };
+    const k = { it: e.it, de: e.de, id, thema: gruppe, lektion: e.lektion };
     ALLE_KARTEN.push(k); ALLE_PHRASEN.push(k); KARTE_NACH_ID[id] = k;
     if (!KARTE_NACH_TEXT[k.it]) KARTE_NACH_TEXT[k.it] = k;
     GRUPPE_NACH_ID[gruppe].eintraege.push(k);
     if (gruppe !== "eigen") EIGEN_GRUPPE.eintraege.push(k);
     const lg = e.lektion && GRUPPE_NACH_ID["lk_" + e.lektion];
-    if (lg) lg.eintraege.push(k); // gehört damit auch zu dieser Lektion
+    if (lg && lg !== GRUPPE_NACH_ID[gruppe] && !lg.eintraege.includes(k)) lg.eintraege.push(k); // gehört damit auch zu dieser Lektion (nie doppelt)
   });
 }
 // Gibt es diesen Satz schon als Karte? (gleicher italienischer Text)
@@ -4801,9 +4859,9 @@ function fehleranalyseSeite() {
   // 3. je Lernstand / Übungsart
   const artName = (e) => e.q === "hoeren" ? "🎧 Hören" : e.q === "sprechen" ? "🗣️ Sprechen" : e.q === "karte" ? `${RICHTUNG_SYM[e.r] || ""} Karten ${RICHTUNG_KURZ[e.r] || ""}` : e.q === "satzbau" ? "🧩 Satzbau-Übung" : e.q === "tippen" ? "⌨️ Diktat / Eintippen" : "🧷 Auswahl-Übungen";
   const jeArt = {}; echt.forEach((e) => (jeArt[artName(e)] = (jeArt[artName(e)] || 0) + 1));
-  // 4. je Lektion
-  if (!fehleranalyseSeite.lek) { const m = {}; LEKTION_LISTE.forEach((L) => lektionKarten(L).forEach((k) => { if (!m[k.id]) m[k.id] = L.nr; })); fehleranalyseSeite.lek = m; }
-  const jeLek = {}; echt.forEach((e) => { const nr = e.id && fehleranalyseSeite.lek[e.id]; if (nr) { const nm = lektionName(LEKTION_LISTE[nr - 1]); jeLek[nm] = (jeLek[nm] || 0) + 1; } });
+  // 4. je Thema (jede Karte gehört zu genau einem Thema)
+  if (!fehleranalyseSeite.lek || fehleranalyseSeite.lekStand !== ALLE_KARTEN.length) { const m = {}; THEMEN_LISTE.forEach((Th) => themaAlleKarten(Th).forEach((k) => { m[k.id] = Th.name; })); fehleranalyseSeite.lek = m; fehleranalyseSeite.lekStand = ALLE_KARTEN.length; }
+  const jeLek = {}; echt.forEach((e) => { const nm = e.id && fehleranalyseSeite.lek[e.id]; if (nm) jeLek[nm] = (jeLek[nm] || 0) + 1; });
   const satzbau = echt.filter((e) => e.arten.includes("Satzbau (Wortstellung)")).slice(0, 8);
   const zeile = (e) => `<div class="fa-fehler">
       <div><small class="leise">${new Date(e.z).toLocaleDateString("de-DE")} · ${esc((e.arten || fehlerArten(e)).join(", "))}${e.gespr ? " · 🎤 gesprochen" : ""}</small></div>

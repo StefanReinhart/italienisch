@@ -1774,35 +1774,39 @@ function themenKlickbar(neuZeichnen) {
 // Eine Kategorie: alle Karten, üben, und „sinnvoll erweitern“ (Wunsch an Claude über das Postfach)
 function kategorieSeite(arg) {
   const g = GRUPPE_NACH_ID[decodeURIComponent(arg || "")];
-  if (!g) return geheZu("karten");
-  setzeKopf(g.name, "karten");
+  if (!g) return geheZu("themen");
+  const Th = THEMEN_LISTE.find((t) => themaGruppenIds(t).includes(g.id)); // zu welchem Thema gehört die Gruppe? (Zurück-Pfeil)
+  setzeKopf(g.name, Th ? "thema/" + Th.id : "themen");
   const ids = g.eintraege.map((e) => e.id);
   const vers = ids.filter((id) => istGelernt(id, "it-de")).length, neu = ids.filter((id) => RICHTUNGEN.every((r) => istNeu(id, r))).length;
-  const an = S.einstellungen.themen.includes(g.id);
+  const neueKarten = ohneAussortierte(g.eintraege).filter(ganzNeu).length;
   const bitte = `Bitte erweitere die Kategorie „${g.name}“ (${g.id}) um 20 sinnvolle, hilfreiche Karten.`;
   const gewuenscht = (S.wuensche || []).some((w) => w.nachricht === bitte && !postEingang().some((p) => p.bezug === bitte));
   zeige(`
     <p>${g.icon || ""} <b>${ids.length} Karten</b> · ${vers} verstehst du schon · ${neu} noch nie geübt</p>
     <div class="reihe" style="margin-top:0">
-      <button class="btn" id="kUeben">🗂️ Diese Kategorie üben</button>
-      <button class="btn zweit" id="kWahl">${an ? "✓ Ausgewählt" : "☐ Zum Üben auswählen"}</button>
+      <button class="btn" id="kUeben">🗂️ Diese Gruppe üben</button>
+      ${neueKarten ? `<button class="btn zweit" id="kNeu">✨ Neue Karten entdecken (${neueKarten} neu)</button>` : ""}
     </div>
+    <p class="leise" style="margin-top:4px">„Üben“ wiederholt die fälligen Karten dieser Gruppe – genau wie „Heute üben → Wiederholen“, nach dem Lernstand der Karte.</p>
     <button class="btn zweit voll" id="kErweitern" ${gewuenscht ? "disabled" : ""}>${gewuenscht ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (20 Karten)"}</button>
     <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 20 passende, hilfreiche Karten dazu – die Antwort steht im Postfach.</p>
     <div class="liste">${nachLernstand(g.eintraege).map(kachelMitStand).join("")}</div>
     <p class="leise">Sortiert nach Lernstand: Schwaches oben, Gemeistertes unten. 👁️ lesen · 🗣️ selbst sagen · ✓ sitzt (kommt erst in ½ Jahr wieder) – nochmal antippen nimmt es zurück</p>`);
+  const zurueck = "kategorie/" + encodeURIComponent(g.id);
   document.getElementById("kUeben").onclick = () => {
-    const richt = richtungenFuer(S.einstellungen.richtung), plan = rundePlanen(g.eintraege, S.einstellungen.richtung);
-    let liste = verteilen(plan.faellige.concat(plan.neue.slice(0, Math.min(10, neueErlaubt()))));
-    let frei = false;
-    if (!liste.length) { frei = true; liste = mischen(ohneAussortierte(g.eintraege)).slice(0, 15).map((k) => ({ k, r: richtungenFuerKarte(k, richt)[0] })); }
-    liste = liste.slice(0, 25);
-    kartenRunde(liste, { neuKeys: new Set(plan.neue.map((x) => schluessel(x.k.id, x.r))), zurueck: "kategorie/" + encodeURIComponent(g.id), frei });
+    // derselbe Code wie „Heute üben → Wiederholen“, nur mit den Karten dieser Gruppe – was dran ist, entscheidet allein der Lernstand
+    const liste = heuteWiederholenListe(new Set(ids));
+    if (!liste.length) return toast(wdhHeuteUebrig() ? "In dieser Gruppe ist gerade nichts zu wiederholen." : "Das Tageslimit für Wiederholungen ist für heute erreicht.", 3500);
+    heuteAktiv = null;
+    kartenRunde(liste, { antwortArt: S.einstellungen.wdhArt || "beides", zurueck });
   };
-  document.getElementById("kWahl").onclick = () => {
-    const liste = S.einstellungen.themen;
-    S.einstellungen.themen = an ? liste.filter((x) => x !== g.id) : liste.concat(g.id);
-    speichern(); ohneSprung(() => kategorieSeite(arg));
+  const kn = document.getElementById("kNeu");
+  if (kn) kn.onclick = () => {
+    const liste = reihumKarten([ohneAussortierte(g.eintraege).filter(ganzNeu)], EXTRA_NEUE * 4); // Puffer: „Sitzt“ und „Aussortieren“ zählen nicht mit
+    if (!liste.length) return toast("In dieser Gruppe gibt es keine neuen Karten mehr.", 3000);
+    heuteAktiv = null;
+    kartenRunde(liste, { zurueck, entdecken: true, limit: EXTRA_NEUE, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
   };
   const er = document.getElementById("kErweitern");
   if (er && !gewuenscht) er.onclick = () => { nachrichtSenden(bitte); ohneSprung(() => kategorieSeite(arg)); };
@@ -3871,8 +3875,9 @@ function themenSeite() {
     <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
 }
 // Kartengruppen eines Themas (Lektions-Gruppe, Wortschatz- und Phrasen-Gruppen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
+const themaGruppenIds = (Th) => [...new Set([Th.L ? "lk_" + Th.L.id : null, ...(Th.L ? Th.L.themen : []), ...(Th.T ? Th.T.gruppen : [])].filter((id) => id && GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length))];
 function themaGruppenHtml(Th) {
-  const ids = [...new Set([Th.L ? "lk_" + Th.L.id : null, ...(Th.L ? Th.L.themen : []), ...(Th.T ? Th.T.gruppen : [])].filter((id) => id && GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length))];
+  const ids = themaGruppenIds(Th);
   if (!ids.length) return "";
   return `<h2>🗂️ Kartengruppen</h2><p class="leise" style="margin-top:-6px">Gruppe antippen = ihre Karten ansehen und „✨ Sinnvoll erweitern“.</p>
     <div class="liste">${ids.map((id) => { const g = GRUPPE_NACH_ID[id]; return `<button class="zeile" data-gehe="kategorie/${encodeURIComponent(id)}"><span class="sym">${g.icon || "🗂️"}</span><span class="mitte">${esc(g.name)}<small>${id.startsWith("p_") ? "Sätze & Wendungen" : id.startsWith("lk_") ? "Wörter und Sätze der Lektion" : "Wörter"} · ${g.eintraege.length} Karten</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>`;

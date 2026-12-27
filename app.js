@@ -2361,7 +2361,7 @@ function kursWendungenSeite(arg) {
     <button class="btn${neu.length ? " zweit" : ""} voll" id="kwKarten" style="${neu.length ? "margin-top:8px" : "min-height:56px;font-size:18px"}">🗂️ Als Karteikarten üben</button>
     <p class="leise" style="margin-top:4px">Karteikarten: lesen, sprechen, schreiben. ✓ = sitzt (kommt erst in einem halben Jahr wieder).</p>
     <div class="fortschritt"><span>${sitzen} von ${karten.length} Wendungen sitzen · ${neu.length} noch neu</span>${kursBalken(p)}</div>
-    <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${karteStandText(k)}</small></span></button>`).join("")}</div>`);
+    <div class="liste">${karten.map((k) => `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${karteStandText(k)}</small></span></button>`).join("")}</div>`);
   const zurueck = "kurswendungen/" + arg;
   const pn = document.getElementById("kwNeu");
   if (pn) pn.onclick = () => { heuteAktiv = null; const l = neu.slice(0, 15).map((k) => ({ k, r: "it-de" })); kartenRunde(l, { zurueck, entdecken: true, neuKeys: new Set(l.map((x) => schluessel(x.k.id, x.r))) }); };
@@ -3899,7 +3899,7 @@ function themaSeite(id) {
     ${Th.L && Th.L.dialog ? `<div class="liste" style="margin-top:8px">${[Th.L.dialog, Th.L.dialog2].filter(Boolean).map((did) => { const dd = DIALOG_LISTE.find((x) => x.id === did); return `<button class="zeile" data-gehe="dialog/${did}"><span class="sym">🎧</span><span class="mitte">Hör-Dialog${Th.L.dialog2 && dd ? ": " + esc(dd.titel) : ""}<small>Ein kurzes Gespräch zum Thema</small></span><span class="pfeil">›</span></button>`; }).join("")}</div>` : ""}
     ${themaGruppenHtml(Th)}
     <h2>Alle Karten (${karten.length})</h2>
-    <div class="liste">${karten.map((k) => `<button class="zeile g-zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="haken haken-gross" data-ksitzt="${esc(k.id)}" role="checkbox" aria-checked="${karteSitzt(k)}" title="Sitzt (alle Lernstände: kann ich sicher)">${karteSitzt(k) ? "✓" : ""}</span><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
+    <div class="liste">${karten.map((k) => `<button class="zeile" data-gehe="wort/${encodeURIComponent(k.id)}"><span class="mitte">${esc(k.it)}<small>${esc(k.de)} · ${zust(k)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   document.getElementById("thUeben").onclick = () => geheZu("themaueben/" + Th.id);
   const tn = document.getElementById("thNeu");
   if (tn) tn.onclick = () => {

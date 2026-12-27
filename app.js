@@ -3876,7 +3876,18 @@ function themenZuordnen() {
     }
     thema.set(k.id, t);
   });
-  const istWort = (k) => !/[.?!…]$/.test(k.it.trim()) && k.it.trim().split(/\s+/).length <= 3;
+  // Wort oder Phrase: Ein „Wort“ ist, was auf Deutsch ein Wort ist (fare la spesa = einkaufen, il numero di telefono = die Telefonnummer),
+  // ein einzelnes italienisches Wort oder Artikel + Nomen (il caffè macchiato). Sätze und Fragen (mit . ? !) sind immer Phrasen.
+  const artikelDe = /^(der|die|das|ein|eine|einen|einem|einer|dem|den|des)\s+/i;
+  const deEinWort = (de) => { const alt = de.replace(/\([^)]*\)/g, "").split(/[\/,;]/).map((s) => s.trim().replace(artikelDe, "").replace(/^(sich|zu)\s+/i, "")).filter(Boolean); return alt.length > 0 && alt.every((a) => !/\s/.test(a)); };
+  const itWoerter = (it) => it.trim().replace(/\b(l'|un'|d')/gi, "").split(/\s+/).filter((w) => !/^(il|lo|la|i|gli|le|un|uno|una)$/i.test(w));
+  const WORT_SONDER = new Set(["né … né", "di nuovo", "al / alla / ai / alle", "dal / dalla", "nel / nella", "sul / sulla"]); // Randfälle, die als Wort gelten
+  const istWort = (k) => {
+    const it = k.it.trim();
+    if (WORT_SONDER.has(it)) return true;
+    if (/[.?!…]$/.test(it)) return false;
+    return deEinWort(k.de) || itWoerter(it).length === 1 || (/^(il|lo|la|l'|i|gli|le|un|uno|una|un')/i.test(it) && it.split(/\s+/).length <= 3);
+  };
   THEMA_KARTEN = {};
   THEMEN_LISTE.forEach((Th) => {
     const alle = ALLE_KARTEN.filter((k) => thema.get(k.id) === Th.id), w = alle.filter(istWort), p = alle.filter((k) => !istWort(k));

@@ -310,7 +310,7 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .post-wahl .haken { margin-top: 10px; }
 .post-wahl.an { background: var(--gruen-hell); }
 .post-wahl.an .haken { background: var(--gruen); border-color: var(--gruen); color: #fff; }
-/* Lektion: Karten – zwei Kacheln */
+/* Karten – zwei Kacheln */
 .lk-karten { cursor: default; align-items: flex-start; }
 .kachelpaar { display: flex; gap: 8px; margin-top: 8px; }
 .kachel-klein { flex: 1; border: 1px solid var(--rand); background: var(--karte); color: var(--text); border-radius: 12px; padding: 10px 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }

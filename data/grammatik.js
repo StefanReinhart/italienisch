@@ -339,7 +339,7 @@ window.VERB_SAETZE = [
   { s: "Voi che cosa ___ domenica?", inf: "fare", p: 4, de: "Was macht ihr am Sonntag?" }
 ];
 
-// Lückensätze für die Lektionen: ___ wird durch eine der Möglichkeiten ersetzt.
+// Lückensätze: ___ wird durch eine der Möglichkeiten ersetzt.
 // optionen = Auswahl für alle Sätze des Sets (o = eigene Auswahl für einen Satz), a = richtige Antwort
 window.LUECKEN = {
   piacere: { titel: "mi piace / mi piacciono", optionen: ["mi piace", "mi piacciono"], saetze: [

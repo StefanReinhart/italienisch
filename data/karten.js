@@ -1,7 +1,6 @@
 // Alle Karteikarten – eine Zeile pro Karte:
 //   Kennung | Thema | Art | Italienisch | Deutsch
 // Kennung: eine UUID, bleibt fest, auch wenn sich Text oder Thema ändern (daran hängt der Lernstand). Neue UUID z. B. mit PowerShell: [guid]::NewGuid().ToString()
-//          Die frühere lesbare Kennung jeder Karte steht in kennungen-alt-neu.txt.
 // Thema:   Kennung des Themas aus themen.js (jede Karte gehört zu genau einem Thema).
 // Art:     W = Wort (so wie es im Deutschen ein Wort wäre, z. B. fare la spesa = einkaufen), P = Phrase oder Satz.
 // Eine neue Karte = eine neue Zeile. Wörterbuch und Phrasenbuch bauen sich daraus von selbst.

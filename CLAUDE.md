@@ -91,7 +91,7 @@ zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, i
   eine **UUID** (neue z. B. mit PowerShell `[guid]::NewGuid().ToString()`); eine vorhandene Kennung NIE ändern (daran
   hängt der Lernstand). Karte zu einem Text finden: in `data/karten.js` nach dem Text suchen, die UUID steht vorn. Hinweise
   (`data/hinweise.js`) stehen unter der UUID, dahinter als Kommentar der italienische Text (`"<uuid>": "…", // Text`).
-  Die frühere lesbare Kennung jeder Karte steht in `kennungen-alt-neu.txt`. Wörterbuch und Phrasenbuch
+  Wörterbuch und Phrasenbuch
   sind Ansichten über alle Karten (Art W bzw. P) – dafür nichts extra pflegen. Neue Grundformen also als `W`-Karte
   eintragen. Unregelmäßige Verben zusätzlich in `data/verbformen.js` (`VERBEN_FORMEN_EXTRA`).
 - Neue Datendateien in `index.html` UND in die Liste in `sw.js` eintragen.

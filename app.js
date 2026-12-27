@@ -39,7 +39,6 @@ const kartenZeilen = (text) => text.split("\n").map((z) => z.trim()).filter((z) 
   .map((z) => { const [id, thema, art, it, de] = z.split("|").map((s) => s.trim()); return { id, thema, art, it, de }; });
 const THEMEN_LISTE = window.THEMEN_DATEN.map((t) => ({ id: t.id, sym: t.sym, name: t.name, ohneA1: !!t.ohneA1 }));
 const THEMA_NACH_ID = Object.fromEntries(THEMEN_LISTE.map((t) => [t.id, t]));
-THEMA_NACH_ID.l5 = THEMA_NACH_ID.l3; // alte Kennung „Essen & Restaurant“ führt zum zusammengelegten Thema
 const themaFinden = (id) => THEMA_NACH_ID[id] || null;
 const ALLE_KARTEN = kartenZeilen(window.KARTEN);
 ALLE_KARTEN.forEach((k) => { if (!THEMA_NACH_ID[k.thema]) k.thema = "sonstiges"; if (k.art !== "W") k.art = "P"; }); // Tippfehler in der Datei fangen
@@ -60,8 +59,7 @@ const gruppenWoerter = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tw_" + t.id
 const gruppenPhrasen = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tp_" + t.id]).filter((g) => g.eintraege.length);
 
 // ---------- Kennungen: jede Karte hat eine UUID (data/karten.js, erste Spalte) ----------
-// Die UUIDs der vorhandenen Karten stammen aus der Umstellung vom 28.12.2026 (UUID Version 5 aus der früheren lesbaren Kennung,
-// siehe kennungen-alt-neu.txt). Neue Karten bekommen eine Zufalls-UUID.
+// Neue Karten bekommen eine Zufalls-UUID.
 const neueUuid = () => crypto.randomUUID();
 // ---------- Speichern im Handy ----------
 const SPEICHER_KEY = "italienisch-app-v1";

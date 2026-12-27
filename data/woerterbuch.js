@@ -1,5 +1,6 @@
-// Zusätzliche Wörter NUR für das Wörterbuch (keine Karteikarten).
-// Vor allem Grundformen von Wörtern, die in Phrasen und Lektionssätzen vorkommen (z. B. consigliare aus „Che cosa mi consiglia?“).
+// Zusätzliche Wörter (Grundformen von Wörtern, die in Phrasen und Lektionssätzen vorkommen, z. B. consigliare aus „Che cosa mi consiglia?“).
+// Das sind ganz normale Karten (Kennung „wb:<Wort>“ – die Kennung bleibt, weil der Lernstand daran hängt). Das Wörterbuch ist keine eigene
+// Liste mehr, sondern zeigt alle Karten, die ein Wort sind; das Phrasenbuch zeigt alle Phrasen. Neue Karten erscheinen dort von selbst.
 // Format je Zeile:  italienisch | deutsch
 // Verben (Grundform auf -are/-ere/-ire, rückbezüglich auf -arsi/-ersi/-irsi) bekommen im Wörterbuch automatisch ihre Formen.
 window.WOERTERBUCH = `

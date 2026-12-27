@@ -60,77 +60,9 @@ const gruppenWoerter = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tw_" + t.id
 const gruppenPhrasen = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tp_" + t.id]).filter((g) => g.eintraege.length);
 
 // ---------- Kennungen: jede Karte hat eine UUID (data/karten.js, erste Spalte) ----------
-// Früher waren die Kennungen lesbar (z. B. lk_l1:Come stai?). Die UUID ergibt sich aus der alten Kennung (UUID Version 5: gleiche Eingabe,
-// immer dieselbe UUID) – so kommen alle Geräte beim Umstellen auf dieselbe UUID. Die Umstellung läuft bei jedem Start und bei jedem Abgleich
-// ohne Schaden; wenn alle Geräte umgestellt sind, kann dieser ganze Block (bis auf sha1/uuidAusText) weg.
-const UUID_RAUM = "3f6c9f0e5b7a4c1d9e2a8d1b7a4c52f6";
-function sha1(bytes) {
-  const rotl = (x, n) => (x << n) | (x >>> (32 - n));
-  const l = bytes.length, w = new Array(80), p = new Uint8Array(((l + 9 + 63) >> 6) << 6);
-  p.set(bytes); p[l] = 0x80;
-  const dv = new DataView(p.buffer); dv.setUint32(p.length - 4, (l * 8) >>> 0); dv.setUint32(p.length - 8, Math.floor((l * 8) / 4294967296));
-  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
-  for (let i = 0; i < p.length; i += 64) {
-    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
-    for (let t = 16; t < 80; t++) w[t] = rotl(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
-    let a = h0, b = h1, c = h2, d = h3, e = h4;
-    for (let t = 0; t < 80; t++) {
-      const f = t < 20 ? (b & c) | (~b & d) : t < 40 ? b ^ c ^ d : t < 60 ? (b & c) | (b & d) | (c & d) : b ^ c ^ d;
-      const k = t < 20 ? 0x5A827999 : t < 40 ? 0x6ED9EBA1 : t < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
-      const tmp = (rotl(a, 5) + f + e + k + w[t]) >>> 0;
-      e = d; d = c; c = rotl(b, 30) >>> 0; b = a; a = tmp;
-    }
-    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
-  }
-  const aus = new Uint8Array(20), dv2 = new DataView(aus.buffer);
-  [h0, h1, h2, h3, h4].forEach((h, i) => dv2.setUint32(i * 4, h));
-  return aus;
-}
-function uuidAusText(text) {
-  const raum = Uint8Array.from(UUID_RAUM.match(/../g).map((h) => parseInt(h, 16))), t = new TextEncoder().encode(text);
-  const eingabe = new Uint8Array(raum.length + t.length); eingabe.set(raum); eingabe.set(t, raum.length);
-  const b = sha1(eingabe).slice(0, 16); b[6] = (b[6] & 0x0f) | 0x50; b[8] = (b[8] & 0x3f) | 0x80;
-  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
-const neueUuid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : uuidAusText("zufall:" + Date.now() + ":" + Math.random()));
-// Karten, die unter neuer Kennung weiterleben (ein Wörterbuch-Eintrag wurde zur richtigen Karte, ein Satz wurde umgeschrieben): alte → neue lesbare Kennung
-const KARTEN_UMZUG = { "wb:studiare": "verben:studiare", "wb:quante": "fragen:quante", "lk_l1:Salve!": "lk_l1:salve" };
-const kennungMerker = new Map();
-function neueKennung(id) { // alte lesbare Kennung → UUID (oder null: ist keine alte Kartenkennung)
-  if (typeof id !== "string" || !id) return null;
-  if (kennungMerker.has(id)) return kennungMerker.get(id);
-  const alt = KARTEN_UMZUG[id] || id;
-  let neu = null;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(alt)) { const u = uuidAusText(alt); if (alt.startsWith("eigen:") || KARTE_NACH_ID[u]) neu = u; }
-  kennungMerker.set(id, neu); return neu;
-}
-function kennungenUmstellen(s) { // stellt alle Einträge eines Lernstands (auch den vom anderen Gerät) auf UUIDs um; true = etwas geändert
-  let geaendert = false;
-  const juenger = (a, b) => ((b && b.zuletzt) || 0) > ((a && a.zuletzt) || 0);
-  const umbenennen = (obj, neuerSchluessel) => {
-    if (!obj) return;
-    Object.keys(obj).forEach((k) => {
-      const nk = neuerSchluessel(k); if (!nk || nk === k) return;
-      if (!(nk in obj) || juenger(obj[nk], obj[k])) obj[nk] = obj[k]; // gibt es schon einen Stand unter der UUID, gilt der jüngere
-      delete obj[k]; geaendert = true;
-    });
-  };
-  const mitRichtung = (k) => { const i = k.indexOf("|"), n = neueKennung(i < 0 ? k : k.slice(0, i)); return n && n + (i < 0 ? "" : k.slice(i)); };
-  const teilKennung = (pos, mind, vorne) => (k) => { const t = k.split("|"); const n = (!vorne || t[0] === vorne) && t.length >= mind && neueKennung(t[pos]); if (!n) return null; t[pos] = n; return t.join("|"); };
-  umbenennen(s.karten, mitRichtung); umbenennen(s.aussortiert, mitRichtung);
-  ["nuesse", "aussprache", "eigeneKarten"].forEach((f) => umbenennen(s[f], (k) => neueKennung(k)));
-  umbenennen(s.typWeg, (k) => { const i = k.lastIndexOf("§"), n = i >= 0 && neueKennung(k.slice(i + 1)); return n ? k.slice(0, i + 1) + n : null; });
-  umbenennen(s.fehlerLog, teilKennung(1, 3, ""));
-  Object.values(s.fehlerLog || {}).forEach((e) => { const n = e && neueKennung(e.id); if (n) { e.id = n; geaendert = true; } });
-  umbenennen(s.postStatus, teilKennung(2, 4, "w"));
-  (s.wuensche || []).forEach((w) => { const n = w && neueKennung(w.id); if (n) { w.id = n; geaendert = true; } });
-  Object.values(s.statistik || {}).forEach((tag) => Object.values(tag || {}).forEach((g) => { // Statistik: Liste der Fehler des Tages ("Kennung|Richtung")
-    if (g && Array.isArray(g.fl)) { const neu = g.fl.map((k) => mitRichtung(k) || k); if (neu.some((k, i) => k !== g.fl[i])) { g.fl = neu; geaendert = true; } }
-  }));
-  return geaendert;
-}
-
+// Die UUIDs der vorhandenen Karten stammen aus der Umstellung vom 28.12.2026 (UUID Version 5 aus der früheren lesbaren Kennung,
+// siehe kennungen-alt-neu.txt). Neue Karten bekommen eine Zufalls-UUID.
+const neueUuid = () => crypto.randomUUID();
 // ---------- Speichern im Handy ----------
 const SPEICHER_KEY = "italienisch-app-v1";
 const STANDARD = {
@@ -184,10 +116,6 @@ function umstellen(roh) {
   if (!s.einstellungen.neu15) { if (s.einstellungen.neueProTag === 25) s.einstellungen.neueProTag = 15; s.einstellungen.neu15 = true; }
   // „Sitzt“ und „Aussortieren“ zählen nicht mit – darum reichen 10 neue Karten pro Tag (einmalig umstellen, falls noch 15 eingestellt sind)
   if (!s.einstellungen.neu10) { if (s.einstellungen.neueProTag === 15) s.einstellungen.neueProTag = 10; s.einstellungen.neu10 = true; }
-  delete s.lektionen; // früherer Lernfortschritt je Lektion – die Lektionen gibt es nicht mehr
-  // Kennungen: lesbare Kennungen → UUIDs (vorher einmalig eine Sicherung des bisherigen Lernstands auf diesem Gerät ablegen)
-  if (!s.uuidUmstellung) { try { localStorage.setItem("italienisch-app-v1-vor-uuid", JSON.stringify(roh)); } catch (e) {} s.uuidUmstellung = Date.now(); }
-  kennungenUmstellen(s);
   return s;
 }
 let datenStand = 0; // zählt jede Speicherung – Zwischenspeicher (z. B. fällige Karten) werden dann neu berechnet
@@ -3850,32 +3778,6 @@ function kartenArt(it, de) {
   const itWoerter = it.replace(/\b(l'|un'|d')/gi, "").split(/\s+/).filter((w) => !/^(il|lo|la|i|gli|le|un|uno|una)$/i.test(w));
   return (alt.length > 0 && alt.every((a) => !/\s/.test(a))) || itWoerter.length === 1 || (/^(il|lo|la|l'|i|gli|le|un|uno|una|un')/i.test(it) && it.split(/\s+/).length <= 3) ? "W" : "P";
 }
-// Einmalig (läuft bei jedem Start, ohne Schaden): Früher gehörte eine Karte zu einer Gruppe (z. B. p_restaurant) und einer Lektion, jetzt nur noch zu
-// einem Thema. Diese Tabelle braucht nur noch die Umstellung alter Einträge im Lernstand – nach der Umstellung aller Geräte kann sie weg.
-const ALTE_GRUPPE_THEMA = {
-  verbindung: "fragen", fragen: "fragen", wo: "l7", zahlen_zusatz: "l2", zahlen: "l2", p_zahlen: "l2", menge: "mengen", p_mengen: "mengen",
-  personen: "l4", zeit: "tage", p_zeit_mal: "tage", farben: "farben", essen: "essentrinken", trinken: "essentrinken", p_essen_trinken: "essentrinken",
-  grundnahrung: "nahrung", restaurant: "l3", p_restaurant: "l3", einkaufen: "l6", kleidung: "l6", p_einkaufen: "l6", stadt: "l7", weg: "l7", p_weg: "l7",
-  p_esgibt: "l7", verkehr: "l9", p_reisen: "l9", haus: "l10", koerper: "l12", wetter: "l11", freizeit: "l11", verben: "verben",
-  p_verstaendigung: "hoeflich", p_hoeflichkeit: "hoeflich", p_reaktionen: "reaktionen", p_praep: "praep", p_fare: "fare", p_pron: "pron", p_a2_vergangenheit: "a2",
-  lk_l1: "l1", grundwoerter: "l1", p_begruessung: "l1", lk_l2: "l2", lk_l3: "l3", lk_l5: "l3", lk_l4: "l4", lk_l6: "l6", lk_l7: "l7", lk_l8: "l8", lk_l9: "l9", lk_l10: "l10", lk_l11: "l11", lk_l12: "l12"
-};
-function gruppenUmstellen() {
-  let geaendert = false;
-  Object.values(S.eigeneKarten || {}).forEach((e) => { // eigene Karten: Gruppe + Lektion → Thema, dazu Wort oder Phrase
-    if (e.thema) return;
-    const lt = e.lektion && ALTE_GRUPPE_THEMA["lk_" + e.lektion];
-    e.thema = e.gruppe === "p_alltag" ? lt || "sonstiges" : e.gruppe === "p_aufforderung" ? (/destra|sinistra|dritto|strada|vada|giri|gira\b|prend|va'/i.test(e.it) ? "l7" : "hoeflich") : ALTE_GRUPPE_THEMA[e.gruppe] || lt || "sonstiges";
-    e.art = kartenArt(e.it, e.de); delete e.gruppe; delete e.lektion; geaendert = true;
-  });
-  const alt = S.einstellungen.themen || []; // „Zum Üben auswählen“: alte Gruppen → die Wörter- und Phrasen-Gruppe des Themas
-  if (alt.some((id) => !GRUPPE_NACH_ID[id])) {
-    const neu = new Set(alt.filter((id) => GRUPPE_NACH_ID[id]));
-    alt.forEach((id) => { const th = !GRUPPE_NACH_ID[id] && ALTE_GRUPPE_THEMA[id]; if (th) { neu.add("tw_" + th); neu.add("tp_" + th); } });
-    S.einstellungen.themen = [...neu]; geaendert = true;
-  }
-  if (geaendert) speichern();
-}
 // Gibt es diesen Satz schon als Karte? (gleicher italienischer Text)
 const karteMitText = (it) => ALLE_KARTEN.find((k) => k.it.toLowerCase().trim() === String(it).toLowerCase().trim());
 // Karte sofort zum Üben einplanen (beide Richtungen), falls sie noch nie dran war
@@ -5254,7 +5156,6 @@ async function syncHolen() {
   const j = await r.json(); syncSha = j.sha;
   const fern = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))));
   const vorher = syncInhalt(S);
-  kennungenUmstellen(fern); // das andere Gerät hat evtl. noch die alten Kennungen
   zusammenfuehren(S, fern);
   eigeneKartenEinbauen(); // Karten, die auf dem anderen Gerät hinzugefügt wurden
   syncLetzterInhalt = syncInhalt(fern);
@@ -5782,7 +5683,6 @@ function route(zurueck) {
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle
 }
-gruppenUmstellen(); // alte Gruppen-Einträge im Lernstand auf Themen umstellen
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
 dialogMerkerEntfernen(); // Merker der entfernten Hör-Dialoge aus dem Lernstand löschen

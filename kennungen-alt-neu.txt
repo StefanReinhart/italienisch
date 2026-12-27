@@ -1,4 +1,4 @@
-# Alte lesbare Kennung | UUID | Italienisch  (Stand der Umstellung; die UUID ergibt sich immer aus der alten Kennung, siehe uuidAusText in app.js)
+# Alte lesbare Kennung | UUID | Italienisch  (Stand der Umstellung vom 28.12.2026; die UUID wurde als UUID Version 5 aus der alten Kennung berechnet)
 einkaufen:aperto | 265ec374-bc50-5f00-bb9b-a09e2b33b522 | aperto
 einkaufen:chiuso | 0ae086f1-a587-5d3a-8eb2-ec56971a7602 | chiuso
 einkaufen:i soldi | e1acfed9-26e3-5f96-8c60-d4833325248a | i soldi

@@ -3840,10 +3840,14 @@ function neuQuellThemen() {
   const g = { ...(S.themenGeuebt || {}) };
   if (g.l5) g.l3 = Math.max(g.l3 || 0, g.l5); // Restaurant gehört jetzt zu „Im Café & Restaurant“
   const geuebt = THEMEN_LISTE.filter((t) => g[t.id]).sort((a, b) => g[b.id] - g[a.id]);
-  // noch nie ein Thema geübt: die ersten Themen der Liste, in denen es noch neue Karten gibt
-  const offen = () => THEMEN_LISTE.filter((t) => ohneAussortierte(themaAlleKarten(t)).some((k) => istNeu(k.id, "it-de")));
-  return (geuebt.length ? geuebt : offen()).slice(0, NEU_THEMEN_MAX);
+  // Themen mit noch ganz neuen Karten: zuerst die zuletzt geübten, danach die nächsten der Liste – so geht es weiter,
+  // auch wenn die zuletzt geübten Themen schon ganz kennengelernt sind
+  const hatNeu = (t) => ohneAussortierte(themaAlleKarten(t)).some(ganzNeu);
+  const aktiv = geuebt.filter(hatNeu);
+  return [...aktiv, ...THEMEN_LISTE.filter((t) => !aktiv.includes(t) && hatNeu(t))].slice(0, NEU_THEMEN_MAX);
 }
+// Karte, bei der noch keine Richtung begonnen oder eingeplant ist
+const ganzNeu = (k) => { const alle = lernRichtungenKarte(k); return alle.length > 0 && alle.every((r) => istNeu(k.id, r)); };
 function geuebtText(id) {
   const z = (S.themenGeuebt || {})[id]; if (!z) return "";
   const t = Math.round((startDesTages(Date.now()) - startDesTages(z)) / TAG);
@@ -3859,7 +3863,7 @@ function themenSeite() {
       const st = themaStand(Th), f = themaAlleKarten(Th).filter((k) => faellig.has(k.id)).length, g = geuebtText(Th.id);
       return `<button class="zeile" data-gehe="thema/${Th.id}"><span class="sym">${Th.sym}</span><span class="mitte">${esc(Th.name)}<small>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest${f ? ` · <b>${f} fällig</b>` : ""}${g ? ` · ${g}` : ""}${quelle.has(Th.id) ? " · ✨" : ""}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
     }).join("")}</div>
-    <p class="leise">✨ = Aus diesen Themen kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken) – automatisch aus den ${NEU_THEMEN_MAX} zuletzt geübten Themen. Was du bei „Thema üben“ lernst, wird bei „Heute üben“ automatisch wiederholt, genau wie alle anderen Karten.</p>
+    <p class="leise">✨ = Aus diesen Themen kommen bei „Heute üben“ die neuen Karten (✨ Neues entdecken) – automatisch aus den ${NEU_THEMEN_MAX} zuletzt geübten Themen, in denen es noch neue Karten gibt – sind sie durch, folgen die nächsten Themen der Liste. Was du bei „Thema üben“ lernst, wird bei „Heute üben“ automatisch wiederholt, genau wie alle anderen Karten.</p>
     <h2>Aussortiert</h2>
     <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
 }
@@ -4033,8 +4037,7 @@ function heuteEntdeckenListe(anzahl = neueHeuteUebrig(), puffer = 1) {
   for (const k of quelle) {
     if (neue.length >= anzahl * puffer) break;
     if (gesehen.has(k.id)) continue; gesehen.add(k.id);
-    const alle = lernRichtungenKarte(k);
-    if (alle.length && alle.every((r) => istNeu(k.id, r))) neue.push({ k, r: entdeckRichtung(alle) }); // nur ganz neue Karten
+    if (ganzNeu(k)) neue.push({ k, r: entdeckRichtung(lernRichtungenKarte(k)) }); // nur ganz neue Karten
   }
   return neue;
 }
@@ -4097,7 +4100,7 @@ function heuteSchritte() {
       text: nFehler || nTyp ? [nFehler ? `${nFehler} Karten (oft falsch und ${NUSS_ICON} harte Nüsse)` : "", nTyp ? `${nTyp} Aufgaben zu typischen Fehlern` : ""].filter(Boolean).join(" + ") : "keine Fehler offen – sehr gut!" },
     { id: "entdecken", sym: "✨", name: "Neues entdecken", leer: !nNeu, extra: !nNeu && !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length > 0,
       text: nNeu ? `${nNeu} neue Karten zum Aufdecken – nichts zählt als Fehler${anzahlFaellig() > RUECKSTAU_HINWEIS ? ` · Hinweis: ${anzahlFaellig()} Wiederholungen sind fällig – lieber erst wiederholen?` : ""}`
-        : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten der zuletzt geübten Themen kennengelernt – übe unter 📚 Themen ein neues Thema" },
+        : !neueHeuteUebrig() && heuteEntdeckenListe(EXTRA_NEUE).length ? `Tagesziel erreicht (${S.einstellungen.neueProTag} neue) – antippen für ${EXTRA_NEUE} weitere` : "alle Karten kennengelernt oder aussortiert" },
     { id: "gespraech", sym: "🗣️", name: "Frage & Antwort", text: `${heuteAnzahl("fragen")} Fragen frei beantworten` }
   ].map((s) => (aus[s.id] ? { ...s, leer: true, text: "ausgeschaltet (⚙️ Einstellungen)" } : s));
 }
@@ -4418,7 +4421,11 @@ function schwacheGrammatik() {
   });
   return aufgaben;
 }
-const schwacheSaetze = () => SAETZE_LISTE.filter((s) => gSchwach(S.grammatik["satz:" + s.it]));
+const schwacheSaetze = () => {
+  const liste = SAETZE_LISTE.filter((s) => gSchwach(S.grammatik["satz:" + s.it])), bekannt = new Set(SAETZE_LISTE.map((s) => s.it));
+  Object.keys(S.grammatik).filter((k) => k.startsWith("satz:") && !bekannt.has(k.slice(5)) && gSchwach(S.grammatik[k])).forEach((k) => { const c = karteMitText(k.slice(5)); if (c) liste.push({ it: c.it, de: c.de }); });
+  return liste;
+};
 const schwacheFragen = () => ALLE_FRAGEN.filter((q) => gSchwach(S.grammatik[q.key]));
 function schwachesSprechen() {
   return ALLE_KARTEN.filter((k) => { if (kurzesWort(k)) return false; const a = S.aussprache[k.id]; return (a && a.versuche > 0 && a.letzter < 70) || kartenSchwach(zustand(k.id, "de-it")); });
@@ -4687,11 +4694,29 @@ function fehlerLoggen(e) {
   return key;
 }
 const fehlerGespeichert = (key) => !!(S.fehlerLog && S.fehlerLog[key] && !S.fehlerLog[key].weg);
+// Wortstellungs-Fehler bei einem ganzen Satz (z. B. „mi molto piace“ statt „mi piace molto“), den du in die Fehleranalyse aufgenommen hast:
+// Der Satz zählt dann auch bei „Satzbau“ als schwach und kommt dort zum Üben dran – bis du ihn ein paar Mal richtig gelegt hast.
+function satzFehlerMerken(key) {
+  const e = S.fehlerLog && S.fehlerLog[key]; if (!e || e.weg || e.satzDa) return;
+  const k = e.id && KARTE_NACH_ID[e.id];
+  const wortzahl = k ? k.it.split(/\s+/).length : 0; // zum Legen nur Sätze mit 3 bis 12 Wörtern
+  if (k && wortzahl >= 3 && wortzahl <= 12 && fehlerArten(e).includes("Satzbau (Wortstellung)")) {
+    const sk = "satz:" + k.it, g = S.grammatik[sk] || { intervall: 0, faellig: 0, richtig: 0, falsch: 0 };
+    g.falsch++; g.intervall = 0; g.faellig = Date.now(); g.zuletzt = Date.now();
+    S.grammatik[sk] = g;
+  }
+  e.satzDa = true; e.zuletzt = Date.now();
+}
+function satzFehlerNachholen() { // einmal je Eintrag: auch schon aufgenommene Fehler
+  Object.keys(S.fehlerLog || {}).forEach((key) => satzFehlerMerken(key));
+  speichern();
+}
 function fehlerAufnehmen(key, an) {
   S.fehlerLog = S.fehlerLog || {};
   const e = S.fehlerLog[key] || fehlerKandidaten[key]; if (!e) return;
   S.fehlerLog[key] = { ...e, weg: !an, zuletzt: Date.now() }; // „weg“ statt löschen – damit der Abgleich es nicht zurückholt
   if (an && !e.musterDa) { musterAusEintrag(e); S.fehlerLog[key].musterDa = true; } // daraus auch die „Typischen Fehler“
+  if (an) satzFehlerMerken(key); // Wortstellungs-Fehler bei einem ganzen Satz → auch zum Üben bei „Satzbau“
   const keys = Object.keys(S.fehlerLog);
   if (keys.length > FEHLERLOG_MAX) keys.sort((a, b) => S.fehlerLog[a].z - S.fehlerLog[b].z).slice(0, keys.length - FEHLERLOG_MAX).forEach((k) => delete S.fehlerLog[k]);
   speichern();
@@ -5845,6 +5870,7 @@ function route(zurueck) {
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
 richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)
+satzFehlerNachholen(); // Wortstellungs-Fehler aus der Fehleranalyse auch bei „Satzbau“ vormerken (je Eintrag einmal)
 speichern(); // übernommenen Lernstand (Version 1 → 2) gleich sichern
 route();
 setTimeout(() => { schluesselPruefen(); wuenscheSenden(); abgleichen(); }, 3000); // Schlüssel prüfen, Wünsche nachsenden, Lernstand abgleichen

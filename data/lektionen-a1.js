@@ -55,6 +55,8 @@ Piacere di conoscerLa. | Freut mich, Sie kennenzulernen.
 Benvenuto! | Willkommen! (zu einem Mann)
 Benvenuta! | Willkommen! (zu einer Frau)
 Possiamo darci del tu? | Können wir uns duzen?
+dare del tu | duzen
+dare del Lei | siezen
 Ciao, a dopo! | Tschüss, bis später!
 Sei qui da molto? | Bist du schon lange hier?
 Può parlare un po' più lentamente? | Können Sie etwas langsamer sprechen?

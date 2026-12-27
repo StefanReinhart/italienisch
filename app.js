@@ -46,14 +46,6 @@ const LEKTION_GRUPPEN = (window.LEKTIONEN || []).filter((l) => l.neu).map((l, i)
   return { ...g, eintraege: zeilen(l.neu).map(mitKennung(g)) };
 });
 const PHRASEN_GRUPPEN = PHRASEN.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) })).concat(LEKTION_GRUPPEN);
-// Wörter aus data/woerterbuch.js (Grundformen aus Phrasen und Sätzen) sind ebenfalls Karteikarten – Kennung "wb:<italienisch>".
-// Was es schon als Karte gibt (gleicher italienischer Text), wird nicht doppelt aufgenommen.
-const WB_GRUPPE = (() => {
-  const schon = new Set(THEMEN.flatMap((t) => t.eintraege).concat(LEKTION_GRUPPEN.flatMap((g) => g.eintraege)).map((e) => e.it.toLowerCase().trim()));
-  const g = { id: "wb", name: "Wörter aus Phrasen & Sätzen", icon: "📖" };
-  return { ...g, liste: "", eintraege: zeilen(window.WOERTERBUCH || "").filter((e) => !schon.has(e.it.toLowerCase().trim())).map((e) => ({ it: e.it, de: e.de, id: "wb:" + e.it, thema: "wb" })) };
-})();
-THEMEN.push(WB_GRUPPE);
 const ALLE_WOERTER = THEMEN.flatMap((t) => t.eintraege);
 const ALLE_PHRASEN = PHRASEN_GRUPPEN.flatMap((t) => t.eintraege);
 const ALLE_KARTEN = ALLE_WOERTER.concat(ALLE_PHRASEN);
@@ -3813,7 +3805,7 @@ const THEMEN_LISTE = (() => {
     let Lm = L;
     if (L.id === "l3") { // Café + Restaurant: Karten, Aufgaben, Fragen und Erklärung beider Lektionen
       const L5 = LEKTION_NACH_ID.l5;
-      Lm = { ...L, kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))], dialog2: L5.dialog, mitLektionen: ["l5"] };
+      Lm = { ...L, kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))], dialog2: L5.dialog };
     }
     aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L: Lm, T: zuL[L.id] || null });
     (THEMA_DANACH[L.id] || []).forEach((t) => tNach[t] && aus.push({ id: t, sym: tNach[t].sym, name: tNach[t].name, L: null, T: tNach[t] }));
@@ -4039,36 +4031,6 @@ function karteKnopf(v, text) {
   if (ti.length > 1 && ti.every((t) => { const x = karteMitText(t); return x && RICHTUNGEN.some((r) => zustand(x.id, r)); })) return `<span class="leise rm-dabei">✓ als Karten dabei</span>`;
   return `<button class="btn zweit rm-karte" data-neukarte="${esc(JSON.stringify({ it: v.it, de: v.de, gruppe: v.gruppe || "", lektion: v.lektion || "" }))}">➕ ${text || "Als Karte üben"}</button>`;
 }
-function lektionKarten(L) {
-  if (!L.kern && !L.neu) return kartenDerThemen(L.themen);
-  // über die feste Kennung (bleibt beim Bearbeiten gleich); alte Einträge mit reinem Text gehen zur Sicherheit auch
-  const kern = (L.kern || []).map((t) => KARTE_NACH_ID[t] || KARTE_NACH_TEXT[t]).filter(Boolean);
-  const eigene = GRUPPE_NACH_ID["lk_" + L.id] ? GRUPPE_NACH_ID["lk_" + L.id].eintraege : [];
-  return [...new Map(kern.concat(eigene, wbFuerLektion(L.id), (L.mitLektionen || []).flatMap(wbFuerLektion)).map((k) => [k.id, k])).values()];
-}
-// Wörterbuch-Karten der ersten Lektion zuordnen, in deren Wörtern/Sätzen sie (oder eine Verbform davon) vorkommen
-let WB_ZUORDNUNG = null;
-// Kleine Wörter ohne eigenes Thema (Präpositionen und Pronomen kommen mit der Grammatik) und Wörter, die in einem anderen Thema stehen (verweise), werden keiner Lektion zugeordnet
-const WB_NICHT_ZUORDNEN = new Set(["qualcosa", "nessuno", "troppo", "basta", "costare", "tuo / tua", "la fretta", "la ragione", "a", "di", "da", "in", "per", "nel / nella", "mi", "ti", "ci", "vi", "si", "te", "mio / mia", "miei / mie", "tuoi / tue", "tutto", "niente", "più", "solo", "così", "abbastanza", "piano", "lentamente", "significare", "la volta", "la giornata", "la serata", "il maschio", "la femmina", "fare male", "farsi male", "la vacanza", "libero", "la pensione", "conoscere", "presentare"]);
-function wbFuerLektion(lid) {
-  if (!WB_ZUORDNUNG) {
-    WB_ZUORDNUNG = {};
-    const woerterDer = LEKTION_LISTE.map((L) => {
-      const kern = (L.kern || []).map((t) => KARTE_NACH_ID[t] || KARTE_NACH_TEXT[t]).filter(Boolean);
-      const eigene = GRUPPE_NACH_ID["lk_" + L.id] ? GRUPPE_NACH_ID["lk_" + L.id].eintraege : [];
-      const s = new Set(); kern.concat(eigene, eigene.length ? [] : kartenDerThemen(L.themen || [])).forEach((k) => woerterVon(k.it).forEach((w) => s.add(w.n))); // Lektion ohne eigene Gruppe (z. B. Café/Restaurant): ihre Themengruppen zählen
-      return { id: L.id, s };
-    });
-    WB_GRUPPE.eintraege.forEach((e) => {
-      if (WB_NICHT_ZUORDNEN.has(e.it)) return;
-      const vf = verbFormen(e);
-      const suche = vf ? vf.formen.map((f) => normWort(f.split(" ").pop())) : woerterVon(e.it.split(" / ")[0]).map((w) => w.n).slice(-1);
-      const treffer = woerterDer.find((l) => suche.some((w) => l.s.has(w)));
-      if (treffer) (WB_ZUORDNUNG[treffer.id] = WB_ZUORDNUNG[treffer.id] || []).push(e);
-    });
-  }
-  return WB_ZUORDNUNG[lid] || [];
-}
 // Wie viel eines Themas sitzt wirklich? Anteil der Karten (in den eingestellten Richtungen), die erst in einem halben Jahr oder später
 // wiederkommen. Dazu „im Lernen“: schon einmal gewusst, aber noch nicht fest.
 function festTeil(eintraege, istFest, istLernen) {
@@ -4078,7 +4040,7 @@ function festTeil(eintraege, istFest, istLernen) {
 }
 function lektionGefestigt(L) { // L._karten = Karten des Themas (oder aller Themen)
   const richt = richtungenFuer(S.einstellungen.richtung);
-  const paare = (L._karten || lektionKarten(L)).flatMap((k) => richt.map((r) => zustand(k.id, r)));
+  const paare = (L._karten || []).flatMap((k) => richt.map((r) => zustand(k.id, r)));
   const karten = festTeil(paare, (z) => stufeVon(z) === 4, (z) => z && z.wdh > 0);
   const anteil = (feld) => (karten.gesamt ? Math.floor((100 * karten[feld]) / karten.gesamt) : 0);
   return { karten, gesamt: karten.gesamt, fest: karten.fest, prozent: anteil("fest"), lernenProzent: anteil("lernen") };
@@ -5089,7 +5051,7 @@ function grammatikZiel(key) {
   return null;
 }
 function wunschZiel(id) {
-  const k = KARTE_NACH_ID[id] || WB_NACH_ID[id]; if (k) return k;
+  const k = KARTE_NACH_ID[id]; if (k) return k;
   const g = grammatikZiel(id); if (g) return g;
   if (String(id).startsWith("fehler:")) {
     const m = fehlerMusterListe().find((x) => fehlerId(x) === id);
@@ -5206,7 +5168,7 @@ function postEintraege() {
     const du = w.typ === "nachricht" ? w.nachricht : `${w.nachricht ? w.nachricht : "Erklärung gewünscht"} – zu „${z ? z.it : w.it || w.id}“`;
     const h = !w.typ && !w.nachricht && hinweisZu(w.id);
     aus.push({ key: "w|" + wunschSchluessel(w), zeit: postZeit(w), neu: !!h && !w.gelesen, du, w,
-      claude: h ? `<div class="hinweis">💡 ${esc(h)}</div>${KARTE_NACH_ID[w.id] || WB_NACH_ID[w.id] ? `<button class="btn zweit rm-karte" data-wort="${encodeURIComponent(w.id)}">Zur Karte ›</button>` : ""}` : null });
+      claude: h ? `<div class="hinweis">💡 ${esc(h)}</div>${KARTE_NACH_ID[w.id] ? `<button class="btn zweit rm-karte" data-wort="${encodeURIComponent(w.id)}">Zur Karte ›</button>` : ""}` : null });
   });
   aus.sort((a, b) => String(b.zeit || "").localeCompare(String(a.zeit || "")));
   return { aus, offeneAntworten };
@@ -5544,10 +5506,8 @@ function phrasenGruppe(id) {
   document.getElementById("ueben").onclick = () => sprechenStarten(g.eintraege);
 }
 // ---------- Wörterbuch: nur Wörter (keine Sätze), Verben mit ihren Formen ----------
-// Quellen: Wortschatz-Themen, einzelne Wörter aus den Lektionen und data/woerterbuch.js (Grundformen aus Phrasen/Sätzen).
+// Quellen: Wortschatz-Themen, einzelne Wörter aus den Lektionen.
 const istEinzelwort = (e) => !/[.?!…]$/.test(e.it.trim()) && e.it.trim().split(/\s+/).length <= 4;
-const WB_NACH_ID = {}; // nur noch ein Rückfall für alte Verweise auf Zusatzwörter, die es inzwischen als Karte gibt
-zeilen(window.WOERTERBUCH || "").forEach((e) => { const id = "wb:" + e.it; WB_NACH_ID[id] = { it: e.it, de: e.de, id, nurWb: true }; });
 // Das Wörterbuch ist eine Ansicht: alle Karten, die ein Wort sind (wächst mit jeder neuen Karte von selbst), alphabetisch ohne Artikel
 let WB_LISTE = null, WB_LISTE_N = -1;
 function woerterbuchListe() {
@@ -5629,7 +5589,7 @@ function aussortiertSeite() {
   }));
 }
 function wortSeite(arg) {
-  const id = decodeURIComponent(arg || ""), e = KARTE_NACH_ID[id] || WB_NACH_ID[id];
+  const id = decodeURIComponent(arg || ""), e = KARTE_NACH_ID[id];
   if (!e) return geheZu("nachschlagen");
   const gruppe = KARTE_NACH_ID[id] ? themaVonKarte(e) : null, istKarte = !!KARTE_NACH_ID[id], istWortEintrag = istKarte ? istWortKarte(e) : istEinzelwort(e);
   setzeKopf(istWortEintrag ? "Wort" : "Phrase", istWortEintrag ? "nachschlagen" : "phrasenbuch");

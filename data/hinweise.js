@@ -11,187 +11,187 @@ window.ABGELEHNTE_ANTWORTEN = {
 // KARTEN_ALTERNATIVEN: italienische Antworten (Deutsch → Italienisch), KARTEN_ALTERNATIVEN_DE: deutsche (Italienisch → Deutsch).
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
-  "eigen:Non so.": ["Non lo so."],
-  "eigen:Ha settant'anni.": ["Ha settanta anni."],
-  "eigen:Torno tra due giorni.": ["Ritorno tra due giorni.", "Torno fra due giorni.", "Ritorno fra due giorni."],
-  "eigen:Parto fra due giorni.": ["Parto tra due giorni."],
-  "eigen:Sono contento di vederti.": ["Sono felice di vederti.", "Mi fa piacere vederti."],
-  "lk_l2:Ho due figli, un maschio e una femmina.": ["Ho due figli, un figlio e una figlia.", "Ho due figli: un figlio e una figlia.", "Ho un figlio e una figlia."],
-  "eigen:„Wasser“ in italiano si dice „l'acqua“.": ["„Wasser“ si dice in italiano „l'acqua“.", "Wasser si dice in italiano l'acqua"],
-  "eigen:Sì, parlo tedesco e un po' di italiano.": ["Sì, parlo tedesco e un po' d'italiano."],
-  "eigen:Sono contenta del lavoro.": ["Sono contento del lavoro."],
-  "eigen:Imparo l'italiano perché amo l'Italia.": ["Studio l'italiano perché amo l'Italia."],
-  "eigen:sopra i trenta gradi": ["più di trenta gradi", "oltre i trenta gradi"],
-  "eigen:Per quanto tempo resti?": ["Quanto tempo resti?"],
-  "eigen:Fa bello.": ["Fa bel tempo."],
+  "ae91a486-b1ba-5a4a-be2d-ce7682543a96": ["Non lo so."], // Non so.
+  "0b2b3585-3be4-5275-a4c4-e4f66941b12c": ["Ha settanta anni."], // Ha settant'anni.
+  "d4204b7d-91b9-59a3-ba76-42b5be5afe77": ["Ritorno tra due giorni.", "Torno fra due giorni.", "Ritorno fra due giorni."], // Torno tra due giorni.
+  "eabda926-bda8-5b1d-ab55-3f861c479a4b": ["Parto tra due giorni."], // Parto fra due giorni.
+  "63e57fcc-a808-5c5d-a257-7d803fb589de": ["Sono felice di vederti.", "Mi fa piacere vederti."], // Sono contento di vederti.
+  "6fe99a5c-1185-55c2-9cc6-d3a93e459d70": ["Ho due figli, un figlio e una figlia.", "Ho due figli: un figlio e una figlia.", "Ho un figlio e una figlia."], // Ho due figli, un maschio e una femmina.
+  "0e29e5f3-ae90-52b5-bf8f-36db9387dd80": ["„Wasser“ si dice in italiano „l'acqua“.", "Wasser si dice in italiano l'acqua"], // „Wasser“ in italiano si dice „l'acqua“.
+  "5f7139eb-8f5a-527f-9bc4-df5c32200e1e": ["Sì, parlo tedesco e un po' d'italiano."], // Sì, parlo tedesco e un po' di italiano.
+  "6ef4ee5c-bb60-5e48-a68f-98565b859e32": ["Sono contento del lavoro."], // Sono contenta del lavoro.
+  "95c588b1-7fab-508f-9639-79cf41e6552f": ["Studio l'italiano perché amo l'Italia."], // Imparo l'italiano perché amo l'Italia.
+  "fcec1c6f-5210-5a4e-9f8a-b59ed17b5adf": ["più di trenta gradi", "oltre i trenta gradi"], // sopra i trenta gradi
+  "7d45f15b-4369-527b-aa5a-467dbc00a826": ["Quanto tempo resti?"], // Per quanto tempo resti?
+  "eefa25cd-c43d-5128-871a-5354278fd5d8": ["Fa bel tempo."], // Fa bello.
   // fare-Kurs: gleichwertige Formen
-  "p_fare:farefesta": ["dare una festa"],
-  "p_fare:farepausa": ["prendere una pausa"],
-  "p_praep:inbagno": ["al bagno"],
-  "p_praep:innegozio": ["al negozio"],
-  "p_praep:incentro": ["al centro"],
-  "p_fare:fareattenzione": ["stare attento", "stare attenta"],
-  "p_fare:stareattento": ["fare attenzione", "stare attenta"],
-  "p_fare:faretelefonata": ["telefonare"],
-  "p_fare:fareviaggio": ["viaggiare"],
-  "p_fare:faredamangiare": ["cucinare"],
-  "p_fare:quantofa": ["Quant'è?", "Quanto costa?", "Quanto è?"],
-  "p_fare:farelafila": ["fare la coda", "stare in fila"],
-  "p_fare:fabruttotempo": ["Il tempo è brutto."],
-  "p_fare:cevento": ["tira vento"],
-  "p_fare:starezitto": ["stare zitta"],
-  "p_fare:sonostanco": ["sono stanca"],
-  "p_fare:stareacasa": ["restare a casa"],
-  "p_fare:farevaligie": ["fare la valigia"],
+  "85b786c0-5bd1-58d5-b47f-667610c93bea": ["dare una festa"], // fare una festa
+  "43af2f30-bca6-51b1-804d-ec6041122ae5": ["prendere una pausa"], // fare una pausa
+  "50f34084-be66-5049-bb60-a3e7bbdf202a": ["al bagno"], // in bagno
+  "ae8d1b6c-d272-5177-b113-6f94b3d6609e": ["al negozio"], // in negozio
+  "c845bbe4-d9a4-5fdc-aedc-21fdcc712828": ["al centro"], // in centro
+  "c33fd32a-8348-5f96-b9e9-8491075c4860": ["stare attento", "stare attenta"], // fare attenzione
+  "4b89bbde-494b-5ed1-91e8-e6b9332e3dd9": ["fare attenzione", "stare attenta"], // stare attento
+  "5b78a831-0972-5064-8510-0d46a5a565fc": ["telefonare"], // fare una telefonata
+  "9bac11dc-6270-5051-8d49-5de3a5363fcd": ["viaggiare"], // fare un viaggio
+  "716c1fc9-0fb7-5cb4-b0fd-18154825707c": ["cucinare"], // fare da mangiare
+  "9cd43971-a15b-5766-a4c7-f3cb394ae13d": ["Quant'è?", "Quanto costa?", "Quanto è?"], // Quanto fa?
+  "a703dca4-21c8-59aa-b3b2-dfd7e5c9f6f9": ["fare la coda", "stare in fila"], // fare la fila
+  "9afb775b-c57f-5e2a-a4f6-828791762693": ["Il tempo è brutto."], // fa brutto tempo
+  "18fdc9a3-b363-5b92-bbf8-4f3c09d1ef64": ["tira vento"], // c'è vento
+  "70f448c5-93f4-5acc-bf25-dae6fc5a1464": ["stare zitta"], // stare zitto
+  "be4dfd7c-fc37-5eba-a50f-7782d732eabe": ["sono stanca"], // sono stanco
+  "39dd2486-2b9e-529f-bac0-1916c0e2a27b": ["restare a casa"], // stare a casa
+  "d18fed8f-704c-5a6f-aeec-bbc88d10143f": ["fare la valigia"], // fare le valigie
   // Präpositionen-Kurs: gleichwertige Formen der Wendungen
-  "p_praep:infrigo": ["nel frigo", "in frigorifero", "nel frigorifero"],
-  "p_praep:nelmiofrigo": ["nel mio frigorifero"],
-  "p_praep:inforno": ["nel forno"],
-  "p_praep:intasca": ["nella tasca"],
-  "p_praep:inborsa": ["nella borsa"],
-  "p_praep:ingiardino": ["nel giardino"],
-  "p_praep:inposta": ["alla posta"],
-  "p_praep:alparco": ["nel parco"],
-  "p_praep:inbici": ["in bici"],
-  "p_praep:fraduegiorni": ["tra due giorni"],
-  "p_praep:traamici": ["fra amici"],
-  "p_praep:partofrasettimana": ["Parto tra una settimana."],
-  "p_praep:divanotra": ["Il divano è fra la libreria e la poltrona."],
-  "p_praep:trapoco": ["fra poco"],
-  "p_praep:fraunora": ["tra un'ora"],
-  "p_praep:tornofraunora": ["Torno tra un'ora."],
-  "p_praep:amaggio": ["in maggio"],
-  "p_praep:agiugno": ["in giugno"],
-  "p_praep:inestate": ["d'estate"],
-  "p_praep:ininverno": ["d'inverno"],
-  "p_praep:dimattina": ["la mattina"],
-  "p_praep:disera": ["la sera"],
-  "p_praep:sopratavolo": ["sul tavolo"],
-  "p_praep:usciredicasa": ["uscire da casa"],
-  "p_praep:dietrolacasa": ["dietro alla casa"],
-  "p_praep:tralabanca": ["fra la banca e la posta"],
-  "p_praep:abitoingermania": ["Abito a Berlino, in Germania."],
-  "eigen:C'è da vedere il duomo.": ["C'è il duomo da vedere."],
-  "lk_l1:Cos'è?": ["Cos'è questo?", "Che cos'è questo?", "Che cos'è?"],
-  "lk_l1:Loro sono amici.": ["Sono amici."],
-  "lk_l1:Come va?": ["Come stai?"],
-  "lk_l1:un po'": ["un poco"],
-  "lk_l1:Come si chiama Lei?": ["Come si chiama?"],
-  "lk_l1:Può parlare più lentamente?": ["Può parlare più piano?"],
-  "lk_l1:Può parlare un po' più lentamente?": ["Può parlare un po' più piano?"],
-  "lk_l1:Puoi parlare un po' più piano?": ["Puoi parlare un po' più lentamente?"],
-  "lk_l1:Benissimo!": ["Molto bene!", "Molto bene."],
-  "lk_l1:Grazie mille!": ["Mille grazie!", "Grazie tante!"],
-  "lk_l1:Di niente.": ["Di nulla.", "Non c'è di che."],
-  "lk_l1:Noi siamo di Monaco.": ["Siamo di Monaco."],
-  "eigen:Fa brutto tempo.": ["Fa brutto.", "Il tempo è brutto.", "Oggi fa brutto tempo."],
-  "eigen:Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.": ["Nel mio frigorifero c'è del latte e ci sono sei uova, un po' di formaggio e del burro.", "Nel mio frigorifero ci sono il latte, sei uova, un po' di formaggio e del burro.", "Nel frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro."],
-  "lk_l1:Che cosa vuol dire?": ["Che cosa vuole dire?", "Cosa vuol dire?", "Cosa vuole dire?", "Che vuol dire?", "Cosa significa?", "Che significa?"],
-  "p_verstaendigung:Che cosa significa?": ["Cosa significa?", "Che significa?", "Cosa vuol dire?", "Cosa vuole dire?", "Che cosa vuole dire?", "Che vuol dire?"]
+  "89a58b1b-b8c3-5149-865f-37a5cfc53b02": ["nel frigo", "in frigorifero", "nel frigorifero"], // in frigo
+  "b5f58010-0a31-5f63-b8e2-cccbe38da47a": ["nel mio frigorifero"], // nel mio frigo
+  "0126e25f-8ec3-59e1-ae5c-b66766e25875": ["nel forno"], // in forno
+  "2d384af9-b4a6-5783-8a1c-960069e3fff6": ["nella tasca"], // in tasca
+  "0c8c262e-68bd-5eda-85bb-ad8ffa414f97": ["nella borsa"], // in borsa
+  "8ea3da74-01ba-58c5-ae25-acb968d0a8c8": ["nel giardino"], // in giardino
+  "66c0dec2-3836-5a87-aac6-1982840bcfce": ["alla posta"], // in posta
+  "791f8726-29ba-537c-8bad-5bd63f87feb8": ["nel parco"], // al parco
+  "a0611ecd-b921-5ab4-8555-d7ee0f6301b2": ["in bici"], // in bicicletta
+  "86875f5b-34fd-5014-a6d2-3ae79212b43f": ["tra due giorni"], // fra due giorni
+  "50531f57-892b-5767-a484-1023bc07d47b": ["fra amici"], // tra amici
+  "64942225-6b97-581b-9b72-8c112bbba4b4": ["Parto tra una settimana."], // Parto fra una settimana.
+  "23791043-6edf-5804-a42e-faa2619a25f2": ["Il divano è fra la libreria e la poltrona."], // Il divano è tra la libreria e la poltrona.
+  "2169aa80-3b47-5019-a592-ab504bdcde0e": ["fra poco"], // tra poco
+  "96455f39-337a-5f9e-b256-0e234ba27ca8": ["tra un'ora"], // fra un'ora
+  "6ece26c1-d8dd-5bdc-8da3-1143029bb463": ["Torno tra un'ora."], // Torno fra un'ora.
+  "c6571526-d942-5d04-be83-acac98d3255b": ["in maggio"], // a maggio
+  "e2f0cd20-f183-5209-9083-fe1561501f9d": ["in giugno"], // a giugno
+  "60d3459f-1290-5bcb-90ca-9f6f5f8d5331": ["d'estate"], // in estate
+  "34415e09-bf25-5f83-90ef-8b9d3e016a2f": ["d'inverno"], // in inverno
+  "6ae0e16d-f3e0-5a75-8cb4-0c141798bbe5": ["la mattina"], // di mattina
+  "f03f5574-60b1-50c6-8dd6-b32fd51e66e2": ["la sera"], // di sera
+  "f16ca2f7-4d29-5bd4-8c5d-f66e4914da3e": ["sul tavolo"], // sopra il tavolo
+  "d294ee94-fee2-5831-bd17-8c89d5c43e5a": ["uscire da casa"], // uscire di casa
+  "157e14a9-9488-5820-be27-bbb6900a7b32": ["dietro alla casa"], // dietro la casa
+  "9f71c90d-fc12-5eac-8850-6eaa513564f5": ["fra la banca e la posta"], // tra la banca e la posta
+  "ac909ef5-7cde-50ab-b3e2-58728b315157": ["Abito a Berlino, in Germania."], // Abito in Germania, a Berlino.
+  "9b27cf3f-4ece-5d76-8c64-4c2bb88b5e94": ["C'è il duomo da vedere."], // C'è da vedere il duomo.
+  "1411387a-86f6-50d7-890b-6edc24cb4018": ["Cos'è questo?", "Che cos'è questo?", "Che cos'è?"], // Cos'è?
+  "f96d7153-6a93-511a-a7f6-f069f5d0a278": ["Sono amici."], // Loro sono amici.
+  "7d19237d-b2f2-5259-aa23-41d9ccacdcdd": ["Come stai?"], // Come va?
+  "82b1e67a-f1f1-5ad8-9cc8-fbcdd75576e9": ["un poco"], // un po'
+  "a30edabd-1981-5bcb-9b26-937a16d56bbd": ["Come si chiama?"], // Come si chiama Lei?
+  "067e4edb-4f98-539f-a8df-b326fd9aa9b5": ["Può parlare più piano?"], // Può parlare più lentamente?
+  "445707fe-fff0-5536-be1d-ad0fe74addb0": ["Può parlare un po' più piano?"], // Può parlare un po' più lentamente?
+  "0b77551b-79d9-508e-836a-bb4c3b6362ef": ["Puoi parlare un po' più lentamente?"], // Puoi parlare un po' più piano?
+  "8bbb26fe-75c6-58a3-8cbc-b95a0aa0656c": ["Molto bene!", "Molto bene."], // Benissimo!
+  "a01d0eb6-bb58-5eb1-9bba-86a20b13cf28": ["Mille grazie!", "Grazie tante!"], // Grazie mille!
+  "c3e4d1a9-d9f5-5b1c-b848-ab118a45d522": ["Di nulla.", "Non c'è di che."], // Di niente.
+  "26685d05-88c1-50b7-892d-016c82e58bc6": ["Siamo di Monaco."], // Noi siamo di Monaco.
+  "7703259d-9f9c-5370-a82a-1b9473795434": ["Fa brutto.", "Il tempo è brutto.", "Oggi fa brutto tempo."], // Fa brutto tempo.
+  "bbb9cecf-d41a-5abc-a6d3-a1511e06c817": ["Nel mio frigorifero c'è del latte e ci sono sei uova, un po' di formaggio e del burro.", "Nel mio frigorifero ci sono il latte, sei uova, un po' di formaggio e del burro.", "Nel frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro."], // Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.
+  "34e3dc19-6043-57d6-a6d6-38fcd12e27db": ["Che cosa vuole dire?", "Cosa vuol dire?", "Cosa vuole dire?", "Che vuol dire?", "Cosa significa?", "Che significa?"], // Che cosa vuol dire?
+  "cc10f237-0f84-5cca-919c-159db22513d1": ["Cosa significa?", "Che significa?", "Cosa vuol dire?", "Cosa vuole dire?", "Che cosa vuole dire?", "Che vuol dire?"] // Che cosa significa?
 };
 window.KARTEN_ALTERNATIVEN_DE = {
-  "eigen:Quanto tempo?": ["Wie lange?", "Wie lange"],
+  "4c49e07e-2606-529f-9996-74806f58b176": ["Wie lange?", "Wie lange"], // Quanto tempo?
 };
 
 window.HINWEISE = {
-  "p_reaktionen:menomale": "Wörtlich: meno = weniger, male = schlecht/übel – „weniger schlecht“, also: Es hätte schlimmer kommen können → Zum Glück! / Gott sei Dank! Beispiele: Meno male che sei qui! = Zum Glück bist du hier! · Meno male! Non è niente di grave. = Gott sei Dank, es ist nichts Schlimmes.",
-  "eigen:Non so.": "Non so. = Ich weiß nicht (allgemein). Non lo so. = Ich weiß es nicht (lo = es) – beides ist richtig und gleich üblich. Beispiele: Non so cosa dire. · Non lo so, mi dispiace.",
-  "eigen:Imparo l'italiano perché amo l'Italia.": "imparare = lernen (sich etwas aneignen), studiare = studieren / lernen mit Büchern, Kurs: Studio l'italiano heißt, dass du es gerade lernst/studierst – beides passt hier. perché + Indikativ = weil, Beispiel: Studio italiano perché voglio vivere a Roma.",
-  "eigen:sopra i trenta gradi": "sopra i trenta gradi = über (oberhalb von) 30 Grad. Gleichbedeutend und genauso üblich: più di trenta gradi (mehr als 30 Grad) – beides zählt als richtig. Beispiele: Oggi ci sono più di trenta gradi. · Sopra i trenta gradi non esco.",
-  "eigen:Per quanto tempo resti?": "da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.",
-  "eigen:Da quanto tempo studi l'italiano?": "Da quanto tempo studi l'italiano? = Seit wann (wie lange schon) lernst du Italienisch? Antwort mit da + Zeitraum und dem Verb in der GEGENWART: Studio italiano da tre mesi. = Ich lerne seit drei Monaten Italienisch. · Frage nach dem Zeitpunkt: Da quando studi l'italiano? – Da settembre. · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.",
-  "p_pron:civadodomani": "ci = dorthin / dort – es ersetzt einen Ort, der schon klar ist: Vai a Roma? – Sì, ci vado domani. (= Ja, ich gehe morgen hin.) ci steht vor dem gebeugten Verb: Ci vado. · Ci vai? · Ci andiamo. Ohne ci („Vado domani.“) heißt es nur „Ich gehe morgen“ – das Ziel fehlt; deshalb zählt das bei dieser Karte nicht. Nicht verwechseln: ci = uns (Ci vedi domani?) und ci è / ci sono = es gibt.",
-  "eigen:Sai dov'è la stazione?": "Wörtlich: sai = du weißt, dov'è = dove è = wo ist – „Weißt du, wo ist der Bahnhof?“ Im Deutschen rutscht „ist“ ans Ende („wo der Bahnhof ist“), im Italienischen bleibt die Wortfolge wie bei der direkten Frage: Dov'è la stazione? Genauso: Sai dov'è Marco? · Sai dove abita?",
-  "eigen:No, è la prima volta che vengo in Italia.": "che hat viele Aufgaben. Hier = „dass / wo“: la prima volta che vengo = das erste Mal, dass ich komme. Sonst: der / die / das (la casa che vedi = das Haus, das du siehst) · dass nach Verben (Penso che sia vero.) · als beim Vergleich (più alto che largo) · Ausruf (Che bello!) · Che cosa? = Was? Beispiele: È la seconda volta che vengo qui. · L'amico che abita a Roma.",
-  "eigen:Fa bello.": "Fa bello. = Es ist schönes Wetter – gleichbedeutend mit Fa bel tempo. (beides zählt als richtig). Ebenso: fa caldo, fa freddo, fa brutto (schlechtes Wetter). Beispiele: Oggi fa bello. · Domani fa brutto.",
-  "lk_l4:basso": "alto = hoch und bei Menschen auch „groß“: Sono alto un metro e ottanta. basso = niedrig / bei Menschen „klein“. Gegensatz zu grande / piccolo, das bei Dingen verwendet wird.",
-  "lk_l4:alto": "alto = hoch und bei Menschen auch „groß“: Sono alto un metro e ottanta. basso = niedrig / bei Menschen „klein“. Gegensatz zu grande / piccolo, das bei Dingen verwendet wird.",
-  "einkaufen:il chilo": "Gewichte: un etto = 100 g, mezzo chilo = 500 g = cinque etti = cinquecento grammi, un chilo = 1000 g. Beim Einkaufen sagt man meist etti: due etti di prosciutto.",
-  "zahlen:ventotto": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).",
-  "zahlen:un milione": "un milione (1 Mio.), due milioni – mit „di“ vor dem Gezählten: un milione di euro. Nach 1000 heißt es mille: mille euro; nach 2000 mila: duemila euro.",
-  "zahlen:trentatré": "Endet die Zahl auf -tre, bekommt sie einen Akzent: ventitré, trentatré … novantatré (allein: tre ohne Akzent). Sonst setzt man die Zahlen einfach zusammen: trentadue, sessantacinque.",
-  "zahlen:tremila": "1000 = mille, ab 2000 heißt es mila und wird zusammengeschrieben: duemila, tremila … centomila (100 000). Jahre: 2026 = duemilaventisei. Die Zahlen davor setzt man einfach an: duemilacinquecento (2500).",
-  "zahlen:trecento": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).",
-  "zahlen:settimo": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.",
-  "zahlen:settantuno": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).",
-  "zahlen:sesto": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.",
-  "zahlen:quinto": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.",
-  "zahlen:quarto": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.",
-  "zahlen:per cento": "Dezimalzahlen: 2,5 = due virgola cinque (Komma statt Punkt). Tausender trennt man mit Punkt: 1.000. Prozent: cinquanta per cento (50 %).",
-  "zahlen:ottavo": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.",
-  "zahlen:novecento": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).",
-  "zahlen:novantotto": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).",
-  "zahlen:nono": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.",
-  "zahlen:la virgola": "Dezimalzahlen: 2,5 = due virgola cinque (Komma statt Punkt). Tausender trennt man mit Punkt: 1.000. Prozent: cinquanta per cento (50 %).",
-  "zahlen:duemila": "1000 = mille, ab 2000 heißt es mila und wird zusammengeschrieben: duemila, tremila … centomila (100 000). Jahre: 2026 = duemilaventisei. Die Zahlen davor setzt man einfach an: duemilacinquecento (2500).",
-  "zahlen:duecentocinquanta": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).",
-  "zahlen:duecento": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).",
-  "zahlen:diviso": "Rechnen: più (plus), meno (minus), per (mal), diviso (geteilt durch), fa (ist / macht): Tre per quattro fa dodici.",
-  "zahlen:decimo": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.",
-  "zahlen:cinquecento": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).",
-  "zahlen:centouno": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).",
-  "zahlen:centotto": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).",
-  "zahlen:centottanta": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).",
-  "zahlen:centomila": "1000 = mille, ab 2000 heißt es mila und wird zusammengeschrieben: duemila, tremila … centomila (100 000). Jahre: 2026 = duemilaventisei. Die Zahlen davor setzt man einfach an: duemilacinquecento (2500).",
-  "menge:piuttosto": "Grad und Menge: molto (sehr / viel) · poco (wenig) · abbastanza (ziemlich, genug) · piuttosto (eher, ziemlich) · troppo (zu / zu viel) · un po' (ein bisschen). Beispiele: È abbastanza importante. · È troppo piccolo. · C'è poco latte.",
-  "menge:l'etto": "Gewichte: un etto = 100 g, mezzo chilo = 500 g = cinque etti = cinquecento grammi, un chilo = 1000 g. Beim Einkaufen sagt man meist etti: due etti di prosciutto.",
-  "menge:il grammo": "Gewichte: un etto = 100 g, mezzo chilo = 500 g = cinque etti = cinquecento grammi, un chilo = 1000 g. Beim Einkaufen sagt man meist etti: due etti di prosciutto.",
-  "lk_l2:quasi": "quasi = fast: Ho quasi sessant'anni. · È quasi mezzogiorno. Grad und Menge: molto (sehr / viel) · poco (wenig) · abbastanza (ziemlich, genug) · piuttosto (eher, ziemlich) · troppo (zu / zu viel) · un po' (ein bisschen). Beispiele: È abbastanza importante. · È troppo piccolo. · C'è poco latte.",
-  "lk_l2:quarantotto": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).",
-  "p_alltag:Ho sete.": "Hunger, Durst, müde: Ho fame. Ho sete. (mit „haben“!) – aber Sono stanco. (mit „sein“).",
-  "lk_l12:Ho mal di testa.": "Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.",
-  "lk_l12:Mi fanno male i piedi.": "Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.",
-  "lk_l12:Mi fa male qui.": "Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.",
-  "p_begruessung:Sto bene, grazie.": "stare (fürs Befinden): sto · stai · sta · stiamo · state · stanno. Come stai? – Sto bene / Sto male.",
-  "lk_l3:Prendiamo due cappuccini.": "Verben auf -ere und -ire: fast wie -are, nur lui / lei endet auf -e: prendere: prendo · prendi · prende · prendiamo · prendete · prendono · dormire: dormo · dormi · dorme · dormiamo · dormite · dormono. Einige -ire-Verben schieben -isc- ein: capisco, finisci, preferisce (aber capiamo, capite).",
-  "lk_l11:Preferisco il mare.": "Verben auf -ere und -ire: fast wie -are, nur lui / lei endet auf -e: prendere: prendo · prendi · prende · prendiamo · prendete · prendono · dormire: dormo · dormi · dorme · dormiamo · dormite · dormono. Einige -ire-Verben schieben -isc- ein: capisco, finisci, preferisce (aber capiamo, capite).",
-  "lk_l3:Prendo un tè al limone.": "Verben auf -ere und -ire: fast wie -are, nur lui / lei endet auf -e: prendere: prendo · prendi · prende · prendiamo · prendete · prendono · dormire: dormo · dormi · dorme · dormiamo · dormite · dormono. Einige -ire-Verben schieben -isc- ein: capisco, finisci, preferisce (aber capiamo, capite).",
-  "lk_l5:Possiamo pagare separatamente?": "wollen, können, müssen + Grundform (wie im Deutschen): volere: voglio · vuoi · vuole · vogliamo · volete · vogliono · potere: posso · puoi · può · possiamo · potete · possono · dovere: devo · devi · deve · dobbiamo · dovete · devono. Beispiele: Posso pagare con la carta? · Devo partire alle otto.",
-  "p_reisen:Da quale binario parte?": "Am Schalter: Un biglietto per Firenze. · Solo andata o andata e ritorno? · Da quale binario?",
-  "p_reisen:Solo andata.": "Am Schalter: Un biglietto per Firenze. · Solo andata o andata e ritorno? · Da quale binario?",
-  "lk_l8:Sono le otto e mezza.": "Che ore sono? → Sono le tre. (Es ist drei Uhr) · Ausnahme: È l'una. · e mezza (halb) · e un quarto (Viertel nach). Um … Uhr: alle otto, all'una.",
-  "p_alltag:Sono le tre.": "Che ore sono? → Sono le tre. (Es ist drei Uhr) · Ausnahme: È l'una. · e mezza (halb) · e un quarto (Viertel nach). Um … Uhr: alle otto, all'una.",
-  "p_alltag:Che ore sono?": "Che ore sono? → Sono le tre. (Es ist drei Uhr) · Ausnahme: È l'una. · e mezza (halb) · e un quarto (Viertel nach). Um … Uhr: alle otto, all'una.",
-  "wo:Abito qui vicino.": "Verben auf -are (die größte Gruppe): -are weg, dann parlare: io parlo · tu parli · lui / lei parla · noi parliamo · voi parlate · loro parlano. Besonderheiten: mangiare → tu mangi, noi mangiamo (kein doppeltes i) · cercare → tu cerchi (h, damit es hart bleibt).",
-  "lk_l1:Parli inglese?": "Verben auf -are (die größte Gruppe): -are weg, dann parlare: io parlo · tu parli · lui / lei parla · noi parliamo · voi parlate · loro parlano. Besonderheiten: mangiare → tu mangi, noi mangiamo (kein doppeltes i) · cercare → tu cerchi (h, damit es hart bleibt).",
-  "lk_l1:Abito a Monaco.": "Verben auf -are (die größte Gruppe): -are weg, dann parlare: io parlo · tu parli · lui / lei parla · noi parliamo · voi parlate · loro parlano. Besonderheiten: mangiare → tu mangi, noi mangiamo (kein doppeltes i) · cercare → tu cerchi (h, damit es hart bleibt).",
-  "p_weg:È lontano?": "Nach dem Weg fragen: Scusi, dov'è la stazione? · C'è una farmacia qui vicino? · È lontano?",
-  "p_alltag:Non c'è problema.": "„Es gibt“: eine Sache → c'è · mehrere → ci sono. C'è un mercato? · Ci sono pomodori? · Non c'è problema.",
-  "p_weg:C'è una farmacia qui vicino?": "„Es gibt“: eine Sache → c'è · mehrere → ci sono. C'è un mercato? · Ci sono pomodori? · Non c'è problema.",
-  "lk_l6:Mezzo chilo di pomodori.": "Mengen mit di: un chilo di mele · mezzo chilo · un litro di latte · un pezzo di formaggio.",
-  "p_einkaufen:Un chilo di mele, per favore.": "Mengen mit di: un chilo di mele · mezzo chilo · un litro di latte · un pezzo di formaggio.",
-  "p_einkaufen:Quanto costa?": "Was kostet …? Eine Sache: Quanto costa? · mehrere: Quanto costano?",
-  "lk_l5:gli spaghetti": "Artikel in der Mehrzahl: il → i · lo / l' (männlich) → gli · la / l' (weiblich) → le.",
-  "lk_l5:Ti piace il vino rosso?": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.",
-  "lk_l5:Mi piace cucinare.": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.",
-  "lk_l5:Non mi piace il pesce.": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.",
-  "lk_l5:Mi piacciono gli spaghetti al pomodoro.": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.",
-  "lk_l5:Mi piace molto la pasta.": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.",
-  "personen:il padre": "Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.",
-  "personen:la figlia": "Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.",
-  "lk_l4:i figli": "Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.",
-  "lk_l3:al banco": "In der Bar bezahlt man oft zuerst an der Kasse (alla cassa) und trinkt dann al banco (an der Theke).",
-  "lk_l3:Pago alla cassa.": "In der Bar bezahlt man oft zuerst an der Kasse (alla cassa) und trinkt dann al banco (an der Theke).",
-  "trinken:la birra": "Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).",
-  "trinken:l'acqua": "Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).",
-  "essen:lo zucchero": "Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).",
-  "lk_l3:Un'acqua naturale, per favore.": "„Ein / eine“: männlich un caffè · weiblich una birra · weiblich vor Selbstlaut un'acqua. Faustregel: Wörter auf -o sind meist männlich, auf -a meist weiblich.",
-  "lk_l10:Vorrei una camera doppia per tre notti.": "Vorrei = ich hätte gern (höflich). voglio (ich will) klingt fordernd. Beispiel: Vorrei un caffè, per favore. – Im Hotel genauso: Vorrei una camera doppia.",
-  "lk_l3:Vorrei un cappuccino e un cornetto.": "Vorrei = ich hätte gern (höflich). voglio (ich will) klingt fordernd. Beispiel: Vorrei un caffè, per favore. – Im Hotel genauso: Vorrei una camera doppia.",
-  "lk_l2:ventitré": "Zahlen ab 20 baut man zusammen: venti + tre = ventitré, cinquanta + quattro = cinquantaquattro. Vor uno und otto fällt der letzte Buchstabe weg: ventuno, ventotto, trentuno. · Endet die Zahl auf -tre, bekommt sie einen Akzent: ventitré, trentatré … novantatré (allein: tre ohne Akzent). Sonst setzt man die Zahlen einfach zusammen: trentadue, sessantacinque.",
-  "lk_l4:Hai figli?": "Das Alter sagt man mit „haben“: Ho 54 anni. = wörtlich: ich habe 54 Jahre. avere: io ho · tu hai · lui / lei ha · noi abbiamo · voi avete · loro hanno (das h spricht man nie).",
-  "p_begruessung:Quanti anni hai?": "Das Alter sagt man mit „haben“: Ho 54 anni. = wörtlich: ich habe 54 Jahre. avere: io ho · tu hai · lui / lei ha · noi abbiamo · voi avete · loro hanno (das h spricht man nie).",
-  "grundwoerter:arrivederci": "Grüßen: Ciao (hallo / tschüss, unter Bekannten) · Buongiorno (guten Tag) · Buonasera (ab Nachmittag) · Arrivederci (auf Wiedersehen).",
-  "grundwoerter:buongiorno": "Grüßen: Ciao (hallo / tschüss, unter Bekannten) · Buongiorno (guten Tag) · Buonasera (ab Nachmittag) · Arrivederci (auf Wiedersehen).",
-  "p_begruessung:Buongiorno, come sta?": "Du oder Sie? Mit Freunden tu: Come stai? – Mit Fremden höflich Lei: Come sta? Die höfliche Form benutzt die Verbform von „er / sie“.",
-  "p_begruessung:Ciao, come stai?": "Du oder Sie? Mit Freunden tu: Come stai? – Mit Fremden höflich Lei: Come sta? Die höfliche Form benutzt die Verbform von „er / sie“.",
-  "p_begruessung:Sono di Berlino.": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).",
-  "lk_l1:Siete in vacanza?": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).",
-  "lk_l1:Lei è italiana?": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).",
-  "lk_l1:Siamo amici.": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).",
-  "lk_l1:Sei italiano?": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).",
-  "lk_l5:Desidera qualcosa da bere?": "So fragt der Kellner höflich (Sie): desiderare = wünschen, Desidera? = Was darf es sein? Antworten: Un'acqua naturale, per favore. · Vorrei un bicchiere di vino rosso. · Per me una birra. Im Gespräch unter Freunden: Vuoi qualcosa da bere?",
-  "lk_l3:Vuole qualcosa da bere?": "Höflich (Sie): vuole = Sie möchten/wollen (von volere). Genauso gut: Desidera qualcosa da bere? Unter Freunden: Vuoi qualcosa da bere? Antworten: Un caffè, per favore. · Per me niente, grazie. · Un bicchiere d'acqua, per favore.",
+  "4fe215b5-eabe-5850-8b22-4d708204ea2b": "Wörtlich: meno = weniger, male = schlecht/übel – „weniger schlecht“, also: Es hätte schlimmer kommen können → Zum Glück! / Gott sei Dank! Beispiele: Meno male che sei qui! = Zum Glück bist du hier! · Meno male! Non è niente di grave. = Gott sei Dank, es ist nichts Schlimmes.", // Meno male!
+  "ae91a486-b1ba-5a4a-be2d-ce7682543a96": "Non so. = Ich weiß nicht (allgemein). Non lo so. = Ich weiß es nicht (lo = es) – beides ist richtig und gleich üblich. Beispiele: Non so cosa dire. · Non lo so, mi dispiace.", // Non so.
+  "95c588b1-7fab-508f-9639-79cf41e6552f": "imparare = lernen (sich etwas aneignen), studiare = studieren / lernen mit Büchern, Kurs: Studio l'italiano heißt, dass du es gerade lernst/studierst – beides passt hier. perché + Indikativ = weil, Beispiel: Studio italiano perché voglio vivere a Roma.", // Imparo l'italiano perché amo l'Italia.
+  "fcec1c6f-5210-5a4e-9f8a-b59ed17b5adf": "sopra i trenta gradi = über (oberhalb von) 30 Grad. Gleichbedeutend und genauso üblich: più di trenta gradi (mehr als 30 Grad) – beides zählt als richtig. Beispiele: Oggi ci sono più di trenta gradi. · Sopra i trenta gradi non esco.", // sopra i trenta gradi
+  "7d45f15b-4369-527b-aa5a-467dbc00a826": "da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.", // Per quanto tempo resti?
+  "c3ff8f75-159a-5ebc-9c3a-76ce941bd1f6": "Da quanto tempo studi l'italiano? = Seit wann (wie lange schon) lernst du Italienisch? Antwort mit da + Zeitraum und dem Verb in der GEGENWART: Studio italiano da tre mesi. = Ich lerne seit drei Monaten Italienisch. · Frage nach dem Zeitpunkt: Da quando studi l'italiano? – Da settembre. · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.", // Da quanto tempo studi l'italiano?
+  "6a8776da-f04d-5b68-b5b6-51fb26405d0e": "ci = dorthin / dort – es ersetzt einen Ort, der schon klar ist: Vai a Roma? – Sì, ci vado domani. (= Ja, ich gehe morgen hin.) ci steht vor dem gebeugten Verb: Ci vado. · Ci vai? · Ci andiamo. Ohne ci („Vado domani.“) heißt es nur „Ich gehe morgen“ – das Ziel fehlt; deshalb zählt das bei dieser Karte nicht. Nicht verwechseln: ci = uns (Ci vedi domani?) und ci è / ci sono = es gibt.", // Ci vado domani.
+  "bef7047e-fc8d-5741-a153-1ea9bfc8145a": "Wörtlich: sai = du weißt, dov'è = dove è = wo ist – „Weißt du, wo ist der Bahnhof?“ Im Deutschen rutscht „ist“ ans Ende („wo der Bahnhof ist“), im Italienischen bleibt die Wortfolge wie bei der direkten Frage: Dov'è la stazione? Genauso: Sai dov'è Marco? · Sai dove abita?", // Sai dov'è la stazione?
+  "e6a79e1c-8e2f-5aac-9aeb-fcfe32e90c6b": "che hat viele Aufgaben. Hier = „dass / wo“: la prima volta che vengo = das erste Mal, dass ich komme. Sonst: der / die / das (la casa che vedi = das Haus, das du siehst) · dass nach Verben (Penso che sia vero.) · als beim Vergleich (più alto che largo) · Ausruf (Che bello!) · Che cosa? = Was? Beispiele: È la seconda volta che vengo qui. · L'amico che abita a Roma.", // No, è la prima volta che vengo in Italia.
+  "eefa25cd-c43d-5128-871a-5354278fd5d8": "Fa bello. = Es ist schönes Wetter – gleichbedeutend mit Fa bel tempo. (beides zählt als richtig). Ebenso: fa caldo, fa freddo, fa brutto (schlechtes Wetter). Beispiele: Oggi fa bello. · Domani fa brutto.", // Fa bello.
+  "9a753e27-6191-51f5-a3d7-81f57ff8d1b3": "alto = hoch und bei Menschen auch „groß“: Sono alto un metro e ottanta. basso = niedrig / bei Menschen „klein“. Gegensatz zu grande / piccolo, das bei Dingen verwendet wird.", // basso
+  "50e05d49-e473-5b17-879e-03cd3904e94e": "alto = hoch und bei Menschen auch „groß“: Sono alto un metro e ottanta. basso = niedrig / bei Menschen „klein“. Gegensatz zu grande / piccolo, das bei Dingen verwendet wird.", // alto
+  "4feb5495-25dc-521c-a0b7-067c566f2bbf": "Gewichte: un etto = 100 g, mezzo chilo = 500 g = cinque etti = cinquecento grammi, un chilo = 1000 g. Beim Einkaufen sagt man meist etti: due etti di prosciutto.", // il chilo
+  "1781268c-7845-566e-8e08-43899e9fb1fe": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).", // ventotto
+  "94ad2bf9-cddb-561d-b950-47721a2e9cc6": "un milione (1 Mio.), due milioni – mit „di“ vor dem Gezählten: un milione di euro. Nach 1000 heißt es mille: mille euro; nach 2000 mila: duemila euro.", // un milione
+  "bd7f870d-e5ee-5a66-9275-59453e0fe3d5": "Endet die Zahl auf -tre, bekommt sie einen Akzent: ventitré, trentatré … novantatré (allein: tre ohne Akzent). Sonst setzt man die Zahlen einfach zusammen: trentadue, sessantacinque.", // trentatré
+  "a5aed070-43ee-5059-abe1-01da1ebfd6d3": "1000 = mille, ab 2000 heißt es mila und wird zusammengeschrieben: duemila, tremila … centomila (100 000). Jahre: 2026 = duemilaventisei. Die Zahlen davor setzt man einfach an: duemilacinquecento (2500).", // tremila
+  "d21f68a0-3174-5407-8078-0e1a01b8da4d": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).", // trecento
+  "c0fc2e48-c75a-5473-ab0a-2519827fcbe1": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.", // settimo
+  "1ec48f3a-79b9-5995-a38f-575f851273d6": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).", // settantuno
+  "056279e0-2765-570d-976e-54dcaee7979c": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.", // sesto
+  "813c9fbd-8e4a-5811-ab09-54016baeb649": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.", // quinto
+  "8913ccb8-6921-5f50-b65f-9da50f7addd3": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.", // quarto
+  "8ebbbc0f-cf52-5d1e-b1dd-e08c1940b5e2": "Dezimalzahlen: 2,5 = due virgola cinque (Komma statt Punkt). Tausender trennt man mit Punkt: 1.000. Prozent: cinquanta per cento (50 %).", // per cento
+  "fdde41cc-bdba-575e-abd8-22d18946c517": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.", // ottavo
+  "d3954411-e143-53a9-8024-577a2fb3a250": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).", // novecento
+  "d3a43068-94ce-50a7-80c5-ca4ba9f895b4": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).", // novantotto
+  "4c727c1d-a99b-507e-87f7-7e576683f1db": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.", // nono
+  "69303507-209a-5269-93ca-1919832ef509": "Dezimalzahlen: 2,5 = due virgola cinque (Komma statt Punkt). Tausender trennt man mit Punkt: 1.000. Prozent: cinquanta per cento (50 %).", // la virgola
+  "c58174ff-8beb-57b1-9772-53a240e439bb": "1000 = mille, ab 2000 heißt es mila und wird zusammengeschrieben: duemila, tremila … centomila (100 000). Jahre: 2026 = duemilaventisei. Die Zahlen davor setzt man einfach an: duemilacinquecento (2500).", // duemila
+  "3d785ea1-0967-5e6d-9414-2aa36a5404f8": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).", // duecentocinquanta
+  "4f2ce3b5-5777-5d6b-9194-21c6d8c20377": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).", // duecento
+  "4d5b8f47-64c4-5ce3-a3c4-e87637d5cde9": "Rechnen: più (plus), meno (minus), per (mal), diviso (geteilt durch), fa (ist / macht): Tre per quattro fa dodici.", // diviso
+  "bf705046-02ae-5f45-b03b-55b7f7b24331": "Ordnungszahlen: primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo; ab 11 wird -esimo angehängt (undicesimo). Sie richten sich nach dem Wort: la prima volta, il secondo piano. Beim Datum nur der Erste ordinal: il primo maggio, aber il due maggio.", // decimo
+  "72e73752-aad7-586c-b4ff-edc6029aa2ea": "Hunderter: Zahl + cento, zusammengeschrieben: duecento (200), trecento, quattrocento … novecento. Nur 100 heißt cento – ohne „un“. Danach hängt man die Zahl einfach an: duecentocinquanta (250).", // cinquecento
+  "dd5b17ba-4a3c-5372-a807-3c49ae88e454": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).", // centouno
+  "f21dfef9-a88d-5750-a6c4-afacacd7421f": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).", // centotto
+  "4bd09b91-8df1-57f6-bd28-b8046c5fd37a": "Nach cento hängt man die Zahl einfach an: centouno (101), centodieci (110), duecentocinquanta (250). Vor otto und ottanta fällt das o von cento meist weg: centotto (108), centottanta (180). Sonst gelten die Regeln der Zehner: centoventuno (121), centotrentatré (133).", // centottanta
+  "e3fd0399-8d5d-5bb0-88d4-75be4d0f87aa": "1000 = mille, ab 2000 heißt es mila und wird zusammengeschrieben: duemila, tremila … centomila (100 000). Jahre: 2026 = duemilaventisei. Die Zahlen davor setzt man einfach an: duemilacinquecento (2500).", // centomila
+  "a85dfafd-4f79-58c2-ba80-c2f68928d3a7": "Grad und Menge: molto (sehr / viel) · poco (wenig) · abbastanza (ziemlich, genug) · piuttosto (eher, ziemlich) · troppo (zu / zu viel) · un po' (ein bisschen). Beispiele: È abbastanza importante. · È troppo piccolo. · C'è poco latte.", // piuttosto
+  "a371e6d5-5aa2-55b4-bb38-3eb735c1da28": "Gewichte: un etto = 100 g, mezzo chilo = 500 g = cinque etti = cinquecento grammi, un chilo = 1000 g. Beim Einkaufen sagt man meist etti: due etti di prosciutto.", // l'etto
+  "57a311bc-5afa-5d41-b74d-33627b03beeb": "Gewichte: un etto = 100 g, mezzo chilo = 500 g = cinque etti = cinquecento grammi, un chilo = 1000 g. Beim Einkaufen sagt man meist etti: due etti di prosciutto.", // il grammo
+  "9143dd97-21dd-50b5-bfd9-bb502af0e22f": "quasi = fast: Ho quasi sessant'anni. · È quasi mezzogiorno. Grad und Menge: molto (sehr / viel) · poco (wenig) · abbastanza (ziemlich, genug) · piuttosto (eher, ziemlich) · troppo (zu / zu viel) · un po' (ein bisschen). Beispiele: È abbastanza importante. · È troppo piccolo. · C'è poco latte.", // quasi
+  "cb271d0f-0df5-5b80-8edc-83a775dd95fa": "Logik: Vor uno und otto fällt der letzte Buchstabe der Zehnerzahl weg: venti + uno → ventuno, trenta + uno → trentuno, settanta + uno → settantuno, venti + otto → ventotto, novanta + otto → novantotto. Das gilt für alle Zehner ab venti. Alles andere setzt man einfach zusammen (trentadue, sessantacinque).", // quarantotto
+  "b73ddbfe-37cd-53bb-b796-7b5a184b8e76": "Hunger, Durst, müde: Ho fame. Ho sete. (mit „haben“!) – aber Sono stanco. (mit „sein“).", // Ho sete.
+  "7cc148f5-3ad3-58ae-be29-72c7db432f70": "Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.", // Ho mal di testa.
+  "0e74fbf9-1120-5230-930c-3f82cad7ac23": "Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.", // Mi fanno male i piedi.
+  "584709dc-d731-5738-b379-261ffee2302f": "Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.", // Mi fa male qui.
+  "2b5b78ba-de64-5ed3-8356-a40076bbf41d": "stare (fürs Befinden): sto · stai · sta · stiamo · state · stanno. Come stai? – Sto bene / Sto male.", // Sto bene, grazie.
+  "fb4e741c-8778-544f-927e-127098447d87": "Verben auf -ere und -ire: fast wie -are, nur lui / lei endet auf -e: prendere: prendo · prendi · prende · prendiamo · prendete · prendono · dormire: dormo · dormi · dorme · dormiamo · dormite · dormono. Einige -ire-Verben schieben -isc- ein: capisco, finisci, preferisce (aber capiamo, capite).", // Prendiamo due cappuccini.
+  "478c3391-943f-5aae-b9a6-bcd9b5ff6b99": "Verben auf -ere und -ire: fast wie -are, nur lui / lei endet auf -e: prendere: prendo · prendi · prende · prendiamo · prendete · prendono · dormire: dormo · dormi · dorme · dormiamo · dormite · dormono. Einige -ire-Verben schieben -isc- ein: capisco, finisci, preferisce (aber capiamo, capite).", // Preferisco il mare.
+  "0a1e935e-b7fa-50d6-b3a3-8bf2848dcebc": "Verben auf -ere und -ire: fast wie -are, nur lui / lei endet auf -e: prendere: prendo · prendi · prende · prendiamo · prendete · prendono · dormire: dormo · dormi · dorme · dormiamo · dormite · dormono. Einige -ire-Verben schieben -isc- ein: capisco, finisci, preferisce (aber capiamo, capite).", // Prendo un tè al limone.
+  "b7b32ea6-da86-536f-9807-6e905b5d3029": "wollen, können, müssen + Grundform (wie im Deutschen): volere: voglio · vuoi · vuole · vogliamo · volete · vogliono · potere: posso · puoi · può · possiamo · potete · possono · dovere: devo · devi · deve · dobbiamo · dovete · devono. Beispiele: Posso pagare con la carta? · Devo partire alle otto.", // Possiamo pagare separatamente?
+  "b9d96d1b-17c2-535f-8ce2-1400a6bb57f3": "Am Schalter: Un biglietto per Firenze. · Solo andata o andata e ritorno? · Da quale binario?", // Da quale binario parte?
+  "cc739d84-2a57-5c58-8a6f-f000a0522add": "Am Schalter: Un biglietto per Firenze. · Solo andata o andata e ritorno? · Da quale binario?", // Solo andata.
+  "fbe7deb7-27b0-53a0-841b-4226768101f3": "Che ore sono? → Sono le tre. (Es ist drei Uhr) · Ausnahme: È l'una. · e mezza (halb) · e un quarto (Viertel nach). Um … Uhr: alle otto, all'una.", // Sono le otto e mezza.
+  "8da93c43-f66a-5705-b462-5ad465cd64ed": "Che ore sono? → Sono le tre. (Es ist drei Uhr) · Ausnahme: È l'una. · e mezza (halb) · e un quarto (Viertel nach). Um … Uhr: alle otto, all'una.", // Sono le tre.
+  "e6227c2a-f2af-510c-8b57-fd75ee9c6645": "Che ore sono? → Sono le tre. (Es ist drei Uhr) · Ausnahme: È l'una. · e mezza (halb) · e un quarto (Viertel nach). Um … Uhr: alle otto, all'una.", // Che ore sono?
+  "e232b41d-8815-5409-b6fc-f0bd0b655291": "Verben auf -are (die größte Gruppe): -are weg, dann parlare: io parlo · tu parli · lui / lei parla · noi parliamo · voi parlate · loro parlano. Besonderheiten: mangiare → tu mangi, noi mangiamo (kein doppeltes i) · cercare → tu cerchi (h, damit es hart bleibt).", // Abito qui vicino.
+  "2df3e73e-b945-586f-a158-044562d65178": "Verben auf -are (die größte Gruppe): -are weg, dann parlare: io parlo · tu parli · lui / lei parla · noi parliamo · voi parlate · loro parlano. Besonderheiten: mangiare → tu mangi, noi mangiamo (kein doppeltes i) · cercare → tu cerchi (h, damit es hart bleibt).", // Parli inglese?
+  "b994983c-a238-5e75-ac25-29e6af8df7ac": "Verben auf -are (die größte Gruppe): -are weg, dann parlare: io parlo · tu parli · lui / lei parla · noi parliamo · voi parlate · loro parlano. Besonderheiten: mangiare → tu mangi, noi mangiamo (kein doppeltes i) · cercare → tu cerchi (h, damit es hart bleibt).", // Abito a Monaco.
+  "12ac9cf9-eebb-513a-b776-5a8e4bc2f081": "Nach dem Weg fragen: Scusi, dov'è la stazione? · C'è una farmacia qui vicino? · È lontano?", // È lontano?
+  "4299e7f5-dd51-535e-af41-1cf47f40c7d5": "„Es gibt“: eine Sache → c'è · mehrere → ci sono. C'è un mercato? · Ci sono pomodori? · Non c'è problema.", // Non c'è problema.
+  "d583cd04-ada7-5cb0-9879-d04ca0e7f8f6": "„Es gibt“: eine Sache → c'è · mehrere → ci sono. C'è un mercato? · Ci sono pomodori? · Non c'è problema.", // C'è una farmacia qui vicino?
+  "eebb191a-573c-580b-9428-bc74a9a1bd0c": "Mengen mit di: un chilo di mele · mezzo chilo · un litro di latte · un pezzo di formaggio.", // Mezzo chilo di pomodori.
+  "a2328239-7c3e-5d52-bb4b-d4193a24e24a": "Mengen mit di: un chilo di mele · mezzo chilo · un litro di latte · un pezzo di formaggio.", // Un chilo di mele, per favore.
+  "48f6513a-fefc-5980-ba31-30691a32e8cc": "Was kostet …? Eine Sache: Quanto costa? · mehrere: Quanto costano?", // Quanto costa?
+  "1e202354-3bba-58e9-b202-832275b7360d": "Artikel in der Mehrzahl: il → i · lo / l' (männlich) → gli · la / l' (weiblich) → le.", // gli spaghetti
+  "8805aa4d-48dd-5c09-85dc-28e9de7cf9a7": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.", // Ti piace il vino rosso?
+  "2ad63f9e-5b91-54fe-ba70-4453227a8a43": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.", // Mi piace cucinare.
+  "b0a976c4-ac8e-512f-90ef-36321620a482": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.", // Non mi piace il pesce.
+  "16d5b578-31cc-5ebe-9aad-34c13324326f": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.", // Mi piacciono gli spaghetti al pomodoro.
+  "46f33b71-a492-569e-b7b8-878c220bcbcf": "„Mögen“ heißt „gefallen“: Mi piace la pasta. = Mir gefällt die Pasta. Eine Sache oder etwas tun → piace (Mi piace cucinare.) · mehrere Sachen → piacciono (Mi piacciono gli spaghetti.) · verneint: Non mi piace il pesce. Merkhilfe: Schau auf das, was gefällt – eins → piace, mehrere → piacciono.", // Mi piace molto la pasta.
+  "31a8efcc-0742-544c-83b3-b95034a668f4": "Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.", // il padre
+  "0ad91d15-4e74-5a96-892d-3b7296a9c51c": "Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.", // la figlia
+  "e3ffc88b-80fb-5992-91f7-10c9b9b8bae8": "Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.", // i figli
+  "9d691dc5-4da1-55ef-b73d-4c57e9641dae": "In der Bar bezahlt man oft zuerst an der Kasse (alla cassa) und trinkt dann al banco (an der Theke).", // al banco
+  "c5c2bebc-225d-5bc1-a333-2245e6812fba": "In der Bar bezahlt man oft zuerst an der Kasse (alla cassa) und trinkt dann al banco (an der Theke).", // Pago alla cassa.
+  "094e1601-4a6e-5fb6-be9c-a1bb5176b15b": "Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).", // la birra
+  "39fb9396-6f1a-5d9f-b3e4-4e09e5571f1f": "Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).", // l'acqua
+  "af323d5f-0fbb-5c8b-a564-0d1353f8ccbf": "Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).", // lo zucchero
+  "daaa6cc0-43ce-5a05-b147-d687f90e1331": "„Ein / eine“: männlich un caffè · weiblich una birra · weiblich vor Selbstlaut un'acqua. Faustregel: Wörter auf -o sind meist männlich, auf -a meist weiblich.", // Un'acqua naturale, per favore.
+  "042bc729-bc1d-54a8-bba6-34b06539137c": "Vorrei = ich hätte gern (höflich). voglio (ich will) klingt fordernd. Beispiel: Vorrei un caffè, per favore. – Im Hotel genauso: Vorrei una camera doppia.", // Vorrei una camera doppia per tre notti.
+  "9d21ced6-86ed-59d4-8bbb-77d67aaeccb9": "Vorrei = ich hätte gern (höflich). voglio (ich will) klingt fordernd. Beispiel: Vorrei un caffè, per favore. – Im Hotel genauso: Vorrei una camera doppia.", // Vorrei un cappuccino e un cornetto.
+  "25b8f445-ee34-543b-9e6e-cc9e5173d03c": "Zahlen ab 20 baut man zusammen: venti + tre = ventitré, cinquanta + quattro = cinquantaquattro. Vor uno und otto fällt der letzte Buchstabe weg: ventuno, ventotto, trentuno. · Endet die Zahl auf -tre, bekommt sie einen Akzent: ventitré, trentatré … novantatré (allein: tre ohne Akzent). Sonst setzt man die Zahlen einfach zusammen: trentadue, sessantacinque.", // ventitré
+  "f3ed7626-e749-5c01-a47b-e2edecae17e2": "Das Alter sagt man mit „haben“: Ho 54 anni. = wörtlich: ich habe 54 Jahre. avere: io ho · tu hai · lui / lei ha · noi abbiamo · voi avete · loro hanno (das h spricht man nie).", // Hai figli?
+  "26b24f6d-cf0d-52ae-b794-79a01d37c2e7": "Das Alter sagt man mit „haben“: Ho 54 anni. = wörtlich: ich habe 54 Jahre. avere: io ho · tu hai · lui / lei ha · noi abbiamo · voi avete · loro hanno (das h spricht man nie).", // Quanti anni hai?
+  "a97d58df-d126-5416-bcb9-a7362b58e9ff": "Grüßen: Ciao (hallo / tschüss, unter Bekannten) · Buongiorno (guten Tag) · Buonasera (ab Nachmittag) · Arrivederci (auf Wiedersehen).", // arrivederci
+  "73d12085-9599-5445-9073-1a744b4e11b4": "Grüßen: Ciao (hallo / tschüss, unter Bekannten) · Buongiorno (guten Tag) · Buonasera (ab Nachmittag) · Arrivederci (auf Wiedersehen).", // buongiorno
+  "5fca6d8b-2d3e-5942-b0e0-00b8cd152fa4": "Du oder Sie? Mit Freunden tu: Come stai? – Mit Fremden höflich Lei: Come sta? Die höfliche Form benutzt die Verbform von „er / sie“.", // Buongiorno, come sta?
+  "4b72a6a2-530a-50b3-a770-585c03c93855": "Du oder Sie? Mit Freunden tu: Come stai? – Mit Fremden höflich Lei: Come sta? Die höfliche Form benutzt die Verbform von „er / sie“.", // Ciao, come stai?
+  "4df35400-0620-5b7c-9b00-d5c45ae596d0": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).", // Sono di Berlino.
+  "1fb2a3c8-8b8a-578d-b0c3-8bf129bd0707": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).", // Siete in vacanza?
+  "3f0a1c67-e349-5154-bd8d-05eab417cf84": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).", // Lei è italiana?
+  "82d13c16-7b3c-5403-ba22-8752b6ee19bb": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).", // Siamo amici.
+  "9d8e6617-bc6c-5a8f-a520-9d21f63d733c": "essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).", // Sei italiano?
+  "ef63631a-3202-5ed4-b931-08b1adeea679": "So fragt der Kellner höflich (Sie): desiderare = wünschen, Desidera? = Was darf es sein? Antworten: Un'acqua naturale, per favore. · Vorrei un bicchiere di vino rosso. · Per me una birra. Im Gespräch unter Freunden: Vuoi qualcosa da bere?", // Desidera qualcosa da bere?
+  "781d9e81-15ad-5211-8bb6-7e79531bdf67": "Höflich (Sie): vuole = Sie möchten/wollen (von volere). Genauso gut: Desidera qualcosa da bere? Unter Freunden: Vuoi qualcosa da bere? Antworten: Un caffè, per favore. · Per me niente, grazie. · Un bicchiere d'acqua, per favore.", // Vuole qualcosa da bere?
   // ---- Erklärungen zu typischen Fehlern (Kennung „fehler:“ + beide Wörter alphabetisch, mit „ / “ getrennt) ----
   "fehler:a / di": "a = in/nach/zu (Ort, Richtung): Abito a Monaco, Vado a Roma, vicino a, davanti a, pensare a. di = von/aus (Herkunft mit essere, Besitz, Sorte): Sono di Monaco, la macchina di Paolo, una tazza di caffè. Merkhilfe: Wo bin ich / wohin gehe ich? → a. Woher bin ich / wem gehört es / wovon? → di. Und „über“? Kommt aufs Wort an – fast nie a: sprechen über → parlare di (Parliamo di calcio), ein Buch über → un libro su Roma, räumlich über → sopra (sopra il tavolo), mehr als → più di (più di dieci euro).",
   "fehler:a / in": "a vor Städten (a Roma, a Monaco) und bei a casa, a scuola, a letto, a piedi. in vor Ländern und Regionen (in Italia, in Toscana), bei vielen Orten im Alltag (in centro, in ufficio, in banca) und bei Verkehrsmitteln (in treno, in macchina).",
@@ -209,686 +209,686 @@ window.HINWEISE = {
   "fehler:come / dove": "come = wie (Come stai? Come ti chiami?), dove = wo (Dove abiti? Dov'è la stazione?), di dove = woher (Di dove sei?).",
   "fehler:che / come": "come = wie (Come stai?), che / che cosa = was (Che fai?), che + Hauptwort = welche/r (Che ore sono?). Und bei Ausrufen: Che bello! = Wie schön!",
   "fehler:un / un'": "un' (mit Apostroph) nur vor WEIBLICHEN Wörtern mit Selbstlaut am Anfang: un'amica, un'ora, un'arancia – das ist die Kurzform von una. Vor männlichen Wörtern steht immer un ohne Apostroph, auch vor Selbstlaut: un albergo, un amico, un uomo. Merkhilfe: Apostroph = da fehlt ein a (una → un').",
-  "p_restaurant:mi-consiglia": "consigliare = empfehlen. mi consiglia = Sie empfehlen mir (höflich, Sie-Form). Zu du: Che cosa mi consigli? (Was empfiehlst du mir?) – tu consigli, Lei consiglia. Antwort: Le consiglio … (ich empfehle Ihnen) / Ti consiglio … (ich empfehle dir).",
-  "lk_l5:Che cosa mi consigli?": "du-Form von „Che cosa mi consiglia?“ (Sie). consigliare: io consiglio, tu consigli, lui/lei/Lei consiglia. mi = mir.",
-  "lk_l5:Ti consiglio la pasta.": "ti = dir, consiglio = ich empfehle. Zu Sie: Le consiglio la pasta.",
+  "a4b1a33e-cd2d-5df1-9432-b2b9e00435b3": "consigliare = empfehlen. mi consiglia = Sie empfehlen mir (höflich, Sie-Form). Zu du: Che cosa mi consigli? (Was empfiehlst du mir?) – tu consigli, Lei consiglia. Antwort: Le consiglio … (ich empfehle Ihnen) / Ti consiglio … (ich empfehle dir).", // Che cosa mi consiglia?
+  "f0adf90b-c399-569b-9a71-65a486fe8ad4": "du-Form von „Che cosa mi consiglia?“ (Sie). consigliare: io consiglio, tu consigli, lui/lei/Lei consiglia. mi = mir.", // Che cosa mi consigli?
+  "ef728995-f2a2-5bfe-b21a-c613c4f11e33": "ti = dir, consiglio = ich empfehle. Zu Sie: Le consiglio la pasta.", // Ti consiglio la pasta.
   "fehler:puoi / può": "puoi = du kannst, può = Sie können (und: er/sie kann). Welche Form richtig ist, hängt davon ab, ob man duzt oder siezt: „Kannst du …?“ → Puoi …?, „Können Sie …?“ → Può …? Beispiel: Puoi indicarmi la strada? (du) · Può indicarmi la strada? (Sie). War es also bei einer Sie-Karte, ist può richtig. Kernkarten dazu: Lektion 1 – Puoi ripetere, per favore? · Puoi parlare un po' più piano? · Può parlare più lentamente? · Lektion 3 – Può ripetere, per favore?",
-  "lk_l2:Quanti anni ha?": "ha = Sie haben UND er/sie hat. Quanti anni ha? heißt also „Wie alt sind Sie?“ oder „Wie alt ist er/sie?“ – der Zusammenhang entscheidet. Deutlicher: Quanti anni ha lui? / Quanti anni ha tuo padre? Zu du: Quanti anni hai?",
+  "6a85a571-dd9b-5aa2-8b58-4d05c8233c38": "ha = Sie haben UND er/sie hat. Quanti anni ha? heißt also „Wie alt sind Sie?“ oder „Wie alt ist er/sie?“ – der Zusammenhang entscheidet. Deutlicher: Quanti anni ha lui? / Quanti anni ha tuo padre? Zu du: Quanti anni hai?", // Quanti anni ha?
   "fehler:fa / è": "Beim Wetter sagt man fare: fa caldo (es ist warm), fa freddo (es ist kalt), fa bel tempo (es ist schönes Wetter). è (essere) nimmt man, wenn etwas selbst warm oder kalt IST: il caffè è caldo (der Kaffee ist heiß), l'acqua è fredda. Merkhilfe: Wetter → fa, Sache → è. Ausnahme: è nuvoloso (es ist bewölkt).",
-  "wb:da": "da hat vier Bedeutungen: 1. von … her: Vengo da Roma. 2. bei/zu Personen: Vado da Marco (zu Marco), Sono dal medico (beim Arzt). 3. seit: da tre anni. 4. zum …/zu … (Zweck): qualcosa da bere = etwas zu trinken, da mangiare = zu essen, gli occhiali da sole = Sonnenbrille.",
-  "wb:a": "a steht vor Städten: a Monaco = in München oder nach München – nicht „von“! „Aus/von München“ heißt: Sono di Monaco (Herkunft) oder Vengo da Monaco (komme von dort). Außerdem: a casa, alle otto (um acht), a piedi.",
-  "wb:di": "di = von, aus – vor allem bei Herkunft (Sono di Monaco), Besitz (la macchina di Paolo) und Sorte/Inhalt: la crema di pistacchio (Pistaziencreme – mit -cch-), una tazza di caffè, un chilo di pane. Vor Selbstlaut oft d': un bicchiere d'acqua.",
-  "wb:in": "in bei Ländern und Regionen: in Italia, in Toscana. Bei vielen Orten im Alltag: in centro, in ufficio, in banca, in farmacia, in città, in montagna, in vacanza. Bei Verkehrsmitteln: in macchina, in treno, in aereo. Mit Artikel verschmilzt es: nel (in + il), nella (in + la).",
-  "wb:la ragione": "Nicht „das Recht“ (Gesetz, Anspruch) – das heißt il diritto. ragione steckt nur in „recht haben“: Hai ragione! (Du hast recht), Ho ragione io (Ich habe recht), dare ragione a qualcuno (jemandem recht geben). Sonst: la ragione = der Grund (per questa ragione = aus diesem Grund) oder die Vernunft.",
-  "lk_l1:Non sono di qui.": "di = von, aus. Mit essere drückt di die Herkunft aus: Sono di Monaco (ich bin aus München), Di dove sei? (Woher bist du?). qui = hier. Wörtlich: Ich bin nicht von hier.",
-  "lk_l1:Le presento Anna.": "Ja: Le = Ihnen (höfliche Sie-Form, großgeschrieben möglich). Le presento = ich stelle Ihnen vor. Zu Freunden: Ti presento Anna (dir).",
-  "lk_l1:Questo è mio marito.": "Beim Vorstellen sagt man questo / questa (das hier, dieser): Questo è mio marito, Questa è mia moglie. Lui è mio marito heißt „Er ist mein Mann“ – das sagt man, wenn schon klar ist, von wem die Rede ist. Ohne Artikel, weil Familie in der Einzahl: mio marito (nicht il mio marito).",
-  "lk_l1:Lui è mio marito.": "lui = er. So spricht man über jemanden, von dem schon die Rede ist. Zum Vorstellen sagt man dagegen: Questo è mio marito (Das ist mein Mann).",
-  "lk_l1:Puoi ripetere, per favore?": "puoi = du kannst. Höflich (Sie): Può ripetere, per favore? = Können Sie das bitte wiederholen? (può = Sie können / er kann).",
-  "p_verstaendigung:Più piano, per favore.": "Wörtlich: Mehr langsam, bitte. più = mehr, piano = langsam (auch: leise). So bildet man „-er“: più grande = größer, più caro = teurer.",
+  "568d84fc-01c2-58ab-87b3-daa844e2fc3c": "da hat vier Bedeutungen: 1. von … her: Vengo da Roma. 2. bei/zu Personen: Vado da Marco (zu Marco), Sono dal medico (beim Arzt). 3. seit: da tre anni. 4. zum …/zu … (Zweck): qualcosa da bere = etwas zu trinken, da mangiare = zu essen, gli occhiali da sole = Sonnenbrille.", // da
+  "e69969f7-b98c-5fa3-a6f4-37c10d8a667e": "a steht vor Städten: a Monaco = in München oder nach München – nicht „von“! „Aus/von München“ heißt: Sono di Monaco (Herkunft) oder Vengo da Monaco (komme von dort). Außerdem: a casa, alle otto (um acht), a piedi.", // a
+  "0b2ce001-5de3-515a-82a7-29565106ff6c": "di = von, aus – vor allem bei Herkunft (Sono di Monaco), Besitz (la macchina di Paolo) und Sorte/Inhalt: la crema di pistacchio (Pistaziencreme – mit -cch-), una tazza di caffè, un chilo di pane. Vor Selbstlaut oft d': un bicchiere d'acqua.", // di
+  "7715faf9-c236-5145-b95d-d8c45dec296e": "in bei Ländern und Regionen: in Italia, in Toscana. Bei vielen Orten im Alltag: in centro, in ufficio, in banca, in farmacia, in città, in montagna, in vacanza. Bei Verkehrsmitteln: in macchina, in treno, in aereo. Mit Artikel verschmilzt es: nel (in + il), nella (in + la).", // in
+  "bd1eebf0-e98a-5088-9d9e-136e579625b7": "Nicht „das Recht“ (Gesetz, Anspruch) – das heißt il diritto. ragione steckt nur in „recht haben“: Hai ragione! (Du hast recht), Ho ragione io (Ich habe recht), dare ragione a qualcuno (jemandem recht geben). Sonst: la ragione = der Grund (per questa ragione = aus diesem Grund) oder die Vernunft.", // la ragione
+  "d19db920-9972-552c-9d88-86d2aa90aa47": "di = von, aus. Mit essere drückt di die Herkunft aus: Sono di Monaco (ich bin aus München), Di dove sei? (Woher bist du?). qui = hier. Wörtlich: Ich bin nicht von hier.", // Non sono di qui.
+  "52fea526-820c-5825-85f8-157c11060fa4": "Ja: Le = Ihnen (höfliche Sie-Form, großgeschrieben möglich). Le presento = ich stelle Ihnen vor. Zu Freunden: Ti presento Anna (dir).", // Le presento Anna.
+  "c327e74f-db2e-5f72-9ec3-c41ced5b5352": "Beim Vorstellen sagt man questo / questa (das hier, dieser): Questo è mio marito, Questa è mia moglie. Lui è mio marito heißt „Er ist mein Mann“ – das sagt man, wenn schon klar ist, von wem die Rede ist. Ohne Artikel, weil Familie in der Einzahl: mio marito (nicht il mio marito).", // Questo è mio marito.
+  "6bb8bf11-564f-5b28-b72c-2f853ee68b36": "lui = er. So spricht man über jemanden, von dem schon die Rede ist. Zum Vorstellen sagt man dagegen: Questo è mio marito (Das ist mein Mann).", // Lui è mio marito.
+  "5797fd60-4fb7-52b1-bbe5-c3d0d43c1092": "puoi = du kannst. Höflich (Sie): Può ripetere, per favore? = Können Sie das bitte wiederholen? (può = Sie können / er kann).", // Puoi ripetere, per favore?
+  "58bd2338-6151-57a8-9d59-6475a7a1b90c": "Wörtlich: Mehr langsam, bitte. più = mehr, piano = langsam (auch: leise). So bildet man „-er“: più grande = größer, più caro = teurer.", // Più piano, per favore.
   // Erste Wörter
-  "grundwoerter:prego": "Antwort auf „grazie“ (bitte sehr, gern geschehen). Zum Bitten sagt man „per favore“.",
-  "grundwoerter:per favore": "Zum Bitten. Als Antwort auf „grazie“ sagt man dagegen „prego“.",
-  "grundwoerter:scusi": "Höflich zu Fremden (Sie). Zu Freunden: scusa. Warum -i? Die Sie-Aufforderung endet bei -are-Verben auf -i (scusare → scusi), bei -ere/-ire-Verben auf -a (prendere → prenda).",
-  "grundwoerter:scusa": "Zu Freunden (du). Zu Fremden: scusi.",
-  "grundwoerter:ciao": "Nur unter Bekannten (du). Zu Fremden: buongiorno / buonasera.",
-  "grundwoerter:buonasera": "In Italien schon ab dem frühen Nachmittag üblich.",
-  "grundwoerter:buonanotte": "Nur beim Schlafengehen oder Abschied spät abends – nicht zur Begrüßung.",
-  "grundwoerter:molto": "Vor einem Eigenschaftswort unverändert (molto bello), vor einem Hauptwort angepasst (molta acqua, molti amici).",
-  "grundwoerter:perché": "Heißt „warum“ UND „weil“: Perché? – Perché sono stanco.",
-  "grundwoerter:mai": "Meist mit non: Non bevo mai birra. = Ich trinke nie Bier.",
-  "grundwoerter:lì": "Mit Akzent = dort. Ohne Akzent (li) = „sie“ (Mehrzahl).",
-  "grundwoerter:sì": "Mit Akzent = ja. Ohne Akzent (si) = sich / man.",
-  "grundwoerter:e": "Ohne Akzent = und. Mit Akzent (è) = ist.",
-  "grundwoerter:va bene": "Sehr häufig: in Ordnung, passt, okay.",
+  "84c3e0b7-4a2d-5014-b667-33ec6d437b52": "Antwort auf „grazie“ (bitte sehr, gern geschehen). Zum Bitten sagt man „per favore“.", // prego
+  "9d5663d5-a7fd-5cf8-803c-d96b963c1c79": "Zum Bitten. Als Antwort auf „grazie“ sagt man dagegen „prego“.", // per favore
+  "1b7172f4-4e02-5ae7-bbbc-6ed3508f42e7": "Höflich zu Fremden (Sie). Zu Freunden: scusa. Warum -i? Die Sie-Aufforderung endet bei -are-Verben auf -i (scusare → scusi), bei -ere/-ire-Verben auf -a (prendere → prenda).", // scusi
+  "cb57247f-56c5-55bb-befa-07c7ad66070e": "Zu Freunden (du). Zu Fremden: scusi.", // scusa
+  "466c9672-25d7-50f2-8c3c-08ef9b2806b9": "Nur unter Bekannten (du). Zu Fremden: buongiorno / buonasera.", // ciao
+  "ce575539-fcf6-55d6-8e96-866468afda43": "In Italien schon ab dem frühen Nachmittag üblich.", // buonasera
+  "fce43cac-a16f-5202-9e6a-cb768b813faf": "Nur beim Schlafengehen oder Abschied spät abends – nicht zur Begrüßung.", // buonanotte
+  "ae7eb2e0-366c-5d78-a76a-8a022aab4982": "Vor einem Eigenschaftswort unverändert (molto bello), vor einem Hauptwort angepasst (molta acqua, molti amici).", // molto
+  "1854d90f-e17c-5b1a-8037-b45d87c84374": "Heißt „warum“ UND „weil“: Perché? – Perché sono stanco.", // perché
+  "d3d8f031-9d7a-5548-9ce6-67b5e12dee4a": "Meist mit non: Non bevo mai birra. = Ich trinke nie Bier.", // mai
+  "73102402-2089-5c5e-98fa-4794d34ee379": "Mit Akzent = dort. Ohne Akzent (li) = „sie“ (Mehrzahl).", // lì
+  "24d3e662-5dd7-5c19-849f-33c5e39eb4b2": "Mit Akzent = ja. Ohne Akzent (si) = sich / man.", // sì
+  "e6f5c0a2-7754-5126-8045-560fd0aa92dd": "Ohne Akzent = und. Mit Akzent (è) = ist.", // e
+  "b2100aca-b0ba-5c5b-b4d7-81fb6280e80c": "Sehr häufig: in Ordnung, passt, okay.", // va bene
   // Fragewörter
-  "fragen:che cosa": "Auch nur „cosa“ oder „che“ – alle drei richtig. Im Alltag am häufigsten: cosa.",
-  "fragen:quanto": "Wie viel. Vor einem Wort passt es sich an: quanto (männlich: Quanto tempo?), quanta (weiblich: Quanta acqua?), quanti (männlich Mehrzahl: Quanti anni?), quante (weiblich Mehrzahl: Quante persone?). Allein ohne Wort bleibt es quanto: Quanto costa? Quant'è?",
-  "fragen:quanti": "Wie viele (männlich). Weiblich: quante (Quante persone?).",
-  "fragen:quale": "Vor „è“ wird es zu „qual“ – ohne Apostroph: Qual è …?",
+  "d01e0a6d-105c-5a20-ade0-50cd60fc1ae1": "Auch nur „cosa“ oder „che“ – alle drei richtig. Im Alltag am häufigsten: cosa.", // che cosa
+  "dacc23b2-603d-5c47-b29b-c434e47ada37": "Wie viel. Vor einem Wort passt es sich an: quanto (männlich: Quanto tempo?), quanta (weiblich: Quanta acqua?), quanti (männlich Mehrzahl: Quanti anni?), quante (weiblich Mehrzahl: Quante persone?). Allein ohne Wort bleibt es quanto: Quanto costa? Quant'è?", // quanto
+  "9d849a5e-264d-5aaf-a500-add9233310b3": "Wie viele (männlich). Weiblich: quante (Quante persone?).", // quanti
+  "87121c93-926a-5e39-bd96-6c28313e9b2b": "Vor „è“ wird es zu „qual“ – ohne Apostroph: Qual è …?", // quale
   // Personen
-  "personen:lei": "Klein = sie. Groß geschrieben (Lei) = höfliches Sie.",
-  "personen:l'uomo": "Mehrzahl unregelmäßig: gli uomini.",
-  "personen:il figlio": "Mehrzahl i figli = Söhne ODER Kinder allgemein. · Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.",
-  "personen:la moglie": "Mehrzahl: le mogli.",
-  "personen:i genitori": "= die Eltern. Achtung: Verwandte = i parenti.",
-  "personen:il cugino": "Die Cousine: la cugina.",
-  "personen:il bambino": "Mehrzahl i bambini = Jungen oder Kinder allgemein.",
+  "8551d539-384c-54b1-a137-194165e2795d": "Klein = sie. Groß geschrieben (Lei) = höfliches Sie.", // lei
+  "6c7bad96-35ae-5345-84c1-1a311dc596c5": "Mehrzahl unregelmäßig: gli uomini.", // l'uomo
+  "8a9b52bc-7de0-598c-ba6d-3394a9363480": "Mehrzahl i figli = Söhne ODER Kinder allgemein. · Mehrzahl: Endung und Artikel ändern sich: il figlio → i figli · la figlia → le figlie · il padre → i padri · la madre → le madri · lo zio → gli zii · l'amico → gli amici.", // il figlio
+  "5ca93954-2d01-5d8e-90e3-036661c04806": "Mehrzahl: le mogli.", // la moglie
+  "f8ea1e8f-9bd0-558f-8d29-d8e150020af4": "= die Eltern. Achtung: Verwandte = i parenti.", // i genitori
+  "15818ce8-f1b5-56aa-974b-aaf70a8c8fc6": "Die Cousine: la cugina.", // il cugino
+  "a65ff9d9-7dca-5e17-be43-b437d5ded57c": "Mehrzahl i bambini = Jungen oder Kinder allgemein.", // il bambino
   // Zahlen
-  "zahlen:ventuno": "Vor uno und otto fällt der Selbstlaut weg: ventuno, ventotto, trentuno.",
-  "zahlen:cento": "Unverändert in Zusammensetzungen: duecento, trecento.",
-  "zahlen:mille": "Mehrzahl wird -mila: duemila, tremila.",
-  "zahlen:sei": "Sechs – aber auch „du bist“ (tu sei).",
-  "zahlen:primo": "Passt sich an: il primo giorno, la prima volta.",
+  "209ebd4d-0e1f-5b72-a331-120421bed472": "Vor uno und otto fällt der Selbstlaut weg: ventuno, ventotto, trentuno.", // ventuno
+  "6286c398-50b6-5b5d-b7db-9a5c65e19a00": "Unverändert in Zusammensetzungen: duecento, trecento.", // cento
+  "433f7d0c-61d3-572d-b40c-c101b66e8dd8": "Mehrzahl wird -mila: duemila, tremila.", // mille
+  "df7ee3f2-2ad5-5bfa-989d-74d4f3e46228": "Sechs – aber auch „du bist“ (tu sei).", // sei
+  "df5b6968-203f-5a2d-919c-de9bcbf98fda": "Passt sich an: il primo giorno, la prima volta.", // primo
   // Zeit
-  "zeit:lunedì": "lunedì = am Montag; il lunedì = montags (jeden Montag). Wochentage klein geschrieben.",
-  "zeit:domenica": "Der einzige weibliche Wochentag: la domenica.",
-  "zeit:gennaio": "Monate schreibt man klein: a gennaio = im Januar.",
-  "zeit:presto": "Früh – aber auch „bald“: A presto! = Bis bald!",
-  "zeit:la sera": "stasera = heute Abend, la sera = abends.",
+  "6f4b7cc9-f8c8-5062-8364-140a4e06789f": "lunedì = am Montag; il lunedì = montags (jeden Montag). Wochentage klein geschrieben.", // lunedì
+  "ee327931-e0f0-5163-a979-a0f3867765a0": "Der einzige weibliche Wochentag: la domenica.", // domenica
+  "c657a4e3-c1c6-5a99-9927-3b5130fc4ad1": "Monate schreibt man klein: a gennaio = im Januar.", // gennaio
+  "01fc5da1-2b4e-5ff6-8821-9a26ed4306ef": "Früh – aber auch „bald“: A presto! = Bis bald!", // presto
+  "45062bdc-d27c-5ac6-8aed-981c080f7c96": "stasera = heute Abend, la sera = abends.", // la sera
   // Farben & Eigenschaften
-  "farben:caldo": "Heißt warm/heiß – nicht kalt! Kalt = freddo. Fa caldo = es ist heiß.",
-  "farben:caro": "Teuer – aber auch „lieb“: Caro Marco = Lieber Marco.",
-  "farben:blu": "Unveränderlich: la giacca blu, le scarpe blu.",
-  "farben:rosa": "Unveränderlich: le magliette rosa.",
-  "farben:arancione": "Endung -e: arancione / arancioni, für männlich und weiblich.",
-  "farben:grande": "Endung -e: grande / grandi, für männlich und weiblich gleich.",
-  "farben:bello": "Vor dem Hauptwort wie der Artikel: un bel ragazzo, un bell'albero, dei bei fiori.",
-  "farben:buono": "Vor dem Hauptwort oft verkürzt: buon giorno, buon viaggio.",
-  "farben:stanco": "Mehrzahl mit h: stanchi / stanche.",
-  "farben:vecchio": "Bei Menschen eher höflicher: anziano (älter).",
+  "bd2c7371-7961-51ff-8169-edda809b0696": "Heißt warm/heiß – nicht kalt! Kalt = freddo. Fa caldo = es ist heiß.", // caldo
+  "1cc0915f-7ef9-5be4-aed0-b9f50b705892": "Teuer – aber auch „lieb“: Caro Marco = Lieber Marco.", // caro
+  "3831cde6-4eb2-5ad6-ba34-e8e6f2755131": "Unveränderlich: la giacca blu, le scarpe blu.", // blu
+  "3fb6b4cb-5f4a-5fb0-b659-dcc71804935a": "Unveränderlich: le magliette rosa.", // rosa
+  "6b2fa985-1356-539b-9ef6-1fab648337b9": "Endung -e: arancione / arancioni, für männlich und weiblich.", // arancione
+  "5bf097cb-29b7-531b-adbf-4319227ef979": "Endung -e: grande / grandi, für männlich und weiblich gleich.", // grande
+  "63ba7ac5-25f4-58ad-8962-1800ad7af953": "Vor dem Hauptwort wie der Artikel: un bel ragazzo, un bell'albero, dei bei fiori.", // bello
+  "b179d08e-d2ed-56c4-bcae-dfedb09d810a": "Vor dem Hauptwort oft verkürzt: buon giorno, buon viaggio.", // buono
+  "d591af32-7bf8-54e5-b757-7d474c29f4d8": "Mehrzahl mit h: stanchi / stanche.", // stanco
+  "6be04f67-649a-583e-aa66-9b8ae3b688a0": "Bei Menschen eher höflicher: anziano (älter).", // vecchio
   // Essen & Trinken
-  "essen:l'uovo": "Mehrzahl unregelmäßig und weiblich: le uova.",
-  "essen:la colazione": "fare colazione = frühstücken.",
-  "essen:il dolce": "Auch Eigenschaftswort: süß.",
-  "essen:la pasta": "Nudeln – aber auch Gebäckstück (in der Bar: una pasta).",
-  "trinken:il caffè": "In Italien ist „un caffè“ ein Espresso.",
-  "trinken:il latte": "Latte allein = Milch! Milchkaffee = caffellatte oder latte macchiato.",
-  "trinken:il tè": "Unveränderlich: due tè. · Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).",
-  "trinken:il bicchiere": "Ein Glas Wein = un bicchiere di vino (mit di).",
-  "trinken:l'acqua frizzante": "Sprudel; auch „acqua gassata“. Still = naturale.",
+  "64841cc0-3605-5988-848a-0014e13d11e4": "Mehrzahl unregelmäßig und weiblich: le uova.", // l'uovo
+  "b15bfc45-9710-5e97-8fbc-b28433c343a3": "fare colazione = frühstücken.", // la colazione
+  "87567373-341e-5189-b146-b7ab25141678": "Auch Eigenschaftswort: süß.", // il dolce
+  "6891378c-ece1-590e-b5fa-8a72a7b9af81": "Nudeln – aber auch Gebäckstück (in der Bar: una pasta).", // la pasta
+  "efa5cc2b-2628-5641-8894-e1c05d2e5f44": "In Italien ist „un caffè“ ein Espresso.", // il caffè
+  "0cb15742-4cd6-552e-ad9f-ac9bff75e963": "Latte allein = Milch! Milchkaffee = caffellatte oder latte macchiato.", // il latte
+  "c2d9e99e-6e9f-5cb1-8d2a-2ba9776d5af9": "Unveränderlich: due tè. · Artikel (Einzahl): il caffè, il tè (männlich) · l'aperitivo (vor Selbstlaut) · lo zucchero, lo spumante (vor z / s + Mitlaut) · la birra (weiblich) · l'acqua (weiblich vor Selbstlaut).", // il tè
+  "91dc275f-8f7e-5384-80bc-fa0947a684a3": "Ein Glas Wein = un bicchiere di vino (mit di).", // il bicchiere
+  "6c7cfe98-7e46-5770-9858-ddb91aae80ce": "Sprudel; auch „acqua gassata“. Still = naturale.", // l'acqua frizzante
   // Restaurant
-  "restaurant:il primo": "Erster Gang: Pasta, Reis oder Suppe. Danach il secondo (Fleisch/Fisch).",
-  "restaurant:il menù": "= die Speisekarte (nicht unbedingt ein festes Menü).",
-  "restaurant:la mancia": "Trinkgeld ist in Italien kein Muss; oft steht schon „coperto“ (Gedeck) auf der Rechnung.",
-  "restaurant:il conto": "Il conto, per favore. – Man bittet darum, er wird nicht automatisch gebracht.",
+  "63a85ab5-ce20-5e3d-a392-40ef82a70ed7": "Erster Gang: Pasta, Reis oder Suppe. Danach il secondo (Fleisch/Fisch).", // il primo
+  "dba6afc2-24be-54ee-880d-b4d2af4e631a": "= die Speisekarte (nicht unbedingt ein festes Menü).", // il menù
+  "10e8127e-0ad6-5d1f-b417-1ad2366a45bf": "Trinkgeld ist in Italien kein Muss; oft steht schon „coperto“ (Gedeck) auf der Rechnung.", // la mancia
+  "03202121-6780-5bd1-944c-65262f5e87b5": "Il conto, per favore. – Man bittet darum, er wird nicht automatisch gebracht.", // il conto
   // Einkaufen & Kleidung
-  "einkaufen:lo scontrino": "Kassenbon – in Italien aufheben.",
-  "einkaufen:il negozio": "Mehrzahl: i negozi.",
-  "kleidung:i pantaloni": "Immer Mehrzahl: i pantaloni = die (eine) Hose.",
-  "kleidung:gli occhiali": "Immer Mehrzahl: die Brille.",
-  "kleidung:il vestito": "Kleid oder Anzug.",
+  "af837760-57a8-5bf4-a9c8-2e5e35e0f5e4": "Kassenbon – in Italien aufheben.", // lo scontrino
+  "0b583820-c947-574d-a32b-a93cecb24820": "Mehrzahl: i negozi.", // il negozio
+  "3ce2375a-6722-5760-a154-5389e5033d98": "Immer Mehrzahl: i pantaloni = die (eine) Hose.", // i pantaloni
+  "bc2bfe4f-d450-5032-9ee9-39fea46f3f31": "Immer Mehrzahl: die Brille.", // gli occhiali
+  "8e5fe549-b243-59c5-bdf7-41b006f94bcf": "Kleid oder Anzug.", // il vestito
   // Stadt & Weg
-  "stadt:la città": "Unveränderlich wegen des Akzents: le città.",
-  "stadt:il paese": "Dorf – aber auch Land (Staat).",
-  "stadt:la via": "In Adressen: via Roma 5.",
-  "stadt:l'albergo": "= Hotel; man sagt auch l'hotel.",
-  "weg:accanto": "Mit a: accanto alla chiesa = neben der Kirche.",
-  "weg:di fronte": "Mit a: di fronte alla posta = gegenüber der Post.",
-  "weg:vicino": "Mit a: vicino al centro = in der Nähe des Zentrums.",
-  "weg:girare": "Abbiegen – aber auch drehen, umrühren.",
+  "b9feff84-bbc7-5b9e-a61d-28da9902fdca": "Unveränderlich wegen des Akzents: le città.", // la città
+  "71d161c4-50f6-573a-b54f-9cfde9805488": "Dorf – aber auch Land (Staat).", // il paese
+  "0e122181-498a-5c47-b84b-05c9cb2bc988": "In Adressen: via Roma 5.", // la via
+  "2daaa8de-7c0a-5368-9991-6d14e1ee8249": "= Hotel; man sagt auch l'hotel.", // l'albergo
+  "d39bb50e-4ff5-595c-b14a-62a458c3c739": "Mit a: accanto alla chiesa = neben der Kirche.", // accanto
+  "5214889b-e5fb-5189-a18a-6850fb0d258f": "Mit a: di fronte alla posta = gegenüber der Post.", // di fronte
+  "7dc9e206-edac-512b-a294-6cb8632538d4": "Mit a: vicino al centro = in der Nähe des Zentrums.", // vicino
+  "a2daff3e-9d0e-5ea4-bbb0-d8fe9e8f301b": "Abbiegen – aber auch drehen, umrühren.", // girare
   // Verkehr
-  "verkehr:l'autobus": "Unveränderlich: gli autobus.",
-  "verkehr:la macchina": "Im Alltag = Auto; sonst auch Maschine.",
-  "verkehr:il biglietto": "Fahrkarte vor der Fahrt entwerten (convalidare)!",
-  "verkehr:la camera": "= Zimmer – nicht Kamera (die heißt la macchina fotografica).",
-  "verkehr:le vacanze": "Meist Mehrzahl. Andare in vacanza = in Urlaub fahren.",
+  "e463915a-ef45-5360-b9dc-5ab2ae13ee5a": "Unveränderlich: gli autobus.", // l'autobus
+  "977c44fc-8282-5de2-a47e-277953344341": "Im Alltag = Auto; sonst auch Maschine.", // la macchina
+  "f4ccc2ba-f1bc-5120-9130-aa324f9e13fd": "Fahrkarte vor der Fahrt entwerten (convalidare)!", // il biglietto
+  "4aa0a0b4-2acc-5744-92b3-2955e57b817e": "= Zimmer – nicht Kamera (die heißt la macchina fotografica).", // la camera
+  "6a2fbf9d-ee7e-5cb4-aa29-f1e9c7994a83": "Meist Mehrzahl. Andare in vacanza = in Urlaub fahren.", // le vacanze
   // Haus
-  "haus:la casa": "a casa = zu Hause UND nach Hause.",
-  "haus:il bagno": "Bad und Toilette.",
-  "haus:il cellulare": "Auch: il telefonino.",
+  "4ecc1514-595b-5b5b-8c07-085b12d43433": "a casa = zu Hause UND nach Hause.", // la casa
+  "65b1e60d-c8c0-56c1-97b9-8dcd8e3bb3a7": "Bad und Toilette.", // il bagno
+  "ef700d1a-afaa-5c6f-983e-44ed59374534": "Auch: il telefonino.", // il cellulare
   // Körper
-  "koerper:la mano": "Weiblich, obwohl auf -o. Mehrzahl: le mani.",
-  "koerper:il braccio": "Mehrzahl unregelmäßig: le braccia.",
-  "koerper:l'orecchio": "Mehrzahl: le orecchie.",
-  "koerper:gli occhi": "Einzahl: l'occhio.",
-  "koerper:il medico": "Mehrzahl: i medici.",
-  "koerper:la febbre": "avere la febbre = Fieber haben.",
+  "bfdd3319-8cf5-5d2c-bcf1-61ca680e25b4": "Weiblich, obwohl auf -o. Mehrzahl: le mani.", // la mano
+  "2d3e6157-e1cc-5e71-b59d-eb0f1b15e58f": "Mehrzahl unregelmäßig: le braccia.", // il braccio
+  "01cb20be-36d4-59ee-b0b9-ace8fd9e892e": "Mehrzahl: le orecchie.", // l'orecchio
+  "02f06b84-24c7-56e9-98fa-afc22338509c": "Einzahl: l'occhio.", // gli occhi
+  "145f6982-781e-5d0e-921f-3ce1dc284209": "Mehrzahl: i medici.", // il medico
+  "68faa3c9-3f70-5312-9cbf-66d0a897602f": "avere la febbre = Fieber haben.", // la febbre
   // Wetter
-  "wetter:il tempo": "Wetter UND Zeit: Che tempo fa? – Non ho tempo.",
-  "wetter:l'estate": "Weiblich: l'estate (der Sommer).",
+  "043755f2-ee84-512a-b3d4-3fa0f11168ed": "Wetter UND Zeit: Che tempo fa? – Non ho tempo.", // il tempo
+  "c37a9cbb-2565-5477-80b3-e91a346acbdb": "Weiblich: l'estate (der Sommer).", // l'estate
   // Verben
-  "verben:essere": "Unregelmäßig: sono, sei, è, siamo, siete, sono.",
-  "verben:avere": "Das h wird nie gesprochen: ho, hai, ha, hanno.",
-  "verben:stare": "Fürs Befinden: Sto bene. Sonst meist essere.",
-  "verben:sapere": "Wissen – und etwas Gelerntes können: So nuotare. = Ich kann schwimmen.",
-  "verben:potere": "Können/dürfen (Möglichkeit, Erlaubnis): Posso entrare?",
-  "verben:piacere": "Mi piace + eine Sache, mi piacciono + mehrere.",
-  "verben:capire": "Mit -isc-: capisco, capisci, capisce – aber capiamo, capite.",
-  "verben:prendere": "Nehmen – auch beim Bestellen: Prendo un caffè.",
-  "verben:sentire": "Hören UND fühlen.",
-  "verben:uscire": "Unregelmäßig: esco, esci, esce, usciamo, uscite, escono.",
-  "verben:chiamare": "Rufen/anrufen. Reflexiv chiamarsi = heißen: mi chiamo.",
-  "verben:aspettare": "Ohne „auf“: Aspetto il treno. = Ich warte auf den Zug.",
-  "verben:ascoltare": "Ohne Präposition: ascoltare la musica.",
-  "verben:guardare": "Anschauen. guardare la TV = fernsehen.",
-  "verben:fare": "Unregelmäßig: faccio, fai, fa, facciamo, fate, fanno. Auch fürs Wetter: fa caldo.",
-  "verben:andare": "Unregelmäßig: vado, vai, va, andiamo, andate, vanno.",
+  "8587952d-3c00-5d9c-92d6-fc89f0feb327": "Unregelmäßig: sono, sei, è, siamo, siete, sono.", // essere
+  "94f4b682-b263-55ad-9e6e-e6eb7cf31943": "Das h wird nie gesprochen: ho, hai, ha, hanno.", // avere
+  "3bfdbc11-8dd4-51e8-9096-9984e6484cc5": "Fürs Befinden: Sto bene. Sonst meist essere.", // stare
+  "51e29ccf-bb1f-57fb-8d3a-2c53fedcc034": "Wissen – und etwas Gelerntes können: So nuotare. = Ich kann schwimmen.", // sapere
+  "fbfabccf-da48-5005-bdfb-80dd3fc77296": "Können/dürfen (Möglichkeit, Erlaubnis): Posso entrare?", // potere
+  "4bd3eb2b-5fd9-587b-9072-da39274d3c99": "Mi piace + eine Sache, mi piacciono + mehrere.", // piacere
+  "712a96bd-12af-533a-a28a-b6e41494cb29": "Mit -isc-: capisco, capisci, capisce – aber capiamo, capite.", // capire
+  "ba33c9be-0ada-5122-9f84-bde18f1b50c0": "Nehmen – auch beim Bestellen: Prendo un caffè.", // prendere
+  "0696cb2e-9279-534e-9ecc-53c65e486ffb": "Hören UND fühlen.", // sentire
+  "721d1826-816d-5ab3-8100-5b2738b1aa6e": "Unregelmäßig: esco, esci, esce, usciamo, uscite, escono.", // uscire
+  "0ba333ea-388a-5fb3-b2d8-2f9d2bbd4f18": "Rufen/anrufen. Reflexiv chiamarsi = heißen: mi chiamo.", // chiamare
+  "942982d2-0d11-5d04-a9a7-df6bb7a27ca0": "Ohne „auf“: Aspetto il treno. = Ich warte auf den Zug.", // aspettare
+  "9a5b009a-db6a-51b4-88c9-fb9bee4b3346": "Ohne Präposition: ascoltare la musica.", // ascoltare
+  "0e5cae8b-5cb7-537d-b947-5076eb1a007a": "Anschauen. guardare la TV = fernsehen.", // guardare
+  "964cf303-082e-5b3b-ab80-a6f593b4f37f": "Unregelmäßig: faccio, fai, fa, facciamo, fate, fanno. Auch fürs Wetter: fa caldo.", // fare
+  "184444ab-c4c0-55d1-a40b-96ac773a9abc": "Unregelmäßig: vado, vai, va, andiamo, andate, vanno.", // andare
   // Freizeit
-  "freizeit:il problema": "Männlich, obwohl auf -a: il problema, i problemi.",
-  "freizeit:il film": "Unveränderlich: i film.",
-  "freizeit:lo sport": "Unveränderlich: gli sport.",
-  "freizeit:la foto": "Weiblich (von la fotografia), Mehrzahl unverändert: le foto.",
-  "freizeit:il calcio": "giocare a calcio = Fußball spielen.",
+  "c5148409-b1e7-5b51-9012-85b590ed30f0": "Männlich, obwohl auf -a: il problema, i problemi.", // il problema
+  "e6b5a1d4-057b-5844-b78f-c25753e82d67": "Unveränderlich: i film.", // il film
+  "689497d2-21b5-5433-8cbe-5522b39d02ca": "Unveränderlich: gli sport.", // lo sport
+  "f736f887-b04c-54a3-b403-10e755d85b70": "Weiblich (von la fotografia), Mehrzahl unverändert: le foto.", // la foto
+  "16ae7450-ee16-5b4a-8711-36885bd5c05e": "giocare a calcio = Fußball spielen.", // il calcio
   // Phrasen
-  "p_begruessung:Mi chiamo Marco.": "Wörtlich: Ich nenne mich Marco (reflexiv). Höflich fragen: Come si chiama?",
-  "p_begruessung:Ho cinquanta anni.": "Das Alter sagt man mit avere (haben), nicht mit essere!",
-  "p_begruessung:Come ti chiami?": "Zu Fremden höflich: Come si chiama?",
-  "p_begruessung:Sono tedesco.": "Als Frau: Sono tedesca. · essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).",
-  "p_alltag:Ho fame.": "Mit avere: Ich habe Hunger. Ebenso: ho sete, ho freddo, ho caldo. · Hunger, Durst, müde: Ho fame. Ho sete. (mit „haben“!) – aber Sono stanco. (mit „sein“).",
-  "p_alltag:Fa caldo.": "Wetter mit fare: fa caldo, fa freddo, fa bel tempo.",
-  "p_alltag:Mi fa male la testa.": "Bei mehreren Dingen: Mi fanno male i piedi. · Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.",
-  "p_alltag:Sono stanco.": "Als Frau: Sono stanca. · Hunger, Durst, müde: Ho fame. Ho sete. (mit „haben“!) – aber Sono stanco. (mit „sein“).",
-  "p_restaurant:Vorrei una pizza margherita.": "vorrei = ich hätte gern – höflicher als voglio (ich will).",
-  "p_restaurant:Posso pagare con la carta?": "posso + Grundform: Posso pagare? = Kann ich bezahlen? · wollen, können, müssen + Grundform (wie im Deutschen): volere: voglio · vuoi · vuole · vogliamo · volete · vogliono · potere: posso · puoi · può · possiamo · potete · possono · dovere: devo · devi · deve · dobbiamo · dovete · devono. Beispiele: Posso pagare con la carta? · Devo partire alle otto.",
-  "p_einkaufen:Quanto costano?": "Bei mehreren Dingen costano, bei einem costa. · Was kostet …? Eine Sache: Quanto costa? · mehrere: Quanto costano?",
-  "p_einkaufen:Nient'altro, grazie.": "niente + altro = nient'altro (nichts anderes). Antwort auf „Altro?“ (Sonst noch etwas?) beim Einkaufen oder in der Bar.",
-  "p_restaurant:Che cosa ci consiglia?": "ci = uns, consiglia = empfehlen Sie (von consigliare). Für dich allein: Che cosa mi consiglia? (mi = mir).",
-  "p_verstaendigung:Parlo un po' di italiano.": "un po' ist die Kurzform von un poco (ein bisschen) – beides ist richtig. Im Gespräch sagt man fast immer un po' (un po' di pane, un po' di tempo). un poco hört man eher allein oder betont: Solo un poco!",
-  "p_restaurant:Dov'è il bagno?": "Dov'è = dove + è (wo + ist). Vor è fällt das e von dove weg, dafür steht der Apostroph. Mehrzahl: Dove sono i bagni?",
-  "p_verstaendigung:Può ripetere, per favore?": "Può = Sie können (von potere, höflich), danach die Grundform: ripetere = wiederholen. Wörtlich: Können Sie wiederholen, bitte? Mit du: Puoi ripetere?",
+  "1be04853-fb3b-524f-8680-720542746ebc": "Wörtlich: Ich nenne mich Marco (reflexiv). Höflich fragen: Come si chiama?", // Mi chiamo Marco.
+  "3cc99c7d-e5d2-5baf-ad81-d281736c6ca9": "Das Alter sagt man mit avere (haben), nicht mit essere!", // Ho cinquantaquattro anni.
+  "d6184c0e-bb50-5d46-95ad-bb219fb4ec03": "Zu Fremden höflich: Come si chiama?", // Come ti chiami?
+  "15da252f-962f-58aa-8c3e-b845247ca642": "Als Frau: Sono tedesca. · essere = sein: io sono · tu sei · lui / lei / Lei è · noi siamo · voi siete · loro sono. Das Pronomen (io, tu …) lässt man meist weg: Sono tedesco. (nicht „Io sono“).", // Sono tedesco.
+  "dc1d9856-8cd3-59dc-b91d-92755645f1ab": "Mit avere: Ich habe Hunger. Ebenso: ho sete, ho freddo, ho caldo. · Hunger, Durst, müde: Ho fame. Ho sete. (mit „haben“!) – aber Sono stanco. (mit „sein“).", // Ho fame.
+  "fe029017-62c3-56da-ad4f-1339147bb145": "Wetter mit fare: fa caldo, fa freddo, fa bel tempo.", // Fa caldo.
+  "c5dae03f-4259-511f-86c5-7eacde68167e": "Bei mehreren Dingen: Mi fanno male i piedi. · Was tut weh? Wie bei mi piace: eins → mi fa male la testa · mehrere → mi fanno male i piedi. Oder kurz: Ho mal di testa. · Ho la febbre.", // Mi fa male la testa.
+  "9020ab36-e55c-523c-8e4d-562b7fee7f4f": "Als Frau: Sono stanca. · Hunger, Durst, müde: Ho fame. Ho sete. (mit „haben“!) – aber Sono stanco. (mit „sein“).", // Sono stanco.
+  "9a0dcc0b-a09e-557c-afe8-8deafec9562f": "vorrei = ich hätte gern – höflicher als voglio (ich will).", // Vorrei una pizza margherita.
+  "8c57ee2e-907d-5ec2-bb17-747dfa168668": "posso + Grundform: Posso pagare? = Kann ich bezahlen? · wollen, können, müssen + Grundform (wie im Deutschen): volere: voglio · vuoi · vuole · vogliamo · volete · vogliono · potere: posso · puoi · può · possiamo · potete · possono · dovere: devo · devi · deve · dobbiamo · dovete · devono. Beispiele: Posso pagare con la carta? · Devo partire alle otto.", // Posso pagare con la carta?
+  "158474dd-4282-5e22-8d9f-5f828fb59d60": "Bei mehreren Dingen costano, bei einem costa. · Was kostet …? Eine Sache: Quanto costa? · mehrere: Quanto costano?", // Quanto costano?
+  "ee9174e3-2c11-5e01-a4e7-e23356cf5e4c": "niente + altro = nient'altro (nichts anderes). Antwort auf „Altro?“ (Sonst noch etwas?) beim Einkaufen oder in der Bar.", // Nient'altro, grazie.
+  "1655e110-5412-5acf-b196-1e3d7ef60b15": "ci = uns, consiglia = empfehlen Sie (von consigliare). Für dich allein: Che cosa mi consiglia? (mi = mir).", // Che cosa ci consiglia?
+  "df281e09-106f-50fd-a34a-5d4ec74da219": "un po' ist die Kurzform von un poco (ein bisschen) – beides ist richtig. Im Gespräch sagt man fast immer un po' (un po' di pane, un po' di tempo). un poco hört man eher allein oder betont: Solo un poco!", // Parlo un po' di italiano.
+  "e42405c6-c161-5ef9-b1a1-0c79ee782796": "Dov'è = dove + è (wo + ist). Vor è fällt das e von dove weg, dafür steht der Apostroph. Mehrzahl: Dove sono i bagni?", // Dov'è il bagno?
+  "79d52dc9-83c8-56a3-b46e-26fa9a875f12": "Può = Sie können (von potere, höflich), danach die Grundform: ripetere = wiederholen. Wörtlich: Können Sie wiederholen, bitte? Mit du: Puoi ripetere?", // Può ripetere, per favore?
   // Aufforderungen du / Sie
-  "p_aufforderung:gira": "du-Aufforderung von girare: bei -are-Verben → -a (gira). Sie-Form: Giri a destra!",
-  "p_aufforderung:prendi": "du-Aufforderung von prendere: bei -ere/-ire-Verben → -i (prendi). Sie-Form: Prenda!",
-  "p_aufforderung:prenda": "Sie-Aufforderung von prendere: bei -ere/-ire-Verben → -a (prenda). du-Form: Prendi!",
-  "p_aufforderung:va": "du-Aufforderung von andare: va' (mit Apostroph, Kurzform von vai). Sie-Form: Vada!",
-  "p_aufforderung:accomodati": "du-Form von accomodarsi: das „ti“ (dich) hängt hinten dran. Sie-Form: Si accomodi!",
-  "p_aufforderung:siaccomodi": "Sie-Form: -are-Verb → -i, das „si“ steht davor. du-Form: Accomodati!",
-  "p_aufforderung:scusami": "scusa + mi (mich) zusammengeschrieben. Kurz geht auch: Scusa! Sie-Form: Mi scusi!",
-  "p_aufforderung:dimmi": "di' (sag) + mi (mir) – dabei verdoppelt sich das m. Sie-Form: Mi dica!",
-  "p_aufforderung:senta": "Sie-Form von sentire (hören): -ire → -a. Höflich, um jemanden anzusprechen, z. B. im Restaurant: Senta, scusi …",
-  "p_aufforderung:senti": "du-Form von sentire: -ire → -i. Locker unter Freunden: Senti, … = Hör mal, …",
-  "p_aufforderung:tieni": "du-Form von tenere (unregelmäßig: tieni). Sie-Form: Tenga il resto!",
-  "p_aufforderung:vieni": "du-Form von venire (unregelmäßig: vieni). Sie-Form: Venga qui!",
-  "p_aufforderung:venga": "Sie-Form von venire – unregelmäßig: venga. du-Form: Vieni qui!",
-  "p_weg:Giri a destra.": "Sie-Aufforderung von girare (abbiegen). Bei -are-Verben endet sie auf -i: giri, nicht gira (gira = er/sie biegt ab). Zu „du“: Gira a destra! · Wegbeschreibungen lernt man als feste Wendungen: vada dritto (gehen Sie geradeaus) · giri a destra / a sinistra (biegen Sie rechts / links ab) · vicino a (nahe bei) · accanto a (neben).",
-  "p_weg:Giri a sinistra.": "Sie-Aufforderung von girare: -are-Verben enden hier auf -i (giri). Zu „du“: Gira a sinistra!",
-  "p_weg:Vada sempre dritto.": "Sie-Aufforderung von andare – unregelmäßig: vada (nicht va = er/sie geht). Zu „du“: Va' sempre dritto!",
-  "p_weg:Scusi, dov'è la stazione?": "scusi = Entschuldigen Sie – Sie-Aufforderung von scusare (-are → -i). dov'è = dove + è (wo ist). · Nach dem Weg fragen: Scusi, dov'è la stazione? · C'è una farmacia qui vicino? · È lontano?",
-  "p_alltag:Chiami un medico!": "Sie-Aufforderung von chiamare (rufen): -are-Verben enden hier auf -i – chiami, nicht chiama (= er/sie ruft). Zu „du“: Chiama un medico!",
-  "p_verstaendigung:Sto imparando l'italiano.": "sto = ich bin (von stare) + imparando (lernend) = ich bin gerade dabei zu lernen. stare + -ando/-endo beschreibt, was gerade läuft: Sto mangiando (ich esse gerade). Einfach „Imparo l'italiano“ geht auch.",
-  "p_weg:Mi sono perso.": "Als Frau: Mi sono persa.",
+  "f2d2b0a8-b772-59f5-8f67-dc4aef77e06c": "du-Aufforderung von girare: bei -are-Verben → -a (gira). Sie-Form: Giri a destra!", // Gira a destra!
+  "4d1b8382-d6fb-552c-a12f-16fb7d599d4a": "du-Aufforderung von prendere: bei -ere/-ire-Verben → -i (prendi). Sie-Form: Prenda!", // Prendi la seconda strada!
+  "62036686-c0cc-5c9c-96b6-7e0c99dd1f58": "Sie-Aufforderung von prendere: bei -ere/-ire-Verben → -a (prenda). du-Form: Prendi!", // Prenda la seconda strada!
+  "74c35d91-f18f-5bf6-b63c-b3f2dcabd5b4": "du-Aufforderung von andare: va' (mit Apostroph, Kurzform von vai). Sie-Form: Vada!", // Va' sempre dritto!
+  "5640ab98-5532-5d14-92b3-b26e08559f3e": "du-Form von accomodarsi: das „ti“ (dich) hängt hinten dran. Sie-Form: Si accomodi!", // Accomodati!
+  "ac91fd3e-f874-5ded-b7f4-f322b0b3e647": "Sie-Form: -are-Verb → -i, das „si“ steht davor. du-Form: Accomodati!", // Si accomodi!
+  "2ad9c3f8-35c8-5bee-98b7-70ebf628363f": "scusa + mi (mich) zusammengeschrieben. Kurz geht auch: Scusa! Sie-Form: Mi scusi!", // Scusami!
+  "2beb8cd5-8d70-573a-af4a-8a781d39ee52": "di' (sag) + mi (mir) – dabei verdoppelt sich das m. Sie-Form: Mi dica!", // Dimmi!
+  "0418938e-b471-51a4-ac11-76885c0bd08e": "Sie-Form von sentire (hören): -ire → -a. Höflich, um jemanden anzusprechen, z. B. im Restaurant: Senta, scusi …", // Senta!
+  "fa3afc70-e9b8-52a2-9ee3-3c597032c4ec": "du-Form von sentire: -ire → -i. Locker unter Freunden: Senti, … = Hör mal, …", // Senti!
+  "4989a476-bfed-57fd-be74-096a3557100b": "du-Form von tenere (unregelmäßig: tieni). Sie-Form: Tenga il resto!", // Tieni il resto!
+  "8b9fa7f1-db8c-5bfa-b1db-360f397f22fb": "du-Form von venire (unregelmäßig: vieni). Sie-Form: Venga qui!", // Vieni qui!
+  "ef94a929-f2d0-55f3-b87e-1a2e2133b077": "Sie-Form von venire – unregelmäßig: venga. du-Form: Vieni qui!", // Venga qui!
+  "aa48d977-e6d4-5ffd-b1f5-5077ceacef52": "Sie-Aufforderung von girare (abbiegen). Bei -are-Verben endet sie auf -i: giri, nicht gira (gira = er/sie biegt ab). Zu „du“: Gira a destra! · Wegbeschreibungen lernt man als feste Wendungen: vada dritto (gehen Sie geradeaus) · giri a destra / a sinistra (biegen Sie rechts / links ab) · vicino a (nahe bei) · accanto a (neben).", // Giri a destra.
+  "8d283c80-6422-540c-8115-5a43ef9ed565": "Sie-Aufforderung von girare: -are-Verben enden hier auf -i (giri). Zu „du“: Gira a sinistra!", // Giri a sinistra.
+  "2b6fdc74-5f13-54c2-aab9-139e9969d8b6": "Sie-Aufforderung von andare – unregelmäßig: vada (nicht va = er/sie geht). Zu „du“: Va' sempre dritto!", // Vada sempre dritto.
+  "f21551c4-debb-56b0-a2f9-5779d3d625ea": "scusi = Entschuldigen Sie – Sie-Aufforderung von scusare (-are → -i). dov'è = dove + è (wo ist). · Nach dem Weg fragen: Scusi, dov'è la stazione? · C'è una farmacia qui vicino? · È lontano?", // Scusi, dov'è la stazione?
+  "2e0c2ed5-7ac5-56ac-9c37-b98a939beaf4": "Sie-Aufforderung von chiamare (rufen): -are-Verben enden hier auf -i – chiami, nicht chiama (= er/sie ruft). Zu „du“: Chiama un medico!", // Chiami un medico!
+  "6f707149-a528-51db-a54a-f9c2457ab656": "sto = ich bin (von stare) + imparando (lernend) = ich bin gerade dabei zu lernen. stare + -ando/-endo beschreibt, was gerade läuft: Sto mangiando (ich esse gerade). Einfach „Imparo l'italiano“ geht auch.", // Sto imparando l'italiano.
+  "c19e2ede-d45f-5fe4-bf7d-8fb0eab9b15d": "Als Frau: Mi sono persa.", // Mi sono perso.
   // Lektions-Sätze
-  "lk_l1:Cos'è?": "Kurz für „Che cosa è?“ = Was ist das? Auch richtig: Cos'è questo? (Was ist das hier?) – questo zeigt auf etwas in der Nähe.",
-  "lk_l1:Anch'io sono tedesco.": "anche + io = anch'io (ich auch). Das „auch“ steht vor dem Wort, auf das es sich bezieht. Eine Frau sagt: Anch'io sono tedesca.",
-  "lk_l1:Come va?": "Wörtlich: Wie geht's? – locker, passt für du und Sie, weil keine Person drinsteckt (va = es geht). Come stai? = Wie geht es DIR? (du) – auch richtig. Come sta? = Wie geht es Ihnen? (Sie). Antworten: Bene! · Tutto bene. · Così così.",
-  "lk_l1:un po'": "un po' ist die Kurzform von un poco (ein bisschen) – beides ist richtig. Im Gespräch sagt man fast immer un po': un po' di pane, parlo un po' d'italiano. un poco hört man eher allein oder mit Betonung: Solo un poco!",
-  "lk_l1:Buon fine settimana!": "il fine settimana ist männlich (fine = Ende ist hier männlich), deshalb buon. buono wird vor männlichen Wörtern zu buon: buon giorno, buon viaggio, buon appetito. Bei weiblichen Wörtern heißt es buona: buona sera, buona giornata, buona notte.",
-  "lk_l1:Sto mangiando.": "stare + -ando/-endo = gerade etwas tun (wie engl. „I am eating“). sto, stai, sta, stiamo, state, stanno + Verbform: -are → -ando (mangiando, parlando), -ere/-ire → -endo (leggendo, dormendo). Che cosa stai facendo? = Was machst du gerade?",
-  "lk_l1:Questo è il mio amico Paolo.": "Bei Freunden steht der Artikel: il mio amico, la mia amica. Nur bei Familie in der Einzahl fällt er weg: mio marito, mia sorella.",
-  "lk_l1:Questa è la mia amica Giulia.": "questa (diese/das hier) für Frauen, questo für Männer. la mia amica = meine Freundin (mit Artikel).",
-  "lk_l1:Piacere di conoscerLa.": "La (groß) = Sie, höflich. Zu du sagt man: Piacere di conoscerti (ti = dich). Kurz geht immer: Piacere!",
-  "lk_l1:Possiamo darci del tu?": "dare del tu = duzen, dare del Lei = siezen. Typische Antwort: Certo! (Klar!) · Volentieri! (Gern!) · darci = dare + ci: „ci“ (uns / einander) hängt sich an die Grundform – wörtlich „uns das Du geben“. Ebenso: sederci (uns setzen), vederci (uns sehen).",
-  "lk_l1:Permesso!": "Sagt man, wenn man an jemandem vorbei will oder eine Wohnung betritt. Antwort: Prego! · Avanti! (Herein!)",
-  "lk_l1:Vengo dalla Germania.": "da + la = dalla. Länder haben im Italienischen einen Artikel: la Germania, l'Italia, la Svizzera. Kürzer: Sono tedesco/tedesca. · vengo da = ich komme aus / von (Herkunft) – es heißt nicht „gerade“. „Ich komme gerade aus Deutschland (zurück)“ = Sono appena tornato dalla Germania. / Arrivo proprio adesso dalla Germania.",
-  "lk_l1:Sei qui da molto?": "Sei qui da molto? = Bist du schon lange hier? (wörtlich: Bist du hier seit viel Zeit?) · da molto = seit langem. Antwort: Sì, da tre giorni. = Ja, seit drei Tagen. / No, sono arrivato ieri. = Nein, ich bin gestern angekommen. Das Verb steht in der GEGENWART (sei), nicht in der Vergangenheit. · Nicht verwechseln: „Bist du oft hier?“ = Sei qui spesso? (spesso = oft) – „da molto“ heißt „schon lange“. · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.",
-  "lk_l1:Sono tedesca.": "Frau: tedesca, italiana, austriaca, svizzera – Mann: tedesco, italiano, austriaco, svizzero. Die Endung -a ist weiblich, -o männlich.",
-  "lk_l1:Benvenuto!": "Zu einem Mann benvenuto, zu einer Frau benvenuta, zu mehreren benvenuti. Benvenuti in Italia! = Willkommen in Italien!",
-  "lk_l1:Il mio nome è Anna.": "Genauso richtig, aber üblicher ist: Mi chiamo Anna. il nome = der Vorname, il cognome = der Nachname.",
-  "lk_l1:Questi sono i miei figli.": "questi (diese) für mehrere, questo für einen. i miei figli = meine Kinder – in der Mehrzahl steht auch bei Familie der Artikel (aber: mio figlio, ohne Artikel).",
-  "lk_l1:Come si chiamano i tuoi figli?": "si chiamano = sie heißen (von chiamarsi: mi chiamo, ti chiami, si chiama, si chiamano). i tuoi figli = deine Kinder; figli heißt Söhne ODER Kinder.",
-  "lk_l1:Chi sono?": "Chi sono? kann zweierlei heißen: Wer sind sie? (loro sono) – oder Wer bin ich? (io sono). Der Zusammenhang entscheidet.",
-  "lk_l4:Non ho figli.": "Bei „keine“ steht kein Artikel: Non ho figli, non ho tempo. Verneint wird nur mit non vor dem Verb.",
-  "lk_l1:Siamo tedeschi.": "Mehrzahl: tedeschi (Männer oder gemischt), tedesche (nur Frauen). Genauso: italiani/italiane, austriaci/austriache.",
-  "lk_l1:Mi piace leggere e viaggiare.": "mi piace + Grundform = ich mache gern …: Mi piace cucinare (ich koche gern). Bei mehreren Sachen (Hauptwörter): Mi piacciono i film.",
-  "lk_l1:È la prima volta in Italia.": "È = es ist (das „es“ fällt im Italienischen weg). la prima volta = das erste Mal; volta = Mal, nicht Zeit (Zeit = tempo).",
-  "lk_l1:Che cosa vuol dire?": "Wörtlich: „Was will (es) sagen?“ – volere dire = bedeuten (sagen wollen); vuol ist die Kurzform von vuole (vuole dire geht auch). Bedeutet genau dasselbe wie Che cosa significa? – beide Antworten zählen als richtig.",
-  "lk_l1:Può parlare più lentamente?": "Può = können Sie (von potere) + Grundform parlare. più = mehr: più lentamente heißt wörtlich „mehr langsam“ = langsamer. So bildet man im Italienischen fast jeden Vergleich: più grande (größer), più caro (teurer), più piccolo (kleiner). Mit non … più heißt es „nicht mehr“: Non ho più tempo. Mit du: Puoi parlare più lentamente? Etwas langsamer = un po' più lentamente. Statt lentamente geht auch piano (Può parlare più piano?) – piano heißt langsam UND leise und ist im Gespräch sogar häufiger.",
-  "lk_l1:Come si chiama Lei?": "Lei (Sie) darf man weglassen: Come si chiama? ist genauso richtig und üblicher. Lei sagt man nur zur Betonung oder damit klar ist, dass „Sie“ gemeint ist – denn Come si chiama? kann auch „Wie heißt er/sie?“ bedeuten.",
-  "lk_l1:Puoi parlare un po' più piano?": "piano = langsam (auch: leise) – im Gespräch häufiger als lentamente. Beides ist richtig: Puoi parlare un po' più lentamente? Mit Sie: Può parlare un po' più piano?",
-  "lk_l1:Parla più piano, il bambino dorme.": "piano heißt leise UND langsam – hier leise, das macht der Zusammenhang klar (das Kind schläft). Ganz eindeutig leise: a voce bassa (mit leiser Stimme). Lauter = più forte.",
-  "lk_l1:Puoi parlare a voce più bassa?": "a voce bassa = mit leiser Stimme – eindeutig „leise“, nicht „langsam“. Mit Sie: Può parlare a voce più bassa? Gegenteil: Puoi parlare più forte? (lauter).",
-  "lk_l1:Può parlare un po' più lentamente?": "un po' più = etwas mehr → un po' più lentamente = etwas langsamer. Statt lentamente geht auch piano: Può parlare un po' più piano?",
-  "lk_l1:Che fai stasera?": "Auch richtig: Cosa fai stasera? / Che cosa fai stasera? – „che“ allein ist am umgangssprachlichsten.",
-  "lk_l1:salve": "Neutral-höflich: passt zu Bekannten und Fremden, tagsüber und abends.",
-  "lk_l1:Prego, si accomodi.": "Bitte setzen Sie sich / kommen Sie herein (accomodarsi). Sie-Aufforderung: -are-Verben enden hier auf -i – si accomodi, nicht si accomoda (= er/sie nimmt Platz). Zu du: Prego, accomodati! (nimm Platz) – oder einfach Siediti! (setz dich).",
-  "lk_l5:Prego, accomodati.": "du-Form von „Si accomodi“: accomodarsi = Platz nehmen. Bei du hängt das „ti“ (dich) hinten an: accomodati. Sie-Form: Prego, si accomodi.",
-  "lk_l5:Siediti!": "sedersi = sich setzen. du: Siediti! (setz dich) – Sie: Si sieda! Etwas freundlicher ist oft: Accomodati!",
-  "lk_l1:Scusi, non ho capito.": "scusi = Entschuldigen Sie. Unterschied: Non ho capito = ich habe (gerade) nicht verstanden – ein bestimmter Satz eben (Scusi, non ho capito, può ripetere?). Non capisco = ich verstehe nicht – allgemein oder gerade jetzt (Non capisco l'italiano bene · Non capisco questa parola). Im Gespräch passen oft beide.",
-  "lk_l1:Il piacere è mio.": "Antwort auf „Piacere!“ – wörtlich: Das Vergnügen ist meins.",
-  "lk_l1:Loro sono amici.": "„loro“ muss man nicht sagen: Sono amici. reicht – die Verbform zeigt schon, wer gemeint ist. loro (io, tu, lei …) sagt man nur zur Betonung oder zum Gegenüberstellen: Io sono tedesco, loro sono italiani.",
-  "lk_l1:Io sono Marco, lei è Anna.": "Hier braucht man io und lei, weil zwei Personen gegenübergestellt werden. Ohne Betonung genügt: Sono Marco.",
-  "lk_l1:Come si scrive?": "si scrive = man schreibt (wörtlich: es schreibt sich). „si“ + Verb heißt oft „man“: Come si dice? = Wie sagt man? · Si mangia bene qui = Hier isst man gut.",
-  "lk_l1:Ti presento Anna.": "ti = dir (dich). Es steht vor dem Verb: ti presento = ich stelle dir vor. Höflich (Sie): Le presento Anna.",
-  "lk_l1:Mi scusi!": "Wörtlich: „Mich entschuldigen Sie!“ – also „Entschuldigen Sie mich!“ (scusare = entschuldigen, mi = mich). Sie-Aufforderung: -are-Verben enden hier auf -i (scusi, nicht scusa). Zu Freunden: Scusa! / Scusami!",
-  "lk_l2:Ho fretta.": "Mit avere: wörtlich „ich habe Eile“.",
-  "lk_l2:Ha ragione.": "Recht haben = avere ragione (mit avere!).",
-  "lk_l2:Ho quasi sessant'anni.": "Vor „anni“ wird oft verkürzt: sessant'anni, cinquant'anni.",
-  "lk_l2:Siamo in quattro.": "„in“ + Zahl = zu viert, zu zweit (in due).",
-  "lk_l3:Quanto le devo?": "le = Ihnen (höflich), devo = ich schulde (von dovere).",
-  "lk_l3:Tenga il resto.": "Sie-Aufforderung von tenere (behalten). -ere-Verben enden hier auf -a; tenere ist unregelmäßig: tenga. Zu „du“: Tieni il resto!",
-  "lk_l3:il caffè macchiato": "macchiato = „gefleckt“: Espresso mit einem Tupfer Milchschaum.",
-  "lk_l3:la brioche": "In Norditalien sagt man brioche, im Süden cornetto – beides dasselbe Hörnchen.",
-  "lk_l3:Quant'è?": "Kurz für „Quanto è?“ = Was macht das (zusammen)?",
-  "lk_l3:Ecco a Lei!": "Ecco a Lei! = Bitte schön (förmlich) – wörtlich „hier an Sie“. ecco = hier ist / hier sind; a = an den Empfänger, wenn man jemandem etwas überreicht. Lei = Sie (höflich, gern groß geschrieben). Unter Freunden: Ecco a te! Merke: a + Person = an / für den, der etwas bekommt (wie bei telefonare a, rispondere a).",
-  "lk_l4:la nipote": "nipote heißt beides: Enkelin und Nichte. Was gemeint ist, ergibt sich aus dem Zusammenhang.",
-  "lk_l4:Sì, da trent'anni.": "da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.",
-  "lk_l4:Sono figlio unico.": "Für eine Frau: Sono figlia unica.",
-  "lk_l4:Mio fratello è più grande di me.": "più grande = größer, bei Geschwistern auch älter. „als“ heißt hier di: più grande di me.",
-  "lk_l4:Vivo da solo.": "Eine Frau sagt: Vivo da sola.",
-  "lk_l4:Ecco una foto dei miei figli.": "dei = di + i (von den). Kleine Wörter verschmelzen mit dem Artikel.",
-  "lk_l4:Mio padre non c'è più.": "Wörtlich: Mein Vater ist nicht mehr da – die übliche, schonende Art zu sagen, dass jemand gestorben ist.",
-  "lk_l4:Come stanno i tuoi?": "„i tuoi“ = die Deinen, also deine Familie, meist die Eltern.",
-  "lk_l4:Salutami tua moglie!": "saluta + mi (mich) zusammengeschrieben: grüß (sie) von mir.",
-  "lk_l4:i parenti": "Verwandte allgemein. Achtung: i genitori = die Eltern (nicht die Verwandten).",
-  "lk_l4:I miei fratelli abitano a Roma.": "Familie in der Mehrzahl bekommt IMMER den Artikel: i miei fratelli, le mie sorelle, i miei genitori. Nur EIN Familienmitglied steht ohne: mio fratello.",
-  "lk_l4:Le mie sorelle sono simpatiche.": "Mehrzahl → mit Artikel: le mie sorelle. Aber eine Schwester: mia sorella (ohne Artikel).",
-  "lk_l4:La loro madre è italiana.": "loro (ihr = von mehreren) hat immer den Artikel, auch bei Familie in der Einzahl: la loro madre, il loro figlio.",
-  "lk_l4:il mio fratellino": "Verkleinerungen (fratellino, sorellina, nonnina) bekommen den Artikel: il mio fratellino, la mia sorellina.",
-  "lk_l4:la mia mamma": "mamma und papà (Koseformen) meist mit Artikel: la mia mamma, il mio papà. Aber: mia madre, mio padre (ohne).",
-  "lk_l5:Grazie, altrettanto.": "Die übliche Antwort auf Buon appetito, Buona giornata usw.",
-  "lk_l5:Salute!": "Beim Anstoßen sagt man auch Cin cin! – Salute! passt außerdem, wenn jemand niest.",
-  "lk_l5:il coperto": "Ein fester Betrag pro Person für Brot und Gedeck – in Italien normal, kein Trinkgeld.",
-  "lk_l5:Possiamo sederci fuori?": "sedersi (sich setzen) – das „ci“ (uns) hängt sich ans Verb: sederci. · wollen, können, müssen + Grundform (wie im Deutschen): volere: voglio · vuoi · vuole · vogliamo · volete · vogliono · potere: posso · puoi · può · possiamo · potete · possono · dovere: devo · devi · deve · dobbiamo · dovete · devono. Beispiele: Posso pagare con la carta? · Devo partire alle otto.",
-  "lk_l5:La bistecca al sangue, per favore.": "al sangue = blutig, media = medium, ben cotta = durchgebraten.",
-  "lk_l5:Basta, sono pieno.": "Eine Frau sagt: sono piena.",
-  "lk_l5:Il prosciutto crudo è buonissimo.": "crudo = roh (luftgetrocknet, z. B. Parma), cotto = gekocht (Kochschinken).",
-  "lk_l5:Offro io!": "offrire = anbieten, spendieren. Damit übernimmst du die Rechnung.",
-  "lk_l5:Era tutto buonissimo, grazie.": "era = war (Vergangenheit von è) – als feste Wendung lernen.",
-  "lk_l6:Mi dica!": "Höfliche Aufforderung des Verkäufers: wörtlich „Sagen Sie mir!“ – Sie-Aufforderung von dire (unregelmäßig: dica, nicht dice = er/sie sagt).",
-  "lk_l7:Prenda la seconda strada a destra.": "Sie-Aufforderung von prendere (nehmen): -ere-Verben enden hier auf -a – prenda, nicht prende (= er/sie nimmt). Zu „du“: Prendi …!",
-  "lk_l7:Vada dritto fino al semaforo.": "Sie-Aufforderung von andare – unregelmäßig: vada (nicht va = er/sie geht). Zu „du“: Va' dritto! · Wegbeschreibungen lernt man als feste Wendungen: vada dritto (gehen Sie geradeaus) · giri a destra / a sinistra (biegen Sie rechts / links ab) · vicino a (nahe bei) · accanto a (neben).",
-  "lk_l7:Scusi, come arrivo in piazza?": "scusi = Entschuldigen Sie (Sie-Aufforderung von scusare, -are → -i). arrivo = ich komme an (von arrivare).",
-  "lk_l6:Porto la quarantadue.": "portare = tragen (auch Kleidung). Bei Größen sagt man „la“ (gemeint: la taglia).",
-  "lk_l6:Che numero porta?": "Bei Schuhen fragt man nach dem „numero“, nicht nach der „taglia“.",
-  "lk_l6:Le sta benissimo!": "stare bene a qualcuno = jemandem stehen. Le = Ihnen, mi = mir, ti = dir.",
-  "lk_l6:Ce l'ha in blu?": "Umgangssprachlich für „Haben Sie es …?“ – ce l'ha = ci + lo + ha.",
-  "lk_l6:Due etti di formaggio, per favore.": "un etto = 100 g. An der Theke rechnet man in etti.",
-  "lk_l6:Sei uova, per favore.": "l'uovo (das Ei) ist in der Mehrzahl weiblich: le uova.",
-  "lk_l6:Un po' di più.": "Weniger heißt: Un po' di meno.",
-  "lk_l7:Scusi, sa dov'è il duomo?": "sa = Sie wissen (höflich) – von sapere = wissen. so (ich weiß), sai (du weißt), sa (er/sie weiß – und: Sie wissen), sappiamo, sapete, sanno. Beispiele: Sai dov'è la stazione? = Weißt du, wo der Bahnhof ist? · Non so. = Ich weiß nicht. · il duomo = der Dom – fast jede italienische Stadt hat einen.",
-  "lk_l7:Mi può aiutare?": "Wörtlich: Mir können Sie helfen? – mi (mir) steht vor dem Verb. Mit du: Mi puoi aiutare?",
-  "lk_l7:Quanto dista la stazione?": "distare = entfernt sein. Antwort z. B.: Dista due chilometri. / È a dieci minuti.",
-  "lk_l7:Posso andarci a piedi?": "andarci = andare + ci (dorthin). Das „ci“ hängt sich an die Grundform an.",
-  "lk_l7:Ci vogliono dieci minuti.": "volerci = brauchen (Zeit). Bei einer Sache: Ci vuole un'ora. Bei mehreren: Ci vogliono due ore.",
-  "lk_l7:Attraversi la piazza.": "Sie-Aufforderung von attraversare (überqueren): -are → -i. Zu „du“: Attraversa la piazza!",
-  "lk_l7:Continui dritto fino alla chiesa.": "Sie-Aufforderung von continuare: -are → -i. alla = a + la (bis zur).",
-  "lk_l7:È sulla destra.": "sulla = su + la (auf der). Links: sulla sinistra.",
-  "lk_l7:Mi dispiace, non lo so.": "mi dispiace = es tut mir leid. lo = es (das weiß ich nicht).",
-  "lk_l7:Può indicarmi la strada?": "indicare = zeigen + mi (mir) – das „mi“ hängt sich an die Grundform.",
-  "lk_l7:la prima / la seconda / la terza": "Ordnungszahlen passen sich an: il primo incrocio, la prima strada.",
-  "lk_l8:Mi alzo alle sette.": "Reflexiv: alzarsi = sich erheben → aufstehen.",
-  "lk_l8:A che ora ti alzi?": "ti alzi = du stehst auf (alzarsi). Antwort: Mi alzo alle sette.",
-  "lk_l8:Mi sveglio alle sei e mezza.": "svegliarsi = aufwachen (reflexiv: mi sveglio). alzarsi = aufstehen – das kommt danach.",
-  "lk_l8:Faccio la doccia e mi vesto.": "fare la doccia = duschen (wörtlich: die Dusche machen). vestirsi = sich anziehen.",
-  "lk_l8:Pranzo all'una.": "pranzare = zu Mittag essen (il pranzo). Um eins: all'una (Einzahl!), sonst alle due, alle tre …",
-  "lk_l8:Il fine settimana dormo a lungo.": "a lungo = lange (zeitlich). Ohne Artikel-Wort: Am Wochenende = il fine settimana.",
-  "lk_l8:Sono le sette meno dieci.": "„vor“ der vollen Stunde = meno: Sono le sette meno dieci = 6:50.",
-  "lk_l8:Lavoro dal lunedì al venerdì.": "dal … al = von … bis (da + il, a + il).",
-  "lk_l8:Il martedì vado in palestra.": "il martedì = dienstags (jeden Dienstag). Ohne il: martedì = am (nächsten) Dienstag.",
-  "lk_l8:Sono in pensione.": "la pensione = die Rente; auch: die Pension (kleines Hotel).",
-  "lk_l8:Va bene, a più tardi!": "a più tardi = bis später. Genauso: a domani (bis morgen), a presto (bis bald).",
-  "lk_l9:Quanto dura il viaggio?": "durare = dauern. Antwort: Dura due ore.",
-  "lk_l9:Devo convalidare il biglietto?": "Regionalzug-Fahrkarten muss man vor der Fahrt am Automaten auf dem Bahnsteig entwerten (convalidare).",
-  "lk_l9:A quale fermata devo scendere?": "scendere = aussteigen, salire = einsteigen. devo = ich muss (dovere) + Grundform.",
-  "lk_l9:Mi chiama un taxi, per favore?": "Wörtlich: Rufen Sie mir ein Taxi? – mi = mir, chiama = Sie rufen (höflich).",
-  "lk_l9:Ho perso il treno.": "Vergangenheit von perdere (verlieren, verpassen) – als feste Wendung lernen.",
-  "lk_l9:Oggi c'è sciopero.": "Streiks (lo sciopero) sind in Italien häufig und werden vorher angekündigt.",
-  "lk_l9:Il volo è cancellato.": "cancellato = gestrichen, abgesagt (von cancellare).",
-  "lk_l9:Buon viaggio!": "buono wird vor Hauptwörtern oft zu buon: buon viaggio, buon appetito, buon giorno.",
-  "lk_l12:Ho bisogno di un medico.": "aver bisogno di = brauchen: Ho bisogno di aiuto.",
-  "lk_l10:Buonasera, ho una prenotazione a nome Weber.": "a nome … = auf den Namen … – setz einfach deinen eigenen Namen ein.",
-  "lk_l10:La camera è al terzo piano.": "il piano = das Stockwerk. al primo / secondo / terzo piano. Erdgeschoss = il piano terra.",
-  "lk_l10:A che ora devo lasciare la camera?": "lasciare = verlassen, lassen. Im Hotel heißt das: das Zimmer räumen (Check-out).",
-  "lk_l10:Avete una camera più tranquilla?": "più + Eigenschaftswort = Steigerung: più tranquillo (ruhiger), più grande (größer).",
-  "lk_l10:Potrei avere un altro asciugamano?": "potrei = ich könnte (von potere) – noch höflicher als posso, wie vorrei statt voglio.",
-  "lk_l10:Manca la carta igienica.": "mancare = fehlen. Bei mehreren: Mancano gli asciugamani.",
-  "lk_l10:Mi può svegliare alle sei?": "svegliare = wecken (jemanden). Sich wecken / aufwachen = svegliarsi.",
-  "lk_l10:Grazie di tutto, arrivederci!": "grazie di/per … = danke für …: grazie per l'aiuto.",
-  "lk_l11:Che cosa hai fatto ieri?": "Vergangenheit: hai fatto = du hast gemacht (avere + fatto, von fare).",
-  "lk_l11:Sabato sono andato al cinema.": "Vergangenheit mit essere (Bewegung): sono andato. Eine Frau sagt: sono andata.",
-  "lk_l11:Domenica siamo andati al mare.": "Mit essere passt sich die Endung an: siamo andati (wir, gemischt/Männer), siamo andate (nur Frauen).",
-  "lk_l11:Com'è stato il fine settimana?": "è stato = ist gewesen / war (von essere, mit essere). Com'è = come + è.",
-  "lk_l11:È stato bellissimo!": "bellissimo = sehr schön. -issimo verstärkt: buonissimo, carissimo.",
-  "lk_l11:La settimana scorsa ho letto un libro.": "letto = gelesen (unregelmäßig von leggere). scorso/scorsa = letzter/letzte.",
-  "lk_l11:Volentieri!": "Gern! – als Antwort auf eine Einladung. Genauso: Con piacere!",
-  "lk_l11:la spesa": "fare la spesa = Lebensmittel einkaufen. Shoppen (Kleidung) = fare shopping.",
-  "lk_l12:Da quanto tempo?": "Antwort: Da tre giorni. / Da ieri. (Ho la febbre da ieri.) · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.",
-  "lk_l12:Sono allergico alla penicillina.": "Eine Frau sagt: Sono allergica. alla = a + la (gegen die).",
-  "lk_l12:Due volte al giorno, dopo i pasti.": "volta = Mal: una volta (einmal), due volte (zweimal). il pasto = die Mahlzeit.",
-  "lk_l12:Mi gira la testa.": "Wörtlich: Mir dreht sich der Kopf = mir ist schwindlig.",
-  "lk_l12:Mi sono fatto male al piede.": "farsi male = sich wehtun (Vergangenheit mit essere). Eine Frau sagt: Mi sono fatta male.",
-  "lk_l12:Chiamate un'ambulanza!": "Aufforderung an mehrere (ihr): chiamate. An eine Person (Sie): Chiami un'ambulanza!",
-  "lk_l12:Guarisci presto!": "guarire = gesund werden (mit -isc-: guarisco, guarisci). Wörtlich: Werde schnell gesund!",
-  "lk_l12:la farmacia di turno": "Apotheke mit Notdienst – nachts und am Wochenende. Steht an jeder Apothekentür angeschlagen.",
-  "lk_l1:Benissimo!": "Auch richtig: Molto bene! – beides heißt „sehr gut“. Benissimo ist etwas stärker (≈ ausgezeichnet, super). Genauso: bello → bellissimo, grazie → grazie mille.",
-  "eigen:C'è da vedere il duomo.": "c'è da + Grundform = es gibt … zu …: c'è da vedere = es gibt zu sehen. Die Wortstellung ist frei: C'è da vedere il duomo oder C'è il duomo da vedere – beides richtig. Genauso: C'è molto da fare (es gibt viel zu tun).",
-  "eigen:abita vicino a me": "abita passt für er, sie UND Sie: lui abita (er wohnt), lei abita (sie wohnt), Lei abita (Sie wohnen). Ich: abito vicino a te (ich wohne in deiner Nähe), du: abiti, wir: abitiamo.",
-  "eigen:Oggi fa bel tempo: c'è il sole e fa caldo.": "Wetter meist mit fare: fa caldo, fa freddo, fa bel tempo. Was es gibt, mit c'è: c'è il sole, c'è vento. Wie etwas ist, mit è: il cielo è nuvoloso. Zum Üben: Grammatik → „Wetter: fa · c'è · è“ oder Thema üben → Wetter.",
-  "lk_l1:Abbastanza bene.": "Antwort auf Come stai? / Come va? – „ganz gut, geht so gut“: positiv, aber zurückhaltender als bene oder benissimo. Auch als Urteil: Com'era il film? – Abbastanza bene. abbastanza = ziemlich / genug (abbastanza tempo = genug Zeit).",
+  "1411387a-86f6-50d7-890b-6edc24cb4018": "Kurz für „Che cosa è?“ = Was ist das? Auch richtig: Cos'è questo? (Was ist das hier?) – questo zeigt auf etwas in der Nähe.", // Cos'è?
+  "f00431e9-a163-5812-98cf-4bacb3a0e47e": "anche + io = anch'io (ich auch). Das „auch“ steht vor dem Wort, auf das es sich bezieht. Eine Frau sagt: Anch'io sono tedesca.", // Anch'io sono tedesco.
+  "7d19237d-b2f2-5259-aa23-41d9ccacdcdd": "Wörtlich: Wie geht's? – locker, passt für du und Sie, weil keine Person drinsteckt (va = es geht). Come stai? = Wie geht es DIR? (du) – auch richtig. Come sta? = Wie geht es Ihnen? (Sie). Antworten: Bene! · Tutto bene. · Così così.", // Come va?
+  "82b1e67a-f1f1-5ad8-9cc8-fbcdd75576e9": "un po' ist die Kurzform von un poco (ein bisschen) – beides ist richtig. Im Gespräch sagt man fast immer un po': un po' di pane, parlo un po' d'italiano. un poco hört man eher allein oder mit Betonung: Solo un poco!", // un po'
+  "ac4d243d-6a27-5830-ac15-2be90ecfaf0b": "il fine settimana ist männlich (fine = Ende ist hier männlich), deshalb buon. buono wird vor männlichen Wörtern zu buon: buon giorno, buon viaggio, buon appetito. Bei weiblichen Wörtern heißt es buona: buona sera, buona giornata, buona notte.", // Buon fine settimana!
+  "52fad881-1b85-59ad-b4bf-9443b4a30fa9": "stare + -ando/-endo = gerade etwas tun (wie engl. „I am eating“). sto, stai, sta, stiamo, state, stanno + Verbform: -are → -ando (mangiando, parlando), -ere/-ire → -endo (leggendo, dormendo). Che cosa stai facendo? = Was machst du gerade?", // Sto mangiando.
+  "7083ed23-740c-5726-86ae-8eaa0953d58f": "Bei Freunden steht der Artikel: il mio amico, la mia amica. Nur bei Familie in der Einzahl fällt er weg: mio marito, mia sorella.", // Questo è il mio amico Paolo.
+  "3cd06b67-bc98-56a9-8f39-8f280e193e06": "questa (diese/das hier) für Frauen, questo für Männer. la mia amica = meine Freundin (mit Artikel).", // Questa è la mia amica Giulia.
+  "a498c30f-b159-584e-a566-a133c28a804b": "La (groß) = Sie, höflich. Zu du sagt man: Piacere di conoscerti (ti = dich). Kurz geht immer: Piacere!", // Piacere di conoscerLa.
+  "c7b3bab9-54c8-557e-a583-7892bcd7d018": "dare del tu = duzen, dare del Lei = siezen. Typische Antwort: Certo! (Klar!) · Volentieri! (Gern!) · darci = dare + ci: „ci“ (uns / einander) hängt sich an die Grundform – wörtlich „uns das Du geben“. Ebenso: sederci (uns setzen), vederci (uns sehen).", // Possiamo darci del tu?
+  "fa83aa70-9300-5aa2-83ae-f2e05cd6a358": "Sagt man, wenn man an jemandem vorbei will oder eine Wohnung betritt. Antwort: Prego! · Avanti! (Herein!)", // Permesso!
+  "5b0265c6-58e2-579f-b527-bbaef90d9ae1": "da + la = dalla. Länder haben im Italienischen einen Artikel: la Germania, l'Italia, la Svizzera. Kürzer: Sono tedesco/tedesca. · vengo da = ich komme aus / von (Herkunft) – es heißt nicht „gerade“. „Ich komme gerade aus Deutschland (zurück)“ = Sono appena tornato dalla Germania. / Arrivo proprio adesso dalla Germania.", // Vengo dalla Germania.
+  "100bdf4a-7889-589f-bd18-91a8f355413c": "Sei qui da molto? = Bist du schon lange hier? (wörtlich: Bist du hier seit viel Zeit?) · da molto = seit langem. Antwort: Sì, da tre giorni. = Ja, seit drei Tagen. / No, sono arrivato ieri. = Nein, ich bin gestern angekommen. Das Verb steht in der GEGENWART (sei), nicht in der Vergangenheit. · Nicht verwechseln: „Bist du oft hier?“ = Sei qui spesso? (spesso = oft) – „da molto“ heißt „schon lange“. · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.", // Sei qui da molto?
+  "63a4c9e7-5f15-5f8d-b49c-ebf3cb34e91d": "Frau: tedesca, italiana, austriaca, svizzera – Mann: tedesco, italiano, austriaco, svizzero. Die Endung -a ist weiblich, -o männlich.", // Sono tedesca.
+  "fe5f6afe-7128-5b90-8033-e1cf6acdf32d": "Zu einem Mann benvenuto, zu einer Frau benvenuta, zu mehreren benvenuti. Benvenuti in Italia! = Willkommen in Italien!", // Benvenuto!
+  "e63ea719-8677-5047-849e-fec342e20e69": "Genauso richtig, aber üblicher ist: Mi chiamo Anna. il nome = der Vorname, il cognome = der Nachname.", // Il mio nome è Anna.
+  "c6ca6eb2-e8ee-54da-abcf-cd523ffd3651": "questi (diese) für mehrere, questo für einen. i miei figli = meine Kinder – in der Mehrzahl steht auch bei Familie der Artikel (aber: mio figlio, ohne Artikel).", // Questi sono i miei figli.
+  "9bdfc6eb-7d4b-59db-82ca-efdb909fec5e": "si chiamano = sie heißen (von chiamarsi: mi chiamo, ti chiami, si chiama, si chiamano). i tuoi figli = deine Kinder; figli heißt Söhne ODER Kinder.", // Come si chiamano i tuoi figli?
+  "5800ea39-324d-5d1b-b5a5-f065d7803516": "Chi sono? kann zweierlei heißen: Wer sind sie? (loro sono) – oder Wer bin ich? (io sono). Der Zusammenhang entscheidet.", // Chi sono?
+  "a86dbae7-4400-5e42-bc48-e3a8026303cf": "Bei „keine“ steht kein Artikel: Non ho figli, non ho tempo. Verneint wird nur mit non vor dem Verb.", // Non ho figli.
+  "a4f50a3e-c1f5-5acc-927f-4e4349fd256b": "Mehrzahl: tedeschi (Männer oder gemischt), tedesche (nur Frauen). Genauso: italiani/italiane, austriaci/austriache.", // Siamo tedeschi.
+  "a35d195b-b3af-53e7-8b03-13f01d6c3dff": "mi piace + Grundform = ich mache gern …: Mi piace cucinare (ich koche gern). Bei mehreren Sachen (Hauptwörter): Mi piacciono i film.", // Mi piace leggere e viaggiare.
+  "77c09f91-480d-5b7f-9134-6df4544bad2c": "È = es ist (das „es“ fällt im Italienischen weg). la prima volta = das erste Mal; volta = Mal, nicht Zeit (Zeit = tempo).", // È la prima volta in Italia.
+  "34e3dc19-6043-57d6-a6d6-38fcd12e27db": "Wörtlich: „Was will (es) sagen?“ – volere dire = bedeuten (sagen wollen); vuol ist die Kurzform von vuole (vuole dire geht auch). Bedeutet genau dasselbe wie Che cosa significa? – beide Antworten zählen als richtig.", // Che cosa vuol dire?
+  "067e4edb-4f98-539f-a8df-b326fd9aa9b5": "Può = können Sie (von potere) + Grundform parlare. più = mehr: più lentamente heißt wörtlich „mehr langsam“ = langsamer. So bildet man im Italienischen fast jeden Vergleich: più grande (größer), più caro (teurer), più piccolo (kleiner). Mit non … più heißt es „nicht mehr“: Non ho più tempo. Mit du: Puoi parlare più lentamente? Etwas langsamer = un po' più lentamente. Statt lentamente geht auch piano (Può parlare più piano?) – piano heißt langsam UND leise und ist im Gespräch sogar häufiger.", // Può parlare più lentamente?
+  "a30edabd-1981-5bcb-9b26-937a16d56bbd": "Lei (Sie) darf man weglassen: Come si chiama? ist genauso richtig und üblicher. Lei sagt man nur zur Betonung oder damit klar ist, dass „Sie“ gemeint ist – denn Come si chiama? kann auch „Wie heißt er/sie?“ bedeuten.", // Come si chiama Lei?
+  "0b77551b-79d9-508e-836a-bb4c3b6362ef": "piano = langsam (auch: leise) – im Gespräch häufiger als lentamente. Beides ist richtig: Puoi parlare un po' più lentamente? Mit Sie: Può parlare un po' più piano?", // Puoi parlare un po' più piano?
+  "725c52b3-07cd-5852-8d77-68476e7809e3": "piano heißt leise UND langsam – hier leise, das macht der Zusammenhang klar (das Kind schläft). Ganz eindeutig leise: a voce bassa (mit leiser Stimme). Lauter = più forte.", // Parla più piano, il bambino dorme.
+  "42a9332e-e090-5950-8598-10b31b302f68": "a voce bassa = mit leiser Stimme – eindeutig „leise“, nicht „langsam“. Mit Sie: Può parlare a voce più bassa? Gegenteil: Puoi parlare più forte? (lauter).", // Puoi parlare a voce più bassa?
+  "445707fe-fff0-5536-be1d-ad0fe74addb0": "un po' più = etwas mehr → un po' più lentamente = etwas langsamer. Statt lentamente geht auch piano: Può parlare un po' più piano?", // Può parlare un po' più lentamente?
+  "31ed6204-686b-5b64-874f-952b64fb07f8": "Auch richtig: Cosa fai stasera? / Che cosa fai stasera? – „che“ allein ist am umgangssprachlichsten.", // Che fai stasera?
+  "fb299d10-634e-5a30-8bec-806c75d4fea4": "Neutral-höflich: passt zu Bekannten und Fremden, tagsüber und abends.", // salve
+  "c451cc8f-21eb-55db-857b-57b3a241e140": "Bitte setzen Sie sich / kommen Sie herein (accomodarsi). Sie-Aufforderung: -are-Verben enden hier auf -i – si accomodi, nicht si accomoda (= er/sie nimmt Platz). Zu du: Prego, accomodati! (nimm Platz) – oder einfach Siediti! (setz dich).", // Prego, si accomodi.
+  "95bdb018-9b5c-5587-b2f4-08c1bc36f9b4": "du-Form von „Si accomodi“: accomodarsi = Platz nehmen. Bei du hängt das „ti“ (dich) hinten an: accomodati. Sie-Form: Prego, si accomodi.", // Prego, accomodati.
+  "a72dd304-752b-5e86-ba9c-4330546a28df": "sedersi = sich setzen. du: Siediti! (setz dich) – Sie: Si sieda! Etwas freundlicher ist oft: Accomodati!", // Siediti!
+  "fb5c714e-0e03-590b-8b98-d57607531f37": "scusi = Entschuldigen Sie. Unterschied: Non ho capito = ich habe (gerade) nicht verstanden – ein bestimmter Satz eben (Scusi, non ho capito, può ripetere?). Non capisco = ich verstehe nicht – allgemein oder gerade jetzt (Non capisco l'italiano bene · Non capisco questa parola). Im Gespräch passen oft beide.", // Scusi, non ho capito.
+  "0876ac7a-4536-5906-af17-ee44dd0090e7": "Antwort auf „Piacere!“ – wörtlich: Das Vergnügen ist meins.", // Il piacere è mio.
+  "f96d7153-6a93-511a-a7f6-f069f5d0a278": "„loro“ muss man nicht sagen: Sono amici. reicht – die Verbform zeigt schon, wer gemeint ist. loro (io, tu, lei …) sagt man nur zur Betonung oder zum Gegenüberstellen: Io sono tedesco, loro sono italiani.", // Loro sono amici.
+  "2e6cf91b-e42d-5b16-a0a6-2b02a7202a2d": "Hier braucht man io und lei, weil zwei Personen gegenübergestellt werden. Ohne Betonung genügt: Sono Marco.", // Io sono Marco, lei è Anna.
+  "dd94c428-c6c0-5265-b388-74564a30016c": "si scrive = man schreibt (wörtlich: es schreibt sich). „si“ + Verb heißt oft „man“: Come si dice? = Wie sagt man? · Si mangia bene qui = Hier isst man gut.", // Come si scrive?
+  "008e7a8f-1540-58c6-8c2c-ad4ed64d7dd9": "ti = dir (dich). Es steht vor dem Verb: ti presento = ich stelle dir vor. Höflich (Sie): Le presento Anna.", // Ti presento Anna.
+  "5c664f0f-4df0-5593-a1e3-b146464326c3": "Wörtlich: „Mich entschuldigen Sie!“ – also „Entschuldigen Sie mich!“ (scusare = entschuldigen, mi = mich). Sie-Aufforderung: -are-Verben enden hier auf -i (scusi, nicht scusa). Zu Freunden: Scusa! / Scusami!", // Mi scusi!
+  "2fa6654b-3e8e-54a9-b8f4-159ebbf475d5": "Mit avere: wörtlich „ich habe Eile“.", // Ho fretta.
+  "cc3e11db-4fda-5469-afb7-b28663732271": "Recht haben = avere ragione (mit avere!).", // Ha ragione.
+  "444f31f6-550b-5901-a74f-22ec73d866e3": "Vor „anni“ wird oft verkürzt: sessant'anni, cinquant'anni.", // Ho quasi sessant'anni.
+  "552c0596-33ed-52fe-a34d-68580e940e7f": "„in“ + Zahl = zu viert, zu zweit (in due).", // Siamo in quattro.
+  "2eb913e0-8bc3-5ac9-94a7-b5c75d109b32": "le = Ihnen (höflich), devo = ich schulde (von dovere).", // Quanto le devo?
+  "f757630e-274d-5d83-b108-9581678dfdcb": "Sie-Aufforderung von tenere (behalten). -ere-Verben enden hier auf -a; tenere ist unregelmäßig: tenga. Zu „du“: Tieni il resto!", // Tenga il resto.
+  "89268352-8ad5-5d80-a391-133cea6eb5dc": "macchiato = „gefleckt“: Espresso mit einem Tupfer Milchschaum.", // il caffè macchiato
+  "9401e0de-f5a5-5461-830e-4425fef7c1fe": "In Norditalien sagt man brioche, im Süden cornetto – beides dasselbe Hörnchen.", // la brioche
+  "67c55eb1-f58e-5cfe-a7a4-c1c52c43a534": "Kurz für „Quanto è?“ = Was macht das (zusammen)?", // Quant'è?
+  "e2a32b24-f664-5588-8054-40e9f1036cf7": "Ecco a Lei! = Bitte schön (förmlich) – wörtlich „hier an Sie“. ecco = hier ist / hier sind; a = an den Empfänger, wenn man jemandem etwas überreicht. Lei = Sie (höflich, gern groß geschrieben). Unter Freunden: Ecco a te! Merke: a + Person = an / für den, der etwas bekommt (wie bei telefonare a, rispondere a).", // Ecco a Lei!
+  "690ab98a-c121-5b27-b48e-29d44c6a8920": "nipote heißt beides: Enkelin und Nichte. Was gemeint ist, ergibt sich aus dem Zusammenhang.", // la nipote
+  "4da86b60-7f6a-5afb-8674-b328a56a6975": "da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.", // Sì, da trent'anni.
+  "803b7bac-9517-57a5-b44a-45e429257f0a": "Für eine Frau: Sono figlia unica.", // Sono figlio unico.
+  "5c8bf00a-66e0-5e96-8e97-1099f443472d": "più grande = größer, bei Geschwistern auch älter. „als“ heißt hier di: più grande di me.", // Mio fratello è più grande di me.
+  "e274f4b2-f592-55f7-90ae-0b556ef57a4e": "Eine Frau sagt: Vivo da sola.", // Vivo da solo.
+  "28c9f4ed-5037-5723-ae26-0356667160dc": "dei = di + i (von den). Kleine Wörter verschmelzen mit dem Artikel.", // Ecco una foto dei miei figli.
+  "29fb86b7-c4d5-526c-9e11-a2dd5a6360af": "Wörtlich: Mein Vater ist nicht mehr da – die übliche, schonende Art zu sagen, dass jemand gestorben ist.", // Mio padre non c'è più.
+  "96201529-00fe-5406-963d-da8e93b8c6bb": "„i tuoi“ = die Deinen, also deine Familie, meist die Eltern.", // Come stanno i tuoi?
+  "7537cc25-8f95-5514-9a96-be53372dc482": "saluta + mi (mich) zusammengeschrieben: grüß (sie) von mir.", // Salutami tua moglie!
+  "508d9342-9945-5308-b5f8-76a3e7f6ec62": "Verwandte allgemein. Achtung: i genitori = die Eltern (nicht die Verwandten).", // i parenti
+  "0b566d68-40ea-566c-a9a3-88c4f1502c36": "Familie in der Mehrzahl bekommt IMMER den Artikel: i miei fratelli, le mie sorelle, i miei genitori. Nur EIN Familienmitglied steht ohne: mio fratello.", // I miei fratelli abitano a Roma.
+  "6cea9a6e-c765-55cc-a4ff-c3b921808624": "Mehrzahl → mit Artikel: le mie sorelle. Aber eine Schwester: mia sorella (ohne Artikel).", // Le mie sorelle sono simpatiche.
+  "7eba7e88-fb65-567c-9b7c-485e2d275b69": "loro (ihr = von mehreren) hat immer den Artikel, auch bei Familie in der Einzahl: la loro madre, il loro figlio.", // La loro madre è italiana.
+  "4d618ad6-98a1-577b-af38-a83cf2b928e5": "Verkleinerungen (fratellino, sorellina, nonnina) bekommen den Artikel: il mio fratellino, la mia sorellina.", // il mio fratellino
+  "003684dc-2ffa-5837-87fb-c6939d05c849": "mamma und papà (Koseformen) meist mit Artikel: la mia mamma, il mio papà. Aber: mia madre, mio padre (ohne).", // la mia mamma
+  "f8c6d744-160b-5423-b27a-67728aeccb0a": "Die übliche Antwort auf Buon appetito, Buona giornata usw.", // Grazie, altrettanto.
+  "09111f0e-cfe9-5c57-b55a-d138f647b9b5": "Beim Anstoßen sagt man auch Cin cin! – Salute! passt außerdem, wenn jemand niest.", // Salute!
+  "1602697e-15da-58cf-8b79-0af9a81f6196": "Ein fester Betrag pro Person für Brot und Gedeck – in Italien normal, kein Trinkgeld.", // il coperto
+  "97f71800-a671-5cab-aab8-1e064d2767ec": "sedersi (sich setzen) – das „ci“ (uns) hängt sich ans Verb: sederci. · wollen, können, müssen + Grundform (wie im Deutschen): volere: voglio · vuoi · vuole · vogliamo · volete · vogliono · potere: posso · puoi · può · possiamo · potete · possono · dovere: devo · devi · deve · dobbiamo · dovete · devono. Beispiele: Posso pagare con la carta? · Devo partire alle otto.", // Possiamo sederci fuori?
+  "fb022f33-6642-5489-86f8-fee343402bed": "al sangue = blutig, media = medium, ben cotta = durchgebraten.", // La bistecca al sangue, per favore.
+  "11c1beb3-fc01-5ee2-8a92-86de7c4917a6": "Eine Frau sagt: sono piena.", // Basta, sono pieno.
+  "378a685a-ac07-5a2d-a606-194ece64b390": "crudo = roh (luftgetrocknet, z. B. Parma), cotto = gekocht (Kochschinken).", // Il prosciutto crudo è buonissimo.
+  "4a4e209a-b3bd-5065-90eb-27cccd568053": "offrire = anbieten, spendieren. Damit übernimmst du die Rechnung.", // Offro io!
+  "c2cfd003-f537-55cb-a878-95f2766bbae4": "era = war (Vergangenheit von è) – als feste Wendung lernen.", // Era tutto buonissimo, grazie.
+  "9c88fa58-c577-50b0-82ac-7786ae3d5b37": "Höfliche Aufforderung des Verkäufers: wörtlich „Sagen Sie mir!“ – Sie-Aufforderung von dire (unregelmäßig: dica, nicht dice = er/sie sagt).", // Mi dica!
+  "98badf86-c810-5f3c-a7d5-e08f690dbffb": "Sie-Aufforderung von prendere (nehmen): -ere-Verben enden hier auf -a – prenda, nicht prende (= er/sie nimmt). Zu „du“: Prendi …!", // Prenda la seconda strada a destra.
+  "87dc46ce-de22-5322-b517-324c6c71ce68": "Sie-Aufforderung von andare – unregelmäßig: vada (nicht va = er/sie geht). Zu „du“: Va' dritto! · Wegbeschreibungen lernt man als feste Wendungen: vada dritto (gehen Sie geradeaus) · giri a destra / a sinistra (biegen Sie rechts / links ab) · vicino a (nahe bei) · accanto a (neben).", // Vada dritto fino al semaforo.
+  "5c4fd0da-22d3-5579-b9a4-26852ba69d51": "scusi = Entschuldigen Sie (Sie-Aufforderung von scusare, -are → -i). arrivo = ich komme an (von arrivare).", // Scusi, come arrivo in piazza?
+  "a85d80c1-5a29-5b39-a253-3f8e7101d8e4": "portare = tragen (auch Kleidung). Bei Größen sagt man „la“ (gemeint: la taglia).", // Porto la quarantadue.
+  "385c5d9c-d9fd-5b1d-b98a-06fc5c9ba567": "Bei Schuhen fragt man nach dem „numero“, nicht nach der „taglia“.", // Che numero porta?
+  "79dc1751-0e49-5a27-a3fc-0b0a441bde0a": "stare bene a qualcuno = jemandem stehen. Le = Ihnen, mi = mir, ti = dir.", // Le sta benissimo!
+  "f9c1fd23-6e3b-5431-b325-798f89419ec8": "Umgangssprachlich für „Haben Sie es …?“ – ce l'ha = ci + lo + ha.", // Ce l'ha in blu?
+  "41b44240-d08b-5002-9079-c64dcee4275b": "un etto = 100 g. An der Theke rechnet man in etti.", // Due etti di formaggio, per favore.
+  "04628b87-073a-5653-a918-d2e03d4d63ab": "l'uovo (das Ei) ist in der Mehrzahl weiblich: le uova.", // Sei uova, per favore.
+  "4b34ebe5-498d-5061-9ca6-3c08d0f561a6": "Weniger heißt: Un po' di meno.", // Un po' di più.
+  "211e2f26-6cca-5bce-915e-6c016a6bc1a6": "sa = Sie wissen (höflich) – von sapere = wissen. so (ich weiß), sai (du weißt), sa (er/sie weiß – und: Sie wissen), sappiamo, sapete, sanno. Beispiele: Sai dov'è la stazione? = Weißt du, wo der Bahnhof ist? · Non so. = Ich weiß nicht. · il duomo = der Dom – fast jede italienische Stadt hat einen.", // Scusi, sa dov'è il duomo?
+  "d5df08c4-ee19-5da4-9484-eb39cd71b5d1": "Wörtlich: Mir können Sie helfen? – mi (mir) steht vor dem Verb. Mit du: Mi puoi aiutare?", // Mi può aiutare?
+  "c1a1a4e4-8d19-5b3f-aab4-16c885ba0f1d": "distare = entfernt sein. Antwort z. B.: Dista due chilometri. / È a dieci minuti.", // Quanto dista la stazione?
+  "e5f8411b-6d34-515d-998c-0468ebf14315": "andarci = andare + ci (dorthin). Das „ci“ hängt sich an die Grundform an.", // Posso andarci a piedi?
+  "6b0fc6e3-fc90-5ff7-bd57-477d17500ca8": "volerci = brauchen (Zeit). Bei einer Sache: Ci vuole un'ora. Bei mehreren: Ci vogliono due ore.", // Ci vogliono dieci minuti.
+  "a647b442-947b-5179-bf9e-59fd7219fca5": "Sie-Aufforderung von attraversare (überqueren): -are → -i. Zu „du“: Attraversa la piazza!", // Attraversi la piazza.
+  "181b6031-91e7-5872-8891-0269032f0e19": "Sie-Aufforderung von continuare: -are → -i. alla = a + la (bis zur).", // Continui dritto fino alla chiesa.
+  "6fed0373-a5a8-56da-8ce5-ea4e97937a63": "sulla = su + la (auf der). Links: sulla sinistra.", // È sulla destra.
+  "1ce9fe69-1782-54e2-af34-7ec97d49b57e": "mi dispiace = es tut mir leid. lo = es (das weiß ich nicht).", // Mi dispiace, non lo so.
+  "a2b444f7-ffb6-56b6-aa77-08ea4df34421": "indicare = zeigen + mi (mir) – das „mi“ hängt sich an die Grundform.", // Può indicarmi la strada?
+  "2e002ca6-f745-5d52-bf91-d59d858cc392": "Ordnungszahlen passen sich an: il primo incrocio, la prima strada.", // la prima / la seconda / la terza
+  "dbb87d2f-9fc7-5890-812f-8b97225b82d6": "Reflexiv: alzarsi = sich erheben → aufstehen.", // Mi alzo alle sette.
+  "aea74958-62f1-5cff-a37d-e0ab61dc4c5d": "ti alzi = du stehst auf (alzarsi). Antwort: Mi alzo alle sette.", // A che ora ti alzi?
+  "b2de3e76-1161-505a-a2d8-05ece6588765": "svegliarsi = aufwachen (reflexiv: mi sveglio). alzarsi = aufstehen – das kommt danach.", // Mi sveglio alle sei e mezza.
+  "3e3b3394-051a-554a-a667-73072adc4237": "fare la doccia = duschen (wörtlich: die Dusche machen). vestirsi = sich anziehen.", // Faccio la doccia e mi vesto.
+  "b7bc6b1f-5ba7-5e63-8164-d3e36ec3e19f": "pranzare = zu Mittag essen (il pranzo). Um eins: all'una (Einzahl!), sonst alle due, alle tre …", // Pranzo all'una.
+  "023ae77e-bc2d-5c1b-888d-f73607f19a85": "a lungo = lange (zeitlich). Ohne Artikel-Wort: Am Wochenende = il fine settimana.", // Il fine settimana dormo a lungo.
+  "df5c7f60-10da-5bf9-ad36-f725a16bbe7e": "„vor“ der vollen Stunde = meno: Sono le sette meno dieci = 6:50.", // Sono le sette meno dieci.
+  "6f7fff96-28e5-5729-8e53-10429e225246": "dal … al = von … bis (da + il, a + il).", // Lavoro dal lunedì al venerdì.
+  "059fe4c5-b6f5-5abd-8ffd-eec49286512d": "il martedì = dienstags (jeden Dienstag). Ohne il: martedì = am (nächsten) Dienstag.", // Il martedì vado in palestra.
+  "497f8c75-b9de-5652-8bf2-e0b0f207fc02": "la pensione = die Rente; auch: die Pension (kleines Hotel).", // Sono in pensione.
+  "80287234-60a5-5c52-a7f4-a878bb97f80c": "a più tardi = bis später. Genauso: a domani (bis morgen), a presto (bis bald).", // Va bene, a più tardi!
+  "05fa8a36-6262-5048-9006-eac072b609d7": "durare = dauern. Antwort: Dura due ore.", // Quanto dura il viaggio?
+  "92e626cf-bfaa-5a45-a71a-983eaa945cf9": "Regionalzug-Fahrkarten muss man vor der Fahrt am Automaten auf dem Bahnsteig entwerten (convalidare).", // Devo convalidare il biglietto?
+  "f9dbed73-0078-58a5-9f0b-f6578389b826": "scendere = aussteigen, salire = einsteigen. devo = ich muss (dovere) + Grundform.", // A quale fermata devo scendere?
+  "f0ba9edd-551e-5f38-8c14-95c1dda2a3d3": "Wörtlich: Rufen Sie mir ein Taxi? – mi = mir, chiama = Sie rufen (höflich).", // Mi chiama un taxi, per favore?
+  "2ea138ca-2a1c-5ffa-9563-0d861bbc7d73": "Vergangenheit von perdere (verlieren, verpassen) – als feste Wendung lernen.", // Ho perso il treno.
+  "a0b931a3-9edf-5ed6-af7d-7b6b43d97ad1": "Streiks (lo sciopero) sind in Italien häufig und werden vorher angekündigt.", // Oggi c'è sciopero.
+  "52eaf40f-89c0-551d-b978-1a2cab17ec41": "cancellato = gestrichen, abgesagt (von cancellare).", // Il volo è cancellato.
+  "412931e1-f5dd-518a-8a74-c22293ba888c": "buono wird vor Hauptwörtern oft zu buon: buon viaggio, buon appetito, buon giorno.", // Buon viaggio!
+  "3c255a53-e1b2-590d-b1e9-b98abf90e0bd": "aver bisogno di = brauchen: Ho bisogno di aiuto.", // Ho bisogno di un medico.
+  "d52c2623-f078-5516-a792-e58a7d25af36": "a nome … = auf den Namen … – setz einfach deinen eigenen Namen ein.", // Buonasera, ho una prenotazione a nome Weber.
+  "442c31ae-4dbe-5933-be79-4be1bdd609bb": "il piano = das Stockwerk. al primo / secondo / terzo piano. Erdgeschoss = il piano terra.", // La camera è al terzo piano.
+  "5079c828-0a48-5990-96b4-f93b510f119a": "lasciare = verlassen, lassen. Im Hotel heißt das: das Zimmer räumen (Check-out).", // A che ora devo lasciare la camera?
+  "f3570ddc-b5d1-50b1-aae8-b00716a4cb46": "più + Eigenschaftswort = Steigerung: più tranquillo (ruhiger), più grande (größer).", // Avete una camera più tranquilla?
+  "1826beb4-338b-5670-aef3-b9a8509331bc": "potrei = ich könnte (von potere) – noch höflicher als posso, wie vorrei statt voglio.", // Potrei avere un altro asciugamano?
+  "9119fd79-39af-5f87-9d35-9f011bde6a17": "mancare = fehlen. Bei mehreren: Mancano gli asciugamani.", // Manca la carta igienica.
+  "4ff14df5-8b0f-51a4-b22f-63d321b35425": "svegliare = wecken (jemanden). Sich wecken / aufwachen = svegliarsi.", // Mi può svegliare alle sei?
+  "c33c7cb8-2863-5137-8cc8-75c4a5f49c01": "grazie di/per … = danke für …: grazie per l'aiuto.", // Grazie di tutto, arrivederci!
+  "cf41273f-9da4-5d9d-b2f8-a4e8f32d813d": "Vergangenheit: hai fatto = du hast gemacht (avere + fatto, von fare).", // Che cosa hai fatto ieri?
+  "02615e96-1c63-5159-8bde-c63ce363184c": "Vergangenheit mit essere (Bewegung): sono andato. Eine Frau sagt: sono andata.", // Sabato sono andato al cinema.
+  "c4697a9e-d55c-5f6d-8085-a392ffdc81a8": "Mit essere passt sich die Endung an: siamo andati (wir, gemischt/Männer), siamo andate (nur Frauen).", // Domenica siamo andati al mare.
+  "e2aed77d-02f4-59ca-b281-6b586daa8f15": "è stato = ist gewesen / war (von essere, mit essere). Com'è = come + è.", // Com'è stato il fine settimana?
+  "29485bfd-a73b-54ec-af14-77cbb305c5f4": "bellissimo = sehr schön. -issimo verstärkt: buonissimo, carissimo.", // È stato bellissimo!
+  "bcf3c94d-2758-5d22-a199-f33933023392": "letto = gelesen (unregelmäßig von leggere). scorso/scorsa = letzter/letzte.", // La settimana scorsa ho letto un libro.
+  "769c33a3-e89e-5bbf-add6-40da975d7cf7": "Gern! – als Antwort auf eine Einladung. Genauso: Con piacere!", // Volentieri!
+  "0534e406-52b1-5d24-9468-7bd25968cba2": "fare la spesa = Lebensmittel einkaufen. Shoppen (Kleidung) = fare shopping.", // la spesa
+  "0b2e5cdd-7fc4-5d10-bb00-e82d6bb7c6c0": "Antwort: Da tre giorni. / Da ieri. (Ho la febbre da ieri.) · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.", // Da quanto tempo?
+  "581fea6e-8e15-59df-845c-571bdca0313a": "Eine Frau sagt: Sono allergica. alla = a + la (gegen die).", // Sono allergico alla penicillina.
+  "ae08bfaa-c84a-510e-95a4-6fade50d62ae": "volta = Mal: una volta (einmal), due volte (zweimal). il pasto = die Mahlzeit.", // Due volte al giorno, dopo i pasti.
+  "a44ba225-2ff9-5302-990d-67257e60a742": "Wörtlich: Mir dreht sich der Kopf = mir ist schwindlig.", // Mi gira la testa.
+  "847206d9-91b2-5870-bcd9-4dd95a9ab75f": "farsi male = sich wehtun (Vergangenheit mit essere). Eine Frau sagt: Mi sono fatta male.", // Mi sono fatto male al piede.
+  "3943f3a9-4eb0-5d39-8354-ab73e6aeedf5": "Aufforderung an mehrere (ihr): chiamate. An eine Person (Sie): Chiami un'ambulanza!", // Chiamate un'ambulanza!
+  "99cc3f1e-440a-5dcc-9a80-9d1b08c21d32": "guarire = gesund werden (mit -isc-: guarisco, guarisci). Wörtlich: Werde schnell gesund!", // Guarisci presto!
+  "9059e395-3163-5161-8594-0b8e81b73a4b": "Apotheke mit Notdienst – nachts und am Wochenende. Steht an jeder Apothekentür angeschlagen.", // la farmacia di turno
+  "8bbb26fe-75c6-58a3-8cbc-b95a0aa0656c": "Auch richtig: Molto bene! – beides heißt „sehr gut“. Benissimo ist etwas stärker (≈ ausgezeichnet, super). Genauso: bello → bellissimo, grazie → grazie mille.", // Benissimo!
+  "9b27cf3f-4ece-5d76-8c64-4c2bb88b5e94": "c'è da + Grundform = es gibt … zu …: c'è da vedere = es gibt zu sehen. Die Wortstellung ist frei: C'è da vedere il duomo oder C'è il duomo da vedere – beides richtig. Genauso: C'è molto da fare (es gibt viel zu tun).", // C'è da vedere il duomo.
+  "2527c840-4d80-5afd-b79b-993d97e03e4c": "abita passt für er, sie UND Sie: lui abita (er wohnt), lei abita (sie wohnt), Lei abita (Sie wohnen). Ich: abito vicino a te (ich wohne in deiner Nähe), du: abiti, wir: abitiamo.", // abita vicino a me
+  "ef773490-9123-52e9-b799-40ddcfcd2de8": "Wetter meist mit fare: fa caldo, fa freddo, fa bel tempo. Was es gibt, mit c'è: c'è il sole, c'è vento. Wie etwas ist, mit è: il cielo è nuvoloso. Zum Üben: Grammatik → „Wetter: fa · c'è · è“ oder Thema üben → Wetter.", // Oggi fa bel tempo: c'è il sole e fa caldo.
+  "a096cdeb-ef0e-5e72-905d-bfadf7093cc5": "Antwort auf Come stai? / Come va? – „ganz gut, geht so gut“: positiv, aber zurückhaltender als bene oder benissimo. Auch als Urteil: Com'era il film? – Abbastanza bene. abbastanza = ziemlich / genug (abbastanza tempo = genug Zeit).", // Abbastanza bene.
   // Präpositionen-Wendungen: warum diese Präposition, was noch richtig wäre
-  "p_praep:librosu": "Thema eines Buches, Films, Artikels → su (über): un libro su Roma. Bei „sprechen über“ dagegen di: parlare di Roma. Un libro di Roma hieße „ein Buch aus Rom“. Beispiele: Leggo un libro su Roma. = Ich lese ein Buch über Rom. · È un film sulla guerra. = Es ist ein Film über den Krieg.",
-  "p_praep:sopratavolo": "sopra = über / oben auf (ohne a, mit Artikel). Auch richtig: sul tavolo (auf dem Tisch). Nicht: sopra di il tavolo. Beispiele: La lampada è sopra il tavolo. = Die Lampe ist über dem Tisch. · Il gatto è sopra il letto. = Die Katze ist auf dem Bett.",
-  "p_praep:acasa": "Feste kleine Liste mit a ohne Artikel: a casa, a scuola, a letto, a teatro, a tavola. Wo und wohin gleich: Sono a casa / Vado a casa. Mit Zusatz: nella casa di Marco. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Sono a casa. = Ich bin zu Hause. · Torno a casa alle sei. = Ich komme um sechs nach Hause.",
-  "p_praep:aroma": "Städte → a, für „in“ und „nach“: Sono a Roma, Vado a Roma. Nicht: in Roma. Beispiele: Abito a Roma. = Ich wohne in Rom. · Domani vado a Roma. = Morgen fahre ich nach Rom.",
-  "p_praep:initalia": "Länder → in, für „in“ und „nach“: Sono in Italia, Vado in Italia. Mit Zusatz Artikel: nell'Italia del Sud. Beispiele: Siamo in Italia. = Wir sind in Italien. · Vado in Italia in estate. = Ich fahre im Sommer nach Italien.",
-  "p_praep:incentro": "Viele Orte im Alltag → in ohne Artikel: in centro, in città, in ufficio. Mit Zusatz: nel centro di Roma. Beispiele: Lavoro in centro. = Ich arbeite im Zentrum. · Andiamo in centro? = Gehen wir ins Zentrum?",
-  "p_praep:incitta": "in città (in der Stadt / in die Stadt) – Kurzform ohne Artikel. Gegenteil: in campagna. Beispiele: Abito in città. = Ich wohne in der Stadt. · Oggi vado in città. = Heute fahre ich in die Stadt.",
-  "p_praep:incampagna": "in campagna = auf dem Land – mit in, ohne Artikel (wie in montagna, in città). Beispiele: Abitano in campagna. = Sie wohnen auf dem Land. · Andiamo in campagna. = Wir fahren aufs Land.",
-  "p_praep:inmontagna": "in montagna = in den / in die Berge – mit in. Aber: al mare (am Meer). Beispiele: D'inverno vado in montagna. = Im Winter fahre ich in die Berge. · Siamo in montagna. = Wir sind in den Bergen.",
-  "p_praep:almare": "al mare = am Meer / ans Meer – der Ort (Strand, Urlaub): a + Artikel, wie al cinema, al bar. Im Wasser selbst: in mare oder in acqua. Beispiele: Sono al mare. = Ich bin am Meer. · Andiamo al mare! = Fahren wir ans Meer!",
-  "p_praep:invacanza": "in vacanza = im / in den Urlaub – feste Wendung mit in. Ebenso: in viaggio (auf Reisen). Beispiele: Sono in vacanza. = Ich bin im Urlaub. · Andiamo in vacanza ad agosto. = Wir fahren im August in Urlaub.",
-  "p_praep:inufficio": "in ufficio – Arbeitsorte oft mit in ohne Artikel (in banca, in fabbrica). Mit Zusatz: nell'ufficio di Marco. Beispiele: Sono in ufficio. = Ich bin im Büro. · Vado in ufficio alle otto. = Ich gehe um acht ins Büro.",
-  "p_praep:inbanca": "Öffentliche Orte → in ohne Artikel: in banca, in posta, in chiesa. Mit Zusatz: nella banca di mio padre. Beispiele: Lavoro in banca. = Ich arbeite in einer Bank. · Devo andare in banca. = Ich muss zur Bank.",
-  "p_praep:infarmacia": "Geschäfte auf -ia → in ohne Artikel: in farmacia, in libreria, in pizzeria. Zur Person: dal farmacista. Beispiele: Sono in farmacia. = Ich bin in der Apotheke. · Vado in farmacia. = Ich gehe in die Apotheke.",
-  "p_praep:ascuola": "a scuola – kleine feste Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro). Mit Zusatz: alla scuola di mio figlio. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: I bambini sono a scuola. = Die Kinder sind in der Schule. · Vado a scuola a piedi. = Ich gehe zu Fuß zur Schule.",
-  "p_praep:aletto": "a letto = ins / im Bett – feste Wendung. Auf dem Bett (oben drauf): sul letto. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Vado a letto. = Ich gehe ins Bett. · Sono ancora a letto. = Ich bin noch im Bett.",
-  "p_praep:ateatro": "a teatro – ohne Artikel (Ausnahme!). Aber das Kino: al cinema. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Stasera andiamo a teatro. = Heute Abend gehen wir ins Theater. · Sono a teatro. = Ich bin im Theater.",
-  "p_praep:alcinema": "al cinema – a + Artikel (a + il). Merke den Unterschied: a teatro, aber al cinema. Beispiele: Vado al cinema. = Ich gehe ins Kino. · Ci vediamo al cinema. = Wir sehen uns im Kino.",
-  "p_praep:albar": "al bar – a + Artikel, wie al ristorante, al supermercato. Beispiele: Sono al bar. = Ich bin in der Bar. · Prendiamo un caffè al bar. = Trinken wir einen Kaffee in der Bar.",
-  "p_praep:alristorante": "al ristorante – a + Artikel. Auch: in un ristorante (in einem Restaurant), mit unbestimmtem Artikel dann in. Beispiele: Mangiamo al ristorante. = Wir essen im Restaurant. · Andiamo al ristorante? = Gehen wir ins Restaurant?",
-  "p_praep:allastazione": "alla stazione – Verkehrsorte mit a + Artikel: alla stazione, all'aeroporto, alla fermata. Beispiele: Ti aspetto alla stazione. = Ich warte am Bahnhof auf dich. · Vado alla stazione. = Ich gehe zum Bahnhof.",
-  "p_praep:allaeroporto": "all'aeroporto – a + l' (vor Selbstlaut). Wie alla stazione. Beispiele: Sono all'aeroporto. = Ich bin am Flughafen. · Ti porto all'aeroporto. = Ich bringe dich zum Flughafen.",
-  "p_praep:dalmedico": "Zu / bei einer Person → da + Artikel: dal medico, dal dentista. Wohin und wo sind gleich: „zum Arzt“ und „beim Arzt“ = dal medico. Nicht: al medico (das hieße „dem Arzt“, z. B. scrivo al medico). Beispiele: Sono dal medico. = Ich bin beim Arzt. · Domani vado dal medico. = Morgen gehe ich zum Arzt.",
-  "p_praep:damarco": "Zu / bei einer Person → da: da Marco (bei Namen ohne Artikel). Vado da Marco = ich gehe zu Marco. Con Marco hieße „mit Marco“. Beispiele: Sono da Marco. = Ich bin bei Marco. · Stasera vado da Marco. = Heute Abend gehe ich zu Marco.",
-  "p_praep:inmacchina": "Verkehrsmittel → in ohne Artikel: in macchina, in treno, in aereo. Auch richtig: con la macchina. Ausnahme: a piedi. Beispiele: Sono in macchina. = Ich bin im Auto. · Vado in macchina. = Ich fahre mit dem Auto.",
-  "p_praep:intreno": "Verkehrsmittel → in: in treno. Auch richtig: col treno / con il treno. Beispiele: Sono in treno. = Ich bin im Zug. · Vado a Roma in treno. = Ich fahre mit dem Zug nach Rom.",
-  "p_praep:inautobus": "Verkehrsmittel → in: in autobus. Auch richtig: con l'autobus. Beispiele: Sono in autobus. = Ich bin im Bus. · Vado al lavoro in autobus. = Ich fahre mit dem Bus zur Arbeit.",
-  "p_praep:inaereo": "Verkehrsmittel → in: in aereo. Auch richtig: con l'aereo. Beispiele: Sono in aereo. = Ich bin im Flugzeug. · Andiamo in Sicilia in aereo. = Wir fliegen nach Sizilien.",
-  "p_praep:inbici": "Verkehrsmittel → in: in bicicletta (kurz: in bici). Auch richtig: con la bici. Beispiele: Vado in bici. = Ich fahre mit dem Rad. · Vengo in bicicletta. = Ich komme mit dem Fahrrad.",
-  "p_praep:alleotto": "Uhrzeit → alle (a + le ore): alle otto. Nur bei mezzogiorno, mezzanotte und l'una anders: a mezzogiorno, all'una. Beispiele: Arrivo alle otto. = Ich komme um acht an. · Il film comincia alle nove. = Der Film fängt um neun an.",
-  "p_praep:dallenove": "von … bis bei Uhrzeiten → dalle … alle (le nove, le cinque). Beispiele: Lavoro dalle nove alle cinque. = Ich arbeite von neun bis fünf. · Il negozio è aperto dalle dieci alle sette. = Das Geschäft ist von zehn bis sieben offen.",
-  "p_praep:dallunedi": "von … bis bei Tagen → dal … al: dal lunedì al venerdì. Auch richtig: da lunedì a venerdì (ohne Artikel, eher für eine bestimmte Woche). Beispiele: Lavoro dal lunedì al venerdì. = Ich arbeite von Montag bis Freitag. · Siamo aperti dal martedì alla domenica. = Wir haben von Dienstag bis Sonntag offen.",
-  "p_praep:amaggio": "Monate → a. Auch richtig: in maggio. Vor Selbstlaut: ad aprile, ad agosto. Beispiele: Sono nato a maggio. = Ich bin im Mai geboren. · Andiamo in Italia a giugno. = Wir fahren im Juni nach Italien.",
-  "p_praep:inestate": "Jahreszeiten → in: in estate, in inverno. Auch richtig: d'estate, d'inverno. Beispiele: In estate fa caldo. = Im Sommer ist es heiß. · In estate andiamo al mare. = Im Sommer fahren wir ans Meer.",
-  "p_praep:dimattina": "Tageszeit → di: di mattina, di sera, di notte. Auch richtig: la mattina (morgens). Beispiele: Di mattina bevo un caffè. = Morgens trinke ich einen Kaffee. · Lavoro di mattina. = Ich arbeite vormittags.",
-  "p_praep:dinotte": "Tageszeit → di: di notte (nachts). Auch: la notte. Beispiele: Di notte dormo. = Nachts schlafe ich. · Di notte fa freddo. = Nachts ist es kalt.",
-  "p_praep:fraduegiorni": "„in“ (Zeit, Zukunft) → fra oder tra – beides gleich. Nicht: in due giorni (das hieße „innerhalb von zwei Tagen“). Beispiele: Parto fra due giorni. = Ich fahre in zwei Tagen ab. · Torno tra due giorni. = Ich komme in zwei Tagen zurück.",
-  "p_praep:trapoco": "tra poco = gleich, in Kürze. Auch richtig: fra poco. Beispiele: Arrivo tra poco. = Ich komme gleich. · Il treno parte fra poco. = Der Zug fährt gleich ab.",
-  "p_praep:datreanni": "„seit“ → da + Gegenwart: Abito qui da tre anni. Vorbei wäre per: Ho abitato lì per tre anni. Beispiele: Abito qui da tre anni. = Ich wohne seit drei Jahren hier. · Studio italiano da tre mesi. = Ich lerne seit drei Monaten Italienisch.",
-  "p_praep:perunasettimana": "Dauer „eine Woche lang“ → per. Oft kann per auch wegfallen: Resto una settimana. Seit wäre da. Beispiele: Resto per una settimana. = Ich bleibe eine Woche. · Ho lavorato lì per un anno. = Ich habe dort ein Jahr lang gearbeitet.",
-  "p_praep:inritardo": "in ritardo = zu spät – feste Wendung mit in. Gegenteil: in anticipo, in orario. Beispiele: Il treno è in ritardo. = Der Zug hat Verspätung. · Scusa, sono in ritardo! = Entschuldige, ich bin spät dran!",
-  "p_praep:inanticipo": "in anticipo = zu früh – feste Wendung mit in. Beispiele: Sono arrivato in anticipo. = Ich bin zu früh angekommen. · Il treno è in anticipo. = Der Zug ist zu früh.",
-  "p_praep:intempo": "in tempo = rechtzeitig. Pünktlich: in orario. Beispiele: Siamo arrivati in tempo. = Wir sind rechtzeitig angekommen. · Ce la faccio in tempo? = Schaffe ich es rechtzeitig?",
-  "p_praep:tazzadite": "Inhalt → di: una tazza di tè (eine Tasse Tee). Mit da hieße es den Zweck: una tazza da tè = eine Teetasse. Beispiele: Vorrei una tazza di tè. = Ich hätte gern eine Tasse Tee. · Bevo una tazza di caffè. = Ich trinke eine Tasse Kaffee.",
-  "p_praep:cremadipistacchio": "Sorte / Zutat → di: la crema di pistacchio. Man hört auch: crema al pistacchio. Beispiele: Mi piace la crema di pistacchio. = Ich mag Pistaziencreme. · Un cornetto alla crema? = Ein Hörnchen mit Creme?",
-  "p_praep:gelatoalcioccolato": "Geschmack → a + Artikel: il gelato al cioccolato, alla fragola. Nicht: gelato di cioccolato. Beispiele: Un gelato al cioccolato, per favore. = Ein Schokoladeneis, bitte. · Prendo il gelato alla fragola. = Ich nehme das Erdbeereis.",
-  "p_praep:spaghettivongole": "Zutat / Soße → a + Artikel: alle vongole (a + le), al pomodoro. Beispiele: Prendo gli spaghetti alle vongole. = Ich nehme Spaghetti mit Venusmuscheln. · Pasta al pomodoro. = Nudeln mit Tomatensoße.",
-  "p_praep:paninoprosciutto": "Belag → a + Artikel: il panino al prosciutto. Auch richtig: il panino con il prosciutto. Beispiele: Vorrei un panino al prosciutto. = Ich hätte gern ein Schinkenbrötchen. · Un panino con il formaggio. = Ein Käsebrötchen.",
-  "p_praep:qualcosadabere": "Zweck „zu …“ → da + Grundform: qualcosa da bere, da mangiare, molto da fare. Beispiele: Vuoi qualcosa da bere? = Möchtest du etwas zu trinken? · Non c'è niente da bere. = Es gibt nichts zu trinken.",
-  "p_praep:qualcosadamangiare": "Zweck „zu …“ → da + Grundform: qualcosa da mangiare. Beispiele: C'è qualcosa da mangiare? = Gibt es etwas zu essen? · Ho molto da fare. = Ich habe viel zu tun.",
-  "p_praep:occhialidasole": "Zweck „für“ → da: gli occhiali da sole (Brille für die Sonne), la camera da letto. Beispiele: Dove sono i miei occhiali da sole? = Wo ist meine Sonnenbrille? · Compro un costume da bagno. = Ich kaufe einen Badeanzug.",
-  "p_praep:pensarea": "pensare a = denken an (Person, Sache). pensare di + Grundform = vorhaben: Penso di partire. Beispiele: Penso a te. = Ich denke an dich. · Penso alle vacanze. = Ich denke an den Urlaub.",
-  "p_praep:parlaredi": "parlare di = sprechen über. Mit jemandem: parlare con. Zu jemandem: parlare a. Beispiele: Parliamo di calcio. = Wir sprechen über Fußball. · Parlo con Anna. = Ich spreche mit Anna.",
-  "p_praep:telefonarea": "telefonare a qualcuno = jemanden anrufen (im Italienischen „jemandem telefonieren“): telefono a Marco. Auch: chiamare Marco (ohne a). Beispiele: Telefono a Marco. = Ich rufe Marco an. · Telefono alla mamma ogni sera. = Ich rufe jeden Abend Mama an.",
-  "p_praep:cominciarea": "cominciare a + Grundform: comincio a lavorare. Faustregel: Anfangen und Lernen oft mit a. Beispiele: Comincio a lavorare alle otto. = Ich fange um acht an zu arbeiten. · Comincia a piovere. = Es fängt an zu regnen.",
-  "p_praep:smetteredi": "smettere di + Grundform = aufhören zu: smetto di fumare. Faustregel: Aufhören oft mit di. Beispiele: Smetto di fumare. = Ich höre auf zu rauchen. · Ha smesso di piovere. = Es hat aufgehört zu regnen.",
-  "p_praep:vadodalmedico": "Zu einer Person → da + Artikel: dal medico. Wohin und wo sind gleich – im Deutschen „zum Arzt“ und „beim Arzt“, im Italienischen beides dal medico. Nicht: al medico. Beispiele: Vado dal medico. = Ich gehe zum Arzt. · Sono dal medico. = Ich bin beim Arzt. · Vengo dal medico. = Ich komme vom Arzt. · andare (gehen / fahren): vado · vai · va · andiamo · andate · vanno. venire (kommen): vengo · vieni · viene · veniamo · venite · vengono.",
-  "p_praep:sonodamarco": "bei jemandem → da: da Marco. Sono con Marco hieße „ich bin mit Marco zusammen“. Beispiele: Stasera sono da Marco. = Heute Abend bin ich bei Marco. · Dormo da mia sorella. = Ich schlafe bei meiner Schwester.",
-  "p_praep:abitoingermania": "Länder → in, Städte → a. Auch richtig: Abito a Berlino, in Germania. Beispiele: Abito in Germania. = Ich wohne in Deutschland. · Abito a Berlino. = Ich wohne in Berlin.",
-  "p_praep:sultavolo": "auf → su + il = sul. Auch richtig: sopra il tavolo. Beispiele: Il libro è sul tavolo. = Das Buch liegt auf dem Tisch. · Metti le chiavi sul tavolo. = Leg die Schlüssel auf den Tisch.",
-  "p_praep:nellaborsa": "in + la = nella. Ohne Zusatz geht auch die Kurzform: in borsa. Beispiele: Le chiavi sono nella borsa. = Die Schlüssel sind in der Tasche. · Il telefono è in borsa. = Das Handy ist in der Tasche.",
-  "p_praep:tornofraunora": "„in“ (Zukunft) → fra / tra: Torno tra un'ora – beides richtig. Beispiele: Torno fra un'ora. = Ich bin in einer Stunde zurück. · Ci vediamo tra un'ora. = Wir sehen uns in einer Stunde.",
-  "p_praep:studiodaunmese": "„seit“ → da + Gegenwart: Studio da un mese. Nicht: per un mese (das hieße „einen Monat lang“). Beispiele: Studio italiano da un mese. = Ich lerne seit einem Monat Italienisch. · Lavoro qui da un anno. = Ich arbeite seit einem Jahr hier.",
-  "p_praep:pensoate": "pensare a = denken an: Penso a te. Mit Fürwort auch: Ti penso. Beispiele: Penso spesso a te. = Ich denke oft an dich. · Ti penso. = Ich denke an dich.",
-  "p_praep:inlibreria": "Geschäfte auf -ia → in ohne Artikel: in libreria (Buchhandlung). Achtung: la biblioteca = Bibliothek. Beispiele: Compro il libro in libreria. = Ich kaufe das Buch in der Buchhandlung. · Sono in libreria. = Ich bin in der Buchhandlung.",
-  "p_praep:inpizzeria": "Geschäfte auf -ia → in ohne Artikel: in pizzeria. Mit Zusatz: nella pizzeria di Gino. Beispiele: Mangiamo in pizzeria. = Wir essen in der Pizzeria. · Stasera andiamo in pizzeria. = Heute Abend gehen wir in die Pizzeria.",
-  "p_praep:inpanetteria": "Geschäfte auf -ia → in: in panetteria. Zur Person: dal panettiere / dal fornaio. Beispiele: Compro il pane in panetteria. = Ich kaufe das Brot in der Bäckerei. · Vado dal panettiere. = Ich gehe zum Bäcker.",
-  "p_praep:inmacelleria": "Der Laden → in: in macelleria. Die Person → da: dal macellaio. Beispiele: Sono in macelleria. = Ich bin in der Metzgerei. · Vado dal macellaio. = Ich gehe zum Metzger.",
-  "p_praep:ingelateria": "Geschäfte auf -ia → in: in gelateria. Beispiele: Andiamo in gelateria! = Gehen wir in die Eisdiele! · Siamo in gelateria. = Wir sind in der Eisdiele.",
-  "p_praep:innegozio": "in negozio = im / ins Geschäft. Man hört auch: al negozio. Mit Zusatz: nel negozio di scarpe. Beispiele: Lavoro in negozio. = Ich arbeite im Geschäft. · L'ho visto nel negozio di scarpe. = Ich habe es im Schuhgeschäft gesehen.",
-  "p_praep:dalmacellaio": "Zur Person → da + Artikel: dal macellaio. Der Laden wäre: in macelleria. Beispiele: Vado dal macellaio. = Ich gehe zum Metzger. · Sono dal macellaio. = Ich bin beim Metzger.",
-  "p_praep:daldentista": "Zur Person → da + Artikel: dal dentista. Beispiele: Vado dal dentista. = Ich gehe zum Zahnarzt. · Sono dal dentista. = Ich bin beim Zahnarzt.",
-  "p_praep:dalparrucchiere": "Zur Person → da + Artikel: dal parrucchiere. Beispiele: Vado dal parrucchiere. = Ich gehe zum Friseur. · Sono dal parrucchiere. = Ich bin beim Friseur.",
-  "p_praep:dame": "da me = bei mir / zu mir: Vieni da me? Ebenso: da te, da lui, da noi. Beispiele: Vieni da me stasera? = Kommst du heute Abend zu mir? · Dormi da me. = Du schläfst bei mir.",
-  "p_praep:date": "da te = bei dir / zu dir. Con te hieße „mit dir“. Beispiele: Vengo da te domani. = Ich komme morgen zu dir. · Sono da te alle otto. = Ich bin um acht bei dir.",
-  "p_praep:incucina": "Räume der Wohnung → in ohne Artikel: in cucina, in bagno, in camera. Mit Zusatz: nella cucina nuova. Beispiele: La mamma è in cucina. = Mama ist in der Küche. · Vado in cucina. = Ich gehe in die Küche.",
-  "p_praep:inbagno": "Räume → in: in bagno. Man hört auch: al bagno (zur Toilette gehen). Beispiele: Sono in bagno. = Ich bin im Bad. · Vado in bagno. = Ich gehe ins Bad.",
-  "p_praep:incamera": "Räume → in: in camera (im Zimmer / Schlafzimmer). Mit Zusatz: nella mia camera. Beispiele: Sono in camera. = Ich bin im Zimmer. · Vado in camera mia. = Ich gehe in mein Zimmer.",
-  "p_praep:ingiardino": "Garten → in. Auch richtig: nel giardino. Beispiele: Mangiamo in giardino. = Wir essen im Garten. · I bambini sono nel giardino. = Die Kinder sind im Garten.",
-  "p_praep:infrigo": "Haushalt → in ohne Artikel: in frigo. Auch richtig: nel frigo, in frigorifero. Mit Zusatz nur: nel mio frigo. Beispiele: Il latte è in frigo. = Die Milch ist im Kühlschrank. · Metti la birra in frigo! = Stell das Bier in den Kühlschrank!",
-  "p_praep:nelmiofrigo": "Mit Besitzwort immer Artikel: il mio frigo → in + il mio = nel mio. Nicht: in mio frigo. Beispiele: Nel mio frigo c'è il latte. = In meinem Kühlschrank ist Milch. · Nel tuo frigo non c'è niente. = In deinem Kühlschrank ist nichts.",
-  "p_praep:inforno": "Haushalt → in: in forno. Auch richtig: nel forno. Beispiele: La pizza è in forno. = Die Pizza ist im Ofen. · Metto la torta in forno. = Ich schiebe den Kuchen in den Ofen.",
-  "p_praep:intasca": "Haushalt / Alltag → in: in tasca (in der Hosentasche). Auch richtig: nella tasca. Beispiele: Ho le chiavi in tasca. = Ich habe die Schlüssel in der Tasche. · Metti il telefono in tasca. = Steck das Handy in die Tasche.",
-  "p_praep:inborsa": "Haushalt / Alltag → in: in borsa. Auch richtig: nella borsa. Beispiele: Il portafoglio è in borsa. = Der Geldbeutel ist in der Tasche. · Ho un ombrello in borsa. = Ich habe einen Schirm in der Tasche.",
-  "p_praep:nelcassetto": "Keine Kurzform: nel cassetto – immer mit Artikel (wie nell'armadio). Nicht: in cassetto. Beispiele: Le chiavi sono nel cassetto. = Die Schlüssel sind in der Schublade. · Metto i documenti nel cassetto. = Ich lege die Papiere in die Schublade.",
-  "p_praep:nellarmadio": "Keine Kurzform: nell'armadio – immer mit Artikel. Beispiele: Le camicie sono nell'armadio. = Die Hemden sind im Schrank. · Metti la giacca nell'armadio. = Häng die Jacke in den Schrank.",
-  "p_praep:inposta": "Öffentliche Orte → in: in posta. Man hört auch: alla posta. Beispiele: Vado in posta. = Ich gehe zur Post. · Sono in posta. = Ich bin auf der Post.",
-  "p_praep:inchiesa": "Öffentliche Orte → in ohne Artikel: in chiesa. Mit Zusatz: nella chiesa di San Marco. Beispiele: La domenica vado in chiesa. = Sonntags gehe ich in die Kirche. · Siamo in chiesa. = Wir sind in der Kirche.",
-  "p_praep:inbiblioteca": "Öffentliche Orte → in: in biblioteca. Beispiele: Studio in biblioteca. = Ich lerne in der Bibliothek. · Vado in biblioteca. = Ich gehe in die Bibliothek.",
-  "p_praep:inpalestra": "Öffentliche Orte → in: in palestra. Beispiele: Vado in palestra. = Ich gehe ins Fitnessstudio. · Sono in palestra. = Ich bin im Fitnessstudio.",
-  "p_praep:inpiscina": "Öffentliche Orte → in: in piscina. Beispiele: Vado in piscina. = Ich gehe ins Schwimmbad. · I bambini sono in piscina. = Die Kinder sind im Schwimmbad.",
-  "p_praep:inpiazza": "in piazza = auf dem Platz / auf den Platz – mit in, ohne Artikel. Mit Name: in Piazza Navona. Beispiele: Ci vediamo in piazza. = Wir sehen uns auf dem Platz. · C'è un mercato in piazza. = Auf dem Platz ist ein Markt.",
-  "p_praep:alsupermercato": "a + Artikel (auswendig): al supermercato. Nicht: in supermercato. Beispiele: Vado al supermercato. = Ich gehe in den Supermarkt. · Sono al supermercato. = Ich bin im Supermarkt.",
-  "p_praep:alparco": "Park → a + Artikel: al parco. Auch richtig: nel parco (drinnen im Park). Beispiele: Andiamo al parco. = Gehen wir in den Park. · I bambini giocano nel parco. = Die Kinder spielen im Park.",
-  "p_praep:allostadio": "a + lo (vor st-) = allo: allo stadio. Beispiele: Domenica vado allo stadio. = Am Sonntag gehe ich ins Stadion. · Siamo allo stadio. = Wir sind im Stadion.",
-  "p_praep:atavola": "a tavola = bei Tisch / zu Tisch – feste Wendung ohne Artikel. Auf dem Tisch (Gegenstand): sul tavolo. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: A tavola! = Zu Tisch! / Essen ist fertig! · Siamo a tavola. = Wir sitzen beim Essen.",
-  "p_praep:nellabancadimiopadre": "Mit Zusatz → Artikel: in banca, aber nella banca di mio padre. Beispiele: Lavoro in banca. = Ich arbeite in einer Bank. · Lavoro nella banca di mio padre. = Ich arbeite in der Bank meines Vaters.",
-  "p_praep:acapri": "Kleine Inseln wie Städte → a: a Capri, a Ischia. Große Inseln → in: in Sicilia. Beispiele: Siamo a Capri. = Wir sind auf Capri. · Andiamo a Ischia. = Wir fahren nach Ischia.",
-  "p_praep:insicilia": "Große Inseln und Regionen → in: in Sicilia, in Sardegna. Kleine Inseln → a. Beispiele: Abito in Sicilia. = Ich wohne auf Sizilien. · Andiamo in Sardegna. = Wir fahren nach Sardinien.",
-  "p_praep:intoscana": "Regionen → in ohne Artikel: in Toscana. Mit Zusatz: nella Toscana del Sud. Beispiele: Siamo in Toscana. = Wir sind in der Toskana. · Vado in Puglia. = Ich fahre nach Apulien.",
-  "p_praep:neglistatiuniti": "Länder in der Mehrzahl haben einen Artikel: negli Stati Uniti (in + gli). Ebenso: nei Paesi Bassi. Beispiele: Mia sorella abita negli Stati Uniti. = Meine Schwester wohnt in den USA. · Vado negli Stati Uniti. = Ich fliege in die USA.",
-  "p_praep:sonodiroma": "Herkunft mit essere → di: Sono di Roma. Mit venire → da: Vengo da Roma. Beispiele: Sono di Roma. = Ich bin aus Rom. · Di dove sei? = Woher bist du?",
-  "p_praep:vengodaroma": "Bewegung „von … her“ mit venire → da. Herkunft mit essere wäre di: Sono di Roma. Beispiele: Vengo da Roma. = Ich komme (gerade) aus Rom. · Da dove vieni? = Woher kommst du? · andare (gehen / fahren): vado · vai · va · andiamo · andate · vanno. venire (kommen): vengo · vieni · viene · veniamo · venite · vengono.",
-  "p_praep:macchinadipaolo": "Besitz → di: la macchina di Paolo (Paolos Auto). Nicht: la macchina da Paolo. Beispiele: È la macchina di Paolo. = Das ist Paolos Auto. · La casa di mia nonna è grande. = Das Haus meiner Oma ist groß.",
-  "p_praep:bicchieredivino": "Inhalt → di: un bicchiere di vino (ein Glas Wein). Zweck wäre da: un bicchiere da vino = ein Weinglas. Beispiele: Un bicchiere di vino rosso, per favore. = Ein Glas Rotwein, bitte. · Bevo un bicchiere d'acqua. = Ich trinke ein Glas Wasser.",
-  "p_praep:bicchieredavino": "Zweck → da: un bicchiere da vino = ein Weinglas (leer). Gefüllt: un bicchiere di vino. Beispiele: Mi serve un bicchiere da vino. = Ich brauche ein Weinglas. · Ho comprato sei bicchieri da vino. = Ich habe sechs Weingläser gekauft.",
-  "p_praep:chilodipane": "Mengenangaben → di: un chilo di pane, un litro di latte, un po' di sale. Beispiele: Un chilo di pane, per favore. = Ein Kilo Brot, bitte. · Un litro di latte. = Ein Liter Milch.",
-  "p_praep:dilegno": "Material → di: di legno, di plastica. Auch richtig: in legno (vor allem im Handel). Beispiele: Il tavolo è di legno. = Der Tisch ist aus Holz. · Una borsa di pelle. = Eine Ledertasche.",
-  "p_praep:costumedabagno": "Zweck → da: il costume da bagno (Badeanzug), la camera da letto. Beispiele: Ho dimenticato il costume da bagno. = Ich habe den Badeanzug vergessen. · La camera da letto è grande. = Das Schlafzimmer ist groß.",
-  "p_praep:bigliettodadieci": "Wert eines Scheins / einer Briefmarke → da: un biglietto da dieci euro. Beispiele: Ho solo un biglietto da dieci euro. = Ich habe nur einen Zehn-Euro-Schein. · Un francobollo da un euro. = Eine Briefmarke zu einem Euro.",
-  "p_praep:dabambino": "„als“ (Lebensabschnitt) → da: da bambino, da giovane. Auch richtig: quando ero bambino. Beispiele: Da bambino abitavo a Roma. = Als Kind habe ich in Rom gewohnt. · Da giovane giocavo a calcio. = Als junger Mensch habe ich Fußball gespielt.",
-  "p_praep:usciredicasa": "Feste Wendung: uscire di casa. Man hört auch: uscire da casa. Beispiele: Esco di casa alle sette. = Ich gehe um sieben aus dem Haus. · Oggi non esco di casa. = Heute gehe ich nicht aus dem Haus.",
-  "p_praep:concalma": "Art und Weise → con: con calma, con piacere. Auch richtig: con tranquillità. Beispiele: Fai con calma! = Lass dir Zeit! · Mangiamo con calma. = Wir essen in Ruhe.",
-  "p_praep:perte": "„für“ → per: per te, per mia madre. Beispiele: Questo regalo è per te. = Dieses Geschenk ist für dich. · Lo faccio per te. = Ich mache es für dich.",
-  "p_praep:perlavoro": "Grund / Zweck → per: per lavoro (beruflich), per piacere. Beispiele: Sono qui per lavoro. = Ich bin beruflich hier. · Viaggio spesso per lavoro. = Ich reise oft beruflich.",
-  "p_praep:trenopernapoli": "Zug / Fahrkarte nach … → per. Auch richtig: il treno diretto a Napoli. Beispiele: Il treno per Napoli parte alle dieci. = Der Zug nach Neapel fährt um zehn. · Un biglietto per Firenze. = Eine Fahrkarte nach Florenz.",
-  "p_praep:trenodamilano": "Zug aus … → da (Ausgangspunkt). Nach Mailand wäre per: il treno per Milano. Der Zug nach Rom: il treno per Roma (auch: il treno diretto a Roma). „a Roma“ steht, wenn du selbst hinfährst: Vado a Roma. Beispiele: Il treno da Milano è in ritardo. = Der Zug aus Mailand hat Verspätung. · Arrivo da Venezia. = Ich komme aus Venedig an.",
-  "p_praep:sulletto": "auf → su + il = sul letto. Im Bett (drin, schlafen) wäre: a letto / nel letto. Beispiele: Il gatto dorme sul letto. = Die Katze schläft auf dem Bett. · Sono ancora a letto. = Ich bin noch im Bett.",
-  "p_praep:delpane": "di + Artikel = „etwas“: del pane (etwas Brot). Auch richtig: un po' di pane. Beispiele: Vorrei del pane. = Ich hätte gern (etwas) Brot. · Compro dei biscotti. = Ich kaufe ein paar Kekse.",
-  "p_praep:dellacqua": "di + l' = dell': dell'acqua (etwas Wasser). Auch richtig: un po' d'acqua. Beispiele: Vorrei dell'acqua. = Ich hätte gern (etwas) Wasser. · Mi dai un po' d'acqua? = Gibst du mir etwas Wasser?",
-  "p_praep:allafermata": "Haltestelle → a + Artikel: alla fermata (an der / zur Haltestelle). Beispiele: Ti aspetto alla fermata. = Ich warte an der Haltestelle auf dich. · Scendo alla prossima fermata. = Ich steige an der nächsten Haltestelle aus.",
-  "p_praep:scrivoagliamici": "an jemanden → a + Artikel: agli amici (a + gli). Mit Fürwort: Scrivo loro / Gli scrivo. Beispiele: Scrivo agli amici. = Ich schreibe den Freunden. · Do il libro alla mamma. = Ich gebe Mama das Buch.",
-  "p_praep:centrodellacitta": "Zugehörigkeit → di + Artikel: della città (di + la). Beispiele: Il centro della città è bello. = Das Stadtzentrum ist schön. · La porta della casa. = Die Haustür.",
-  "p_praep:treannifa": "„vor“ (Vergangenheit) → fa, und es steht HINTER der Zeit: tre anni fa. Nicht: fa tre anni. Beispiele: Sono arrivato tre anni fa. = Ich bin vor drei Jahren angekommen. · L'ho visto due giorni fa. = Ich habe ihn vor zwei Tagen gesehen.",
-  "p_praep:pertreanni": "Abgeschlossene Dauer → per: Ho lavorato per tre anni. Oft auch ohne per. Seit (dauert an) wäre da. Beispiele: Ho abitato a Roma per tre anni. = Ich habe drei Jahre lang in Rom gewohnt. · Ho dormito per dieci ore. = Ich habe zehn Stunden geschlafen.",
-  "p_praep:induore": "„innerhalb von“ → in: in due ore. In der Zukunft „in zwei Stunden“ wäre tra due ore. Beispiele: Lo faccio in due ore. = Ich mache es in (innerhalb von) zwei Stunden. · Arrivo tra due ore. = Ich komme in zwei Stunden an.",
-  "p_praep:amezzogiorno": "a mezzogiorno, a mezzanotte – ohne Artikel. Sonst bei Uhrzeiten alle: alle otto. Beispiele: Mangiamo a mezzogiorno. = Wir essen um zwölf. · Arrivo all'una. = Ich komme um eins an.",
-  "p_praep:versoleotto": "ungefähr → verso: verso le otto (gegen acht). Auch richtig: intorno alle otto. Beispiele: Arrivo verso le otto. = Ich komme gegen acht. · Ci vediamo verso sera. = Wir sehen uns gegen Abend.",
-  "p_praep:illunedi": "Jeden Montag → nur der Artikel: il lunedì. Ohne Artikel heißt lunedì „(diesen) Montag“. Beispiele: Il lunedì vado in palestra. = Montags gehe ich ins Fitnessstudio. · Lunedì vado a Roma. = (Diesen) Montag fahre ich nach Rom.",
-  "p_praep:disera": "Tageszeit → di: di sera. Auch richtig: la sera. Beispiele: Di sera guardo la TV. = Abends sehe ich fern. · La sera esco con gli amici. = Abends gehe ich mit Freunden aus.",
-  "p_praep:ininverno": "Jahreszeit → in: in inverno. Auch richtig: d'inverno. Beispiele: In inverno fa freddo. = Im Winter ist es kalt. · D'inverno vado a sciare. = Im Winter gehe ich Ski fahren.",
-  "p_praep:nel2020": "Jahreszahl → nel (in + il anno): nel 2020. Nicht: in 2020. Beispiele: Nel 2020 sono stato in Italia. = 2020 war ich in Italien. · Sono nato nel 1970. = Ich bin 1970 geboren.",
-  "p_praep:agiugno": "Monate → a. Auch richtig: in giugno. Beispiele: A giugno andiamo al mare. = Im Juni fahren wir ans Meer. · Ad agosto fa caldo. = Im August ist es heiß.",
-  "p_praep:primadicena": "prima di = vor (zeitlich). Mit Grundform: prima di mangiare. Beispiele: Prima di cena faccio una passeggiata. = Vor dem Abendessen mache ich einen Spaziergang. · Prima di partire chiamo. = Bevor ich abfahre, rufe ich an.",
-  "p_praep:dopocena": "dopo = nach (zeitlich), meist ohne Präposition: dopo cena, dopo il lavoro. Vor Fürwörtern: dopo di me. Beispiele: Dopo cena guardiamo un film. = Nach dem Abendessen schauen wir einen Film. · Dopo il lavoro vado a casa. = Nach der Arbeit gehe ich nach Hause.",
-  "p_praep:finoadomani": "bis → fino a: fino a domani. Auch kurz: a domani (Gruß: bis morgen!). Beispiele: Resto fino a domani. = Ich bleibe bis morgen. · A domani! = Bis morgen!",
-  "p_praep:daieri": "„seit“ → da: da ieri. Verb in der Gegenwart: Ho la febbre da ieri. Beispiele: Ho la febbre da ieri. = Ich habe seit gestern Fieber. · Piove da stamattina. = Es regnet seit heute Morgen.",
-  "p_praep:fraunora": "„in“ (Zukunft) → fra / tra: fra un'ora – beides richtig. Beispiele: Il film comincia fra un'ora. = Der Film fängt in einer Stunde an. · Ci vediamo tra un'ora. = Wir sehen uns in einer Stunde.",
-  "p_praep:vicinoacasamia": "vicino a = in der Nähe von. Feste Wendung: a casa mia (mia steht hinter casa). Nicht: vicino di. Beispiele: C'è un bar vicino a casa mia. = In der Nähe meiner Wohnung ist eine Bar. · Abito vicino alla stazione. = Ich wohne in der Nähe des Bahnhofs.",
-  "p_praep:accantoallaporta": "accanto a = neben: accanto alla porta (a + la). Beispiele: Il bagno è accanto alla porta. = Das Bad ist neben der Tür. · Siediti accanto a me. = Setz dich neben mich.",
-  "p_praep:davantialbar": "davanti a = vor (Ort): davanti al bar (a + il). Zeitlich „vor“ wäre prima di. Beispiele: Ci vediamo davanti al bar. = Wir treffen uns vor der Bar. · La macchina è davanti alla casa. = Das Auto steht vor dem Haus.",
-  "p_praep:difronteallachiesa": "di fronte a = gegenüber: di fronte alla chiesa. Beispiele: Il museo è di fronte alla chiesa. = Das Museum ist gegenüber der Kirche. · Abito di fronte al parco. = Ich wohne gegenüber dem Park.",
-  "p_praep:dietrolacasa": "dietro = hinter, meist ohne Präposition. Auch richtig: dietro alla casa. Beispiele: Il giardino è dietro la casa. = Der Garten ist hinter dem Haus. · Il parcheggio è dietro alla stazione. = Der Parkplatz ist hinter dem Bahnhof.",
-  "p_praep:sottoiltavolo": "sotto = unter, ohne Präposition: sotto il tavolo. Beispiele: Il cane è sotto il tavolo. = Der Hund ist unter dem Tisch. · Le scarpe sono sotto il letto. = Die Schuhe sind unter dem Bett.",
-  "p_praep:lontanodaqui": "lontano da = weit weg von. Nicht: lontano di. Beispiele: È lontano da qui? = Ist es weit von hier? · Abito lontano dal centro. = Ich wohne weit weg vom Zentrum.",
-  "p_praep:acinqueminuti": "Entfernung → a: a cinque minuti (a piedi), a due chilometri. Beispiele: La stazione è a cinque minuti a piedi. = Der Bahnhof ist fünf Minuten zu Fuß entfernt. · Il mare è a dieci minuti. = Das Meer ist zehn Minuten entfernt.",
-  "p_praep:aduechilometri": "Entfernung → a: a due chilometri da qui. Beispiele: Il paese è a due chilometri. = Das Dorf ist zwei Kilometer entfernt. · Abito a 20 chilometri da Roma. = Ich wohne 20 Kilometer von Rom entfernt.",
-  "p_praep:tralabanca": "zwischen → tra oder fra – beides richtig: fra la banca e la posta. Beispiele: Il bar è tra la banca e la posta. = Die Bar ist zwischen der Bank und der Post. · Fra amici. = Unter Freunden.",
-  "p_praep:finiredi": "finire di + Grundform = fertig sein mit: Ho finito di mangiare. Beispiele: Ho finito di mangiare. = Ich habe fertig gegessen. · Finisco di lavorare alle sei. = Ich höre um sechs auf zu arbeiten.",
-  "p_praep:cercaredi": "cercare di + Grundform = versuchen zu: cerco di capire. Ohne di: cercare qualcosa = etwas suchen. Beispiele: Cerco di capire. = Ich versuche zu verstehen. · Cerco le chiavi. = Ich suche die Schlüssel.",
-  "p_praep:provarea": "provare a + Grundform = (es) versuchen. Auch richtig: cercare di (versuchen zu). Beispiele: Provo a parlare italiano. = Ich versuche, Italienisch zu sprechen. · Prova a chiamarlo! = Versuch, ihn anzurufen!",
-  "p_praep:impararea": "Eselsbrücke: a = „hin zu“. Wer etwas lernt, ist auf dem Weg ZU einem Können hin – das Ziel liegt noch vor dir, deshalb a: imparare a, cominciare a, riuscire a, aiutare a. Bei finire di, smettere di, cercare di liegt etwas hinter oder ganz neben dir – dort steht di. Beispiele: Imparo a cucinare. = Ich lerne kochen. · Sto imparando a nuotare. = Ich lerne gerade schwimmen. · Ho finito di mangiare. = Ich bin mit dem Essen fertig (di, nicht a).",
-  "p_praep:riuscirea": "riuscire a + Grundform = schaffen, können: non riesco a dormire. Beispiele: Non riesco a dormire. = Ich kann nicht schlafen. · Sei riuscito a trovarlo? = Hast du es geschafft, es zu finden?",
-  "p_praep:deciderdi": "decidere di + Grundform = beschließen zu. Beispiele: Ho deciso di partire. = Ich habe beschlossen abzureisen. · Abbiamo deciso di restare. = Wir haben beschlossen zu bleiben.",
-  "p_praep:aiutarea": "aiutare qualcuno a + Grundform = helfen zu: ti aiuto a cucinare. Beispiele: Ti aiuto a portare la valigia. = Ich helfe dir, den Koffer zu tragen. · Mi aiuti a cucinare? = Hilfst du mir beim Kochen?",
-  "p_praep:continuarea": "continuare a + Grundform = weitermachen mit, weiter … Beispiele: Continuo a studiare. = Ich lerne weiter. · Continua a piovere. = Es regnet weiter.",
-  "p_praep:averebisognodi": "avere bisogno di = brauchen. Auch richtig: mi serve … (ich brauche). Beispiele: Ho bisogno di aiuto. = Ich brauche Hilfe. · Hai bisogno di qualcosa? = Brauchst du etwas?",
-  "p_praep:averevogliadi": "avere voglia di = Lust haben auf / zu: ho voglia di un gelato, di uscire. Beispiele: Ho voglia di un gelato. = Ich habe Lust auf ein Eis. · Non ho voglia di uscire. = Ich habe keine Lust auszugehen.",
-  "p_praep:ricordarsidi": "ricordarsi di = sich erinnern an. Auch richtig: ricordare qualcosa (ohne di). Beispiele: Mi ricordo di te. = Ich erinnere mich an dich. · Ti ricordi di Marco? = Erinnerst du dich an Marco?",
-  "p_praep:crederein": "credere in = glauben an (Gott, eine Person, eine Idee). credere a = jemandem glauben (was er sagt). Beispiele: Credo in te. = Ich glaube an dich. · Ti credo. = Ich glaube dir.",
-  "p_praep:contaresu": "contare su = zählen auf. Vor Fürwörtern: su di te, su di me. Beispiele: Conto su di te. = Ich zähle auf dich. · Puoi contare su di me. = Du kannst auf mich zählen.",
-  "p_praep:giocarea": "giocare a + Sport / Spiel: a calcio, a carte. Mit jemandem: giocare con. Beispiele: Gioco a calcio. = Ich spiele Fußball. · Giochiamo a carte? = Spielen wir Karten?",
-  "p_praep:risponderea": "rispondere a qualcuno = jemandem antworten: rispondo a Giulia. Beispiele: Rispondo a Giulia. = Ich antworte Giulia. · Non risponde al telefono. = Er geht nicht ans Telefon.",
-  "p_praep:andareadormire": "Bewegungsverb + a + Grundform: vado a dormire, vengo a prenderti. Beispiele: Vado a dormire. = Ich gehe schlafen. · Andiamo a mangiare! = Gehen wir essen!",
-  "p_praep:contentodi": "contento di = froh über / froh zu. Auch richtig: felice di. Beispiele: Sono contento di vederti. = Ich freue mich, dich zu sehen. · Sono contenta del lavoro. = Ich bin mit der Arbeit zufrieden.",
-  "p_praep:prontoa": "pronto a + Grundform = bereit zu. Pronto! am Telefon = Hallo! Beispiele: Sono pronto a partire. = Ich bin bereit abzufahren. · Siete pronti? = Seid ihr bereit?",
-  "p_praep:stancodi": "stanco di = es satt haben (zu …): sono stanco di aspettare. Beispiele: Sono stanco di aspettare. = Ich habe es satt zu warten. · Sono stanco del lavoro. = Ich habe die Arbeit satt.",
-  "p_praep:stancodellavoro": "stanco di + Sache = etwas satt haben, leid sein. del = di + il (il lavoro → del lavoro). · Mit einem Verb statt einer Sache: Sono stanco di aspettare. = Ich habe es satt zu warten. · Ohne „di“ heißt es nur: Sono stanco. = Ich bin müde.",
-  "p_praep:gentilecon": "gentile con = nett zu (jemandem). Auch richtig: gentile verso. Beispiele: È gentile con tutti. = Er ist nett zu allen. · Sei molto gentile! = Du bist sehr nett!",
-  "p_praep:inmare": "in mare = im Meer (im Wasser) oder auf See (mit dem Boot). Am Meer (Strand, Urlaub) heißt dagegen al mare. Beim Schwimmen sagt man meist: Sono in acqua oder Faccio il bagno. Auch richtig: nel mare (bei Zusatz nur so: nel mare di Sicilia). Beispiele: I bambini sono in mare. = Die Kinder sind im Meer. · Nuoto in mare. = Ich schwimme im Meer.",
-  "p_praep:sonoinacqua": "in acqua = im Wasser – am natürlichsten, wenn man gerade schwimmt. Ebenso: in piscina (im Schwimmbad). Beispiele: Sono in acqua. = Ich bin im Wasser. · Entro in acqua. = Ich gehe ins Wasser.",
-  "p_praep:fareilbagno": "il bagno hat zwei Bedeutungen: das Bad / Badezimmer (und im Alltag auch die Toilette: Dov'è il bagno? = Wo ist die Toilette?) und das Baden. fare il bagno heißt immer baden, schwimmen gehen (im Meer, See) oder ein Bad nehmen (in der Wanne) – nicht „auf die Toilette gehen“; das sagt man andare in bagno. Schwimmen als Sport: nuotare. Beispiele: Faccio il bagno in mare. = Ich bade im Meer. · Andiamo a fare il bagno? = Gehen wir schwimmen?",
-  "p_praep:amessa": "a messa = in der / zur Messe – feste Liste mit a ohne Artikel. Die Kirche als Ort: in chiesa. Beispiele: La domenica vado a messa. = Sonntags gehe ich in die Messe. · Sono a messa. = Ich bin in der Messe.",
-  "p_praep:alezione": "a lezione = im / zum Unterricht – a ohne Artikel. Mit Zusatz: alla lezione di italiano. Beispiele: Sono a lezione. = Ich bin im Unterricht. · Vado a lezione di italiano. = Ich gehe zum Italienischunterricht.",
-  "p_praep:acolazione": "Mahlzeiten → a ohne Artikel: a colazione, a pranzo, a cena. Was man isst, kommt mit per: per colazione prendo un caffè. Beispiele: A colazione bevo un cappuccino. = Zum Frühstück trinke ich einen Cappuccino. · Ci vediamo a colazione. = Wir sehen uns beim Frühstück.",
-  "p_praep:apranzo": "Mahlzeiten → a ohne Artikel: a pranzo. Jemanden einladen: invitare a pranzo. Beispiele: Vieni a pranzo da noi? = Kommst du zum Mittagessen zu uns? · A pranzo mangio poco. = Mittags esse ich wenig.",
-  "p_praep:acena": "Mahlzeiten → a ohne Artikel: a cena. Auch: fuori a cena (zum Essen ausgehen). Beispiele: Stasera andiamo a cena fuori. = Heute Abend gehen wir essen. · Ti invito a cena. = Ich lade dich zum Abendessen ein.",
-  "p_praep:acavallo": "Fortbewegung ohne Fahrzeug → a: a piedi, a cavallo. Mit Fahrzeug → in: in macchina, in bici. Beispiele: Andiamo a cavallo. = Wir reiten. · Il paese è raggiungibile solo a piedi o a cavallo. = Das Dorf ist nur zu Fuß oder zu Pferd erreichbar.",
-  "lk_l7:a piedi": "a piedi = zu Fuß – die Ausnahme: Verkehrsmittel sonst mit in (in macchina, in treno). Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Vado a piedi. = Ich gehe zu Fuß. · È a dieci minuti a piedi. = Es ist zehn Minuten zu Fuß.",
-  "haus:la camera da letto": "Zweck → da: la camera da letto = Zimmer zum Schlafen. Ebenso: la sala da pranzo (Esszimmer). Beispiele: La camera da letto è grande. = Das Schlafzimmer ist groß. · La sala da pranzo è qui. = Das Esszimmer ist hier.",
-  "lk_l9:in orario": "in orario = pünktlich (Zug, Bus). Auch richtig: puntuale. Gegenteil: in ritardo. Beispiele: Il treno è in orario. = Der Zug ist pünktlich. · Arriva sempre in orario. = Er kommt immer pünktlich.",
-  "weg:a destra": "Richtung → a: a destra (rechts / nach rechts). Auch richtig: sulla destra (auf der rechten Seite). Beispiele: Giri a destra. = Biegen Sie rechts ab. · Il bagno è a destra. = Das Bad ist rechts.",
-  "weg:a sinistra": "Richtung → a: a sinistra. Auch richtig: sulla sinistra. Beispiele: Giri a sinistra. = Biegen Sie links ab. · La farmacia è a sinistra. = Die Apotheke ist links.",
-  "lk_l7:in fondo": "in fondo = hinten, am Ende: in fondo a destra. Bildlich auch: eigentlich (In fondo hai ragione). Beispiele: Il bagno è in fondo a destra. = Die Toilette ist hinten rechts. · In fondo alla strada. = Am Ende der Straße.",
+  "1cd9c214-a5b7-5a6c-82b2-c546e979a988": "Thema eines Buches, Films, Artikels → su (über): un libro su Roma. Bei „sprechen über“ dagegen di: parlare di Roma. Un libro di Roma hieße „ein Buch aus Rom“. Beispiele: Leggo un libro su Roma. = Ich lese ein Buch über Rom. · È un film sulla guerra. = Es ist ein Film über den Krieg.", // un libro su Roma
+  "f16ca2f7-4d29-5bd4-8c5d-f66e4914da3e": "sopra = über / oben auf (ohne a, mit Artikel). Auch richtig: sul tavolo (auf dem Tisch). Nicht: sopra di il tavolo. Beispiele: La lampada è sopra il tavolo. = Die Lampe ist über dem Tisch. · Il gatto è sopra il letto. = Die Katze ist auf dem Bett.", // sopra il tavolo
+  "4a4d4a50-ae00-5d24-ac96-e1c4fe6d152d": "Feste kleine Liste mit a ohne Artikel: a casa, a scuola, a letto, a teatro, a tavola. Wo und wohin gleich: Sono a casa / Vado a casa. Mit Zusatz: nella casa di Marco. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Sono a casa. = Ich bin zu Hause. · Torno a casa alle sei. = Ich komme um sechs nach Hause.", // a casa
+  "5be6ddc5-e667-56e1-8b05-4bc52b482546": "Städte → a, für „in“ und „nach“: Sono a Roma, Vado a Roma. Nicht: in Roma. Beispiele: Abito a Roma. = Ich wohne in Rom. · Domani vado a Roma. = Morgen fahre ich nach Rom.", // a Roma
+  "7fa8cff0-09a4-5e24-9294-9aba8ca11fe7": "Länder → in, für „in“ und „nach“: Sono in Italia, Vado in Italia. Mit Zusatz Artikel: nell'Italia del Sud. Beispiele: Siamo in Italia. = Wir sind in Italien. · Vado in Italia in estate. = Ich fahre im Sommer nach Italien.", // Sono in Italia.
+  "c845bbe4-d9a4-5fdc-aedc-21fdcc712828": "Viele Orte im Alltag → in ohne Artikel: in centro, in città, in ufficio. Mit Zusatz: nel centro di Roma. Beispiele: Lavoro in centro. = Ich arbeite im Zentrum. · Andiamo in centro? = Gehen wir ins Zentrum?", // in centro
+  "1d8c45bc-31ab-57ac-ade3-746539137f7e": "in città (in der Stadt / in die Stadt) – Kurzform ohne Artikel. Gegenteil: in campagna. Beispiele: Abito in città. = Ich wohne in der Stadt. · Oggi vado in città. = Heute fahre ich in die Stadt.", // in città
+  "53f3a68d-1dcd-58dc-987b-dad070d1fd77": "in campagna = auf dem Land – mit in, ohne Artikel (wie in montagna, in città). Beispiele: Abitano in campagna. = Sie wohnen auf dem Land. · Andiamo in campagna. = Wir fahren aufs Land.", // in campagna
+  "ec1f07e8-c5ce-5a18-b83f-3aefc78e2933": "in montagna = in den / in die Berge – mit in. Aber: al mare (am Meer). Beispiele: D'inverno vado in montagna. = Im Winter fahre ich in die Berge. · Siamo in montagna. = Wir sind in den Bergen.", // in montagna
+  "6bb5bf70-a35e-5435-87df-cddee812614a": "al mare = am Meer / ans Meer – der Ort (Strand, Urlaub): a + Artikel, wie al cinema, al bar. Im Wasser selbst: in mare oder in acqua. Beispiele: Sono al mare. = Ich bin am Meer. · Andiamo al mare! = Fahren wir ans Meer!", // al mare
+  "28cbf0d8-277a-5434-bdf0-93f3fdb6185a": "in vacanza = im / in den Urlaub – feste Wendung mit in. Ebenso: in viaggio (auf Reisen). Beispiele: Sono in vacanza. = Ich bin im Urlaub. · Andiamo in vacanza ad agosto. = Wir fahren im August in Urlaub.", // in vacanza
+  "3a89e0e4-f77c-5e56-a927-4a209786e043": "in ufficio – Arbeitsorte oft mit in ohne Artikel (in banca, in fabbrica). Mit Zusatz: nell'ufficio di Marco. Beispiele: Sono in ufficio. = Ich bin im Büro. · Vado in ufficio alle otto. = Ich gehe um acht ins Büro.", // in ufficio
+  "663e41d9-f196-58f6-89be-d19c75dce2dd": "Öffentliche Orte → in ohne Artikel: in banca, in posta, in chiesa. Mit Zusatz: nella banca di mio padre. Beispiele: Lavoro in banca. = Ich arbeite in einer Bank. · Devo andare in banca. = Ich muss zur Bank.", // in banca
+  "21675671-5caa-5518-8643-557cdcce5e4d": "Geschäfte auf -ia → in ohne Artikel: in farmacia, in libreria, in pizzeria. Zur Person: dal farmacista. Beispiele: Sono in farmacia. = Ich bin in der Apotheke. · Vado in farmacia. = Ich gehe in die Apotheke.", // in farmacia
+  "f2049aa9-9b13-5c67-a4ce-afc0c7d5d10c": "a scuola – kleine feste Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro). Mit Zusatz: alla scuola di mio figlio. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: I bambini sono a scuola. = Die Kinder sind in der Schule. · Vado a scuola a piedi. = Ich gehe zu Fuß zur Schule.", // a scuola
+  "d7f2ffb4-6aeb-501b-b7a8-783900dbba0d": "a letto = ins / im Bett – feste Wendung. Auf dem Bett (oben drauf): sul letto. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Vado a letto. = Ich gehe ins Bett. · Sono ancora a letto. = Ich bin noch im Bett.", // a letto
+  "3ab3bb85-951b-5736-baa9-283a79f150c9": "a teatro – ohne Artikel (Ausnahme!). Aber das Kino: al cinema. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Stasera andiamo a teatro. = Heute Abend gehen wir ins Theater. · Sono a teatro. = Ich bin im Theater.", // a teatro
+  "c251bf7a-edf2-52a1-83c1-f8d54e21defa": "al cinema – a + Artikel (a + il). Merke den Unterschied: a teatro, aber al cinema. Beispiele: Vado al cinema. = Ich gehe ins Kino. · Ci vediamo al cinema. = Wir sehen uns im Kino.", // al cinema
+  "1e70b96f-3ad7-5ed9-ad51-5fb88a68d071": "al bar – a + Artikel, wie al ristorante, al supermercato. Beispiele: Sono al bar. = Ich bin in der Bar. · Prendiamo un caffè al bar. = Trinken wir einen Kaffee in der Bar.", // al bar
+  "fb2897a3-342a-5c29-8202-c2b974685232": "al ristorante – a + Artikel. Auch: in un ristorante (in einem Restaurant), mit unbestimmtem Artikel dann in. Beispiele: Mangiamo al ristorante. = Wir essen im Restaurant. · Andiamo al ristorante? = Gehen wir ins Restaurant?", // al ristorante
+  "697db7c4-2aab-5e2c-a093-225788157128": "alla stazione – Verkehrsorte mit a + Artikel: alla stazione, all'aeroporto, alla fermata. Beispiele: Ti aspetto alla stazione. = Ich warte am Bahnhof auf dich. · Vado alla stazione. = Ich gehe zum Bahnhof.", // alla stazione
+  "93d0ef48-1224-5c65-b7f0-1dbef5f7cad6": "all'aeroporto – a + l' (vor Selbstlaut). Wie alla stazione. Beispiele: Sono all'aeroporto. = Ich bin am Flughafen. · Ti porto all'aeroporto. = Ich bringe dich zum Flughafen.", // all'aeroporto
+  "5c7019bd-dce3-5643-b898-121b040115d7": "Zu / bei einer Person → da + Artikel: dal medico, dal dentista. Wohin und wo sind gleich: „zum Arzt“ und „beim Arzt“ = dal medico. Nicht: al medico (das hieße „dem Arzt“, z. B. scrivo al medico). Beispiele: Sono dal medico. = Ich bin beim Arzt. · Domani vado dal medico. = Morgen gehe ich zum Arzt.", // dal medico
+  "806bf178-b03a-5832-96d5-c704f9f8ad3b": "Zu / bei einer Person → da: da Marco (bei Namen ohne Artikel). Vado da Marco = ich gehe zu Marco. Con Marco hieße „mit Marco“. Beispiele: Sono da Marco. = Ich bin bei Marco. · Stasera vado da Marco. = Heute Abend gehe ich zu Marco.", // da Marco
+  "8d3755fb-7840-5252-9651-0f195881803c": "Verkehrsmittel → in ohne Artikel: in macchina, in treno, in aereo. Auch richtig: con la macchina. Ausnahme: a piedi. Beispiele: Sono in macchina. = Ich bin im Auto. · Vado in macchina. = Ich fahre mit dem Auto.", // in macchina
+  "08433111-a467-5a6e-ab11-63a5ecb09a07": "Verkehrsmittel → in: in treno. Auch richtig: col treno / con il treno. Beispiele: Sono in treno. = Ich bin im Zug. · Vado a Roma in treno. = Ich fahre mit dem Zug nach Rom.", // in treno
+  "8fad8603-7714-51f7-96f2-b53d6150f5f3": "Verkehrsmittel → in: in autobus. Auch richtig: con l'autobus. Beispiele: Sono in autobus. = Ich bin im Bus. · Vado al lavoro in autobus. = Ich fahre mit dem Bus zur Arbeit.", // in autobus
+  "1151467e-37a1-5a32-9048-e2a87b1815ef": "Verkehrsmittel → in: in aereo. Auch richtig: con l'aereo. Beispiele: Sono in aereo. = Ich bin im Flugzeug. · Andiamo in Sicilia in aereo. = Wir fliegen nach Sizilien.", // in aereo
+  "a0611ecd-b921-5ab4-8555-d7ee0f6301b2": "Verkehrsmittel → in: in bicicletta (kurz: in bici). Auch richtig: con la bici. Beispiele: Vado in bici. = Ich fahre mit dem Rad. · Vengo in bicicletta. = Ich komme mit dem Fahrrad.", // in bicicletta
+  "6119da56-9ed3-573b-9646-52f2f1f1606f": "Uhrzeit → alle (a + le ore): alle otto. Nur bei mezzogiorno, mezzanotte und l'una anders: a mezzogiorno, all'una. Beispiele: Arrivo alle otto. = Ich komme um acht an. · Il film comincia alle nove. = Der Film fängt um neun an.", // alle otto
+  "92947825-366d-5a79-a34c-f9382dcc113e": "von … bis bei Uhrzeiten → dalle … alle (le nove, le cinque). Beispiele: Lavoro dalle nove alle cinque. = Ich arbeite von neun bis fünf. · Il negozio è aperto dalle dieci alle sette. = Das Geschäft ist von zehn bis sieben offen.", // dalle nove alle cinque
+  "6b5c9575-f4bb-5e8d-8a1d-8ddd8d46e4db": "von … bis bei Tagen → dal … al: dal lunedì al venerdì. Auch richtig: da lunedì a venerdì (ohne Artikel, eher für eine bestimmte Woche). Beispiele: Lavoro dal lunedì al venerdì. = Ich arbeite von Montag bis Freitag. · Siamo aperti dal martedì alla domenica. = Wir haben von Dienstag bis Sonntag offen.", // dal lunedì al venerdì
+  "c6571526-d942-5d04-be83-acac98d3255b": "Monate → a. Auch richtig: in maggio. Vor Selbstlaut: ad aprile, ad agosto. Beispiele: Sono nato a maggio. = Ich bin im Mai geboren. · Andiamo in Italia a giugno. = Wir fahren im Juni nach Italien.", // a maggio
+  "60d3459f-1290-5bcb-90ca-9f6f5f8d5331": "Jahreszeiten → in: in estate, in inverno. Auch richtig: d'estate, d'inverno. Beispiele: In estate fa caldo. = Im Sommer ist es heiß. · In estate andiamo al mare. = Im Sommer fahren wir ans Meer.", // in estate
+  "6ae0e16d-f3e0-5a75-8cb4-0c141798bbe5": "Tageszeit → di: di mattina, di sera, di notte. Auch richtig: la mattina (morgens). Beispiele: Di mattina bevo un caffè. = Morgens trinke ich einen Kaffee. · Lavoro di mattina. = Ich arbeite vormittags.", // di mattina
+  "2eaadca0-ea09-52bb-a56d-a80f63cb0fd3": "Tageszeit → di: di notte (nachts). Auch: la notte. Beispiele: Di notte dormo. = Nachts schlafe ich. · Di notte fa freddo. = Nachts ist es kalt.", // di notte
+  "86875f5b-34fd-5014-a6d2-3ae79212b43f": "„in“ (Zeit, Zukunft) → fra oder tra – beides gleich. Nicht: in due giorni (das hieße „innerhalb von zwei Tagen“). Beispiele: Parto fra due giorni. = Ich fahre in zwei Tagen ab. · Torno tra due giorni. = Ich komme in zwei Tagen zurück.", // fra due giorni
+  "2169aa80-3b47-5019-a592-ab504bdcde0e": "tra poco = gleich, in Kürze. Auch richtig: fra poco. Beispiele: Arrivo tra poco. = Ich komme gleich. · Il treno parte fra poco. = Der Zug fährt gleich ab.", // tra poco
+  "a96a32d5-6f7f-5ac2-b00d-d4286ad67ead": "„seit“ → da + Gegenwart: Abito qui da tre anni. Vorbei wäre per: Ho abitato lì per tre anni. Beispiele: Abito qui da tre anni. = Ich wohne seit drei Jahren hier. · Studio italiano da tre mesi. = Ich lerne seit drei Monaten Italienisch.", // da tre anni
+  "7be6999f-26e4-5f3f-ac19-10cf0795f3ef": "Dauer „eine Woche lang“ → per. Oft kann per auch wegfallen: Resto una settimana. Seit wäre da. Beispiele: Resto per una settimana. = Ich bleibe eine Woche. · Ho lavorato lì per un anno. = Ich habe dort ein Jahr lang gearbeitet.", // per una settimana
+  "c216121c-28b2-5e8a-84c7-a33de7945e6d": "in ritardo = zu spät – feste Wendung mit in. Gegenteil: in anticipo, in orario. Beispiele: Il treno è in ritardo. = Der Zug hat Verspätung. · Scusa, sono in ritardo! = Entschuldige, ich bin spät dran!", // in ritardo
+  "e3216ac8-5069-518a-9dda-f65ae0e9bfd8": "in anticipo = zu früh – feste Wendung mit in. Beispiele: Sono arrivato in anticipo. = Ich bin zu früh angekommen. · Il treno è in anticipo. = Der Zug ist zu früh.", // in anticipo
+  "1b7a7253-6421-5ce7-a510-0fc5fc267fa9": "in tempo = rechtzeitig. Pünktlich: in orario. Beispiele: Siamo arrivati in tempo. = Wir sind rechtzeitig angekommen. · Ce la faccio in tempo? = Schaffe ich es rechtzeitig?", // in tempo
+  "b0d2c327-8cb1-532c-b3d9-d74712e1cd34": "Inhalt → di: una tazza di tè (eine Tasse Tee). Mit da hieße es den Zweck: una tazza da tè = eine Teetasse. Beispiele: Vorrei una tazza di tè. = Ich hätte gern eine Tasse Tee. · Bevo una tazza di caffè. = Ich trinke eine Tasse Kaffee.", // una tazza di tè
+  "088d2388-ca38-5177-bc1b-31c03794dbec": "Sorte / Zutat → di: la crema di pistacchio. Man hört auch: crema al pistacchio. Beispiele: Mi piace la crema di pistacchio. = Ich mag Pistaziencreme. · Un cornetto alla crema? = Ein Hörnchen mit Creme?", // la crema di pistacchio
+  "d9655164-d523-57e1-b04c-fe3431633f82": "Geschmack → a + Artikel: il gelato al cioccolato, alla fragola. Nicht: gelato di cioccolato. Beispiele: Un gelato al cioccolato, per favore. = Ein Schokoladeneis, bitte. · Prendo il gelato alla fragola. = Ich nehme das Erdbeereis.", // il gelato al cioccolato
+  "81945d0c-6f4c-5ed4-844c-4601713441af": "Zutat / Soße → a + Artikel: alle vongole (a + le), al pomodoro. Beispiele: Prendo gli spaghetti alle vongole. = Ich nehme Spaghetti mit Venusmuscheln. · Pasta al pomodoro. = Nudeln mit Tomatensoße.", // gli spaghetti alle vongole
+  "572b7fe6-7a99-5362-9e43-b5f8bd53e7b5": "Belag → a + Artikel: il panino al prosciutto. Auch richtig: il panino con il prosciutto. Beispiele: Vorrei un panino al prosciutto. = Ich hätte gern ein Schinkenbrötchen. · Un panino con il formaggio. = Ein Käsebrötchen.", // il panino al prosciutto
+  "e46cce57-dd9b-5133-952f-cd3ddcfa7093": "Zweck „zu …“ → da + Grundform: qualcosa da bere, da mangiare, molto da fare. Beispiele: Vuoi qualcosa da bere? = Möchtest du etwas zu trinken? · Non c'è niente da bere. = Es gibt nichts zu trinken.", // qualcosa da bere
+  "6c084e54-4438-55b9-998d-b6c66fc4e2cc": "Zweck „zu …“ → da + Grundform: qualcosa da mangiare. Beispiele: C'è qualcosa da mangiare? = Gibt es etwas zu essen? · Ho molto da fare. = Ich habe viel zu tun.", // qualcosa da mangiare
+  "eeff24f8-6d19-5f45-9907-218b9f31b0a7": "Zweck „für“ → da: gli occhiali da sole (Brille für die Sonne), la camera da letto. Beispiele: Dove sono i miei occhiali da sole? = Wo ist meine Sonnenbrille? · Compro un costume da bagno. = Ich kaufe einen Badeanzug.", // gli occhiali da sole
+  "bad9637c-b841-5f72-b923-fccc732ef59e": "pensare a = denken an (Person, Sache). pensare di + Grundform = vorhaben: Penso di partire. Beispiele: Penso a te. = Ich denke an dich. · Penso alle vacanze. = Ich denke an den Urlaub.", // pensare a
+  "2a59f36f-c010-5c6d-b2e6-f0210c4016b2": "parlare di = sprechen über. Mit jemandem: parlare con. Zu jemandem: parlare a. Beispiele: Parliamo di calcio. = Wir sprechen über Fußball. · Parlo con Anna. = Ich spreche mit Anna.", // parlare di
+  "972493f4-6e5c-5e2e-9cd0-0bd51ef6836c": "telefonare a qualcuno = jemanden anrufen (im Italienischen „jemandem telefonieren“): telefono a Marco. Auch: chiamare Marco (ohne a). Beispiele: Telefono a Marco. = Ich rufe Marco an. · Telefono alla mamma ogni sera. = Ich rufe jeden Abend Mama an.", // telefonare a
+  "7bde4e3f-53b2-5bab-971d-3cb52c1572a3": "cominciare a + Grundform: comincio a lavorare. Faustregel: Anfangen und Lernen oft mit a. Beispiele: Comincio a lavorare alle otto. = Ich fange um acht an zu arbeiten. · Comincia a piovere. = Es fängt an zu regnen.", // cominciare a
+  "88ca3b2d-101e-5ad2-99b7-d46e75d812a8": "smettere di + Grundform = aufhören zu: smetto di fumare. Faustregel: Aufhören oft mit di. Beispiele: Smetto di fumare. = Ich höre auf zu rauchen. · Ha smesso di piovere. = Es hat aufgehört zu regnen.", // smettere di
+  "7184e464-6e60-57aa-b2ff-8f03f22870c2": "Zu einer Person → da + Artikel: dal medico. Wohin und wo sind gleich – im Deutschen „zum Arzt“ und „beim Arzt“, im Italienischen beides dal medico. Nicht: al medico. Beispiele: Vado dal medico. = Ich gehe zum Arzt. · Sono dal medico. = Ich bin beim Arzt. · Vengo dal medico. = Ich komme vom Arzt. · andare (gehen / fahren): vado · vai · va · andiamo · andate · vanno. venire (kommen): vengo · vieni · viene · veniamo · venite · vengono.", // Vado dal medico.
+  "4f80b41f-a103-521e-84eb-7ca4636219da": "bei jemandem → da: da Marco. Sono con Marco hieße „ich bin mit Marco zusammen“. Beispiele: Stasera sono da Marco. = Heute Abend bin ich bei Marco. · Dormo da mia sorella. = Ich schlafe bei meiner Schwester.", // Stasera sono da Marco.
+  "ac909ef5-7cde-50ab-b3e2-58728b315157": "Länder → in, Städte → a. Auch richtig: Abito a Berlino, in Germania. Beispiele: Abito in Germania. = Ich wohne in Deutschland. · Abito a Berlino. = Ich wohne in Berlin.", // Abito in Germania, a Berlino.
+  "d9943793-971a-5663-a3b5-942a971aef75": "auf → su + il = sul. Auch richtig: sopra il tavolo. Beispiele: Il libro è sul tavolo. = Das Buch liegt auf dem Tisch. · Metti le chiavi sul tavolo. = Leg die Schlüssel auf den Tisch.", // Il libro è sul tavolo.
+  "ada29e87-369c-50e8-9494-f709d1a9f926": "in + la = nella. Ohne Zusatz geht auch die Kurzform: in borsa. Beispiele: Le chiavi sono nella borsa. = Die Schlüssel sind in der Tasche. · Il telefono è in borsa. = Das Handy ist in der Tasche.", // Le chiavi sono nella borsa.
+  "6ece26c1-d8dd-5bdc-8da3-1143029bb463": "„in“ (Zukunft) → fra / tra: Torno tra un'ora – beides richtig. Beispiele: Torno fra un'ora. = Ich bin in einer Stunde zurück. · Ci vediamo tra un'ora. = Wir sehen uns in einer Stunde.", // Torno fra un'ora.
+  "7aeae099-4213-5976-8765-c34d59019ac7": "„seit“ → da + Gegenwart: Studio da un mese. Nicht: per un mese (das hieße „einen Monat lang“). Beispiele: Studio italiano da un mese. = Ich lerne seit einem Monat Italienisch. · Lavoro qui da un anno. = Ich arbeite seit einem Jahr hier.", // Studio italiano da un mese.
+  "2b9337a2-7f9a-51b7-8ce6-a215a966ac1f": "pensare a = denken an: Penso a te. Mit Fürwort auch: Ti penso. Beispiele: Penso spesso a te. = Ich denke oft an dich. · Ti penso. = Ich denke an dich.", // Penso spesso a te.
+  "edebc4ef-3571-5748-8d5e-23a1489cf334": "Geschäfte auf -ia → in ohne Artikel: in libreria (Buchhandlung). Achtung: la biblioteca = Bibliothek. Beispiele: Compro il libro in libreria. = Ich kaufe das Buch in der Buchhandlung. · Sono in libreria. = Ich bin in der Buchhandlung.", // in libreria
+  "70ba2ab9-2cdf-58be-852f-efb84c3858af": "Geschäfte auf -ia → in ohne Artikel: in pizzeria. Mit Zusatz: nella pizzeria di Gino. Beispiele: Mangiamo in pizzeria. = Wir essen in der Pizzeria. · Stasera andiamo in pizzeria. = Heute Abend gehen wir in die Pizzeria.", // in pizzeria
+  "a56b4b4a-2127-55ea-9886-338195c15c00": "Geschäfte auf -ia → in: in panetteria. Zur Person: dal panettiere / dal fornaio. Beispiele: Compro il pane in panetteria. = Ich kaufe das Brot in der Bäckerei. · Vado dal panettiere. = Ich gehe zum Bäcker.", // in panetteria
+  "229ce314-d2fa-5224-8317-7c61484f093d": "Der Laden → in: in macelleria. Die Person → da: dal macellaio. Beispiele: Sono in macelleria. = Ich bin in der Metzgerei. · Vado dal macellaio. = Ich gehe zum Metzger.", // in macelleria
+  "a62a3eec-5553-53df-b46a-d683d5b687fa": "Geschäfte auf -ia → in: in gelateria. Beispiele: Andiamo in gelateria! = Gehen wir in die Eisdiele! · Siamo in gelateria. = Wir sind in der Eisdiele.", // in gelateria
+  "ae8d1b6c-d272-5177-b113-6f94b3d6609e": "in negozio = im / ins Geschäft. Man hört auch: al negozio. Mit Zusatz: nel negozio di scarpe. Beispiele: Lavoro in negozio. = Ich arbeite im Geschäft. · L'ho visto nel negozio di scarpe. = Ich habe es im Schuhgeschäft gesehen.", // in negozio
+  "4df81661-1c31-542c-a730-ae12bf39d5cf": "Zur Person → da + Artikel: dal macellaio. Der Laden wäre: in macelleria. Beispiele: Vado dal macellaio. = Ich gehe zum Metzger. · Sono dal macellaio. = Ich bin beim Metzger.", // dal macellaio
+  "9909bf30-b12b-5c4e-a7e3-45d9680ea30c": "Zur Person → da + Artikel: dal dentista. Beispiele: Vado dal dentista. = Ich gehe zum Zahnarzt. · Sono dal dentista. = Ich bin beim Zahnarzt.", // dal dentista
+  "f314bf94-3574-596e-9f7f-ed4a9b4f76f2": "Zur Person → da + Artikel: dal parrucchiere. Beispiele: Vado dal parrucchiere. = Ich gehe zum Friseur. · Sono dal parrucchiere. = Ich bin beim Friseur.", // dal parrucchiere
+  "5605dda8-204f-52ae-9cc1-fe25fe02028a": "da me = bei mir / zu mir: Vieni da me? Ebenso: da te, da lui, da noi. Beispiele: Vieni da me stasera? = Kommst du heute Abend zu mir? · Dormi da me. = Du schläfst bei mir.", // da me
+  "0ae56c7c-036b-596b-ad56-a1bad5616d93": "da te = bei dir / zu dir. Con te hieße „mit dir“. Beispiele: Vengo da te domani. = Ich komme morgen zu dir. · Sono da te alle otto. = Ich bin um acht bei dir.", // da te
+  "fb5fd7d8-d26b-5fb5-9edb-5fd238f68aef": "Räume der Wohnung → in ohne Artikel: in cucina, in bagno, in camera. Mit Zusatz: nella cucina nuova. Beispiele: La mamma è in cucina. = Mama ist in der Küche. · Vado in cucina. = Ich gehe in die Küche.", // in cucina
+  "50f34084-be66-5049-bb60-a3e7bbdf202a": "Räume → in: in bagno. Man hört auch: al bagno (zur Toilette gehen). Beispiele: Sono in bagno. = Ich bin im Bad. · Vado in bagno. = Ich gehe ins Bad.", // in bagno
+  "639cbe09-441e-5996-b3ef-0aef6d8e422d": "Räume → in: in camera (im Zimmer / Schlafzimmer). Mit Zusatz: nella mia camera. Beispiele: Sono in camera. = Ich bin im Zimmer. · Vado in camera mia. = Ich gehe in mein Zimmer.", // in camera
+  "8ea3da74-01ba-58c5-ae25-acb968d0a8c8": "Garten → in. Auch richtig: nel giardino. Beispiele: Mangiamo in giardino. = Wir essen im Garten. · I bambini sono nel giardino. = Die Kinder sind im Garten.", // in giardino
+  "89a58b1b-b8c3-5149-865f-37a5cfc53b02": "Haushalt → in ohne Artikel: in frigo. Auch richtig: nel frigo, in frigorifero. Mit Zusatz nur: nel mio frigo. Beispiele: Il latte è in frigo. = Die Milch ist im Kühlschrank. · Metti la birra in frigo! = Stell das Bier in den Kühlschrank!", // in frigo
+  "b5f58010-0a31-5f63-b8e2-cccbe38da47a": "Mit Besitzwort immer Artikel: il mio frigo → in + il mio = nel mio. Nicht: in mio frigo. Beispiele: Nel mio frigo c'è il latte. = In meinem Kühlschrank ist Milch. · Nel tuo frigo non c'è niente. = In deinem Kühlschrank ist nichts.", // nel mio frigo
+  "0126e25f-8ec3-59e1-ae5c-b66766e25875": "Haushalt → in: in forno. Auch richtig: nel forno. Beispiele: La pizza è in forno. = Die Pizza ist im Ofen. · Metto la torta in forno. = Ich schiebe den Kuchen in den Ofen.", // in forno
+  "2d384af9-b4a6-5783-8a1c-960069e3fff6": "Haushalt / Alltag → in: in tasca (in der Hosentasche). Auch richtig: nella tasca. Beispiele: Ho le chiavi in tasca. = Ich habe die Schlüssel in der Tasche. · Metti il telefono in tasca. = Steck das Handy in die Tasche.", // in tasca
+  "0c8c262e-68bd-5eda-85bb-ad8ffa414f97": "Haushalt / Alltag → in: in borsa. Auch richtig: nella borsa. Beispiele: Il portafoglio è in borsa. = Der Geldbeutel ist in der Tasche. · Ho un ombrello in borsa. = Ich habe einen Schirm in der Tasche.", // in borsa
+  "13f62dfe-081d-58e2-8312-a95a67d8b528": "Keine Kurzform: nel cassetto – immer mit Artikel (wie nell'armadio). Nicht: in cassetto. Beispiele: Le chiavi sono nel cassetto. = Die Schlüssel sind in der Schublade. · Metto i documenti nel cassetto. = Ich lege die Papiere in die Schublade.", // nel cassetto
+  "11aec92e-fe8f-58da-94b8-27c4220e7a65": "Keine Kurzform: nell'armadio – immer mit Artikel. Beispiele: Le camicie sono nell'armadio. = Die Hemden sind im Schrank. · Metti la giacca nell'armadio. = Häng die Jacke in den Schrank.", // nell'armadio
+  "66c0dec2-3836-5a87-aac6-1982840bcfce": "Öffentliche Orte → in: in posta. Man hört auch: alla posta. Beispiele: Vado in posta. = Ich gehe zur Post. · Sono in posta. = Ich bin auf der Post.", // in posta
+  "3694edeb-aec4-53c9-b644-a1de8ecabb74": "Öffentliche Orte → in ohne Artikel: in chiesa. Mit Zusatz: nella chiesa di San Marco. Beispiele: La domenica vado in chiesa. = Sonntags gehe ich in die Kirche. · Siamo in chiesa. = Wir sind in der Kirche.", // in chiesa
+  "d1d2e2be-7dd0-5c44-ad8c-ead4eecdfa96": "Öffentliche Orte → in: in biblioteca. Beispiele: Studio in biblioteca. = Ich lerne in der Bibliothek. · Vado in biblioteca. = Ich gehe in die Bibliothek.", // in biblioteca
+  "de459021-9f6a-52bc-82c9-12602484d276": "Öffentliche Orte → in: in palestra. Beispiele: Vado in palestra. = Ich gehe ins Fitnessstudio. · Sono in palestra. = Ich bin im Fitnessstudio.", // in palestra
+  "971664f9-4053-5ed2-a6c6-9729f8424990": "Öffentliche Orte → in: in piscina. Beispiele: Vado in piscina. = Ich gehe ins Schwimmbad. · I bambini sono in piscina. = Die Kinder sind im Schwimmbad.", // in piscina
+  "c49033b3-68dd-5722-9d53-19084afac1de": "in piazza = auf dem Platz / auf den Platz – mit in, ohne Artikel. Mit Name: in Piazza Navona. Beispiele: Ci vediamo in piazza. = Wir sehen uns auf dem Platz. · C'è un mercato in piazza. = Auf dem Platz ist ein Markt.", // in piazza
+  "462efdf0-71d5-5730-98cc-c5083338f447": "a + Artikel (auswendig): al supermercato. Nicht: in supermercato. Beispiele: Vado al supermercato. = Ich gehe in den Supermarkt. · Sono al supermercato. = Ich bin im Supermarkt.", // al supermercato
+  "791f8726-29ba-537c-8bad-5bd63f87feb8": "Park → a + Artikel: al parco. Auch richtig: nel parco (drinnen im Park). Beispiele: Andiamo al parco. = Gehen wir in den Park. · I bambini giocano nel parco. = Die Kinder spielen im Park.", // al parco
+  "c4a0c067-122d-55a5-b096-69721c4c8f9e": "a + lo (vor st-) = allo: allo stadio. Beispiele: Domenica vado allo stadio. = Am Sonntag gehe ich ins Stadion. · Siamo allo stadio. = Wir sind im Stadion.", // allo stadio
+  "849c5000-4205-5de1-9e24-1ebc89b711b9": "a tavola = bei Tisch / zu Tisch – feste Wendung ohne Artikel. Auf dem Tisch (Gegenstand): sul tavolo. Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: A tavola! = Zu Tisch! / Essen ist fertig! · Siamo a tavola. = Wir sitzen beim Essen.", // a tavola
+  "6a229719-8b48-54b7-a81a-80401c354c48": "Mit Zusatz → Artikel: in banca, aber nella banca di mio padre. Beispiele: Lavoro in banca. = Ich arbeite in einer Bank. · Lavoro nella banca di mio padre. = Ich arbeite in der Bank meines Vaters.", // nella banca di mio padre
+  "bea3997b-c20b-54a0-9e69-456e8ac947a5": "Kleine Inseln wie Städte → a: a Capri, a Ischia. Große Inseln → in: in Sicilia. Beispiele: Siamo a Capri. = Wir sind auf Capri. · Andiamo a Ischia. = Wir fahren nach Ischia.", // a Capri
+  "248ea8a2-5dfb-5f38-b42b-246db3ed5065": "Große Inseln und Regionen → in: in Sicilia, in Sardegna. Kleine Inseln → a. Beispiele: Abito in Sicilia. = Ich wohne auf Sizilien. · Andiamo in Sardegna. = Wir fahren nach Sardinien.", // in Sicilia
+  "a4b56ad3-5e97-5547-a906-e24d0ccfcd13": "Regionen → in ohne Artikel: in Toscana. Mit Zusatz: nella Toscana del Sud. Beispiele: Siamo in Toscana. = Wir sind in der Toskana. · Vado in Puglia. = Ich fahre nach Apulien.", // in Toscana
+  "fdeab295-65c5-5ef1-ab06-7b94d2d46ddc": "Länder in der Mehrzahl haben einen Artikel: negli Stati Uniti (in + gli). Ebenso: nei Paesi Bassi. Beispiele: Mia sorella abita negli Stati Uniti. = Meine Schwester wohnt in den USA. · Vado negli Stati Uniti. = Ich fliege in die USA.", // negli Stati Uniti
+  "f0e16174-710d-5adf-901f-aa93414e3adb": "Herkunft mit essere → di: Sono di Roma. Mit venire → da: Vengo da Roma. Beispiele: Sono di Roma. = Ich bin aus Rom. · Di dove sei? = Woher bist du?", // Sono di Roma.
+  "abf877c2-9e3c-5ad7-93ea-7be80197502c": "Bewegung „von … her“ mit venire → da. Herkunft mit essere wäre di: Sono di Roma. Beispiele: Vengo da Roma. = Ich komme (gerade) aus Rom. · Da dove vieni? = Woher kommst du? · andare (gehen / fahren): vado · vai · va · andiamo · andate · vanno. venire (kommen): vengo · vieni · viene · veniamo · venite · vengono.", // Vengo da Roma.
+  "3434302d-17fa-53e2-bce5-a5823203a93d": "Besitz → di: la macchina di Paolo (Paolos Auto). Nicht: la macchina da Paolo. Beispiele: È la macchina di Paolo. = Das ist Paolos Auto. · La casa di mia nonna è grande. = Das Haus meiner Oma ist groß.", // la macchina di Paolo
+  "0084a593-5ead-59f2-9808-8a58e10f1012": "Inhalt → di: un bicchiere di vino (ein Glas Wein). Zweck wäre da: un bicchiere da vino = ein Weinglas. Beispiele: Un bicchiere di vino rosso, per favore. = Ein Glas Rotwein, bitte. · Bevo un bicchiere d'acqua. = Ich trinke ein Glas Wasser.", // un bicchiere di vino
+  "fc88fdb2-8b1c-5204-988e-9a3f126f30a4": "Zweck → da: un bicchiere da vino = ein Weinglas (leer). Gefüllt: un bicchiere di vino. Beispiele: Mi serve un bicchiere da vino. = Ich brauche ein Weinglas. · Ho comprato sei bicchieri da vino. = Ich habe sechs Weingläser gekauft.", // un bicchiere da vino
+  "2dbc41eb-597d-5c2e-a2ab-2536de9cb3cb": "Mengenangaben → di: un chilo di pane, un litro di latte, un po' di sale. Beispiele: Un chilo di pane, per favore. = Ein Kilo Brot, bitte. · Un litro di latte. = Ein Liter Milch.", // un chilo di pane
+  "64a3d846-b7eb-5de4-9238-8fad2cf1489e": "Material → di: di legno, di plastica. Auch richtig: in legno (vor allem im Handel). Beispiele: Il tavolo è di legno. = Der Tisch ist aus Holz. · Una borsa di pelle. = Eine Ledertasche.", // di legno
+  "acdfba19-458a-5a97-bea9-24a47212339b": "Zweck → da: il costume da bagno (Badeanzug), la camera da letto. Beispiele: Ho dimenticato il costume da bagno. = Ich habe den Badeanzug vergessen. · La camera da letto è grande. = Das Schlafzimmer ist groß.", // il costume da bagno
+  "6ebf15c7-65e1-5bbe-abd9-9588781d586e": "Wert eines Scheins / einer Briefmarke → da: un biglietto da dieci euro. Beispiele: Ho solo un biglietto da dieci euro. = Ich habe nur einen Zehn-Euro-Schein. · Un francobollo da un euro. = Eine Briefmarke zu einem Euro.", // un biglietto da dieci euro
+  "06bece49-c780-51c5-be12-d3f07e57e84a": "„als“ (Lebensabschnitt) → da: da bambino, da giovane. Auch richtig: quando ero bambino. Beispiele: Da bambino abitavo a Roma. = Als Kind habe ich in Rom gewohnt. · Da giovane giocavo a calcio. = Als junger Mensch habe ich Fußball gespielt.", // da bambino
+  "d294ee94-fee2-5831-bd17-8c89d5c43e5a": "Feste Wendung: uscire di casa. Man hört auch: uscire da casa. Beispiele: Esco di casa alle sette. = Ich gehe um sieben aus dem Haus. · Oggi non esco di casa. = Heute gehe ich nicht aus dem Haus.", // uscire di casa
+  "8b0a2c4c-8cbf-5136-a13f-92c78217c442": "Art und Weise → con: con calma, con piacere. Auch richtig: con tranquillità. Beispiele: Fai con calma! = Lass dir Zeit! · Mangiamo con calma. = Wir essen in Ruhe.", // con calma
+  "a5266db8-7761-54eb-97ad-0dfef171743a": "„für“ → per: per te, per mia madre. Beispiele: Questo regalo è per te. = Dieses Geschenk ist für dich. · Lo faccio per te. = Ich mache es für dich.", // per te
+  "8f6e1256-1f0c-5096-a65a-83b2dba56b88": "Grund / Zweck → per: per lavoro (beruflich), per piacere. Beispiele: Sono qui per lavoro. = Ich bin beruflich hier. · Viaggio spesso per lavoro. = Ich reise oft beruflich.", // per lavoro
+  "94ffd908-0db8-5c14-8751-cf4144918a81": "Zug / Fahrkarte nach … → per. Auch richtig: il treno diretto a Napoli. Beispiele: Il treno per Napoli parte alle dieci. = Der Zug nach Neapel fährt um zehn. · Un biglietto per Firenze. = Eine Fahrkarte nach Florenz.", // il treno per Napoli
+  "913b3988-f467-57ed-80fe-49d222825c9b": "Zug aus … → da (Ausgangspunkt). Nach Mailand wäre per: il treno per Milano. Der Zug nach Rom: il treno per Roma (auch: il treno diretto a Roma). „a Roma“ steht, wenn du selbst hinfährst: Vado a Roma. Beispiele: Il treno da Milano è in ritardo. = Der Zug aus Mailand hat Verspätung. · Arrivo da Venezia. = Ich komme aus Venedig an.", // il treno da Milano
+  "47c7afe1-c404-5f84-90d1-3cc871b5655f": "auf → su + il = sul letto. Im Bett (drin, schlafen) wäre: a letto / nel letto. Beispiele: Il gatto dorme sul letto. = Die Katze schläft auf dem Bett. · Sono ancora a letto. = Ich bin noch im Bett.", // sul letto
+  "fac0a36c-903a-5f55-ad4a-f8cc2e247411": "di + Artikel = „etwas“: del pane (etwas Brot). Auch richtig: un po' di pane. Beispiele: Vorrei del pane. = Ich hätte gern (etwas) Brot. · Compro dei biscotti. = Ich kaufe ein paar Kekse.", // del pane
+  "2269691c-56e7-5623-a0f1-c5eba3d6885d": "di + l' = dell': dell'acqua (etwas Wasser). Auch richtig: un po' d'acqua. Beispiele: Vorrei dell'acqua. = Ich hätte gern (etwas) Wasser. · Mi dai un po' d'acqua? = Gibst du mir etwas Wasser?", // dell'acqua
+  "4eccbcbb-1cba-5812-840d-9c81128638e6": "Haltestelle → a + Artikel: alla fermata (an der / zur Haltestelle). Beispiele: Ti aspetto alla fermata. = Ich warte an der Haltestelle auf dich. · Scendo alla prossima fermata. = Ich steige an der nächsten Haltestelle aus.", // alla fermata
+  "e323acb8-a220-5662-b7f7-c46208b20f25": "an jemanden → a + Artikel: agli amici (a + gli). Mit Fürwort: Scrivo loro / Gli scrivo. Beispiele: Scrivo agli amici. = Ich schreibe den Freunden. · Do il libro alla mamma. = Ich gebe Mama das Buch.", // Scrivo agli amici.
+  "974f5be1-17f7-5d2f-841e-8a52c486ad12": "Zugehörigkeit → di + Artikel: della città (di + la). Beispiele: Il centro della città è bello. = Das Stadtzentrum ist schön. · La porta della casa. = Die Haustür.", // il centro della città
+  "45b801b2-a875-529b-83b9-3e76dfb18ced": "„vor“ (Vergangenheit) → fa, und es steht HINTER der Zeit: tre anni fa. Nicht: fa tre anni. Beispiele: Sono arrivato tre anni fa. = Ich bin vor drei Jahren angekommen. · L'ho visto due giorni fa. = Ich habe ihn vor zwei Tagen gesehen.", // tre anni fa
+  "724771a7-7cf7-5e18-849a-dc994f43f892": "Abgeschlossene Dauer → per: Ho lavorato per tre anni. Oft auch ohne per. Seit (dauert an) wäre da. Beispiele: Ho abitato a Roma per tre anni. = Ich habe drei Jahre lang in Rom gewohnt. · Ho dormito per dieci ore. = Ich habe zehn Stunden geschlafen.", // per tre anni
+  "c1f07a6f-3135-573d-9139-5802573cb859": "„innerhalb von“ → in: in due ore. In der Zukunft „in zwei Stunden“ wäre tra due ore. Beispiele: Lo faccio in due ore. = Ich mache es in (innerhalb von) zwei Stunden. · Arrivo tra due ore. = Ich komme in zwei Stunden an.", // in due ore
+  "e6a88be4-f481-568c-b039-2189dfd37bb2": "a mezzogiorno, a mezzanotte – ohne Artikel. Sonst bei Uhrzeiten alle: alle otto. Beispiele: Mangiamo a mezzogiorno. = Wir essen um zwölf. · Arrivo all'una. = Ich komme um eins an.", // a mezzogiorno
+  "19214df2-ba27-5e85-9392-b0306719738e": "ungefähr → verso: verso le otto (gegen acht). Auch richtig: intorno alle otto. Beispiele: Arrivo verso le otto. = Ich komme gegen acht. · Ci vediamo verso sera. = Wir sehen uns gegen Abend.", // verso le otto
+  "2a437c92-65e5-5e3a-8d2b-047afc368ead": "Jeden Montag → nur der Artikel: il lunedì. Ohne Artikel heißt lunedì „(diesen) Montag“. Beispiele: Il lunedì vado in palestra. = Montags gehe ich ins Fitnessstudio. · Lunedì vado a Roma. = (Diesen) Montag fahre ich nach Rom.", // il lunedì
+  "f03f5574-60b1-50c6-8dd6-b32fd51e66e2": "Tageszeit → di: di sera. Auch richtig: la sera. Beispiele: Di sera guardo la TV. = Abends sehe ich fern. · La sera esco con gli amici. = Abends gehe ich mit Freunden aus.", // di sera
+  "34415e09-bf25-5f83-90ef-8b9d3e016a2f": "Jahreszeit → in: in inverno. Auch richtig: d'inverno. Beispiele: In inverno fa freddo. = Im Winter ist es kalt. · D'inverno vado a sciare. = Im Winter gehe ich Ski fahren.", // in inverno
+  "f415795d-b46d-53f6-b51c-0235e8a9b6b4": "Jahreszahl → nel (in + il anno): nel 2020. Nicht: in 2020. Beispiele: Nel 2020 sono stato in Italia. = 2020 war ich in Italien. · Sono nato nel 1970. = Ich bin 1970 geboren.", // nel 2020
+  "e2f0cd20-f183-5209-9083-fe1561501f9d": "Monate → a. Auch richtig: in giugno. Beispiele: A giugno andiamo al mare. = Im Juni fahren wir ans Meer. · Ad agosto fa caldo. = Im August ist es heiß.", // a giugno
+  "2831e1bc-be91-5ead-b8af-8ceeda87ffb4": "prima di = vor (zeitlich). Mit Grundform: prima di mangiare. Beispiele: Prima di cena faccio una passeggiata. = Vor dem Abendessen mache ich einen Spaziergang. · Prima di partire chiamo. = Bevor ich abfahre, rufe ich an.", // prima di cena
+  "d0c2c7dc-4362-5459-988b-6ea3c8600c72": "dopo = nach (zeitlich), meist ohne Präposition: dopo cena, dopo il lavoro. Vor Fürwörtern: dopo di me. Beispiele: Dopo cena guardiamo un film. = Nach dem Abendessen schauen wir einen Film. · Dopo il lavoro vado a casa. = Nach der Arbeit gehe ich nach Hause.", // dopo cena
+  "320532a8-015d-5600-a325-fddd93553a09": "bis → fino a: fino a domani. Auch kurz: a domani (Gruß: bis morgen!). Beispiele: Resto fino a domani. = Ich bleibe bis morgen. · A domani! = Bis morgen!", // fino a domani
+  "b5ef2c7d-c986-5625-ad39-bc45736b8872": "„seit“ → da: da ieri. Verb in der Gegenwart: Ho la febbre da ieri. Beispiele: Ho la febbre da ieri. = Ich habe seit gestern Fieber. · Piove da stamattina. = Es regnet seit heute Morgen.", // da ieri
+  "96455f39-337a-5f9e-b256-0e234ba27ca8": "„in“ (Zukunft) → fra / tra: fra un'ora – beides richtig. Beispiele: Il film comincia fra un'ora. = Der Film fängt in einer Stunde an. · Ci vediamo tra un'ora. = Wir sehen uns in einer Stunde.", // fra un'ora
+  "053272f6-fdc7-558b-a310-7c21f3748fc8": "vicino a = in der Nähe von. Feste Wendung: a casa mia (mia steht hinter casa). Nicht: vicino di. Beispiele: C'è un bar vicino a casa mia. = In der Nähe meiner Wohnung ist eine Bar. · Abito vicino alla stazione. = Ich wohne in der Nähe des Bahnhofs.", // vicino a casa mia
+  "0bfe6e9a-7905-514b-b372-79b9aa086c16": "accanto a = neben: accanto alla porta (a + la). Beispiele: Il bagno è accanto alla porta. = Das Bad ist neben der Tür. · Siediti accanto a me. = Setz dich neben mich.", // accanto alla porta
+  "a96d9646-d0b5-56bb-87c3-ed05c6bf35e9": "davanti a = vor (Ort): davanti al bar (a + il). Zeitlich „vor“ wäre prima di. Beispiele: Ci vediamo davanti al bar. = Wir treffen uns vor der Bar. · La macchina è davanti alla casa. = Das Auto steht vor dem Haus.", // davanti al bar
+  "db087717-3460-531f-9246-3fe66f8fa54d": "di fronte a = gegenüber: di fronte alla chiesa. Beispiele: Il museo è di fronte alla chiesa. = Das Museum ist gegenüber der Kirche. · Abito di fronte al parco. = Ich wohne gegenüber dem Park.", // di fronte alla chiesa
+  "157e14a9-9488-5820-be27-bbb6900a7b32": "dietro = hinter, meist ohne Präposition. Auch richtig: dietro alla casa. Beispiele: Il giardino è dietro la casa. = Der Garten ist hinter dem Haus. · Il parcheggio è dietro alla stazione. = Der Parkplatz ist hinter dem Bahnhof.", // dietro la casa
+  "0321b30f-6eb7-5c27-9cf3-d6b97f319a8d": "sotto = unter, ohne Präposition: sotto il tavolo. Beispiele: Il cane è sotto il tavolo. = Der Hund ist unter dem Tisch. · Le scarpe sono sotto il letto. = Die Schuhe sind unter dem Bett.", // sotto il tavolo
+  "ae495fad-e914-508c-b68f-6058c838e3c9": "lontano da = weit weg von. Nicht: lontano di. Beispiele: È lontano da qui? = Ist es weit von hier? · Abito lontano dal centro. = Ich wohne weit weg vom Zentrum.", // lontano da qui
+  "7f5ab87e-46e4-5a10-b36d-967c242722cf": "Entfernung → a: a cinque minuti (a piedi), a due chilometri. Beispiele: La stazione è a cinque minuti a piedi. = Der Bahnhof ist fünf Minuten zu Fuß entfernt. · Il mare è a dieci minuti. = Das Meer ist zehn Minuten entfernt.", // a cinque minuti
+  "dff74f22-43f5-579f-8bf4-a7d811eb2784": "Entfernung → a: a due chilometri da qui. Beispiele: Il paese è a due chilometri. = Das Dorf ist zwei Kilometer entfernt. · Abito a 20 chilometri da Roma. = Ich wohne 20 Kilometer von Rom entfernt.", // a due chilometri
+  "9f71c90d-fc12-5eac-8850-6eaa513564f5": "zwischen → tra oder fra – beides richtig: fra la banca e la posta. Beispiele: Il bar è tra la banca e la posta. = Die Bar ist zwischen der Bank und der Post. · Fra amici. = Unter Freunden.", // tra la banca e la posta
+  "2e231a25-b5ba-56f1-8413-178ddbbeebdf": "finire di + Grundform = fertig sein mit: Ho finito di mangiare. Beispiele: Ho finito di mangiare. = Ich habe fertig gegessen. · Finisco di lavorare alle sei. = Ich höre um sechs auf zu arbeiten.", // finire di
+  "03b34f10-99df-577f-a69b-f0290074bfc9": "cercare di + Grundform = versuchen zu: cerco di capire. Ohne di: cercare qualcosa = etwas suchen. Beispiele: Cerco di capire. = Ich versuche zu verstehen. · Cerco le chiavi. = Ich suche die Schlüssel.", // cercare di
+  "93575b35-d1e7-5585-93b7-6973e8f21336": "provare a + Grundform = (es) versuchen. Auch richtig: cercare di (versuchen zu). Beispiele: Provo a parlare italiano. = Ich versuche, Italienisch zu sprechen. · Prova a chiamarlo! = Versuch, ihn anzurufen!", // provare a
+  "d624de6d-ac9c-5722-92c1-c77f58b1c07b": "Eselsbrücke: a = „hin zu“. Wer etwas lernt, ist auf dem Weg ZU einem Können hin – das Ziel liegt noch vor dir, deshalb a: imparare a, cominciare a, riuscire a, aiutare a. Bei finire di, smettere di, cercare di liegt etwas hinter oder ganz neben dir – dort steht di. Beispiele: Imparo a cucinare. = Ich lerne kochen. · Sto imparando a nuotare. = Ich lerne gerade schwimmen. · Ho finito di mangiare. = Ich bin mit dem Essen fertig (di, nicht a).", // imparare a
+  "7fd223a1-c8ff-59c9-86dd-4c897853d957": "riuscire a + Grundform = schaffen, können: non riesco a dormire. Beispiele: Non riesco a dormire. = Ich kann nicht schlafen. · Sei riuscito a trovarlo? = Hast du es geschafft, es zu finden?", // riuscire a
+  "1e508842-70f4-511e-9fba-900abca80461": "decidere di + Grundform = beschließen zu. Beispiele: Ho deciso di partire. = Ich habe beschlossen abzureisen. · Abbiamo deciso di restare. = Wir haben beschlossen zu bleiben.", // decidere di
+  "6f322c2d-ce0b-576b-a9aa-caf88ef70f49": "aiutare qualcuno a + Grundform = helfen zu: ti aiuto a cucinare. Beispiele: Ti aiuto a portare la valigia. = Ich helfe dir, den Koffer zu tragen. · Mi aiuti a cucinare? = Hilfst du mir beim Kochen?", // aiutare a
+  "2cb9563a-39cf-531d-b087-3c6ceb86c446": "continuare a + Grundform = weitermachen mit, weiter … Beispiele: Continuo a studiare. = Ich lerne weiter. · Continua a piovere. = Es regnet weiter.", // continuare a
+  "1f87606f-81a7-5e5e-8e0e-967eea21d728": "avere bisogno di = brauchen. Auch richtig: mi serve … (ich brauche). Beispiele: Ho bisogno di aiuto. = Ich brauche Hilfe. · Hai bisogno di qualcosa? = Brauchst du etwas?", // avere bisogno di
+  "cd31d085-11cd-5e48-93e5-050c07353bac": "avere voglia di = Lust haben auf / zu: ho voglia di un gelato, di uscire. Beispiele: Ho voglia di un gelato. = Ich habe Lust auf ein Eis. · Non ho voglia di uscire. = Ich habe keine Lust auszugehen.", // avere voglia di
+  "9f7cb317-41a6-5b76-ad3a-d6a3e5ae1eb0": "ricordarsi di = sich erinnern an. Auch richtig: ricordare qualcosa (ohne di). Beispiele: Mi ricordo di te. = Ich erinnere mich an dich. · Ti ricordi di Marco? = Erinnerst du dich an Marco?", // ricordarsi di
+  "75507cce-516a-5097-87b7-9b416280c4a6": "credere in = glauben an (Gott, eine Person, eine Idee). credere a = jemandem glauben (was er sagt). Beispiele: Credo in te. = Ich glaube an dich. · Ti credo. = Ich glaube dir.", // credere in
+  "7cdc30d4-5197-57b3-bf03-0f4fefe99e23": "contare su = zählen auf. Vor Fürwörtern: su di te, su di me. Beispiele: Conto su di te. = Ich zähle auf dich. · Puoi contare su di me. = Du kannst auf mich zählen.", // contare su
+  "7bb09f52-2c4f-5777-889e-6cdfd1d55121": "giocare a + Sport / Spiel: a calcio, a carte. Mit jemandem: giocare con. Beispiele: Gioco a calcio. = Ich spiele Fußball. · Giochiamo a carte? = Spielen wir Karten?", // giocare a
+  "01e57210-6a71-50c1-9677-b45fa5c545ec": "rispondere a qualcuno = jemandem antworten: rispondo a Giulia. Beispiele: Rispondo a Giulia. = Ich antworte Giulia. · Non risponde al telefono. = Er geht nicht ans Telefon.", // rispondere a
+  "8786044b-7181-570b-a7f8-0f584a09dde1": "Bewegungsverb + a + Grundform: vado a dormire, vengo a prenderti. Beispiele: Vado a dormire. = Ich gehe schlafen. · Andiamo a mangiare! = Gehen wir essen!", // andare a dormire
+  "ef47a249-bf51-581f-b5b2-3ff4cd653091": "contento di = froh über / froh zu. Auch richtig: felice di. Beispiele: Sono contento di vederti. = Ich freue mich, dich zu sehen. · Sono contenta del lavoro. = Ich bin mit der Arbeit zufrieden.", // contento di
+  "ec75858e-1a8a-510a-983c-10e59f082088": "pronto a + Grundform = bereit zu. Pronto! am Telefon = Hallo! Beispiele: Sono pronto a partire. = Ich bin bereit abzufahren. · Siete pronti? = Seid ihr bereit?", // pronto a
+  "dde5b8bd-9cf6-5d1b-a968-e1ae2221376f": "stanco di = es satt haben (zu …): sono stanco di aspettare. Beispiele: Sono stanco di aspettare. = Ich habe es satt zu warten. · Sono stanco del lavoro. = Ich habe die Arbeit satt.", // stanco di
+  "1485814e-ff3f-51a0-a2cb-b262c2ccc12f": "stanco di + Sache = etwas satt haben, leid sein. del = di + il (il lavoro → del lavoro). · Mit einem Verb statt einer Sache: Sono stanco di aspettare. = Ich habe es satt zu warten. · Ohne „di“ heißt es nur: Sono stanco. = Ich bin müde.", // Sono stanco del lavoro.
+  "04c82cab-2df5-54c2-b9da-c8650637a7cc": "gentile con = nett zu (jemandem). Auch richtig: gentile verso. Beispiele: È gentile con tutti. = Er ist nett zu allen. · Sei molto gentile! = Du bist sehr nett!", // gentile con
+  "0e1366c1-e1f4-5f9b-8b54-921e30a9a570": "in mare = im Meer (im Wasser) oder auf See (mit dem Boot). Am Meer (Strand, Urlaub) heißt dagegen al mare. Beim Schwimmen sagt man meist: Sono in acqua oder Faccio il bagno. Auch richtig: nel mare (bei Zusatz nur so: nel mare di Sicilia). Beispiele: I bambini sono in mare. = Die Kinder sind im Meer. · Nuoto in mare. = Ich schwimme im Meer.", // in mare
+  "ea3cf2d9-1e3b-5805-95b9-1aa6f3addffe": "in acqua = im Wasser – am natürlichsten, wenn man gerade schwimmt. Ebenso: in piscina (im Schwimmbad). Beispiele: Sono in acqua. = Ich bin im Wasser. · Entro in acqua. = Ich gehe ins Wasser.", // Sono in acqua.
+  "90a38106-41f3-5e71-83c2-5bee744aa8a9": "il bagno hat zwei Bedeutungen: das Bad / Badezimmer (und im Alltag auch die Toilette: Dov'è il bagno? = Wo ist die Toilette?) und das Baden. fare il bagno heißt immer baden, schwimmen gehen (im Meer, See) oder ein Bad nehmen (in der Wanne) – nicht „auf die Toilette gehen“; das sagt man andare in bagno. Schwimmen als Sport: nuotare. Beispiele: Faccio il bagno in mare. = Ich bade im Meer. · Andiamo a fare il bagno? = Gehen wir schwimmen?", // fare il bagno
+  "6fbb0de8-acd0-517d-9f00-94a50f82761f": "a messa = in der / zur Messe – feste Liste mit a ohne Artikel. Die Kirche als Ort: in chiesa. Beispiele: La domenica vado a messa. = Sonntags gehe ich in die Messe. · Sono a messa. = Ich bin in der Messe.", // a messa
+  "8abda743-234b-52ec-9179-c1e093e1d071": "a lezione = im / zum Unterricht – a ohne Artikel. Mit Zusatz: alla lezione di italiano. Beispiele: Sono a lezione. = Ich bin im Unterricht. · Vado a lezione di italiano. = Ich gehe zum Italienischunterricht.", // a lezione
+  "cdb9420a-bad7-527c-98b0-46f6f13b061f": "Mahlzeiten → a ohne Artikel: a colazione, a pranzo, a cena. Was man isst, kommt mit per: per colazione prendo un caffè. Beispiele: A colazione bevo un cappuccino. = Zum Frühstück trinke ich einen Cappuccino. · Ci vediamo a colazione. = Wir sehen uns beim Frühstück.", // a colazione
+  "2046f7a2-b6b8-5919-b166-6d0d1ef800ce": "Mahlzeiten → a ohne Artikel: a pranzo. Jemanden einladen: invitare a pranzo. Beispiele: Vieni a pranzo da noi? = Kommst du zum Mittagessen zu uns? · A pranzo mangio poco. = Mittags esse ich wenig.", // a pranzo
+  "4b8ed823-6ace-5048-9212-390a18923881": "Mahlzeiten → a ohne Artikel: a cena. Auch: fuori a cena (zum Essen ausgehen). Beispiele: Stasera andiamo a cena fuori. = Heute Abend gehen wir essen. · Ti invito a cena. = Ich lade dich zum Abendessen ein.", // a cena
+  "e90f14e4-b0d2-58a7-b1a6-b36db1a6707b": "Fortbewegung ohne Fahrzeug → a: a piedi, a cavallo. Mit Fahrzeug → in: in macchina, in bici. Beispiele: Andiamo a cavallo. = Wir reiten. · Il paese è raggiungibile solo a piedi o a cavallo. = Das Dorf ist nur zu Fuß oder zu Pferd erreichbar.", // a cavallo
+  "26b76b3e-adc1-51ef-ab6a-2b77123daeb8": "a piedi = zu Fuß – die Ausnahme: Verkehrsmittel sonst mit in (in macchina, in treno). Gehört zur festen Liste mit a ohne Artikel (a casa, a scuola, a letto, a teatro, a tavola, a messa, a lezione, a colazione, a pranzo, a cena, a piedi, a cavallo) – ganz in den Regeln der Präpositionen, Abschnitt 2. Beispiele: Vado a piedi. = Ich gehe zu Fuß. · È a dieci minuti a piedi. = Es ist zehn Minuten zu Fuß.", // a piedi
+  "12945b46-52fc-5a5b-924a-157527662757": "Zweck → da: la camera da letto = Zimmer zum Schlafen. Ebenso: la sala da pranzo (Esszimmer). Beispiele: La camera da letto è grande. = Das Schlafzimmer ist groß. · La sala da pranzo è qui. = Das Esszimmer ist hier.", // la camera da letto
+  "32b583da-7592-58d2-bf7e-819ed8bf89fa": "in orario = pünktlich (Zug, Bus). Auch richtig: puntuale. Gegenteil: in ritardo. Beispiele: Il treno è in orario. = Der Zug ist pünktlich. · Arriva sempre in orario. = Er kommt immer pünktlich.", // in orario
+  "2d18af93-18da-5736-affb-f18264abd76f": "Richtung → a: a destra (rechts / nach rechts). Auch richtig: sulla destra (auf der rechten Seite). Beispiele: Giri a destra. = Biegen Sie rechts ab. · Il bagno è a destra. = Das Bad ist rechts.", // a destra
+  "c6b644d0-7c75-5571-9d70-50bb239520b0": "Richtung → a: a sinistra. Auch richtig: sulla sinistra. Beispiele: Giri a sinistra. = Biegen Sie links ab. · La farmacia è a sinistra. = Die Apotheke ist links.", // a sinistra
+  "1d25ff3f-5403-5fd4-94b2-cd6a4cf73ccd": "in fondo = hinten, am Ende: in fondo a destra. Bildlich auch: eigentlich (In fondo hai ragione). Beispiele: Il bagno è in fondo a destra. = Die Toilette ist hinten rechts. · In fondo alla strada. = Am Ende der Straße.", // in fondo
   // fare-Kurs: warum fare (oder avere / essere / stare), was noch richtig wäre
-  "p_fare:checosafai": "fare = machen, tun. tu → fai (unregelmäßig: faccio, fai, fa, facciamo, fate, fanno). Beispiele: Che cosa fai stasera? = Was machst du heute Abend? · Che cosa fa Lei? = Was machen Sie?",
-  "lk_l1:Che lavoro fai?": "Nach dem Beruf fragt man mit fare: Che lavoro fai? Höflich: Che lavoro fa? Antwort: Faccio l'insegnante. = Ich bin Lehrer. Beispiele: Che lavoro fai? – Faccio il medico. = Ich bin Arzt. · Mia sorella fa la cuoca. = Meine Schwester ist Köchin. · Berufsfrage: Che lavoro fai? (wörtlich: welche Arbeit machst du?). Auch: Che cosa fai nella vita? · Di che cosa ti occupi? Falsch ist „Che cosa lavori?“ – lavorare hat kein Objekt. Antworten: Faccio l'insegnante. · Sono insegnante. · Lavoro in un ufficio.",
-  "lk_l1:Che cosa stai facendo?": "gerade tun → stare + Gerundium: sto facendo, stai facendo. Beispiele: Che cosa stai facendo? – Sto cucinando. = Ich koche gerade. · Che cosa state facendo? = Was macht ihr gerade?",
-  "lk_l8:fare colazione": "frühstücken = fare colazione – nicht „mangiare colazione“. Beispiele: Faccio colazione alle sette. = Ich frühstücke um sieben. · Facciamo colazione al bar? = Frühstücken wir in der Bar?",
-  "p_fare:farelaspesa": "Lebensmittel einkaufen = fare la spesa. Shoppen (Kleidung): fare spese / fare shopping. Beispiele: Il sabato faccio la spesa. = Samstags kaufe ich ein. · Vado a fare la spesa. = Ich gehe einkaufen.",
-  "lk_l8:fare la doccia": "duschen = fare la doccia. Beispiele: Faccio la doccia la mattina. = Ich dusche morgens. · Prima faccio la doccia. = Erst dusche ich.",
-  "p_fare:farebenzina": "tanken = fare benzina (volltanken: fare il pieno). Beispiele: Devo fare benzina. = Ich muss tanken. · Il pieno, per favore. = Volltanken, bitte.",
-  "p_fare:farelafila": "Schlange stehen = fare la fila (auch: fare la coda, stare in fila). Beispiele: Alla posta facciamo la fila. = Auf der Post stehen wir Schlange. · C'è da fare la fila. = Man muss anstehen.",
-  "p_fare:fareattenzione": "aufpassen = fare attenzione. Auch richtig: stare attento. Nicht: „fare attento“. Beispiele: Fai attenzione! = Pass auf! · Faccio attenzione ai bambini. = Ich passe auf die Kinder auf.",
-  "p_fare:faredomanda": "eine Frage stellen = fare una domanda (nicht „chiedere una domanda“; chiedere = fragen). Beispiele: Posso fare una domanda? = Darf ich eine Frage stellen? · Ti faccio una domanda. = Ich stelle dir eine Frage.",
-  "p_fare:farefinta": "so tun, als ob = fare finta di + Grundform. Beispiele: Fa finta di dormire. = Er tut so, als ob er schläft. · Facciamo finta di niente. = Wir tun so, als wäre nichts.",
-  "p_fare:faretardi": "fare tardi = spät dran sein / zu spät kommen oder lange aufbleiben. Beispiele: Sbrigati, facciamo tardi! = Beeil dich, wir kommen zu spät! · Ieri ho fatto tardi. = Gestern bin ich lange aufgeblieben.",
-  "p_fare:farevaligie": "Koffer packen = fare le valigie. Beispiele: Stasera faccio le valigie. = Heute Abend packe ich die Koffer. · Hai fatto la valigia? = Hast du den Koffer gepackt?",
-  "p_fare:farecompiti": "Hausaufgaben machen = fare i compiti – wie im Deutschen. Beispiele: Fai i compiti! = Mach die Hausaufgaben! · I bambini fanno i compiti. = Die Kinder machen Hausaufgaben.",
-  "p_fare:fareesame": "eine Prüfung machen = fare un esame (an der Uni auch: dare un esame). Beispiele: Domani faccio un esame. = Morgen habe ich eine Prüfung. · Ho fatto l'esame di guida. = Ich habe die Fahrprüfung gemacht.",
-  "p_fare:nonfarecomplimenti": "Non fare complimenti! = Zier dich nicht! / Greif ruhig zu! – Höflich zu Gästen. Beispiele: Prendi ancora, non fare complimenti! = Nimm noch, nur keine Bescheidenheit! · Non faccia complimenti! = Greifen Sie ruhig zu!",
-  "p_fare:farepasseggiata": "Spazieren gehen sagt man meist mit fare: fare una passeggiata (passeggiare gibt es auch, eher „flanieren“). Beispiele: Facciamo una passeggiata? = Gehen wir spazieren? · Faccio una passeggiata al parco. = Ich gehe im Park spazieren.",
-  "p_fare:fareduepassi": "fare due passi = ein paar Schritte gehen, kurz spazieren (locker). Beispiele: Andiamo a fare due passi? = Vertreten wir uns die Beine? · Dopo cena facciamo due passi. = Nach dem Essen gehen wir ein Stück.",
-  "p_fare:fareungiro": "fare un giro = eine Runde drehen, sich umschauen. Beispiele: Faccio un giro in centro. = Ich drehe eine Runde in der Stadt. · Facciamo un giro in bici? = Machen wir eine Radtour?",
-  "p_fare:fareunafoto": "Fotografieren sagt man meist so: fare una foto (fotografare gibt es auch). Beispiele: Mi fai una foto? = Machst du ein Foto von mir? · Ho fatto tante foto. = Ich habe viele Fotos gemacht.",
-  "p_fare:faresport": "Sport treiben = fare sport (kein eigenes Verb). Beispiele: Faccio sport due volte alla settimana. = Ich treibe zweimal pro Woche Sport. · Fai sport? = Treibst du Sport?",
-  "p_fare:farepausa": "eine Pause machen = fare una pausa. Beispiele: Facciamo una pausa! = Machen wir eine Pause! · Ho fatto una pausa. = Ich habe eine Pause gemacht.",
-  "p_fare:faretelefonata": "einen Anruf machen = fare una telefonata (oder einfach: telefonare). Beispiele: Devo fare una telefonata. = Ich muss kurz telefonieren. · Faccio una telefonata a Marco. = Ich rufe Marco an.",
-  "p_fare:fareviaggio": "reisen: fare un viaggio oder viaggiare – beides üblich. Beispiele: Facciamo un viaggio in Sicilia. = Wir machen eine Reise nach Sizilien. · Viaggio molto. = Ich reise viel.",
-  "p_fare:faregita": "einen Ausflug machen = fare una gita. Beispiele: Domenica facciamo una gita in montagna. = Am Sonntag machen wir einen Ausflug in die Berge. · Una gita al lago. = Ein Ausflug an den See.",
-  "p_fare:farefesta": "eine Party machen / feiern = fare una festa. Beispiele: Sabato facciamo una festa. = Am Samstag machen wir eine Party. · Facciamo festa! = Lass uns feiern!",
-  "p_fare:faredamangiare": "Essen machen = fare da mangiare (umgangssprachlich) oder cucinare – beides üblich. Beispiele: Faccio da mangiare per i bambini. = Ich mache den Kindern Essen. · Stasera cucino io. = Heute Abend koche ich.",
-  "p_fare:vadoafarespesa": "Muster: andare a fare … = … gehen: vado a fare la spesa (einkaufen gehen), vado a fare un giro. Beispiele: Vado a fare la spesa. = Ich gehe einkaufen. · Andiamo a fare il bagno! = Gehen wir baden!",
-  "p_fare:andiamoafarepasseggiata": "Muster: andare a fare … = … gehen. „Spazieren gehen“ = andare a fare una passeggiata. Beispiele: Andiamo a fare una passeggiata? = Gehen wir spazieren? · Vado a fare una corsa. = Ich gehe joggen.",
-  "p_fare:facaldo": "Wetter → fare: fa caldo (es ist heiß). Für Personen: ho caldo (mir ist heiß). Für Dinge: il caffè è caldo. Beispiele: Oggi fa caldo. = Heute ist es heiß. · In agosto fa molto caldo. = Im August ist es sehr heiß.",
-  "p_fare:fafreddo": "Wetter → fare: fa freddo. Mir ist kalt: ho freddo. Beispiele: D'inverno fa freddo. = Im Winter ist es kalt. · Fa freddo, chiudi la finestra! = Es ist kalt, mach das Fenster zu!",
-  "p_fare:fafresco": "Wetter → fare: fa fresco (es ist kühl, angenehm frisch). Beispiele: La sera fa fresco. = Abends ist es kühl. · In montagna fa fresco. = In den Bergen ist es kühl.",
-  "p_fare:fabeltempo": "Wetter → fare: fa bel tempo. Nicht: „è bel tempo“. Beispiele: Oggi fa bel tempo. = Heute ist schönes Wetter. · Se fa bel tempo andiamo al mare. = Wenn schönes Wetter ist, fahren wir ans Meer.",
-  "p_fare:fabruttotempo": "Wetter → fare: fa brutto tempo. Ist „il tempo“ das Subjekt, dann essere: il tempo è brutto. Beispiele: Oggi fa brutto tempo. = Heute ist schlechtes Wetter. · Il tempo è brutto. = Das Wetter ist schlecht.",
-  "p_fare:quantofa": "Wie viel macht das? = Quanto fa? Auch: Quant'è? / Quanto costa? Beispiele: Quanto fa? – Dieci euro. = Wie viel macht das? – Zehn Euro. · Tre più due fa cinque. = Drei plus zwei macht fünf.",
-  "p_fare:ceilsole": "Sonne, Wind, Nebel → c'è (es gibt), nicht fare: c'è il sole, c'è vento, c'è nebbia. Beispiele: Oggi c'è il sole. = Heute scheint die Sonne. · C'è un bel sole. = Es ist schön sonnig.",
-  "p_fare:cevento": "Wind → c'è vento (oder: tira vento). Beispiele: Oggi c'è vento. = Heute ist es windig. · C'è troppo vento per la spiaggia. = Es ist zu windig für den Strand.",
-  "p_fare:hocaldo": "Mir ist heiß = ho caldo (mit avere – die Person „hat“ Hitze). Wetter: fa caldo. Beispiele: Ho caldo, apro la finestra. = Mir ist heiß, ich mache das Fenster auf. · Hai caldo? = Ist dir warm?",
-  "p_fare:hofreddo": "Mir ist kalt = ho freddo (avere). Nicht: „sono freddo“ (das hieße „ich bin kühl/abweisend“). Beispiele: Ho freddo, mi dai una coperta? = Mir ist kalt, gibst du mir eine Decke? · Hai freddo? = Ist dir kalt?",
-  "p_fare:hofame": "Hunger haben = avere fame – wie im Deutschen. Beispiele: Ho fame, mangiamo? = Ich habe Hunger, essen wir? · Hai fame? = Hast du Hunger?",
-  "p_fare:hosete": "Durst haben = avere sete. Beispiele: Ho sete, c'è dell'acqua? = Ich habe Durst, gibt es Wasser? · Hai sete? = Hast du Durst?",
-  "p_fare:hosonno": "schläfrig sein = avere sonno (müde nach Anstrengung: essere stanco). Beispiele: Ho sonno, vado a letto. = Ich bin müde, ich gehe ins Bett. · I bambini hanno sonno. = Die Kinder sind müde.",
-  "p_fare:hopaura": "Angst haben = avere paura (di = vor). Beispiele: Ho paura dei cani. = Ich habe Angst vor Hunden. · Non avere paura! = Hab keine Angst!",
-  "p_fare:hofretta": "es eilig haben = avere fretta. Beispiele: Scusa, ho fretta! = Entschuldige, ich habe es eilig! · Non c'è fretta. = Es eilt nicht.",
-  "p_fare:horagione": "recht haben = avere ragione. Beispiele: Hai ragione! = Du hast recht! · Ha ragione Lei. = Sie haben recht.",
-  "p_fare:hotorto": "unrecht haben = avere torto. Beispiele: Hai torto. = Du hast unrecht. · Non ho torto! = Ich habe nicht unrecht!",
-  "p_fare:hotrentanni": "Alter mit avere: ho trent'anni (wörtlich: ich habe 30 Jahre). Nicht: „sono trenta“. Beispiele: Quanti anni hai? = Wie alt bist du? · Mio figlio ha dieci anni. = Mein Sohn ist zehn.",
-  "p_fare:stobene": "Befinden → stare: sto bene, sto male. Beispiele: Come stai? – Sto bene, grazie. = Wie geht's? – Gut, danke. · Mia madre sta bene. = Meiner Mutter geht es gut. · stare (fürs Befinden): sto · stai · sta · stiamo · state · stanno. Come stai? – Sto bene / Sto male.",
-  "p_fare:stomale": "Befinden → stare: sto male (mir geht es schlecht). Beispiele: Oggi sto male. = Heute geht es mir schlecht. · Sta male, ha la febbre. = Es geht ihm schlecht, er hat Fieber. · stare (fürs Befinden): sto · stai · sta · stiamo · state · stanno. Come stai? – Sto bene / Sto male.",
-  "p_fare:stareattento": "aufpassen = stare attento (eine Frau: attenta). Auch richtig: fare attenzione. Nicht: „fare attento“. Beispiele: Stai attento! = Pass auf! · State attenti ai bambini! = Passt auf die Kinder auf!",
-  "p_fare:starezitto": "still sein = stare zitto (Frau: zitta). Beispiele: Stai zitto! = Sei still! · Sono stato zitto. = Ich habe geschwiegen.",
-  "p_fare:stareacasa": "zu Hause bleiben = stare a casa (oder: restare a casa). Zu Hause sein = essere a casa. Beispiele: Stasera sto a casa. = Heute Abend bleibe ich zu Hause. · Sono a casa. = Ich bin zu Hause.",
-  "p_fare:sonostanco": "Zustand mit Eigenschaftswort → essere: sono stanco (Frau: stanca). Beispiele: Sono stanco, vado a dormire. = Ich bin müde, ich gehe schlafen. · Sei stanca? = Bist du müde?",
-  "p_fare:caffecaldo": "Ein Ding ist heiß → essere: il caffè è caldo. Wetter: fa caldo. Person: ho caldo. Beispiele: Il caffè è caldo. = Der Kaffee ist heiß. · L'acqua è fredda. = Das Wasser ist kalt.",
-  "p_alltag:Che tempo fa?": "Wie ist das Wetter? = Che tempo fa? – Wetter fragt und beschreibt man mit fare. Beispiele: Che tempo fa oggi? – Fa bel tempo. = Wie ist das Wetter heute? – Schön. · Che tempo fa a Roma? = Wie ist das Wetter in Rom?",
-  "lk_l1:Non fa niente.": "Das macht nichts = Non fa niente (fare wie im Deutschen „machen“). Auch: Non importa. Beispiele: Scusa! – Non fa niente. = Entschuldige! – Macht nichts. · Non fa niente se arrivi tardi. = Es macht nichts, wenn du später kommst.",
-  "p_praep:piudi": "Bei Mengen und Zahlen heißt „über“ meist più di: più di dieci euro, più di cento persone, più di due ore. Förmlicher: oltre (oltre cento persone). Bei Temperatur und Höhe: sopra – sopra i trenta gradi, sopra lo zero. Vor einem Satz mit Verb: più di quanto … (mehr als …). Beispiele: Costa più di dieci euro. = Es kostet über zehn Euro. · Aspetto da più di un'ora. = Ich warte seit über einer Stunde.",
-  "eigen:Sono di …, in Germania. Ma adesso abito a …": "Die … sind Platzhalter für deinen Ort – dort darfst du alles einsetzen oder auch „...“ tippen. Beides zählt jetzt als richtig.",
-  "eigen:Quanto tempo?": "Heißt auch „Wie lange?“ – mit Präposition: Per quanto tempo? / Da quanto tempo? · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.",
-  "eigen:accanto alla porta": "alla = a + la (verschmolzen): accanto a + la porta → accanto alla porta. Ebenso: a + il = al, a + i = ai, a + le = alle.",
-  "eigen:Fa brutto tempo.": "Fa brutto tempo / Fa brutto / Il tempo è brutto = schlechtes Wetter. Nicht: „il tempo fa male“ – fa male heißt „tut weh“ (Mi fa male la testa). Die Frage dazu: Che tempo fa? (Wie ist das Wetter?)",
-  "eigen:Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.": "c'è + eine Sache (c'è il latte), ci sono + mehrere (ci sono sei uova). Natürlicher klingt c'è del latte (etwas Milch) – del/della = „etwas, einige“. Auch richtig: Nel mio frigorifero ci sono il latte, sei uova … Kleine Abweichungen wie das fehlende „mio“ oder Akzente zählen als richtig.",
-  "lk_l1:Di niente.": "Ähnlich: Prego! (am häufigsten) und Non c'è di che. – wörtlich „es gibt nichts, wofür“ (non c'è = es gibt nicht, di che = wofür). Alle drei heißen: Keine Ursache / Gern geschehen.",
-  "grundwoerter:Non c'è di che.": "Wörtlich: „Es gibt nichts, wofür (man danken müsste)“ – non c'è = es gibt nicht, di che = wovon/wofür. Etwas förmlicher als Prego! oder Di niente!",
-  "lk_l1:Grazie mille!": "Wörtlich „tausend Dank“. Mille grazie! geht auch, ist aber seltener. Ebenso üblich: Grazie tante! (vielen Dank) und Grazie infinite! (unendlich Dank – sehr herzlich).",
-  "menge:Grazie tante!": "tante = viele (tanto/tanta/tanti/tante passt sich an: grazie ist weiblich Mehrzahl). Genauso gebräuchlich wie Grazie mille!",
-  "lk_l1:Noi siamo di Monaco.": "noi (wir) kann man weglassen – die Endung -iamo zeigt schon, wer gemeint ist: Siamo di Monaco. Das noi sagt man nur zur Betonung (z. B. „Noi siamo di Monaco, loro di Roma“). Monaco = München (Monaco di Baviera).",
-  "eigen:Mi fa male la testa da ieri sera e ho un po' di febbre.": "Ich habe Kopfweh = Ho mal di testa. Gleichbedeutend: Mi fa male la testa (mir tut der Kopf weh). Mit ho mal di …: mal di gola (Halsweh), mal di pancia (Bauchweh), mal di denti (Zahnweh).",
-  "eigen:la mia mamma": "Bei mamma und papà (Koseformen) bleibt der Artikel: la mia mamma, il mio papà. Bei madre und padre (Einzahl) fällt er weg: mia madre, mio padre. „la mia madre“ ist deshalb nicht üblich. Mehrzahl immer mit Artikel: i miei genitori, le mie sorelle.",
-  "eigen:Sì, ci sono già stato.": "Wörtlich: „Ja, dort (ci) bin-ich (sono) schon (già) gewesen (stato).“ Natürlich: „Ja, ich war schon dort.“ ci = dort(hin) und steht vor dem Verb. sono stato = ich bin gewesen (Vergangenheit von essere), weiblich: sono stata. Hinweis: Mit „sono stato“ sagt man auch „ich war“.",
-  "eigen:Si dice l'acqua. E „Brot“ si dice il pane.": "Beim Sprechen musst du das deutsche Wort in „ “ nicht sagen – die Spracherkennung versteht nur Italienisch. Sag einfach: Si dice l'acqua. E si dice il pane. (E „Brot“ si dice il pane. = Und „Brot“ sagt man il pane.) Beispiele: Come si dice „Wasser“? – Si dice l'acqua. · E „Käse“ si dice il formaggio.",
-  "eigen:In italiano si dice „l'acqua“.": "si dice = man sagt (wörtlich: „es sagt sich“). In italiano si dice … = Auf Italienisch sagt man … Ebenso: Come si dice „Wasser“ in italiano? = Wie sagt man „Wasser“ auf Italienisch? · Come si scrive? = Wie schreibt man das?",
-  "eigen:Ha settant'anni.": "Das Alter sagt man mit avere: ha settant'anni = er/sie hat 70 Jahre. Das h von ha spricht man nicht – es klingt wie „a“, deshalb verwechselt man es leicht. „a settant'anni“ gibt es auch, aber mit anderer Bedeutung: mit 70 (Jahren), z. B. A settant'anni ha imparato a nuotare. settanta verkürzt sich vor anni: settant'anni. Ebenso: Ho trent'anni, hai quarant'anni.",
-  "p_praep:partoroma": "Das Reiseziel nach partire steht mit per: Parto per Roma. (nicht „partire a“). Woher man abfährt, sagt man mit da: Parto da Roma = ich fahre von Rom ab. Beispiele: Parto per le vacanze. = Ich fahre in den Urlaub. · Parto per l'Italia. = Ich reise nach Italien ab.",
-  "p_praep:permecappuccino": "Beim Bestellen: per me = für mich. Beispiele: Per me un caffè. = Für mich einen Kaffee. · Per lui un tè, per lei un'acqua. = Für ihn einen Tee, für sie ein Wasser.",
-  "p_praep:conlafamiglia": "con = mit, es verschmilzt nie mit dem Artikel: con la mia famiglia, con il cane. Beispiele: Vado in vacanza con la mia famiglia. = Ich fahre mit meiner Familie in den Urlaub. · Esco con gli amici. = Ich gehe mit Freunden aus.",
-  "p_praep:studioperparlare": "per + Grundform = um zu: Studio per parlare = ich lerne, um zu sprechen. Beispiele: Studio italiano per parlare con gli italiani. = Ich lerne Italienisch, um mit Italienern zu sprechen. · Vado in Italia per lavorare. = Ich gehe nach Italien, um zu arbeiten.",
-  "p_praep:suinternet": "su internet = im Internet (wörtlich: auf Internet). Beispiele: Cerco su internet. = Ich suche im Internet. · Lo compro su internet. = Ich kaufe es im Internet.",
-  "p_praep:salgometro": "salire su = einsteigen, hinaufsteigen: salgo sulla metro (su + la = sulla). Aussteigen sagt man mit scendere da. Beispiele: Salgo sul treno. = Ich steige in den Zug ein. · Salgo sull'autobus. = Ich steige in den Bus ein.",
-  "p_praep:scendometro": "scendere da = aussteigen: scendo dalla metro (da + la = dalla). Einsteigen: salire su. Beispiele: Scendo dal treno. = Ich steige aus dem Zug aus. · Scendo dall'autobus alla fermata. = Ich steige an der Haltestelle aus dem Bus aus.",
-  "p_praep:escoufficio": "uscire da + Ort mit Artikel: esco dall'ufficio (da + l'). Feste Wendung ohne Artikel: uscire di casa. Beispiele: Esco dall'ufficio alle sei. = Ich verlasse das Büro um sechs. · Esco di casa alle sette. = Ich gehe um sieben aus dem Haus.",
-  "p_praep:dormodaamico": "da + Person = bei: dormo da un amico = ich schlafe bei einem Freund. Beispiele: Dormo da mia sorella. = Ich schlafe bei meiner Schwester. · Stasera ceno da Marco. = Heute Abend esse ich bei Marco.",
-  "p_praep:adopo": "A + Zeitpunkt = bis: A dopo! (bis später), A domani! (bis morgen), A giovedì! (bis Donnerstag). Beispiele: A presto! = Bis bald! · A lunedì! = Bis Montag!",
-  "p_praep:agiovedi": "A + Wochentag = bis (zum Treffen am): A giovedì! = Bis Donnerstag! Beispiele: A venerdì! = Bis Freitag! · A domani! = Bis morgen!",
-  "p_praep:davenerdi": "Von … bis, einmalig: da … a, ohne Artikel: da venerdì a domenica. Regelmäßig mit Artikel: dal lunedì al venerdì. Beispiele: Resto da venerdì a domenica. = Ich bleibe von Freitag bis Sonntag. · Lavoro dal lunedì al venerdì. = Ich arbeite von Montag bis Freitag.",
-  "p_praep:dal15al20": "Datum von … bis: dal … al: dal 15 al 20 luglio. Beispiele: Sono in vacanza dal 15 al 20 luglio. = Ich bin vom 15. bis 20. Juli im Urlaub. · Il negozio è chiuso dal 10 al 20 agosto. = Das Geschäft ist vom 10. bis 20. August geschlossen.",
-  "p_praep:traamici": "tra amici = unter Freunden (auch fra amici – tra und fra sind gleich). Beispiele: Siamo tra amici. = Wir sind unter Freunden. · Tra noi, … = Unter uns, …",
-  "p_praep:partofrasettimana": "fra / tra + Zeitraum = in (Zukunft): Parto fra una settimana. = Ich reise in einer Woche ab. Dauer wäre per: Parto per una settimana. = Ich fahre für eine Woche weg. Beispiele: Torno fra due ore. = Ich bin in zwei Stunden zurück. · Fra un mese è Natale. = In einem Monat ist Weihnachten.",
-  "p_praep:divanotra": "zwischen zwei Dingen → tra / fra: tra la libreria e la poltrona. Nach tra stehen me und te, nicht io und tu: tra me e te. Beispiele: L'albergo è tra il mare e la stazione. = Das Hotel liegt zwischen Meer und Bahnhof. · Il bar è tra la banca e la posta. = Die Bar ist zwischen Bank und Post.",
-  "p_praep:allascuolafiglio": "a scuola ist eine feste Wendung ohne Artikel. Kommt ein Zusatz dazu (di mio figlio, nuova, di quartiere), steht der Artikel: alla scuola di mio figlio. Beispiele: Mio figlio è a scuola. = Mein Sohn ist in der Schule. · Lavoro alla scuola del paese. = Ich arbeite an der Dorfschule.",
-  "p_praep:allavoro": "al lavoro = zur Arbeit, bei der Arbeit – hier mit Artikel (anders als a casa, a scuola, a letto). Beispiele: Vado al lavoro in bicicletta. = Ich fahre mit dem Fahrrad zur Arbeit. · Sono al lavoro. = Ich bin bei der Arbeit. Auch: sul lavoro (am Arbeitsplatz).",
-  "p_praep:allozoo": "a + lo = allo (lo gilt vor z-, s + Mitlaut, gn, ps: lo zoo, lo stadio). Beispiele: Domenica andiamo allo zoo. = Sonntag gehen wir in den Zoo. · Siamo allo stadio. = Wir sind im Stadion.",
-  "p_praep:alluniversita": "a + l' = all' (vor Vokal). Beispiele: Studio all'università di Roma. = Ich studiere an der Universität Rom. · Ci vediamo all'ingresso. = Wir treffen uns am Eingang.",
-  "p_praep:telefonoaigenitori": "a + i = ai: telefonare a + i genitori. Beispiele: Telefono ai miei genitori. = Ich rufe meine Eltern an. · Do un libro ai bambini. = Ich gebe den Kindern ein Buch.",
-  "p_praep:dellozaino": "di + lo = dello (lo zaino). Beispiele: Il colore dello zaino è blu. = Die Farbe des Rucksacks ist blau. · Il risultato dello studente. = Das Ergebnis des Studenten.",
-  "p_praep:deibiglietti": "di + i = dei. Beispiele: Il prezzo dei biglietti è alto. = Der Preis der Fahrkarten ist hoch. · I libri dei bambini. = Die Bücher der Kinder.",
-  "p_praep:deglistudenti": "di + gli = degli (Mehrzahl vor Vokal und vor lo-Wörtern). Beispiele: I libri degli studenti sono qui. = Die Bücher der Studenten sind hier. · Le case degli amici. = Die Häuser der Freunde.",
-  "p_praep:dellecamere": "di + le = delle. Beispiele: Le chiavi delle camere sono alla reception. = Die Zimmerschlüssel sind an der Rezeption. · Il prezzo delle camere. = Der Preis der Zimmer.",
-  "p_praep:dalpanettiere": "da + il = dal. da + Person = zu / bei: dal panettiere (im Bäckerladen). Beispiele: Compro il pane dal panettiere. = Ich kaufe das Brot beim Bäcker. · Vado dal fruttivendolo. = Ich gehe zum Obsthändler.",
-  "p_praep:dallostadio": "da + lo = dallo: Ausgangspunkt. Beispiele: Torno dallo stadio. = Ich komme vom Stadion zurück. · Esco dallo studio alle sei. = Ich verlasse das Arbeitszimmer um sechs.",
-  "p_praep:vengodallagermania": "da + la = dalla: Herkunft mit Bewegung. Länder haben den Artikel (la Germania → dalla), Städte nicht (da Roma). Beispiele: Vengo dalla Germania. = Ich komme aus Deutschland. · Scendo dalla macchina. = Ich steige aus dem Auto aus.",
-  "p_praep:dallaeroporto": "da + l' = dall' (vor Vokal). Beispiele: Torno dall'aeroporto. = Ich komme vom Flughafen zurück. · Parto dall'albergo alle otto. = Ich fahre um acht vom Hotel ab.",
-  "p_praep:daimieigenitori": "da + i = dai. da + Person = bei, zu. Beispiele: Stasera mangio dai miei genitori. = Heute Abend esse ich bei meinen Eltern. · Vado dai nonni. = Ich gehe zu den Großeltern.",
-  "p_praep:dagliamici": "da + gli = dagli (vor Vokal). Beispiele: Dormo dagli amici. = Ich schlafe bei den Freunden. · Vengo dagli Stati Uniti. = Ich komme aus den USA.",
-  "p_praep:dallefinestre": "da + le = dalle. Beispiele: Guardo dalle finestre. = Ich schaue aus den Fenstern. · Torno dalle vacanze. = Ich komme aus dem Urlaub zurück.",
-  "p_praep:nelgiardinononna": "in + il = nel. Mit Zusatz (di mia nonna) steht immer der Artikel. Beispiele: Giochiamo nel giardino di mia nonna. = Wir spielen im Garten meiner Oma. · Il gatto è nel giardino. = Die Katze ist im Garten.",
-  "p_praep:nellozaino": "in + lo = nello. Beispiele: Il libro è nello zaino. = Das Buch ist im Rucksack. · Ho una bottiglia nello zaino. = Ich habe eine Flasche im Rucksack.",
-  "p_praep:nellufficiopadre": "in + l' = nell'. Mit Zusatz (di mio padre) steht der Artikel. Beispiele: Lavoro nell'ufficio di mio padre. = Ich arbeite im Büro meines Vaters. · Vivo nell'appartamento di mia sorella. = Ich wohne in der Wohnung meiner Schwester.",
-  "p_praep:neinegozi": "in + i = nei. Beispiele: Nei negozi c'è molta gente. = In den Geschäften sind viele Leute. · Nei bar si parla molto. = In den Bars wird viel geredet.",
-  "p_praep:negliultimianni": "in + gli = negli. Beispiele: Negli ultimi anni ho viaggiato molto. = In den letzten Jahren bin ich viel gereist. · Negli anni Novanta. = In den Neunzigerjahren.",
-  "p_praep:nelleborse": "in + le = nelle. Beispiele: Le chiavi sono nelle borse. = Die Schlüssel sind in den Taschen. · Nelle tasche ho le monete. = In den Taschen habe ich die Münzen.",
-  "p_praep:sulloscaffale": "su + lo = sullo. Beispiele: Il libro è sullo scaffale. = Das Buch steht auf dem Regal. · La borsa è sullo sgabello. = Die Tasche liegt auf dem Hocker.",
-  "p_praep:sullasedia": "su + la = sulla. Beispiele: Il gatto è sulla sedia. = Die Katze ist auf dem Stuhl. · Metto la giacca sulla sedia. = Ich lege die Jacke auf den Stuhl.",
-  "p_praep:sullarmadio": "su + l' = sull'. Beispiele: La valigia è sull'armadio. = Der Koffer liegt auf dem Schrank. · Salgo sull'autobus. = Ich steige in den Bus ein.",
-  "p_praep:suitavoli": "su + i = sui. Beispiele: Ci sono piatti sui tavoli. = Auf den Tischen stehen Teller. · Sui monti c'è la neve. = Auf den Bergen liegt Schnee.",
-  "p_praep:sugliscaffali": "su + gli = sugli. Beispiele: I libri sono sugli scaffali. = Die Bücher stehen auf den Regalen. · Sugli alberi ci sono gli uccelli. = Auf den Bäumen sind Vögel.",
-  "p_praep:sullesedie": "su + le = sulle. Beispiele: I vestiti sono sulle sedie. = Die Kleider liegen auf den Stühlen. · Sulle strade c'è il ghiaccio. = Auf den Straßen ist Glatteis.",
-  "p_praep:v2allosportello": "a + lo = allo (lo sportello). Beispiele: Pago allo sportello. = Ich zahle am Schalter. · Vado allo sportello numero tre. = Ich gehe zu Schalter drei.",
-  "p_praep:v2allafinestra": "a + la = alla. Beispiele: Sono alla finestra. = Ich bin am Fenster. · Ci sediamo alla finestra? = Setzen wir uns ans Fenster?",
-  "p_praep:v2allingresso": "a + l' = all' (vor Vokal). Beispiele: Ti aspetto all'ingresso. = Ich warte am Eingang auf dich. · All'ingresso c'è un bar. = Am Eingang ist eine Bar.",
-  "p_praep:v2doillibroaibambini": "a + i = ai: dare a + i bambini. Beispiele: Do il libro ai bambini. = Ich gebe den Kindern das Buch. · Telefono ai nonni. = Ich rufe die Großeltern an.",
-  "p_praep:v2parloaglistudenti": "a + gli = agli (Mehrzahl vor Vokal und lo-Wörtern). Beispiele: Parlo agli studenti. = Ich spreche zu den Studenten. · Scrivo agli zii. = Ich schreibe den Onkeln und Tanten.",
-  "p_praep:v2allesetteemezza": "a + le = alle. Uhrzeiten haben immer le: alle sette. Beispiele: Il treno parte alle sette e mezza. = Der Zug fährt um halb acht ab. · Ceniamo alle nove. = Wir essen um neun zu Abend.",
-  "p_praep:v2illibrodelprofessore": "di + il = del. Beispiele: Il libro del professore è qui. = Das Buch des Professors ist hier. · La macchina del vicino. = Das Auto des Nachbarn.",
-  "p_praep:v2ilnomedellozio": "di + lo = dello (lo zio). Beispiele: Il nome dello zio è Paolo. = Der Name des Onkels ist Paolo. · La voce dello studente. = Die Stimme des Studenten.",
-  "p_praep:v2lacasadellanonna": "di + la = della. Beispiele: La casa della nonna è grande. = Das Haus der Oma ist groß. · Il numero della camera. = Die Zimmernummer.",
-  "p_praep:v2ilnumerodellalbergo": "di + l' = dell' (vor Vokal). Beispiele: Il numero dell'albergo è sul biglietto. = Die Nummer des Hotels steht auf dem Zettel. · L'orario dell'autobus. = Der Fahrplan des Busses.",
-  "p_praep:v2lefotodeinonni": "di + i = dei. Beispiele: Le foto dei nonni sono vecchie. = Die Fotos der Großeltern sind alt. · I giochi dei bambini. = Die Spiele der Kinder.",
-  "p_praep:v2lecasedegliamici": "di + gli = degli. Beispiele: Le case degli amici sono vicine. = Die Häuser der Freunde sind nah. · Il lavoro degli studenti. = Die Arbeit der Studenten.",
-  "p_praep:v2ilprezzodellecamere": "di + le = delle. Beispiele: Il prezzo delle camere è alto. = Der Preis der Zimmer ist hoch. · Le chiavi delle macchine. = Die Schlüssel der Autos.",
-  "p_praep:v2dalfruttivendolo": "da + il = dal. da + Person = bei, zu (auch Berufe). Beispiele: Compro le mele dal fruttivendolo. = Ich kaufe die Äpfel beim Obsthändler. · Vado dal veterinario. = Ich gehe zum Tierarzt.",
-  "p_praep:v2dallozio": "da + lo = dallo (lo zio). Beispiele: Passo il fine settimana dallo zio. = Ich verbringe das Wochenende beim Onkel. · Vengo dallo studio. = Ich komme aus dem Arbeitszimmer.",
-  "p_praep:v2dallanonna": "da + la = dalla. Beispiele: Mangio dalla nonna. = Ich esse bei der Oma. · Torno dalla spiaggia. = Ich komme vom Strand zurück.",
-  "p_praep:v2dallospedale": "da + l' = dall' (vor Vokal). Beispiele: Esco dall'ospedale domani. = Ich verlasse morgen das Krankenhaus. · Torno dall'università. = Ich komme von der Uni zurück.",
-  "p_praep:v2dainonni": "da + i = dai (da + Person = bei, zu). Beispiele: Pranzo dai nonni. = Ich esse bei den Großeltern zu Mittag. · Vado dai vicini. = Ich gehe zu den Nachbarn.",
-  "p_praep:v2daglizii": "da + gli = dagli (gli zii: Onkel und Tante, Mehrzahl). Beispiele: Dormiamo dagli zii. = Wir schlafen bei Onkel und Tante. · Torno dagli Stati Uniti. = Ich komme aus den USA zurück.",
-  "p_praep:v2tornodallevacanze": "da + le = dalle (le vacanze). Beispiele: Torno dalle vacanze. = Ich komme aus dem Urlaub zurück. · Esco dalle sette alle otto. = Ich bin von sieben bis acht unterwegs.",
-  "p_praep:v2nelcestino": "in + il = nel. Beispiele: Butto la carta nel cestino. = Ich werfe das Papier in den Papierkorb. · I fiori sono nel vaso. = Die Blumen sind in der Vase.",
-  "p_praep:v2nellospecchio": "in + lo = nello (lo specchio). Beispiele: Mi guardo nello specchio. = Ich schaue mich im Spiegel an. · Nello studio c'è un computer. = Im Arbeitszimmer steht ein Computer.",
-  "p_praep:v2nellastanza": "in + la = nella. Beispiele: Nella stanza c'è un letto. = Im Zimmer steht ein Bett. · Siamo nella cucina nuova. = Wir sind in der neuen Küche.",
-  "p_praep:v2nellacqua": "in + l' = nell' (vor Vokal). Beispiele: Il pesce vive nell'acqua. = Der Fisch lebt im Wasser. · Nell'armadio ci sono le camicie. = Im Schrank sind die Hemden.",
-  "p_praep:v2neicassetti": "in + i = nei. Beispiele: Le posate sono nei cassetti. = Das Besteck ist in den Schubladen. · Nei negozi c'è di tutto. = In den Geschäften gibt es alles.",
-  "p_praep:v2negliarmadi": "in + gli = negli (gli armadi). Beispiele: I vestiti sono negli armadi. = Die Kleider sind in den Schränken. · Negli alberghi ci sono molte camere. = In den Hotels gibt es viele Zimmer.",
-  "p_praep:v2nelletasche": "in + le = nelle. Beispiele: Ho le mani nelle tasche. = Ich habe die Hände in den Taschen. · Nelle scatole ci sono i regali. = In den Schachteln sind die Geschenke.",
-  "p_praep:v2sulloschermo": "su + lo = sullo (lo schermo). Beispiele: Vedo il messaggio sullo schermo. = Ich sehe die Nachricht auf dem Bildschirm. · Il libro è sullo scaffale. = Das Buch steht im Regal.",
-  "p_praep:v2sullaporta": "su + la = sulla. Beispiele: C'è un biglietto sulla porta. = An der Tür hängt ein Zettel. · Il nome è sulla cassetta. = Der Name steht auf dem Briefkasten.",
-  "p_praep:v2sullalbero": "su + l' = sull' (vor Vokal). Beispiele: Il gatto è sull'albero. = Die Katze ist auf dem Baum. · Sull'isola non c'è nessuno. = Auf der Insel ist niemand.",
-  "p_praep:v2suigiornali": "su + i = sui. Beispiele: Lo leggo sui giornali. = Ich lese es in den Zeitungen. · Sui muri ci sono i disegni. = An den Wänden hängen die Zeichnungen.",
-  "p_praep:v2suglialberi": "su + gli = sugli (gli alberi). Beispiele: Gli uccelli sono sugli alberi. = Die Vögel sind auf den Bäumen. · Sugli scaffali ci sono i libri. = Auf den Regalen stehen die Bücher.",
-  "p_praep:v2sullemontagne": "su + le = sulle. Beispiele: Sulle montagne c'è la neve. = In den Bergen liegt Schnee. · Le chiavi sono sulle sedie. = Die Schlüssel liegen auf den Stühlen.",
-  "eigen:„Wasser“ in italiano si dice „l'acqua“.": "Im Italienischen ist die Wortstellung hier frei: „Wasser“ si dice in italiano „l'acqua“ ist genauso richtig. · si dice = man sagt (wörtlich: „es sagt sich“). · Fehler bei dieser Karte zählen nur für diese Karte (✍️ schreiben bzw. 🗣️ sprechen) und stehen in der Fehlerliste – nicht im Satzbau unter Grammatik.",
-  "eigen:Sono contenta del lavoro.": "contenta = weibliche Form (spricht eine Frau). Ein Mann sagt: Sono contento del lavoro. · Bei Gefühlen und Eigenschaften richtet sich die Endung nach dem, der spricht: -o männlich, -a weiblich (contento/contenta, stanco/stanca). · contento di + Sache = zufrieden mit; del = di + il. · Beide Formen gelten bei dieser Karte als richtig.",
+  "cd0fdb0c-f97f-5b71-bc58-07d90a5e60db": "fare = machen, tun. tu → fai (unregelmäßig: faccio, fai, fa, facciamo, fate, fanno). Beispiele: Che cosa fai stasera? = Was machst du heute Abend? · Che cosa fa Lei? = Was machen Sie?", // Che cosa fai?
+  "a788d6ed-2d95-543f-b276-5e5304ed1bc8": "Nach dem Beruf fragt man mit fare: Che lavoro fai? Höflich: Che lavoro fa? Antwort: Faccio l'insegnante. = Ich bin Lehrer. Beispiele: Che lavoro fai? – Faccio il medico. = Ich bin Arzt. · Mia sorella fa la cuoca. = Meine Schwester ist Köchin. · Berufsfrage: Che lavoro fai? (wörtlich: welche Arbeit machst du?). Auch: Che cosa fai nella vita? · Di che cosa ti occupi? Falsch ist „Che cosa lavori?“ – lavorare hat kein Objekt. Antworten: Faccio l'insegnante. · Sono insegnante. · Lavoro in un ufficio.", // Che lavoro fai?
+  "2a56746c-28e6-5b20-a7b8-7b524995a566": "gerade tun → stare + Gerundium: sto facendo, stai facendo. Beispiele: Che cosa stai facendo? – Sto cucinando. = Ich koche gerade. · Che cosa state facendo? = Was macht ihr gerade?", // Che cosa stai facendo?
+  "d0e6c3a1-f333-5249-992e-c04e90c4405e": "frühstücken = fare colazione – nicht „mangiare colazione“. Beispiele: Faccio colazione alle sette. = Ich frühstücke um sieben. · Facciamo colazione al bar? = Frühstücken wir in der Bar?", // fare colazione
+  "cbf5e286-3738-5bad-9757-9a757a164eab": "Lebensmittel einkaufen = fare la spesa. Shoppen (Kleidung): fare spese / fare shopping. Beispiele: Il sabato faccio la spesa. = Samstags kaufe ich ein. · Vado a fare la spesa. = Ich gehe einkaufen.", // fare la spesa
+  "cec4a7c6-3b5e-5004-a517-166065f55cab": "duschen = fare la doccia. Beispiele: Faccio la doccia la mattina. = Ich dusche morgens. · Prima faccio la doccia. = Erst dusche ich.", // fare la doccia
+  "a4103b77-8f1d-596c-8942-2c09aec9e3b9": "tanken = fare benzina (volltanken: fare il pieno). Beispiele: Devo fare benzina. = Ich muss tanken. · Il pieno, per favore. = Volltanken, bitte.", // fare benzina
+  "a703dca4-21c8-59aa-b3b2-dfd7e5c9f6f9": "Schlange stehen = fare la fila (auch: fare la coda, stare in fila). Beispiele: Alla posta facciamo la fila. = Auf der Post stehen wir Schlange. · C'è da fare la fila. = Man muss anstehen.", // fare la fila
+  "c33fd32a-8348-5f96-b9e9-8491075c4860": "aufpassen = fare attenzione. Auch richtig: stare attento. Nicht: „fare attento“. Beispiele: Fai attenzione! = Pass auf! · Faccio attenzione ai bambini. = Ich passe auf die Kinder auf.", // fare attenzione
+  "e1e67aec-51a5-5a1b-847c-c8d1caa1e901": "eine Frage stellen = fare una domanda (nicht „chiedere una domanda“; chiedere = fragen). Beispiele: Posso fare una domanda? = Darf ich eine Frage stellen? · Ti faccio una domanda. = Ich stelle dir eine Frage.", // fare una domanda
+  "01468e7d-6651-5524-9ed1-e98d037616b6": "so tun, als ob = fare finta di + Grundform. Beispiele: Fa finta di dormire. = Er tut so, als ob er schläft. · Facciamo finta di niente. = Wir tun so, als wäre nichts.", // fare finta
+  "a2706c4f-5aa9-5146-ade3-076d06458687": "fare tardi = spät dran sein / zu spät kommen oder lange aufbleiben. Beispiele: Sbrigati, facciamo tardi! = Beeil dich, wir kommen zu spät! · Ieri ho fatto tardi. = Gestern bin ich lange aufgeblieben.", // fare tardi
+  "d18fed8f-704c-5a6f-aeec-bbc88d10143f": "Koffer packen = fare le valigie. Beispiele: Stasera faccio le valigie. = Heute Abend packe ich die Koffer. · Hai fatto la valigia? = Hast du den Koffer gepackt?", // fare le valigie
+  "e36404b6-3556-58d4-b11a-7ce8e68a09ae": "Hausaufgaben machen = fare i compiti – wie im Deutschen. Beispiele: Fai i compiti! = Mach die Hausaufgaben! · I bambini fanno i compiti. = Die Kinder machen Hausaufgaben.", // fare i compiti
+  "2fef4519-9e8d-508a-846c-be2e1c6ad32b": "eine Prüfung machen = fare un esame (an der Uni auch: dare un esame). Beispiele: Domani faccio un esame. = Morgen habe ich eine Prüfung. · Ho fatto l'esame di guida. = Ich habe die Fahrprüfung gemacht.", // fare un esame
+  "81c73d06-f27e-5c09-8152-1985ff187496": "Non fare complimenti! = Zier dich nicht! / Greif ruhig zu! – Höflich zu Gästen. Beispiele: Prendi ancora, non fare complimenti! = Nimm noch, nur keine Bescheidenheit! · Non faccia complimenti! = Greifen Sie ruhig zu!", // Non fare complimenti!
+  "3e3647cc-0e05-5bc8-89e3-e411ff564dfb": "Spazieren gehen sagt man meist mit fare: fare una passeggiata (passeggiare gibt es auch, eher „flanieren“). Beispiele: Facciamo una passeggiata? = Gehen wir spazieren? · Faccio una passeggiata al parco. = Ich gehe im Park spazieren.", // fare una passeggiata
+  "0ead51c6-4e6d-5b7d-964d-3f82ba1ec05d": "fare due passi = ein paar Schritte gehen, kurz spazieren (locker). Beispiele: Andiamo a fare due passi? = Vertreten wir uns die Beine? · Dopo cena facciamo due passi. = Nach dem Essen gehen wir ein Stück.", // fare due passi
+  "4c6d676f-2121-51bf-8105-373b0b4c45d1": "fare un giro = eine Runde drehen, sich umschauen. Beispiele: Faccio un giro in centro. = Ich drehe eine Runde in der Stadt. · Facciamo un giro in bici? = Machen wir eine Radtour?", // fare un giro
+  "e16b1d0f-b4d7-5a57-b875-f470371df521": "Fotografieren sagt man meist so: fare una foto (fotografare gibt es auch). Beispiele: Mi fai una foto? = Machst du ein Foto von mir? · Ho fatto tante foto. = Ich habe viele Fotos gemacht.", // fare una foto
+  "a6f36dd4-0e93-5a88-8814-e27bc5b6a405": "Sport treiben = fare sport (kein eigenes Verb). Beispiele: Faccio sport due volte alla settimana. = Ich treibe zweimal pro Woche Sport. · Fai sport? = Treibst du Sport?", // fare sport
+  "43af2f30-bca6-51b1-804d-ec6041122ae5": "eine Pause machen = fare una pausa. Beispiele: Facciamo una pausa! = Machen wir eine Pause! · Ho fatto una pausa. = Ich habe eine Pause gemacht.", // fare una pausa
+  "5b78a831-0972-5064-8510-0d46a5a565fc": "einen Anruf machen = fare una telefonata (oder einfach: telefonare). Beispiele: Devo fare una telefonata. = Ich muss kurz telefonieren. · Faccio una telefonata a Marco. = Ich rufe Marco an.", // fare una telefonata
+  "9bac11dc-6270-5051-8d49-5de3a5363fcd": "reisen: fare un viaggio oder viaggiare – beides üblich. Beispiele: Facciamo un viaggio in Sicilia. = Wir machen eine Reise nach Sizilien. · Viaggio molto. = Ich reise viel.", // fare un viaggio
+  "4b82d477-9e70-5dbe-bfcc-79614823bfe2": "einen Ausflug machen = fare una gita. Beispiele: Domenica facciamo una gita in montagna. = Am Sonntag machen wir einen Ausflug in die Berge. · Una gita al lago. = Ein Ausflug an den See.", // fare una gita
+  "85b786c0-5bd1-58d5-b47f-667610c93bea": "eine Party machen / feiern = fare una festa. Beispiele: Sabato facciamo una festa. = Am Samstag machen wir eine Party. · Facciamo festa! = Lass uns feiern!", // fare una festa
+  "716c1fc9-0fb7-5cb4-b0fd-18154825707c": "Essen machen = fare da mangiare (umgangssprachlich) oder cucinare – beides üblich. Beispiele: Faccio da mangiare per i bambini. = Ich mache den Kindern Essen. · Stasera cucino io. = Heute Abend koche ich.", // fare da mangiare
+  "f44ff063-539e-59fd-91fc-7b5088e4b0d6": "Muster: andare a fare … = … gehen: vado a fare la spesa (einkaufen gehen), vado a fare un giro. Beispiele: Vado a fare la spesa. = Ich gehe einkaufen. · Andiamo a fare il bagno! = Gehen wir baden!", // Vado a fare la spesa.
+  "a72975ff-4558-584a-b6ec-926c8de7f33b": "Muster: andare a fare … = … gehen. „Spazieren gehen“ = andare a fare una passeggiata. Beispiele: Andiamo a fare una passeggiata? = Gehen wir spazieren? · Vado a fare una corsa. = Ich gehe joggen.", // Andiamo a fare una passeggiata?
+  "9af65cdd-0b4e-5122-8dcc-ed1c232892d3": "Wetter → fare: fa caldo (es ist heiß). Für Personen: ho caldo (mir ist heiß). Für Dinge: il caffè è caldo. Beispiele: Oggi fa caldo. = Heute ist es heiß. · In agosto fa molto caldo. = Im August ist es sehr heiß.", // fa caldo
+  "be809d92-f327-5792-ae29-eee80153b690": "Wetter → fare: fa freddo. Mir ist kalt: ho freddo. Beispiele: D'inverno fa freddo. = Im Winter ist es kalt. · Fa freddo, chiudi la finestra! = Es ist kalt, mach das Fenster zu!", // fa freddo
+  "bbc56287-009a-5a19-972e-07f55d2fccd3": "Wetter → fare: fa fresco (es ist kühl, angenehm frisch). Beispiele: La sera fa fresco. = Abends ist es kühl. · In montagna fa fresco. = In den Bergen ist es kühl.", // fa fresco
+  "e473ddbb-d57a-5f0c-a3bf-c56006430110": "Wetter → fare: fa bel tempo. Nicht: „è bel tempo“. Beispiele: Oggi fa bel tempo. = Heute ist schönes Wetter. · Se fa bel tempo andiamo al mare. = Wenn schönes Wetter ist, fahren wir ans Meer.", // fa bel tempo
+  "9afb775b-c57f-5e2a-a4f6-828791762693": "Wetter → fare: fa brutto tempo. Ist „il tempo“ das Subjekt, dann essere: il tempo è brutto. Beispiele: Oggi fa brutto tempo. = Heute ist schlechtes Wetter. · Il tempo è brutto. = Das Wetter ist schlecht.", // fa brutto tempo
+  "9cd43971-a15b-5766-a4c7-f3cb394ae13d": "Wie viel macht das? = Quanto fa? Auch: Quant'è? / Quanto costa? Beispiele: Quanto fa? – Dieci euro. = Wie viel macht das? – Zehn Euro. · Tre più due fa cinque. = Drei plus zwei macht fünf.", // Quanto fa?
+  "a894dbdf-5308-538c-b47b-6d5cce4ff9f2": "Sonne, Wind, Nebel → c'è (es gibt), nicht fare: c'è il sole, c'è vento, c'è nebbia. Beispiele: Oggi c'è il sole. = Heute scheint die Sonne. · C'è un bel sole. = Es ist schön sonnig.", // c'è il sole
+  "18fdc9a3-b363-5b92-bbf8-4f3c09d1ef64": "Wind → c'è vento (oder: tira vento). Beispiele: Oggi c'è vento. = Heute ist es windig. · C'è troppo vento per la spiaggia. = Es ist zu windig für den Strand.", // c'è vento
+  "d2a4e096-f813-57db-a241-02f27d6b8f23": "Mir ist heiß = ho caldo (mit avere – die Person „hat“ Hitze). Wetter: fa caldo. Beispiele: Ho caldo, apro la finestra. = Mir ist heiß, ich mache das Fenster auf. · Hai caldo? = Ist dir warm?", // ho caldo
+  "2b9995bb-fd3b-5ca5-86da-fd14b548c4ba": "Mir ist kalt = ho freddo (avere). Nicht: „sono freddo“ (das hieße „ich bin kühl/abweisend“). Beispiele: Ho freddo, mi dai una coperta? = Mir ist kalt, gibst du mir eine Decke? · Hai freddo? = Ist dir kalt?", // ho freddo
+  "2d598d48-4692-545f-a099-3d44d3bf51a7": "Hunger haben = avere fame – wie im Deutschen. Beispiele: Ho fame, mangiamo? = Ich habe Hunger, essen wir? · Hai fame? = Hast du Hunger?", // ho fame
+  "b32f54d4-9e68-5776-9ff9-14d338cc2983": "Durst haben = avere sete. Beispiele: Ho sete, c'è dell'acqua? = Ich habe Durst, gibt es Wasser? · Hai sete? = Hast du Durst?", // ho sete
+  "68d45d71-0580-5549-8673-b420280a47a1": "schläfrig sein = avere sonno (müde nach Anstrengung: essere stanco). Beispiele: Ho sonno, vado a letto. = Ich bin müde, ich gehe ins Bett. · I bambini hanno sonno. = Die Kinder sind müde.", // ho sonno
+  "78add1af-fff1-550e-ace0-e3d55fe1e7ac": "Angst haben = avere paura (di = vor). Beispiele: Ho paura dei cani. = Ich habe Angst vor Hunden. · Non avere paura! = Hab keine Angst!", // ho paura
+  "2a621e50-eea1-57f0-a826-cb3d5805067f": "es eilig haben = avere fretta. Beispiele: Scusa, ho fretta! = Entschuldige, ich habe es eilig! · Non c'è fretta. = Es eilt nicht.", // ho fretta
+  "e6cb0b89-e55a-5407-b3dd-d3b456ed4587": "recht haben = avere ragione. Beispiele: Hai ragione! = Du hast recht! · Ha ragione Lei. = Sie haben recht.", // ho ragione
+  "259217f3-516e-5da0-88cc-4f928485a771": "unrecht haben = avere torto. Beispiele: Hai torto. = Du hast unrecht. · Non ho torto! = Ich habe nicht unrecht!", // ho torto
+  "c06b88ff-2da4-56f7-9c34-2721962477ae": "Alter mit avere: ho trent'anni (wörtlich: ich habe 30 Jahre). Nicht: „sono trenta“. Beispiele: Quanti anni hai? = Wie alt bist du? · Mio figlio ha dieci anni. = Mein Sohn ist zehn.", // Ho trent'anni.
+  "58528a50-c671-5810-b3dd-01ceaf0be16a": "Befinden → stare: sto bene, sto male. Beispiele: Come stai? – Sto bene, grazie. = Wie geht's? – Gut, danke. · Mia madre sta bene. = Meiner Mutter geht es gut. · stare (fürs Befinden): sto · stai · sta · stiamo · state · stanno. Come stai? – Sto bene / Sto male.", // sto bene
+  "ba37c756-c2c5-568c-ba53-f74e9420a96a": "Befinden → stare: sto male (mir geht es schlecht). Beispiele: Oggi sto male. = Heute geht es mir schlecht. · Sta male, ha la febbre. = Es geht ihm schlecht, er hat Fieber. · stare (fürs Befinden): sto · stai · sta · stiamo · state · stanno. Come stai? – Sto bene / Sto male.", // sto male
+  "4b89bbde-494b-5ed1-91e8-e6b9332e3dd9": "aufpassen = stare attento (eine Frau: attenta). Auch richtig: fare attenzione. Nicht: „fare attento“. Beispiele: Stai attento! = Pass auf! · State attenti ai bambini! = Passt auf die Kinder auf!", // stare attento
+  "70f448c5-93f4-5acc-bf25-dae6fc5a1464": "still sein = stare zitto (Frau: zitta). Beispiele: Stai zitto! = Sei still! · Sono stato zitto. = Ich habe geschwiegen.", // stare zitto
+  "39dd2486-2b9e-529f-bac0-1916c0e2a27b": "zu Hause bleiben = stare a casa (oder: restare a casa). Zu Hause sein = essere a casa. Beispiele: Stasera sto a casa. = Heute Abend bleibe ich zu Hause. · Sono a casa. = Ich bin zu Hause.", // stare a casa
+  "be4dfd7c-fc37-5eba-a50f-7782d732eabe": "Zustand mit Eigenschaftswort → essere: sono stanco (Frau: stanca). Beispiele: Sono stanco, vado a dormire. = Ich bin müde, ich gehe schlafen. · Sei stanca? = Bist du müde?", // sono stanco
+  "8cca47a8-f587-5f6c-9649-dfc4b542befe": "Ein Ding ist heiß → essere: il caffè è caldo. Wetter: fa caldo. Person: ho caldo. Beispiele: Il caffè è caldo. = Der Kaffee ist heiß. · L'acqua è fredda. = Das Wasser ist kalt.", // Il caffè è caldo.
+  "0b257213-3f48-5f50-ab7c-3d4c6efbd9a4": "Wie ist das Wetter? = Che tempo fa? – Wetter fragt und beschreibt man mit fare. Beispiele: Che tempo fa oggi? – Fa bel tempo. = Wie ist das Wetter heute? – Schön. · Che tempo fa a Roma? = Wie ist das Wetter in Rom?", // Che tempo fa?
+  "23c3835c-0376-52a4-bcbd-76992159e1df": "Das macht nichts = Non fa niente (fare wie im Deutschen „machen“). Auch: Non importa. Beispiele: Scusa! – Non fa niente. = Entschuldige! – Macht nichts. · Non fa niente se arrivi tardi. = Es macht nichts, wenn du später kommst.", // Non fa niente.
+  "25bc947c-5b49-56f7-97c7-0f1a3f0be00b": "Bei Mengen und Zahlen heißt „über“ meist più di: più di dieci euro, più di cento persone, più di due ore. Förmlicher: oltre (oltre cento persone). Bei Temperatur und Höhe: sopra – sopra i trenta gradi, sopra lo zero. Vor einem Satz mit Verb: più di quanto … (mehr als …). Beispiele: Costa più di dieci euro. = Es kostet über zehn Euro. · Aspetto da più di un'ora. = Ich warte seit über einer Stunde.", // più di dieci euro
+  "df947854-cde8-57c6-9dce-39ae0995d231": "Die … sind Platzhalter für deinen Ort – dort darfst du alles einsetzen oder auch „...“ tippen. Beides zählt jetzt als richtig.", // Sono di …, in Germania. Ma adesso abito a …
+  "4c49e07e-2606-529f-9996-74806f58b176": "Heißt auch „Wie lange?“ – mit Präposition: Per quanto tempo? / Da quanto tempo? · da oder per? Frag dich: Läuft es noch, oder ist es eine abgeschlossene Zeitspanne? · da + Zeitraum = SEIT: Es hat angefangen und läuft jetzt noch – das Verb steht in der Gegenwart: Abito qui da due anni (ich wohne seit zwei Jahren hier – und wohne noch hier). Studio italiano da sei mesi. Frage: Da quanto tempo? = Seit wann / wie lange schon? · per + Zeitraum = FÜR / WÄHREND: eine Zeitspanne mit Anfang und Ende, geplant oder vorbei: Resto per una settimana (ich bleibe eine Woche). Ho abitato a Roma per due anni (ich habe zwei Jahre in Rom gewohnt – vorbei). Frage: Per quanto tempo? = Wie lange / für wie lange? · Merkhilfe: da = die Uhr läuft noch · per = Zeitspanne mit Ende. Im Alltag lässt man per oft weg: Resto una settimana.", // Quanto tempo?
+  "1abcb6c2-5b91-58ce-b79b-a9d62d885c47": "alla = a + la (verschmolzen): accanto a + la porta → accanto alla porta. Ebenso: a + il = al, a + i = ai, a + le = alle.", // accanto alla porta
+  "7703259d-9f9c-5370-a82a-1b9473795434": "Fa brutto tempo / Fa brutto / Il tempo è brutto = schlechtes Wetter. Nicht: „il tempo fa male“ – fa male heißt „tut weh“ (Mi fa male la testa). Die Frage dazu: Che tempo fa? (Wie ist das Wetter?)", // Fa brutto tempo.
+  "bbb9cecf-d41a-5abc-a6d3-a1511e06c817": "c'è + eine Sache (c'è il latte), ci sono + mehrere (ci sono sei uova). Natürlicher klingt c'è del latte (etwas Milch) – del/della = „etwas, einige“. Auch richtig: Nel mio frigorifero ci sono il latte, sei uova … Kleine Abweichungen wie das fehlende „mio“ oder Akzente zählen als richtig.", // Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.
+  "c3e4d1a9-d9f5-5b1c-b848-ab118a45d522": "Ähnlich: Prego! (am häufigsten) und Non c'è di che. – wörtlich „es gibt nichts, wofür“ (non c'è = es gibt nicht, di che = wofür). Alle drei heißen: Keine Ursache / Gern geschehen.", // Di niente.
+  "9ebc7e02-4d98-5697-a6bb-a77de875a472": "Wörtlich: „Es gibt nichts, wofür (man danken müsste)“ – non c'è = es gibt nicht, di che = wovon/wofür. Etwas förmlicher als Prego! oder Di niente!", // Non c'è di che.
+  "a01d0eb6-bb58-5eb1-9bba-86a20b13cf28": "Wörtlich „tausend Dank“. Mille grazie! geht auch, ist aber seltener. Ebenso üblich: Grazie tante! (vielen Dank) und Grazie infinite! (unendlich Dank – sehr herzlich).", // Grazie mille!
+  "5971165e-c75c-5f50-b233-2ec6829b234e": "tante = viele (tanto/tanta/tanti/tante passt sich an: grazie ist weiblich Mehrzahl). Genauso gebräuchlich wie Grazie mille!", // Grazie tante!
+  "26685d05-88c1-50b7-892d-016c82e58bc6": "noi (wir) kann man weglassen – die Endung -iamo zeigt schon, wer gemeint ist: Siamo di Monaco. Das noi sagt man nur zur Betonung (z. B. „Noi siamo di Monaco, loro di Roma“). Monaco = München (Monaco di Baviera).", // Noi siamo di Monaco.
+  "7bfe9b71-09fd-509e-8cb0-abccc12351dc": "Ich habe Kopfweh = Ho mal di testa. Gleichbedeutend: Mi fa male la testa (mir tut der Kopf weh). Mit ho mal di …: mal di gola (Halsweh), mal di pancia (Bauchweh), mal di denti (Zahnweh).", // Mi fa male la testa da ieri sera e ho un po' di febbre.
+  "61a8fdda-63b6-5b95-af03-b82127c01cf1": "Bei mamma und papà (Koseformen) bleibt der Artikel: la mia mamma, il mio papà. Bei madre und padre (Einzahl) fällt er weg: mia madre, mio padre. „la mia madre“ ist deshalb nicht üblich. Mehrzahl immer mit Artikel: i miei genitori, le mie sorelle.", // la mia mamma
+  "106fea1e-7bac-5433-8d1c-2bd2e4a0f82f": "Wörtlich: „Ja, dort (ci) bin-ich (sono) schon (già) gewesen (stato).“ Natürlich: „Ja, ich war schon dort.“ ci = dort(hin) und steht vor dem Verb. sono stato = ich bin gewesen (Vergangenheit von essere), weiblich: sono stata. Hinweis: Mit „sono stato“ sagt man auch „ich war“.", // Sì, ci sono già stato.
+  "fc363c7a-05d2-51c8-a276-a79caa810a47": "Beim Sprechen musst du das deutsche Wort in „ “ nicht sagen – die Spracherkennung versteht nur Italienisch. Sag einfach: Si dice l'acqua. E si dice il pane. (E „Brot“ si dice il pane. = Und „Brot“ sagt man il pane.) Beispiele: Come si dice „Wasser“? – Si dice l'acqua. · E „Käse“ si dice il formaggio.", // Si dice l'acqua. E „Brot“ si dice il pane.
+  "48a0aa88-e2c4-5442-a26b-70ad26e461cd": "si dice = man sagt (wörtlich: „es sagt sich“). In italiano si dice … = Auf Italienisch sagt man … Ebenso: Come si dice „Wasser“ in italiano? = Wie sagt man „Wasser“ auf Italienisch? · Come si scrive? = Wie schreibt man das?", // In italiano si dice „l'acqua“.
+  "0b2b3585-3be4-5275-a4c4-e4f66941b12c": "Das Alter sagt man mit avere: ha settant'anni = er/sie hat 70 Jahre. Das h von ha spricht man nicht – es klingt wie „a“, deshalb verwechselt man es leicht. „a settant'anni“ gibt es auch, aber mit anderer Bedeutung: mit 70 (Jahren), z. B. A settant'anni ha imparato a nuotare. settanta verkürzt sich vor anni: settant'anni. Ebenso: Ho trent'anni, hai quarant'anni.", // Ha settant'anni.
+  "f819f513-88b2-53b0-b879-5ddf2e6dcb31": "Das Reiseziel nach partire steht mit per: Parto per Roma. (nicht „partire a“). Woher man abfährt, sagt man mit da: Parto da Roma = ich fahre von Rom ab. Beispiele: Parto per le vacanze. = Ich fahre in den Urlaub. · Parto per l'Italia. = Ich reise nach Italien ab.", // Parto per Roma.
+  "72443cf3-9e8c-5147-9f2b-2a8c94f5df44": "Beim Bestellen: per me = für mich. Beispiele: Per me un caffè. = Für mich einen Kaffee. · Per lui un tè, per lei un'acqua. = Für ihn einen Tee, für sie ein Wasser.", // Per me un cappuccino.
+  "3de8fcec-bde3-5fe0-b627-5eccfd0a3e34": "con = mit, es verschmilzt nie mit dem Artikel: con la mia famiglia, con il cane. Beispiele: Vado in vacanza con la mia famiglia. = Ich fahre mit meiner Familie in den Urlaub. · Esco con gli amici. = Ich gehe mit Freunden aus.", // con la mia famiglia
+  "6c812dd3-9645-5b8f-9bc1-e2b973295ffc": "per + Grundform = um zu: Studio per parlare = ich lerne, um zu sprechen. Beispiele: Studio italiano per parlare con gli italiani. = Ich lerne Italienisch, um mit Italienern zu sprechen. · Vado in Italia per lavorare. = Ich gehe nach Italien, um zu arbeiten.", // Studio per parlare.
+  "b1b7be45-1ae4-5c4f-a816-c8f1e96abf14": "su internet = im Internet (wörtlich: auf Internet). Beispiele: Cerco su internet. = Ich suche im Internet. · Lo compro su internet. = Ich kaufe es im Internet.", // su internet
+  "3de32bd4-f834-5f25-8991-8886f8219562": "salire su = einsteigen, hinaufsteigen: salgo sulla metro (su + la = sulla). Aussteigen sagt man mit scendere da. Beispiele: Salgo sul treno. = Ich steige in den Zug ein. · Salgo sull'autobus. = Ich steige in den Bus ein.", // Salgo sulla metro.
+  "39e1f687-dfea-56a4-a3ca-775a7e4afbda": "scendere da = aussteigen: scendo dalla metro (da + la = dalla). Einsteigen: salire su. Beispiele: Scendo dal treno. = Ich steige aus dem Zug aus. · Scendo dall'autobus alla fermata. = Ich steige an der Haltestelle aus dem Bus aus.", // Scendo dalla metro.
+  "ee0a230f-a88a-533d-9653-6fe9beab9fb5": "uscire da + Ort mit Artikel: esco dall'ufficio (da + l'). Feste Wendung ohne Artikel: uscire di casa. Beispiele: Esco dall'ufficio alle sei. = Ich verlasse das Büro um sechs. · Esco di casa alle sette. = Ich gehe um sieben aus dem Haus.", // esco dall'ufficio
+  "f3b31ce1-cc78-5f7f-9332-89b36035e6c0": "da + Person = bei: dormo da un amico = ich schlafe bei einem Freund. Beispiele: Dormo da mia sorella. = Ich schlafe bei meiner Schwester. · Stasera ceno da Marco. = Heute Abend esse ich bei Marco.", // dormo da un amico
+  "45f6d7f0-329b-56ec-945f-4f6fa017c54e": "A + Zeitpunkt = bis: A dopo! (bis später), A domani! (bis morgen), A giovedì! (bis Donnerstag). Beispiele: A presto! = Bis bald! · A lunedì! = Bis Montag!", // A dopo!
+  "276578fd-ecd9-5a59-b4a9-d243a31ef122": "A + Wochentag = bis (zum Treffen am): A giovedì! = Bis Donnerstag! Beispiele: A venerdì! = Bis Freitag! · A domani! = Bis morgen!", // A giovedì!
+  "c5d88b98-ccdf-5ec7-b569-c4f87141aff1": "Von … bis, einmalig: da … a, ohne Artikel: da venerdì a domenica. Regelmäßig mit Artikel: dal lunedì al venerdì. Beispiele: Resto da venerdì a domenica. = Ich bleibe von Freitag bis Sonntag. · Lavoro dal lunedì al venerdì. = Ich arbeite von Montag bis Freitag.", // da venerdì a domenica
+  "2636c68e-953a-5de0-b6a7-15677f9b50e6": "Datum von … bis: dal … al: dal 15 al 20 luglio. Beispiele: Sono in vacanza dal 15 al 20 luglio. = Ich bin vom 15. bis 20. Juli im Urlaub. · Il negozio è chiuso dal 10 al 20 agosto. = Das Geschäft ist vom 10. bis 20. August geschlossen.", // dal 15 al 20 luglio
+  "50531f57-892b-5767-a484-1023bc07d47b": "tra amici = unter Freunden (auch fra amici – tra und fra sind gleich). Beispiele: Siamo tra amici. = Wir sind unter Freunden. · Tra noi, … = Unter uns, …", // tra amici
+  "64942225-6b97-581b-9b72-8c112bbba4b4": "fra / tra + Zeitraum = in (Zukunft): Parto fra una settimana. = Ich reise in einer Woche ab. Dauer wäre per: Parto per una settimana. = Ich fahre für eine Woche weg. Beispiele: Torno fra due ore. = Ich bin in zwei Stunden zurück. · Fra un mese è Natale. = In einem Monat ist Weihnachten.", // Parto fra una settimana.
+  "23791043-6edf-5804-a42e-faa2619a25f2": "zwischen zwei Dingen → tra / fra: tra la libreria e la poltrona. Nach tra stehen me und te, nicht io und tu: tra me e te. Beispiele: L'albergo è tra il mare e la stazione. = Das Hotel liegt zwischen Meer und Bahnhof. · Il bar è tra la banca e la posta. = Die Bar ist zwischen Bank und Post.", // Il divano è tra la libreria e la poltrona.
+  "d8a3fd94-059a-54d2-b58e-99613ffdc208": "a scuola ist eine feste Wendung ohne Artikel. Kommt ein Zusatz dazu (di mio figlio, nuova, di quartiere), steht der Artikel: alla scuola di mio figlio. Beispiele: Mio figlio è a scuola. = Mein Sohn ist in der Schule. · Lavoro alla scuola del paese. = Ich arbeite an der Dorfschule.", // alla scuola di mio figlio
+  "18639c22-8b9b-5966-9481-611f2bb47324": "al lavoro = zur Arbeit, bei der Arbeit – hier mit Artikel (anders als a casa, a scuola, a letto). Beispiele: Vado al lavoro in bicicletta. = Ich fahre mit dem Fahrrad zur Arbeit. · Sono al lavoro. = Ich bin bei der Arbeit. Auch: sul lavoro (am Arbeitsplatz).", // al lavoro
+  "f068c2d6-a8a4-5e9a-92a3-7c10b168e725": "a + lo = allo (lo gilt vor z-, s + Mitlaut, gn, ps: lo zoo, lo stadio). Beispiele: Domenica andiamo allo zoo. = Sonntag gehen wir in den Zoo. · Siamo allo stadio. = Wir sind im Stadion.", // allo zoo
+  "c6c2aed3-4b4f-5a9a-a5be-ac46a7e30818": "a + l' = all' (vor Vokal). Beispiele: Studio all'università di Roma. = Ich studiere an der Universität Rom. · Ci vediamo all'ingresso. = Wir treffen uns am Eingang.", // all'università
+  "9de8be3e-c6ce-53fa-844a-67f47a9306b8": "a + i = ai: telefonare a + i genitori. Beispiele: Telefono ai miei genitori. = Ich rufe meine Eltern an. · Do un libro ai bambini. = Ich gebe den Kindern ein Buch.", // Telefono ai miei genitori.
+  "ae10e9be-58d7-5a36-8369-6add8780feaa": "di + lo = dello (lo zaino). Beispiele: Il colore dello zaino è blu. = Die Farbe des Rucksacks ist blau. · Il risultato dello studente. = Das Ergebnis des Studenten.", // il prezzo dello zaino
+  "195d2e71-91bf-5d06-8708-12d8e81832eb": "di + i = dei. Beispiele: Il prezzo dei biglietti è alto. = Der Preis der Fahrkarten ist hoch. · I libri dei bambini. = Die Bücher der Kinder.", // i prezzi dei biglietti
+  "b699c575-65bf-501a-b2e2-0929213411cf": "di + gli = degli (Mehrzahl vor Vokal und vor lo-Wörtern). Beispiele: I libri degli studenti sono qui. = Die Bücher der Studenten sind hier. · Le case degli amici. = Die Häuser der Freunde.", // i libri degli studenti
+  "e7c50004-b4d5-514f-96ac-34a859bfb10a": "di + le = delle. Beispiele: Le chiavi delle camere sono alla reception. = Die Zimmerschlüssel sind an der Rezeption. · Il prezzo delle camere. = Der Preis der Zimmer.", // le chiavi delle camere
+  "209b0c8a-6cb9-5205-ae88-638f1b8013ff": "da + il = dal. da + Person = zu / bei: dal panettiere (im Bäckerladen). Beispiele: Compro il pane dal panettiere. = Ich kaufe das Brot beim Bäcker. · Vado dal fruttivendolo. = Ich gehe zum Obsthändler.", // dal panettiere
+  "4515e585-1353-533e-88b7-a1a8bdc73d28": "da + lo = dallo: Ausgangspunkt. Beispiele: Torno dallo stadio. = Ich komme vom Stadion zurück. · Esco dallo studio alle sei. = Ich verlasse das Arbeitszimmer um sechs.", // dallo stadio
+  "08c96d88-cdef-534c-94ed-d438b913c43e": "da + la = dalla: Herkunft mit Bewegung. Länder haben den Artikel (la Germania → dalla), Städte nicht (da Roma). Beispiele: Vengo dalla Germania. = Ich komme aus Deutschland. · Scendo dalla macchina. = Ich steige aus dem Auto aus.", // Vengo dalla Svizzera.
+  "0a4b7497-6952-51dd-b050-e75aa99ebde2": "da + l' = dall' (vor Vokal). Beispiele: Torno dall'aeroporto. = Ich komme vom Flughafen zurück. · Parto dall'albergo alle otto. = Ich fahre um acht vom Hotel ab.", // dall'aeroporto
+  "e47018e3-be91-55c8-b3ee-cbec8d1ffe99": "da + i = dai. da + Person = bei, zu. Beispiele: Stasera mangio dai miei genitori. = Heute Abend esse ich bei meinen Eltern. · Vado dai nonni. = Ich gehe zu den Großeltern.", // dai miei genitori
+  "ede49146-0d52-5550-b45b-b5e4d4d0984a": "da + gli = dagli (vor Vokal). Beispiele: Dormo dagli amici. = Ich schlafe bei den Freunden. · Vengo dagli Stati Uniti. = Ich komme aus den USA.", // dagli amici
+  "d1654a36-8894-59c9-96b8-bccd8a3d3d17": "da + le = dalle. Beispiele: Guardo dalle finestre. = Ich schaue aus den Fenstern. · Torno dalle vacanze. = Ich komme aus dem Urlaub zurück.", // dalle finestre
+  "fd4a965c-b4e3-5cef-93bf-d8afbe8e24b7": "in + il = nel. Mit Zusatz (di mia nonna) steht immer der Artikel. Beispiele: Giochiamo nel giardino di mia nonna. = Wir spielen im Garten meiner Oma. · Il gatto è nel giardino. = Die Katze ist im Garten.", // nel giardino di mia nonna
+  "9dadcef6-8c27-52dd-8bd9-6743dffdc859": "in + lo = nello. Beispiele: Il libro è nello zaino. = Das Buch ist im Rucksack. · Ho una bottiglia nello zaino. = Ich habe eine Flasche im Rucksack.", // nello zaino
+  "98718764-aaa2-5af9-b43b-531c9aed990f": "in + l' = nell'. Mit Zusatz (di mio padre) steht der Artikel. Beispiele: Lavoro nell'ufficio di mio padre. = Ich arbeite im Büro meines Vaters. · Vivo nell'appartamento di mia sorella. = Ich wohne in der Wohnung meiner Schwester.", // nell'ufficio di mio padre
+  "be8d3293-871f-5df0-9d20-411da077c955": "in + i = nei. Beispiele: Nei negozi c'è molta gente. = In den Geschäften sind viele Leute. · Nei bar si parla molto. = In den Bars wird viel geredet.", // nei negozi
+  "a94ddd67-9cd9-59d3-b93e-e3ae26e48799": "in + gli = negli. Beispiele: Negli ultimi anni ho viaggiato molto. = In den letzten Jahren bin ich viel gereist. · Negli anni Novanta. = In den Neunzigerjahren.", // negli ultimi anni
+  "1dd48c78-ba66-5109-8ce8-78243aec3f7c": "in + le = nelle. Beispiele: Le chiavi sono nelle borse. = Die Schlüssel sind in den Taschen. · Nelle tasche ho le monete. = In den Taschen habe ich die Münzen.", // nelle borse
+  "e9ed76c5-4a75-55a0-b180-dd2487339e8d": "su + lo = sullo. Beispiele: Il libro è sullo scaffale. = Das Buch steht auf dem Regal. · La borsa è sullo sgabello. = Die Tasche liegt auf dem Hocker.", // sullo scaffale
+  "da8e9c60-e6aa-532a-9bd3-049ba72baf9c": "su + la = sulla. Beispiele: Il gatto è sulla sedia. = Die Katze ist auf dem Stuhl. · Metto la giacca sulla sedia. = Ich lege die Jacke auf den Stuhl.", // sulla sedia
+  "66c2a1fc-b43d-5e02-a230-ce605c303752": "su + l' = sull'. Beispiele: La valigia è sull'armadio. = Der Koffer liegt auf dem Schrank. · Salgo sull'autobus. = Ich steige in den Bus ein.", // sull'armadio
+  "9c403071-b0ee-5a78-b40d-05e5e633e515": "su + i = sui. Beispiele: Ci sono piatti sui tavoli. = Auf den Tischen stehen Teller. · Sui monti c'è la neve. = Auf den Bergen liegt Schnee.", // sui tavoli
+  "fa02ebd0-5162-526a-b354-3e27d26bb408": "su + gli = sugli. Beispiele: I libri sono sugli scaffali. = Die Bücher stehen auf den Regalen. · Sugli alberi ci sono gli uccelli. = Auf den Bäumen sind Vögel.", // sugli scaffali
+  "342f58fe-1a60-5fb3-9e4b-c328794c2dbd": "su + le = sulle. Beispiele: I vestiti sono sulle sedie. = Die Kleider liegen auf den Stühlen. · Sulle strade c'è il ghiaccio. = Auf den Straßen ist Glatteis.", // sulle sedie
+  "d75365a5-b8bb-53e8-a655-2d601dcc1e6e": "a + lo = allo (lo sportello). Beispiele: Pago allo sportello. = Ich zahle am Schalter. · Vado allo sportello numero tre. = Ich gehe zu Schalter drei.", // allo sportello
+  "3c592285-3bb5-5270-9a59-978a96ac2cb9": "a + la = alla. Beispiele: Sono alla finestra. = Ich bin am Fenster. · Ci sediamo alla finestra? = Setzen wir uns ans Fenster?", // alla finestra
+  "63609fd2-ce3e-5a37-9e7d-4cb0979b31a6": "a + l' = all' (vor Vokal). Beispiele: Ti aspetto all'ingresso. = Ich warte am Eingang auf dich. · All'ingresso c'è un bar. = Am Eingang ist eine Bar.", // all'ingresso
+  "a60b4a71-8f0f-54ae-8f3c-d380f8ce9799": "a + i = ai: dare a + i bambini. Beispiele: Do il libro ai bambini. = Ich gebe den Kindern das Buch. · Telefono ai nonni. = Ich rufe die Großeltern an.", // Do il libro ai bambini.
+  "48c27a07-671e-5403-ae24-531db1a17858": "a + gli = agli (Mehrzahl vor Vokal und lo-Wörtern). Beispiele: Parlo agli studenti. = Ich spreche zu den Studenten. · Scrivo agli zii. = Ich schreibe den Onkeln und Tanten.", // Parlo agli studenti.
+  "ad0ef82f-2f42-54e8-a02f-d4829da08f56": "a + le = alle. Uhrzeiten haben immer le: alle sette. Beispiele: Il treno parte alle sette e mezza. = Der Zug fährt um halb acht ab. · Ceniamo alle nove. = Wir essen um neun zu Abend.", // alle sette e mezza
+  "21d59e1c-01de-5958-aa66-ad97d1647efa": "di + il = del. Beispiele: Il libro del professore è qui. = Das Buch des Professors ist hier. · La macchina del vicino. = Das Auto des Nachbarn.", // il libro del professore
+  "0325c2a2-9cb2-5f96-a8de-19572e906a1f": "di + lo = dello (lo zio). Beispiele: Il nome dello zio è Paolo. = Der Name des Onkels ist Paolo. · La voce dello studente. = Die Stimme des Studenten.", // il nome dello zio
+  "0c307c32-3a0c-56d4-a7dc-39bb1cc078b3": "di + la = della. Beispiele: La casa della nonna è grande. = Das Haus der Oma ist groß. · Il numero della camera. = Die Zimmernummer.", // la casa della nonna
+  "b86f39c4-1e6c-521b-820c-e0c80460f647": "di + l' = dell' (vor Vokal). Beispiele: Il numero dell'albergo è sul biglietto. = Die Nummer des Hotels steht auf dem Zettel. · L'orario dell'autobus. = Der Fahrplan des Busses.", // il numero dell'albergo
+  "f21fe938-7242-5ffc-8bf8-38665d409e26": "di + i = dei. Beispiele: Le foto dei nonni sono vecchie. = Die Fotos der Großeltern sind alt. · I giochi dei bambini. = Die Spiele der Kinder.", // le foto dei nonni
+  "a23af1c4-c11d-5870-9aec-16574bb90db8": "di + gli = degli. Beispiele: Le case degli amici sono vicine. = Die Häuser der Freunde sind nah. · Il lavoro degli studenti. = Die Arbeit der Studenten.", // le case degli amici
+  "bff4cb0b-7d80-54ba-8325-79b52981055e": "di + le = delle. Beispiele: Il prezzo delle camere è alto. = Der Preis der Zimmer ist hoch. · Le chiavi delle macchine. = Die Schlüssel der Autos.", // il prezzo delle camere
+  "1bcc3f43-2191-5645-816b-70189a151e03": "da + il = dal. da + Person = bei, zu (auch Berufe). Beispiele: Compro le mele dal fruttivendolo. = Ich kaufe die Äpfel beim Obsthändler. · Vado dal veterinario. = Ich gehe zum Tierarzt.", // dal fruttivendolo
+  "1c468cdc-9435-5003-906e-a04f5a1e1bca": "da + lo = dallo (lo zio). Beispiele: Passo il fine settimana dallo zio. = Ich verbringe das Wochenende beim Onkel. · Vengo dallo studio. = Ich komme aus dem Arbeitszimmer.", // dallo zio
+  "73b8f0d2-762c-5efe-8036-5c02a03cf537": "da + la = dalla. Beispiele: Mangio dalla nonna. = Ich esse bei der Oma. · Torno dalla spiaggia. = Ich komme vom Strand zurück.", // dalla nonna
+  "d6da6c60-4d2f-5976-bc3a-b63ffca3375c": "da + l' = dall' (vor Vokal). Beispiele: Esco dall'ospedale domani. = Ich verlasse morgen das Krankenhaus. · Torno dall'università. = Ich komme von der Uni zurück.", // dall'ospedale
+  "5aa5e264-e602-5c32-87b1-c020d560c896": "da + i = dai (da + Person = bei, zu). Beispiele: Pranzo dai nonni. = Ich esse bei den Großeltern zu Mittag. · Vado dai vicini. = Ich gehe zu den Nachbarn.", // dai nonni
+  "6caec26f-5f2b-501b-b3e8-1b9ca6871f09": "da + gli = dagli (gli zii: Onkel und Tante, Mehrzahl). Beispiele: Dormiamo dagli zii. = Wir schlafen bei Onkel und Tante. · Torno dagli Stati Uniti. = Ich komme aus den USA zurück.", // dagli zii
+  "a7292273-31c7-5eda-9809-c50eb2e74c7e": "da + le = dalle (le vacanze). Beispiele: Torno dalle vacanze. = Ich komme aus dem Urlaub zurück. · Esco dalle sette alle otto. = Ich bin von sieben bis acht unterwegs.", // Torno dalle vacanze.
+  "5cd89139-f721-59fb-96a6-3c1d6217fad3": "in + il = nel. Beispiele: Butto la carta nel cestino. = Ich werfe das Papier in den Papierkorb. · I fiori sono nel vaso. = Die Blumen sind in der Vase.", // nel cestino
+  "d8d0942d-2b95-5b5c-a157-722ac1ca09b9": "in + lo = nello (lo specchio). Beispiele: Mi guardo nello specchio. = Ich schaue mich im Spiegel an. · Nello studio c'è un computer. = Im Arbeitszimmer steht ein Computer.", // nello specchio
+  "e365e3d6-0105-5b6d-98e6-7a877e7dd3df": "in + la = nella. Beispiele: Nella stanza c'è un letto. = Im Zimmer steht ein Bett. · Siamo nella cucina nuova. = Wir sind in der neuen Küche.", // nella stanza
+  "fffe8d96-1556-54a4-8c3f-88b9dcd4954d": "in + l' = nell' (vor Vokal). Beispiele: Il pesce vive nell'acqua. = Der Fisch lebt im Wasser. · Nell'armadio ci sono le camicie. = Im Schrank sind die Hemden.", // nell'acqua
+  "f68d243f-55e3-5041-b0e3-818e91176363": "in + i = nei. Beispiele: Le posate sono nei cassetti. = Das Besteck ist in den Schubladen. · Nei negozi c'è di tutto. = In den Geschäften gibt es alles.", // nei cassetti
+  "d72eaf07-d3bd-546e-a752-3acd97053eba": "in + gli = negli (gli armadi). Beispiele: I vestiti sono negli armadi. = Die Kleider sind in den Schränken. · Negli alberghi ci sono molte camere. = In den Hotels gibt es viele Zimmer.", // negli armadi
+  "7d2e5897-79e8-53d0-85d2-89e851d7bae6": "in + le = nelle. Beispiele: Ho le mani nelle tasche. = Ich habe die Hände in den Taschen. · Nelle scatole ci sono i regali. = In den Schachteln sind die Geschenke.", // nelle tasche
+  "7c9c095a-bfbf-57dd-a2b7-43614061bde8": "su + lo = sullo (lo schermo). Beispiele: Vedo il messaggio sullo schermo. = Ich sehe die Nachricht auf dem Bildschirm. · Il libro è sullo scaffale. = Das Buch steht im Regal.", // sullo schermo
+  "97d8ca81-8f6f-5ab9-93e2-382726b006ee": "su + la = sulla. Beispiele: C'è un biglietto sulla porta. = An der Tür hängt ein Zettel. · Il nome è sulla cassetta. = Der Name steht auf dem Briefkasten.", // sulla porta
+  "71ec2d45-e725-5cae-9869-0398ef8a11a2": "su + l' = sull' (vor Vokal). Beispiele: Il gatto è sull'albero. = Die Katze ist auf dem Baum. · Sull'isola non c'è nessuno. = Auf der Insel ist niemand.", // sull'albero
+  "9f6fd506-f241-56fe-90dc-764f50a5a267": "su + i = sui. Beispiele: Lo leggo sui giornali. = Ich lese es in den Zeitungen. · Sui muri ci sono i disegni. = An den Wänden hängen die Zeichnungen.", // sui giornali
+  "62b3c0ff-ffc2-5990-8e6e-702d01df77c9": "su + gli = sugli (gli alberi). Beispiele: Gli uccelli sono sugli alberi. = Die Vögel sind auf den Bäumen. · Sugli scaffali ci sono i libri. = Auf den Regalen stehen die Bücher.", // sugli alberi
+  "a45686e9-8902-5103-aaee-282dac09241f": "su + le = sulle. Beispiele: Sulle montagne c'è la neve. = In den Bergen liegt Schnee. · Le chiavi sono sulle sedie. = Die Schlüssel liegen auf den Stühlen.", // sulle montagne
+  "0e29e5f3-ae90-52b5-bf8f-36db9387dd80": "Im Italienischen ist die Wortstellung hier frei: „Wasser“ si dice in italiano „l'acqua“ ist genauso richtig. · si dice = man sagt (wörtlich: „es sagt sich“). · Fehler bei dieser Karte zählen nur für diese Karte (✍️ schreiben bzw. 🗣️ sprechen) und stehen in der Fehlerliste – nicht im Satzbau unter Grammatik.", // „Wasser“ in italiano si dice „l'acqua“.
+  "6ef4ee5c-bb60-5e48-a68f-98565b859e32": "contenta = weibliche Form (spricht eine Frau). Ein Mann sagt: Sono contento del lavoro. · Bei Gefühlen und Eigenschaften richtet sich die Endung nach dem, der spricht: -o männlich, -a weiblich (contento/contenta, stanco/stanca). · contento di + Sache = zufrieden mit; del = di + il. · Beide Formen gelten bei dieser Karte als richtig.", // Sono contenta del lavoro.
   "lk:praep_verben:Sono stanco ___ aspettare.": "stanco di + Grundform = etwas leid sein, keine Lust mehr haben: Sono stanco di aspettare. = Ich habe es satt zu warten. · Die Lücke heißt „di“, genau wie bei finire di, smettere di, decidere di. · Mit einer Sache statt eines Verbs: Sono stanco del lavoro. = Ich habe die Arbeit satt (del = di + il). · Ohne „di“ heißt es nur: Sono stanco. = Ich bin müde.",
-  "eigen:Sono contento di vederti.": "contento di + Grundform = froh sein, etwas zu tun: Sono contento di vederti. = Ich freue mich, dich zu sehen. · Auch richtig: Sono felice di vederti. / Mi fa piacere vederti. · Nicht verwechseln: Mi piace vederti = ich sehe dich gern (piacere + Grundform, OHNE „di“). „Mi piace di vederti“ ist falsch.",
-  "eigen:Siamo in cinque: ci sono i miei genitori, le mie due sorelle e io.": "mio, mia, miei, mie richtet sich nach dem Wort dahinter: i miei genitori (männlich, Mehrzahl) · le mie sorelle (weiblich, Mehrzahl) · il mio, la mia (Einzahl). Darum „le mie sorelle“, nicht „le miei“. · siamo in cinque = wir sind zu fünft · ci sono = da sind / es gibt · vor „e io“ steht kein Komma.",
-  "p_begruessung:A presto!": "A presto! = Bis bald! (in den nächsten Tagen, ohne festen Zeitpunkt). Mit Zeitpunkt, immer mit „a“: A dopo! = Bis später (heute noch) · A più tardi! = Bis nachher · A stasera! = Bis heute Abend · A domani! = Bis morgen · A lunedì! = Bis Montag.",
-  "lk_l8:Di solito arrivo alle otto.": "di solito = normalerweise, meistens (auch: di norma, generalmente). Die Stellung ist frei: Di solito arrivo alle otto. = Arrivo di solito alle otto. · arrivo = ich komme an (arrivare) · alle otto = um acht Uhr (a + le). Bei Uhrzeiten steht „alle“ + Zahl, nur um eins „all'una“ und um Mitternacht/Mittag „a mezzanotte / a mezzogiorno“.",
-  "lk_l9:Ho solo un bagaglio a mano.": "bagaglio a mano = Handgepäck (wörtlich: Gepäck an der Hand). Das aufgegebene Gepäck im Flugzeug heißt il bagaglio da stiva (stiva = Laderaum), ein Koffer la valigia. · solo = nur: Ho solo … = Ich habe nur … · un bagaglio ist männlich.",
+  "63e57fcc-a808-5c5d-a257-7d803fb589de": "contento di + Grundform = froh sein, etwas zu tun: Sono contento di vederti. = Ich freue mich, dich zu sehen. · Auch richtig: Sono felice di vederti. / Mi fa piacere vederti. · Nicht verwechseln: Mi piace vederti = ich sehe dich gern (piacere + Grundform, OHNE „di“). „Mi piace di vederti“ ist falsch.", // Sono contento di vederti.
+  "2d48bb6a-ec3b-5c57-9b5d-4fb36b6c27ac": "mio, mia, miei, mie richtet sich nach dem Wort dahinter: i miei genitori (männlich, Mehrzahl) · le mie sorelle (weiblich, Mehrzahl) · il mio, la mia (Einzahl). Darum „le mie sorelle“, nicht „le miei“. · siamo in cinque = wir sind zu fünft · ci sono = da sind / es gibt · vor „e io“ steht kein Komma.", // Siamo in cinque: ci sono i miei genitori, le mie due sorelle e io.
+  "59d81a01-f84b-527d-a56d-a1954af92583": "A presto! = Bis bald! (in den nächsten Tagen, ohne festen Zeitpunkt). Mit Zeitpunkt, immer mit „a“: A dopo! = Bis später (heute noch) · A più tardi! = Bis nachher · A stasera! = Bis heute Abend · A domani! = Bis morgen · A lunedì! = Bis Montag.", // A presto!
+  "7f0740f3-7c5c-5cfe-a0ac-11d9e79ead27": "di solito = normalerweise, meistens (auch: di norma, generalmente). Die Stellung ist frei: Di solito arrivo alle otto. = Arrivo di solito alle otto. · arrivo = ich komme an (arrivare) · alle otto = um acht Uhr (a + le). Bei Uhrzeiten steht „alle“ + Zahl, nur um eins „all'una“ und um Mitternacht/Mittag „a mezzanotte / a mezzogiorno“.", // Di solito arrivo alle otto.
+  "995a3494-cebe-54e7-a65c-7bd0930fafeb": "bagaglio a mano = Handgepäck (wörtlich: Gepäck an der Hand). Das aufgegebene Gepäck im Flugzeug heißt il bagaglio da stiva (stiva = Laderaum), ein Koffer la valigia. · solo = nur: Ho solo … = Ich habe nur … · un bagaglio ist männlich.", // Ho solo un bagaglio a mano.
   "lk:praep_verben:Domani comincio ___ studiare.": "cominciare a + Grundform = anfangen zu: Comincio a studiare. Ebenso iniziare a. · Nach cominciare und iniziare steht „a“ (nicht „di“); auch bei imparare a (lernen zu) und riuscire a (schaffen zu). · domani = morgen: Domani comincio a studiare. = Morgen fange ich an zu lernen.",
-  "lk_l1:Di dove siete?": "essere di + Ort = herkommen aus (Herkunft): Sono di Roma. = Ich komme aus Rom. Wörtlich heißt „Di dove siete?“: Von wo seid ihr? · Nach der Person richtet sich die Form: Di dove sei? (du) · Di dov'è? (Sie, höflich) · Di dove siete? (ihr / Sie mehrere). · Bei einem Land: Vengo dalla Germania. oder Sono tedesco/tedesca.",
-  "lk_l3:Avete qualcosa da mangiare?": "qualcosa da + Grundform = etwas zum …: qualcosa da mangiare (zu essen), qualcosa da bere (zu trinken), qualcosa da fare (zu tun). · avete = ihr habt / Sie haben (Mehrzahl). Im Lokal oder Geschäft fragt man oft so, weil man das ganze Lokal meint. Eine einzelne Person höflich: Ha qualcosa da mangiare?",
+  "88042af5-011e-5d5f-b608-79d1dae32806": "essere di + Ort = herkommen aus (Herkunft): Sono di Roma. = Ich komme aus Rom. Wörtlich heißt „Di dove siete?“: Von wo seid ihr? · Nach der Person richtet sich die Form: Di dove sei? (du) · Di dov'è? (Sie, höflich) · Di dove siete? (ihr / Sie mehrere). · Bei einem Land: Vengo dalla Germania. oder Sono tedesco/tedesca.", // Di dove siete?
+  "547f01d1-5fe0-5a9e-bc1c-eb70e88e6531": "qualcosa da + Grundform = etwas zum …: qualcosa da mangiare (zu essen), qualcosa da bere (zu trinken), qualcosa da fare (zu tun). · avete = ihr habt / Sie haben (Mehrzahl). Im Lokal oder Geschäft fragt man oft so, weil man das ganze Lokal meint. Eine einzelne Person höflich: Ha qualcosa da mangiare?", // Avete qualcosa da mangiare?
   "lk:ortsangaben:Il museo è ___ dieci minuti a piedi.": "essere a + Zeit oder Entfernung = entfernt sein: Il museo è a dieci minuti a piedi. = Das Museum ist zehn Minuten zu Fuß entfernt. Ebenso: a due chilometri (zwei Kilometer entfernt) · a cinque minuti da qui (fünf Minuten von hier). · a piedi = zu Fuß · in macchina = mit dem Auto · in autobus = mit dem Bus.",
-  "lk_l1:Ciao, a dopo!": "a dopo = bis später (heute noch) · a presto = bis bald (in den nächsten Tagen, ohne festen Zeitpunkt) · a più tardi = bis nachher · a stasera = bis heute Abend · a domani = bis morgen · a lunedì = bis Montag. Alles mit „a“ + Zeitpunkt. · ciao heißt hallo und tschüss.",
-  "eigen:Sì, mi piace molto cucinare, soprattutto la pasta e il risotto.": "mi piace molto = ich mag sehr / gern. „molto“ steht NACH „piace“: Mi piace molto cucinare. (nicht „mi molto piace“). mi piace bleibt zusammen. · piacere + Grundform: Mi piace cucinare. = Ich koche gern. · soprattutto = vor allem, besonders.",
-  "p_praep:vadoinitalia": "Länder → in, für „in“ und „nach“: Sono in Italia. = Ich bin in Italien (wo?). Vado in Italia. = Ich fahre nach Italien (wohin?). Das Verb zeigt den Unterschied: essere = Ort, andare = Richtung. Mit Zusatz Artikel: nell'Italia del Sud. · Vado in Italia in estate. = Ich fahre im Sommer nach Italien.",
-  "lk_l1:dare del tu": "dare del tu = duzen (wörtlich: „das Du geben“). „del“ = di + il und gehört fest dazu – nicht „il tu“. · Gegenseitig: Possiamo darci del tu? = Können wir uns duzen? (darci = dare + ci). · Gegenteil: dare del Lei = siezen.",
-  "lk_l1:dare del Lei": "dare del Lei = siezen (wörtlich: „das Sie geben“). Lei = Sie (höflich, wird groß geschrieben, damit man es von „lei“ = sie unterscheidet). · Gegenteil: dare del tu = duzen. · Gegenseitig: darsi del Lei = sich siezen.",
-  "wb:darci": "darci = dare + ci. Das „ci“ (uns / einander) hängt sich an die Grundform: darci del tu = uns duzen. dare del tu = duzen, dare del Lei = siezen. Ebenso: vederci (uns sehen), sederci (uns setzen).",
-  "lk_l2:Ho due figli, un maschio e una femmina.": "figli = Kinder (figlio = Sohn, figlia = Tochter). un maschio e una femmina = ein Junge und ein Mädchen – so sagt man es nach dem Geschlecht, ohne „figlio“ zu wiederholen. · Auch richtig: Ho due figli, un figlio e una figlia. / Ho un figlio e una figlia. · Achtung Schreibweise: figlio, nicht „figlo“.",
+  "7b5b51f1-10d5-5d18-b15a-b7c80dbb1138": "a dopo = bis später (heute noch) · a presto = bis bald (in den nächsten Tagen, ohne festen Zeitpunkt) · a più tardi = bis nachher · a stasera = bis heute Abend · a domani = bis morgen · a lunedì = bis Montag. Alles mit „a“ + Zeitpunkt. · ciao heißt hallo und tschüss.", // Ciao, a dopo!
+  "324970a5-0f3e-57bd-9e04-61ba93441c92": "mi piace molto = ich mag sehr / gern. „molto“ steht NACH „piace“: Mi piace molto cucinare. (nicht „mi molto piace“). mi piace bleibt zusammen. · piacere + Grundform: Mi piace cucinare. = Ich koche gern. · soprattutto = vor allem, besonders.", // Sì, mi piace molto cucinare, soprattutto la pasta e il risotto.
+  "bf33d435-372e-5c4e-989e-26992468e997": "Länder → in, für „in“ und „nach“: Sono in Italia. = Ich bin in Italien (wo?). Vado in Italia. = Ich fahre nach Italien (wohin?). Das Verb zeigt den Unterschied: essere = Ort, andare = Richtung. Mit Zusatz Artikel: nell'Italia del Sud. · Vado in Italia in estate. = Ich fahre im Sommer nach Italien.", // Vado in Italia.
+  "0ae765cb-0b17-5c17-9ff8-deb7a63bcb3f": "dare del tu = duzen (wörtlich: „das Du geben“). „del“ = di + il und gehört fest dazu – nicht „il tu“. · Gegenseitig: Possiamo darci del tu? = Können wir uns duzen? (darci = dare + ci). · Gegenteil: dare del Lei = siezen.", // dare del tu
+  "0eaca640-f1aa-58eb-aa21-c5b9c90e876b": "dare del Lei = siezen (wörtlich: „das Sie geben“). Lei = Sie (höflich, wird groß geschrieben, damit man es von „lei“ = sie unterscheidet). · Gegenteil: dare del tu = duzen. · Gegenseitig: darsi del Lei = sich siezen.", // dare del Lei
+  "9f7c3c33-ff77-5fa9-ba43-c0b29a415033": "darci = dare + ci. Das „ci“ (uns / einander) hängt sich an die Grundform: darci del tu = uns duzen. dare del tu = duzen, dare del Lei = siezen. Ebenso: vederci (uns sehen), sederci (uns setzen).", // darci
+  "6fe99a5c-1185-55c2-9cc6-d3a93e459d70": "figli = Kinder (figlio = Sohn, figlia = Tochter). un maschio e una femmina = ein Junge und ein Mädchen – so sagt man es nach dem Geschlecht, ohne „figlio“ zu wiederholen. · Auch richtig: Ho due figli, un figlio e una figlia. / Ho un figlio e una figlia. · Achtung Schreibweise: figlio, nicht „figlo“.", // Ho due figli, un maschio e una femmina.
 };

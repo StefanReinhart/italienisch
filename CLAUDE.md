@@ -15,12 +15,12 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
      beim Prüfen als richtig – und im Hinweis erwähnen. Stimmt es **nicht**: im Hinweis erklären, warum.
    - **Immer auch in die Karten einbauen** (Wunsch des Nutzers): Taucht in der Antwort ein nützliches Wort oder
      eine Wendung auf, die es noch nicht als Karte gibt (z. B. „la prima volta“ aus „È la prima volta …“), sie als
-     neue Karte in die passende Lektion (`neu` in `data/lektionen-a1.js`) aufnehmen – Karten gibt es automatisch in
-     beiden Richtungen – und die Grundform ins Wörterbuch. Nicht nur erklären, sondern lernbar machen.
+     neue Zeile in `data/karten.js` aufnehmen (Aufbau siehe „Karten“ unter „Wichtige Regeln“) – Karten gibt es automatisch in
+     beiden Richtungen, Wörterbuch und Phrasenbuch füllen sich daraus von selbst. Nicht nur erklären, sondern lernbar machen.
    - **Auch die einzelnen Wörter** (Wunsch des Nutzers): Kommen in neuen Sätzen (neue Karten, `besser`-Sätze,
      Postfach-Antworten, Karten-Vorschläge) Wörter vor, die es noch nicht als Karte gibt (z. B. „la febbre“ aus
-     „Ho un po' di febbre“), sie mit Grundform ins Wörterbuch (`data/woerterbuch.js`) eintragen – daraus wird
-     automatisch eine Karte, die der passenden Lektion zugeordnet wird. Vorher prüfen, ob es sie schon gibt.
+     „Ho un po' di febbre“), sie als Wort-Karte (Art `W`, Grundform) in `data/karten.js` eintragen, im selben
+     Thema wie der Satz. Vorher prüfen, ob es sie schon gibt.
    - Einträge mit `id: "fehler:…"` (z. B. `"fehler:a / di"`) kommen von der Seite „Typische Fehler“: Der Nutzer
      möchte wissen, wann man welches der beiden Wörter nimmt. Erklärung unter genau dieser Kennung in
      `HINWEISE` (data/hinweise.js, Block „Erklärungen zu typischen Fehlern“) eintragen: kurz, mit Merkhilfe und
@@ -30,16 +30,16 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
      Fragen, „Mache eine Karte: …“, Fehlermeldungen): umsetzen bzw. beantworten; wenn unklar oder größer, erst im
      Chat nachfragen.
    - „Bitte erweitere die Kategorie „…“ (<id>) um 20 sinnvolle, hilfreiche Karten.“ kommt vom Knopf „Sinnvoll
-     erweitern“: genau dieser Gruppe (Thema in data/wortschatz.js bzw. Phrasen-Gruppe in data/phrasen.js, bei
-     lk_… die Lektion in lektionen-a1.js) 20 neue, alltagsnahe A1/A2-Karten hinzufügen – vorher auf Doppelte prüfen,
-     bei Phrasen mit fester Kennung (`| p_…:kurz`). Neue Einzelwörter auch ins Wörterbuch. Danach Antwort ins Postfach.
+     erweitern“: genau dieser Gruppe (`tw_<Thema>` = Wörter, `tp_<Thema>` = Phrasen dieses Themas) 20 neue,
+     alltagsnahe A1/A2-Karten in `data/karten.js` hinzufügen (Thema und Art wie die Gruppe) – vorher auf Doppelte prüfen.
+     Danach Antwort ins Postfach.
    - **Antwort ins Postfach:** Auf JEDE Nachricht mit Text (`typ: "nachricht"` und Karten-/Fehler-Fragen mit
      `nachricht`) eine Antwort in `data/postfach.js` (`window.POSTFACH`) schreiben:
-     `{ datum: "JJJJ-MM-TT HH:MM", id: "<Kennung der Karte, bei freien Nachrichten weglassen>", bezug: "<genau der Text aus nachricht>", text, karten, gruppe, lektion }`.
+     `{ datum: "JJJJ-MM-TT HH:MM", id: "<Kennung der Karte, bei freien Nachrichten weglassen>", bezug: "<genau der Text aus nachricht>", text, karten, thema }`.
      `bezug` muss exakt der Nachrichtentext sein (daran hängt die App die Antwort an die Nachricht). Bei „Mache eine
      Karte: …“: die Karte(n) in `karten` vorschlagen (`{ it, de }`, natürliches Italienisch, ggf. du- und Sie-Form)
-     mit passender `gruppe` (p_restaurant, p_reisen, p_einkaufen, p_weg, p_alltag, p_begruessung …) und `lektion`
-     – der Nutzer übernimmt sie per ➕ und sie kommen sofort dran. Alle Antworten stehen lassen (Verlauf).
+     mit passendem `thema` (Kennung aus `data/themen.js`, z. B. `l3` Café & Restaurant, `l9` Reisen, `l6` Einkaufen,
+     `l7` Stadt & Weg, `hoeflich`, `reaktionen`, `l1` Begrüßen) – der Nutzer übernimmt sie per ➕ und sie kommen sofort dran. Alle Antworten stehen lassen (Verlauf).
      Bei reinen Erklärungs-Wünschen ohne Text reicht der Hinweis in hinweise.js (die App zeigt ihn im Postfach an).
      **Wunsch des Nutzers:** Jede Antwort auf eine Frage zu einer Karte steht IMMER zusätzlich als Hinweis (💡) in
      dieser Karte (hinweise.js) – nicht nur im Postfach. Gilt eine genannte Variante als richtig, auch in
@@ -53,14 +53,14 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
    - **Immer** zusätzlich eine Rückmeldung in `data/rueckmeldungen.js` (wie bei typ „gespraech“) schreiben – sie ist die Antwort im Postfach.
 4b. Einträge mit `"typ": "gespraech"` sind ALLE Antworten aus „Frage & Antwort“ (`id` = Kennung der Frage, `frage`,
    `antwort`, `stufe` = wie die App sie bewertet hat). Für jede eine Rückmeldung in `data/rueckmeldungen.js` schreiben
-   (`window.RUECKMELDUNGEN["dialog:…"]`, Liste mit `{ datum, antwort, text, besser, besserDe, gruppe, lektion, karten }`):
+   (`window.RUECKMELDUNGEN["dialog:…"]`, Liste mit `{ datum, antwort, text, besser, besserDe, thema, karten }`):
    - `text`: kurz und freundlich – was gut war, was falsch war (Grammatik, Wortwahl), auf Deutsch. Fehlende Akzente
      (si statt sì) NICHT bemängeln – der Nutzer hat am Handy keinen leichten Zugang zu Akzenten; die App wertet das ohnehin als richtig.
    - `besser`: eine ausführlichere, natürliche Antwort auf A1/A2-Niveau, die auf seiner Antwort aufbaut; `besserDe` = Übersetzung.
    - **Datenschutz:** Die Dateien sind öffentlich. Echte Namen, Adressen, Orte o. Ä. aus seinen Antworten NICHT
      übernehmen – durch Platzhalter ersetzen (z. B. „a nome Rossi“, „Monaco“ ist ok, Familiennamen nicht).
-   - `gruppe` + `lektion`: wohin eine daraus gemachte Karte gehört (Phrasen-Gruppe wie `p_restaurant`, `p_reisen`,
-     `p_einkaufen`, `p_weg`, `p_alltag`, `p_begruessung` … und Lektion wie `l5` Restaurant, `l10` Hotel). Der Nutzer
+   - `thema`: wohin eine daraus gemachte Karte gehört (Kennung aus `data/themen.js`, z. B. `l3` Café & Restaurant,
+     `l10` Hotel, `l7` Stadt & Weg; ob Wort oder Phrase, erkennt die App selbst). Der Nutzer
      übernimmt `besser` und die `karten` selbst per Knopf „➕ Als Karte üben“ – dafür NICHT selbst Karten anlegen.
    - `karten`: 2–4 lohnende Teile aus `besser` als eigene Karten-Vorschläge (`{ it, de }`), z. B. „abbiamo prenotato“,
      „a nome Rossi“ – kurze, wiederverwendbare Bausteine, keine Sätze, die es schon als Karte gibt.
@@ -85,9 +85,15 @@ zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, i
 ## Wichtige Regeln
 
 - Verknüpfungen immer über feste Kennungen (IDs), nie über Texte.
-- Wörterbuch = nur Wörter (keine Sätze). Kommen neue Phrasen/Lektionssätze dazu, deren Wörter noch fehlen, die
-  **Grundform** (Verb im Infinitiv, Hauptwort mit Artikel) in `data/woerterbuch.js` ergänzen; unregelmäßige Verben
-  dort auch in `VERBEN_FORMEN_EXTRA`. Hinweise zu diesen Wörtern haben die Kennung `wb:<italienisch>`.
+- **Karten** stehen alle in `data/karten.js`, eine Zeile pro Karte: `Kennung | Thema | Art | Italienisch | Deutsch`.
+  Thema = Kennung aus `data/themen.js` (jede Karte genau ein Thema, unsichere in `sonstiges`). Art = `W` (Wort: was auf
+  Deutsch ein Wort ist, z. B. fare la spesa = einkaufen, oder Artikel + Nomen) oder `P` (Phrase/Satz). Die Kennung ist
+  eine **UUID** (neue z. B. mit PowerShell `[guid]::NewGuid().ToString()`); eine vorhandene Kennung NIE ändern (daran
+  hängt der Lernstand). Karte zu einem Text finden: in `data/karten.js` nach dem Text suchen, die UUID steht vorn. Hinweise
+  (`data/hinweise.js`) stehen unter der UUID, dahinter als Kommentar der italienische Text (`"<uuid>": "…", // Text`).
+  Die frühere lesbare Kennung jeder Karte steht in `kennungen-alt-neu.txt`. Wörterbuch und Phrasenbuch
+  sind Ansichten über alle Karten (Art W bzw. P) – dafür nichts extra pflegen. Neue Grundformen also als `W`-Karte
+  eintragen. Unregelmäßige Verben zusätzlich in `data/verbformen.js` (`VERBEN_FORMEN_EXTRA`).
 - Neue Datendateien in `index.html` UND in die Liste in `sw.js` eintragen.
 - Vor dem Veröffentlichen lokal testen (`lokal-starten.ps1 -OhneBrowser`), auch mit leerem Lernstand.
 

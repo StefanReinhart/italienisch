@@ -1,6 +1,6 @@
 // Rückmeldungen von Claude zu Antworten aus „Frage & Antwort“ (kommen über den Postkasten, typ „gespraech“).
 // Format: "dialog:<Frage>": [{ datum: "JJJJ-MM-TT", antwort, text (Rückmeldung), besser (ausführlichere Antwort), besserDe,
-//   gruppe (Phrasen-Gruppe für die Karte, z. B. p_restaurant), lektion (z. B. l5), karten: [{ it, de }] (lohnende Teile als Karten-Vorschlag) }]
+//   thema (Kennung des Themas aus themen.js, z. B. l3), karten: [{ it, de }] (lohnende Teile als Karten-Vorschlag) }]
 // Alle Rückmeldungen bleiben stehen (Verlauf). Datenschutz: Die Datei ist öffentlich – echte Namen o. Ä. durch Platzhalter ersetzen.
 window.RUECKMELDUNGEN = {
   "dialog:Avete una prenotazione?": [
@@ -8,7 +8,7 @@ window.RUECKMELDUNGEN = {
       text: "Sehr gut – richtig und natürlich! Noch üblicher ist abbiamo prenotato (wir haben reserviert). Und den Namen sagt man mit a nome …",
       besser: "Sì, abbiamo prenotato un tavolo per due persone, a nome Rossi. Per le otto.",
       besserDe: "Ja, wir haben einen Tisch für zwei Personen reserviert, auf den Namen Rossi. Für acht Uhr.",
-      gruppe: "p_restaurant", lektion: "l5",
+      thema: "l3",
       karten: [
         { it: "abbiamo prenotato", de: "wir haben reserviert" },
         { it: "un tavolo per due persone", de: "ein Tisch für zwei Personen" },
@@ -20,7 +20,7 @@ window.RUECKMELDUNGEN = {
       text: "Da hat das Handy wohl nur Bruchstücke verstanden. Wichtig ist der Unterschied: Gefragt wird nach „deiner“ Stadt (nella tua città), du antwortest mit „meiner“: nella mia città. Und das „gibt es“ heißt bei mehreren ci sono.",
       besser: "Sì, nella mia città ci sono molti turisti, soprattutto d'estate.",
       besserDe: "Ja, in meiner Stadt gibt es viele Touristen, vor allem im Sommer.",
-      gruppe: "p_esgibt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "nella mia città", de: "in meiner Stadt" },
         { it: "soprattutto d'estate", de: "vor allem im Sommer" }
@@ -29,7 +29,7 @@ window.RUECKMELDUNGEN = {
       text: "Gut – ci sono molti turisti ist genau richtig! „testate“ war bestimmt d'estate (im Sommer), das hat das Handy nur falsch geschrieben. Schöne Ergänzung wäre der Gegensatz zum Winter.",
       besser: "Sì, d'estate ci sono molti turisti, ma d'inverno è più tranquillo.",
       besserDe: "Ja, im Sommer gibt es viele Touristen, aber im Winter ist es ruhiger.",
-      gruppe: "p_esgibt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "d'estate", de: "im Sommer" },
         { it: "d'inverno", de: "im Winter" },
@@ -41,7 +41,7 @@ window.RUECKMELDUNGEN = {
       text: "Perfekt – genau so sagt man das! Wer mag, ergänzt noch, dass man gerade lernt: sto imparando (ich lerne gerade) oder ancora (noch).",
       besser: "Sì, parlo un po' di italiano, ma sto ancora imparando.",
       besserDe: "Ja, ich spreche ein bisschen Italienisch, aber ich lerne noch.",
-      gruppe: "p_verstaendigung", lektion: "l1",
+      thema: "hoeflich",
       karten: [
         { it: "Sto ancora imparando.", de: "Ich lerne noch." },
         { it: "ma", de: "aber" }
@@ -52,7 +52,7 @@ window.RUECKMELDUNGEN = {
       text: "Völlig richtig – mi fa male la testa (mir tut der Kopf weh). Beim Arzt hilft es, noch zu sagen, seit wann und was dazukommt.",
       besser: "Mi fa male la testa da ieri sera e ho un po' di febbre.",
       besserDe: "Mir tut seit gestern Abend der Kopf weh, und ich habe ein bisschen Fieber.",
-      gruppe: "p_alltag", lektion: "l12",
+      thema: "l12",
       karten: [
         { it: "da ieri sera", de: "seit gestern Abend" },
         { it: "Ho un po' di febbre.", de: "Ich habe ein bisschen Fieber." }
@@ -61,7 +61,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig! Ho mal di testa (ich habe Kopfschmerzen) und Mi fa male la testa (mir tut der Kopf weh) bedeuten dasselbe. Mit ho mal di … geht es genauso bei Bauch, Hals und Zähnen.",
       besser: "Ho mal di testa e anche un po' di mal di gola.",
       besserDe: "Ich habe Kopfschmerzen und auch ein bisschen Halsschmerzen.",
-      gruppe: "p_alltag", lektion: "l12",
+      thema: "l12",
       karten: [
         { it: "Ho mal di gola.", de: "Ich habe Halsschmerzen." },
         { it: "Ho mal di denti.", de: "Ich habe Zahnschmerzen." }
@@ -72,7 +72,7 @@ window.RUECKMELDUNGEN = {
       text: "Sehr gut: nella mia città und ci sono molti musei sind genau richtig (dein erster Versuch „nella mia città“ war nur noch nicht fertig). Kleiner Feinschliff: Für eine Sache (Einzahl) sagt man c'è – also „… e c'è il duomo“.",
       besser: "Nella mia città ci sono molti musei e c'è un duomo bellissimo. Vale la pena vederlo!",
       besserDe: "In meiner Stadt gibt es viele Museen und einen wunderschönen Dom. Es lohnt sich, ihn anzusehen!",
-      gruppe: "p_esgibt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "c'è un duomo bellissimo", de: "es gibt einen wunderschönen Dom" },
         { it: "Vale la pena vederlo!", de: "Es lohnt sich, ihn anzusehen!" }
@@ -81,7 +81,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – und schön, dass du die Wendung c'è da vedere (es gibt … zu sehen) aus der Frage übernommen hast! Feinschliff: duomo schreibt man klein, und „groß“ steht bei Gebäuden gern vorne: un grande duomo. Gibt es in der Stadt nur einen Dom, sagt man eher il duomo.",
       besser: "Nella mia città c'è da vedere il duomo, che è molto grande e antico.",
       besserDe: "In meiner Stadt kann man den Dom anschauen, der sehr groß und alt ist.",
-      gruppe: "p_esgibt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "C'è da vedere il duomo.", de: "Man kann den Dom anschauen." },
         { it: "molto grande e antico", de: "sehr groß und alt" }
@@ -90,7 +90,7 @@ window.RUECKMELDUNGEN = {
       text: "Gut verständlich! Kleinigkeit: Bei mehreren Dingen heißt es ci sono statt c'è – am natürlichsten: Nella mia città ci sono molti musei da vedere.",
       besser: "Nella mia città ci sono molti musei da vedere e una bella piazza.",
       besserDe: "In meiner Stadt gibt es viele Museen zu sehen und einen schönen Platz.",
-      gruppe: "p_esgibt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "Ci sono molti musei da vedere.", de: "Es gibt viele Museen zu sehen." }
       ] }
@@ -100,7 +100,7 @@ window.RUECKMELDUNGEN = {
       text: "Das war richtig – die App hatte es fälschlich als falsch gewertet, ist jetzt behoben. Auch „Sì, la musica italiana mi piace molto“ passt. Bei „… mi piace la musica italiana molto“ steht molto ungewöhnlich am Ende – üblich ist es direkt hinter piace: mi piace molto.",
       besser: "Sì, mi piace molto la musica italiana, soprattutto le canzoni vecchie.",
       besserDe: "Ja, ich mag italienische Musik sehr, vor allem die alten Lieder.",
-      gruppe: "p_alltag", lektion: "l11",
+      thema: "l11",
       karten: [
         { it: "Mi piace molto la musica italiana.", de: "Ich mag italienische Musik sehr." },
         { it: "le canzoni vecchie", de: "die alten Lieder" }
@@ -111,7 +111,7 @@ window.RUECKMELDUNGEN = {
       text: "Perfekt – genau richtig! Im Alltag sagen Italiener dafür auch kurz: Siamo in cinque (wir sind zu fünft).",
       besser: "Nella mia famiglia siamo in cinque: i miei genitori, mia sorella, mio fratello e io.",
       besserDe: "In meiner Familie sind wir zu fünft: meine Eltern, meine Schwester, mein Bruder und ich.",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "Siamo in cinque.", de: "Wir sind zu fünft." },
         { it: "i miei genitori", de: "meine Eltern" }
@@ -120,7 +120,7 @@ window.RUECKMELDUNGEN = {
       text: "Sehr gut, schon zwei Sätze! Eine Kleinigkeit: In der Mehrzahl braucht mein/meine den Artikel, und bei weiblichen Wörtern heißt es mie: i miei genitori (meine Eltern), aber le mie sorelle (meine Schwestern). Ohne Artikel geht es nur in der Einzahl: mia sorella.",
       besser: "Nella mia famiglia siamo in cinque: i miei genitori, le mie due sorelle e io.",
       besserDe: "In meiner Familie sind wir zu fünft: meine Eltern, meine zwei Schwestern und ich.",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "le mie sorelle", de: "meine Schwestern" },
         { it: "i miei fratelli", de: "meine Brüder / meine Geschwister" }
@@ -129,7 +129,7 @@ window.RUECKMELDUNGEN = {
       text: "Zu deiner Frage „War meine Antwort richtig?“: Der Anfang stimmt, aber es fehlen die Artikel: In der Mehrzahl heißt es i miei genitori und le mie due sorelle. Am Ende war die Antwort abgeschnitten – vermutlich wolltest du „e io“ sagen. Und bei „Quante persone …?“ passt noch eine Zahl dazu.",
       besser: "Siamo in cinque: ci sono i miei genitori, le mie due sorelle e io.",
       besserDe: "Wir sind zu fünft: meine Eltern, meine zwei Schwestern und ich.",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "le mie due sorelle", de: "meine zwei Schwestern" }
       ] }
@@ -139,7 +139,7 @@ window.RUECKMELDUNGEN = {
       text: "Perfekt! (Beim ersten Versuch hattest du „wie geht's“ auf Deutsch gesagt – die App hört bei Frage & Antwort nur Italienisch.) Wer möchte, fragt noch etwas dazu.",
       besser: "Sto bene, grazie, e tu? Come va il lavoro?",
       besserDe: "Mir geht es gut, danke, und dir? Wie läuft die Arbeit?",
-      gruppe: "p_begruessung", lektion: "l1",
+      thema: "l1",
       karten: [
         { it: "Come va il lavoro?", de: "Wie läuft die Arbeit?" }
       ] }
@@ -149,7 +149,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – mia madre (ohne Artikel, weil Familie in der Einzahl) und si chiama sind genau so korrekt. Den Namen hat das Handy vielleicht nicht ganz richtig verstanden – das macht nichts.",
       besser: "Mia madre si chiama Maria e abita vicino a me.",
       besserDe: "Meine Mutter heißt Maria und wohnt in meiner Nähe.",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "abita vicino a me", de: "sie/er wohnt in meiner Nähe" }
       ] },
@@ -157,7 +157,7 @@ window.RUECKMELDUNGEN = {
       text: "Fast! Nur das la muss weg: mia madre – bei Familienmitgliedern in der Einzahl steht kein Artikel (mia madre, mio padre, mia sorella). Dein zweiter Versuch „Mia madre si chiama …“ war genau richtig. Ausnahme zum Merken: la mia mamma (Mama) bekommt den Artikel.",
       besser: "Mia madre si chiama … e mio padre si chiama …",
       besserDe: "Meine Mutter heißt … und mein Vater heißt …",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "Mio padre si chiama Paolo.", de: "Mein Vater heißt Paolo." },
         { it: "la mia mamma", de: "meine Mama (mit Artikel)" }
@@ -166,7 +166,7 @@ window.RUECKMELDUNGEN = {
       text: "Perfekt – ohne Artikel, genau so. (Den Namen lasse ich hier weg.)",
       besser: "Mia madre si chiama … e ha settant'anni.",
       besserDe: "Meine Mutter heißt … und ist siebzig Jahre alt.",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "Ha settant'anni.", de: "Sie/Er ist siebzig Jahre alt." }
       ] }
@@ -176,7 +176,7 @@ window.RUECKMELDUNGEN = {
       text: "Der Satz ist richtig gebaut! Nur passt das sì nicht ganz: Die Frage heißt „Warst du schon einmal in Italien?“ – wenn es das erste Mal ist, sagt man eher No, è la prima volta. Wer schon da war: Sì, ci sono già stato (ja, ich war schon dort).",
       besser: "No, è la prima volta che vengo in Italia.",
       besserDe: "Nein, es ist das erste Mal, dass ich nach Italien komme.",
-      gruppe: "lk_l1", lektion: "l1",
+      thema: "l1",
       karten: [
         { it: "Sì, ci sono già stato.", de: "Ja, ich war schon dort." },
         { it: "È la prima volta che vengo in Italia.", de: "Es ist das erste Mal, dass ich nach Italien komme." }
@@ -187,7 +187,7 @@ window.RUECKMELDUNGEN = {
       text: "Hier hat das Handy dich wohl nicht richtig verstanden – „zie“ gibt es so nicht. Kurze Antworten wie „Sì, lì“ erkennt es schlecht; sag lieber einen ganzen Satz, dann klappt es besser.",
       besser: "Sì, certo. Il bagno è in fondo a destra.",
       besserDe: "Ja, natürlich. Die Toilette ist hinten rechts.",
-      gruppe: "p_restaurant", lektion: "l5",
+      thema: "l3",
       karten: [
         { it: "Il bagno è in fondo a destra.", de: "Die Toilette ist hinten rechts." },
         { it: "in fondo", de: "hinten / am Ende" }
@@ -196,7 +196,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – diesmal hat das Handy alles verstanden. Als Kellner zeigt man noch kurz die Richtung.",
       besser: "Sì, il bagno è qui a sinistra, accanto alla porta.",
       besserDe: "Ja, die Toilette ist hier links, neben der Tür.",
-      gruppe: "p_restaurant", lektion: "l5",
+      thema: "l3",
       karten: [
         { it: "accanto alla porta", de: "neben der Tür" }
       ] }
@@ -206,7 +206,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – l'acqua. Noch schöner als ganzer Satz: Si dice l'acqua (das hast du beim dritten Versuch genau so gesagt).",
       besser: "In italiano si dice „l'acqua“.",
       besserDe: "Auf Italienisch sagt man „l'acqua“.",
-      gruppe: "p_verstaendigung", lektion: "l1",
+      thema: "hoeflich",
       karten: [
         { it: "In italiano si dice …", de: "Auf Italienisch sagt man …" }
       ] },
@@ -214,19 +214,19 @@ window.RUECKMELDUNGEN = {
       text: "Der Satz „in italiano si dice l'acqua“ ist richtig – nur vorne stand ein Wort zu viel (das Handy hörte „passa“, vermutlich hast du „Wasser“ auf Deutsch gesagt). Ab jetzt zählt auch „In italiano si dice l'acqua“ als richtig.",
       besser: "„Wasser“ in italiano si dice „l'acqua“.",
       besserDe: "„Wasser“ heißt auf Italienisch „l'acqua“.",
-      gruppe: "p_verstaendigung", lektion: "l1" },
+      thema: "hoeflich" },
     { datum: "2026-12-13 10:00", antwort: "si dice l'acqua",
       text: "Perfekt!",
       besser: "Si dice l'acqua. E „Brot“ si dice il pane.",
       besserDe: "Man sagt l'acqua. Und „Brot“ heißt il pane.",
-      gruppe: "p_verstaendigung", lektion: "l1" }
+      thema: "hoeflich" }
   ],
   "dialog:Hai fratelli o sorelle?": [
     { datum: "2026-12-13 10:00", antwort: "Sì ho due sorelle",
       text: "Richtig, beide Versuche („Ho due sorelle“ und „Sì, ho due sorelle“). Mehr erzählen geht so: wie sie heißen oder wo sie wohnen – Achtung, in der Mehrzahl mit Artikel: le mie sorelle.",
       besser: "Sì, ho due sorelle. Le mie sorelle abitano vicino a me.",
       besserDe: "Ja, ich habe zwei Schwestern. Meine Schwestern wohnen in meiner Nähe.",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "Le mie sorelle abitano vicino a me.", de: "Meine Schwestern wohnen in meiner Nähe." },
         { it: "la sorella maggiore", de: "die ältere Schwester" },
@@ -238,7 +238,7 @@ window.RUECKMELDUNGEN = {
       text: "Das war richtig – die App hatte „una figlia“ fälschlich als falsch gewertet (sie kannte nur due, tre … als Zahl). Ist behoben: Sì, ho una figlia / un figlio zählt jetzt als richtig.",
       besser: "Sì, ho una figlia. Ha … anni e abita a …",
       besserDe: "Ja, ich habe eine Tochter. Sie ist … Jahre alt und wohnt in …",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "Ho una figlia.", de: "Ich habe eine Tochter." },
         { it: "Ho un figlio.", de: "Ich habe einen Sohn." }
@@ -249,7 +249,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig! (Der erste Versuch „no non“ war nur abgebrochen.) Wer mag, sagt noch etwas dazu.",
       besser: "No, non sono sposato, ma ho una compagna.",
       besserDe: "Nein, ich bin nicht verheiratet, aber ich habe eine Partnerin.",
-      gruppe: "lk_l4", lektion: "l4",
+      thema: "l4",
       karten: [
         { it: "Ho una compagna.", de: "Ich habe eine Partnerin." },
         { it: "Sono divorziato.", de: "Ich bin geschieden." }
@@ -260,7 +260,7 @@ window.RUECKMELDUNGEN = {
       text: "Fast perfekt – zu deiner Frage „War meine Antwort richtig?“: Satzbau und Höflichkeit stimmen genau. Nur ein Wort: Der Tisch im Restaurant heißt il tavolo (männlich) → un tavolo per due persone. La tavola ist eher der gedeckte Esstisch zu Hause („a tavola!“ = zu Tisch!). Mit Buongiorno vorne zählt die Antwort ab jetzt auch.",
       besser: "Buongiorno, vorrei un tavolo per due persone, per favore. Possibilmente vicino alla finestra.",
       besserDe: "Guten Tag, ich hätte gern einen Tisch für zwei Personen, bitte. Wenn möglich am Fenster.",
-      gruppe: "p_restaurant", lektion: "l5",
+      thema: "l3",
       karten: [
         { it: "Vorrei un tavolo per due persone.", de: "Ich hätte gern einen Tisch für zwei Personen." },
         { it: "vicino alla finestra", de: "am Fenster" },
@@ -270,7 +270,7 @@ window.RUECKMELDUNGEN = {
       text: "Zu deiner Frage „War meine Antwort richtig?“: Ja, das versteht jeder Barista – und der Satz ist richtig gebaut. Noch typischer sagt man al pistacchio (mit Pistazienfüllung): un cornetto al pistacchio, ebenso al cioccolato, alla crema. Die App kannte so lange Bestellungen noch nicht – ab jetzt zählt „Buongiorno, vorrei un …“ mit beliebig langer Bestellung als richtig. (Beim ersten Versuch hat das Mikro „pistacchio“ doppelt gehört.)",
       besser: "Buongiorno, vorrei un caffè e un cornetto al pistacchio, per favore.",
       besserDe: "Guten Morgen, ich hätte gern einen Kaffee und ein Pistazien-Croissant, bitte.",
-      gruppe: "p_restaurant", lektion: "l3",
+      thema: "l3",
       karten: [
         { it: "un cornetto al pistacchio", de: "ein Croissant mit Pistazie" },
         { it: "un cornetto alla crema", de: "ein Croissant mit Vanillecreme" }
@@ -281,7 +281,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – ganzer Satz, perfekt!",
       besser: "La capitale d'Italia è Roma, la Città Eterna.",
       besserDe: "Die Hauptstadt Italiens ist Rom, die Ewige Stadt.",
-      gruppe: "stadt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "la capitale", de: "die Hauptstadt" }
       ] },
@@ -289,7 +289,7 @@ window.RUECKMELDUNGEN = {
       text: "Wieder perfekt – der ganze Satz sitzt!",
       besser: "La capitale d'Italia è Roma, ma la mia città preferita è Firenze.",
       besserDe: "Die Hauptstadt Italiens ist Rom, aber meine Lieblingsstadt ist Florenz.",
-      gruppe: "stadt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "la mia città preferita", de: "meine Lieblingsstadt" }
       ] }
@@ -299,7 +299,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig! „Sì, mi piace molto cucinare“ war genau richtig, und mit „la pasta“ dahinter ebenso – das hatte die App nur als „fast“ gewertet; ist behoben. Bei „Sì, mi cucinare“ fehlte piace: mi piace + Grundform = ich … gern.",
       besser: "Sì, mi piace molto cucinare, soprattutto la pasta e il risotto.",
       besserDe: "Ja, ich koche sehr gern, vor allem Pasta und Risotto.",
-      gruppe: "freizeit", lektion: "l11",
+      thema: "l11",
       karten: [
         { it: "Mi piace molto cucinare.", de: "Ich koche sehr gern." },
         { it: "soprattutto la pasta", de: "vor allem Pasta" }
@@ -310,7 +310,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – sono di + Stadt ist genau die Antwort. (Den Ort lasse ich hier weg.) Schön wäre noch ein Komma und ein zweiter Satz.",
       besser: "Sono di …, in Germania. Ma adesso abito a …",
       besserDe: "Ich komme aus …, in Deutschland. Aber jetzt wohne ich in …",
-      gruppe: "p_begruessung", lektion: "l1",
+      thema: "l1",
       karten: [
         { it: "Sono tedesco.", de: "Ich bin Deutscher." },
         { it: "Ma adesso abito a …", de: "Aber jetzt wohne ich in …" }
@@ -319,7 +319,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig! (Beim ersten Versuch hat das Handy statt „di“ etwas anderes verstanden – sprich das kleine di ruhig deutlich.)",
       besser: "Sono di …, ma abito a … da dieci anni.",
       besserDe: "Ich komme aus …, aber ich wohne seit zehn Jahren in …",
-      gruppe: "p_begruessung", lektion: "l1",
+      thema: "l1",
       karten: [
         { it: "da dieci anni", de: "seit zehn Jahren" }
       ] }
@@ -329,7 +329,7 @@ window.RUECKMELDUNGEN = {
       text: "Zu deiner Frage „War meine Antwort richtig?“: Man versteht dich, aber so sagt es kein Italiener. Beim Wetter heißt es bello statt buono (buono = gut beim Essen): Il tempo è bello – oder noch typischer mit fare: Fa bel tempo (es ist schönes Wetter). Beide zählen jetzt als richtig.",
       besser: "Oggi fa bel tempo: c'è il sole e fa caldo.",
       besserDe: "Heute ist schönes Wetter: Die Sonne scheint und es ist warm.",
-      gruppe: "wetter", lektion: "l11",
+      thema: "l11",
       karten: [
         { it: "Fa bel tempo.", de: "Es ist schönes Wetter." },
         { it: "Fa brutto tempo.", de: "Es ist schlechtes Wetter." }
@@ -338,7 +338,7 @@ window.RUECKMELDUNGEN = {
       text: "Zu deiner Frage „War meine Antwort richtig?“: Fast! „fa caldo e c'è il sole“ ist perfekt. Nur „il tempo fa bello“ mischt zwei Ausdrücke: entweder il tempo è bello oder fa bello / fa bel tempo (ohne „il tempo“ davor). Dein erster Versuch „Oggi il tempo è bello“ war genau richtig.",
       besser: "Oggi fa bel tempo: fa caldo e c'è il sole.",
       besserDe: "Heute ist schönes Wetter: Es ist warm und die Sonne scheint.",
-      gruppe: "wetter", lektion: "l11",
+      thema: "l11",
       karten: [
         { it: "Fa bello.", de: "Es ist schön (Wetter)." }
       ] }
@@ -348,7 +348,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – abito a + Stadt. (Der erste Versuch „abito a“ war nur abgeschnitten.) Mit einem zweiten Satz klingt es schon richtig nach Gespräch.",
       besser: "Abito a …, in centro, vicino alla stazione.",
       besserDe: "Ich wohne in …, im Zentrum, in der Nähe des Bahnhofs.",
-      gruppe: "p_begruessung", lektion: "l1",
+      thema: "l1",
       karten: [
         { it: "Abito in centro.", de: "Ich wohne im Zentrum." },
         { it: "vicino alla stazione", de: "in der Nähe des Bahnhofs" }
@@ -357,7 +357,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – a vor der Stadt, in vor dem Land. Genau so! (Den Ort lasse ich hier weg.)",
       besser: "Abito a …, in Germania, vicino al fiume.",
       besserDe: "Ich wohne in …, in Deutschland, in der Nähe des Flusses.",
-      gruppe: "p_begruessung", lektion: "l1",
+      thema: "l1",
       karten: [
         { it: "vicino al fiume", de: "in der Nähe des Flusses" }
       ] }
@@ -367,7 +367,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – und gut korrigiert: Die Mehrzahl von l'uovo (das Ei) ist unregelmäßig: le uova (nicht uovi). Genauso: il paio → le paia, il dito → le dita.",
       besser: "Nel mio frigorifero c'è il latte e ci sono sei uova, un po' di formaggio e del burro.",
       besserDe: "In meinem Kühlschrank gibt es Milch, sechs Eier, ein bisschen Käse und Butter.",
-      gruppe: "essen", lektion: "l5",
+      thema: "essentrinken",
       karten: [
         { it: "le uova", de: "die Eier" },
         { it: "un po' di formaggio", de: "ein bisschen Käse" }
@@ -378,7 +378,7 @@ window.RUECKMELDUNGEN = {
       text: "Verständlich, aber hier fehlte ein Wörtchen: è = (er/sie/es) ist, c'è = es gibt. Also: Sì, c'è un supermercato vicino. Dein zweiter Versuch „Sì, c'è un supermercato vicino a casa mia“ war perfekt.",
       besser: "Sì, c'è un supermercato vicino a casa mia, a cinque minuti a piedi.",
       besserDe: "Ja, es gibt einen Supermarkt in der Nähe meiner Wohnung, fünf Minuten zu Fuß.",
-      gruppe: "p_esgibt", lektion: "l7",
+      thema: "l7",
       karten: [
         { it: "a cinque minuti a piedi", de: "fünf Minuten zu Fuß" },
         { it: "C'è un supermercato vicino.", de: "Es gibt einen Supermarkt in der Nähe." }
@@ -387,14 +387,14 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – diesmal mit c'è, perfekt!",
       besser: "Sì, c'è un supermercato vicino, a due minuti a piedi.",
       besserDe: "Ja, es gibt einen Supermarkt in der Nähe, zwei Minuten zu Fuß.",
-      gruppe: "p_esgibt", lektion: "l7" }
+      thema: "l7" }
   ],
   "dialog:Che giorno è oggi?": [
     { datum: "2026-12-16 10:00", antwort: "Oggi è lunedì",
       text: "Richtig! Wochentage schreibt man klein, und wer mag, hängt das Datum an: il + Zahl + Monat.",
       besser: "Oggi è lunedì, il quindici dicembre.",
       besserDe: "Heute ist Montag, der fünfzehnte Dezember.",
-      gruppe: "zeit", lektion: "l8",
+      thema: "tage",
       karten: [
         { it: "Domani è martedì.", de: "Morgen ist Dienstag." },
         { it: "il quindici dicembre", de: "der fünfzehnte Dezember" }
@@ -405,12 +405,12 @@ window.RUECKMELDUNGEN = {
       text: "Richtig – und genau der Satz, den ich vorgeschlagen hatte. Mit Satzzeichen: Sì, sono molto stanco. Ho lavorato tutto il giorno. (ho lavorato = ich habe gearbeitet, tutto il giorno = den ganzen Tag.) Die App erkannte den zweiten Teil noch nicht – jetzt zählt er. Auch „ogni giorno“ wäre grammatisch richtig, heißt aber „jeden Tag“.",
       besser: "Sì, sono molto stanco. Ho lavorato tutto il giorno.",
       besserDe: "Ja, ich bin sehr müde. Ich habe den ganzen Tag gearbeitet.",
-      gruppe: "p_alltag", lektion: "l8" },
+      thema: "l8" },
     { datum: "2026-12-17 20:00", antwort: "Sì sono molto stanco",
       text: "Richtig! Eine Frau sagt stanca. Mit einem Grund klingt es noch natürlicher.",
       besser: "Sì, sono molto stanco: ho lavorato tutto il giorno.",
       besserDe: "Ja, ich bin sehr müde: Ich habe den ganzen Tag gearbeitet.",
-      gruppe: "p_alltag", lektion: "l8",
+      thema: "l8",
       karten: [
         { it: "Ho lavorato tutto il giorno.", de: "Ich habe den ganzen Tag gearbeitet." }
       ] }
@@ -420,7 +420,7 @@ window.RUECKMELDUNGEN = {
       text: "Fast! la fame ist weiblich, und molto passt sich hier an wie ein Eigenschaftswort: ho molta fame (großen Hunger). Ebenso: ho molta sete, ho molto sonno (il sonno ist männlich).",
       besser: "Sì, ho molta fame! Andiamo a mangiare?",
       besserDe: "Ja, ich habe großen Hunger! Gehen wir essen?",
-      gruppe: "p_alltag", lektion: "l5",
+      thema: "l3",
       karten: [
         { it: "Ho molta fame.", de: "Ich habe großen Hunger." },
         { it: "Ho molta sete.", de: "Ich habe großen Durst." }
@@ -431,14 +431,14 @@ window.RUECKMELDUNGEN = {
       text: "Zu deiner Frage „War meine Antwort richtig?“: Ja – „In italiano si dice buongiorno“ ist genau richtig. Das Handy hat nur das deutsche „Guten Morgen“ mit aufgeschrieben. Ab jetzt zählt „In italiano si dice buongiorno“ als richtig; das deutsche Wort am besten weglassen.",
       besser: "In italiano si dice buongiorno. E la sera si dice buonasera.",
       besserDe: "Auf Italienisch sagt man buongiorno. Und abends sagt man buonasera.",
-      gruppe: "p_begruessung", lektion: "l1" }
+      thema: "l1" }
   ],
   "dialog:Vuoi un caffè?": [
     { datum: "2026-12-17 20:00", antwort: "No grazie Vorrei un cappuccino",
       text: "Zu deiner Frage „War meine Antwort richtig?“: Ja, das war richtig und höflich – die App kannte „No, grazie“ nur ohne Zusatz. Ist behoben: „No, grazie, vorrei …“ zählt jetzt als richtig.",
       besser: "No, grazie, vorrei un cappuccino, se possibile.",
       besserDe: "Nein, danke, ich hätte gern einen Cappuccino, wenn möglich.",
-      gruppe: "p_restaurant", lektion: "l3",
+      thema: "l3",
       karten: [
         { it: "se possibile", de: "wenn möglich" }
       ] }
@@ -448,7 +448,7 @@ window.RUECKMELDUNGEN = {
       text: "Gute Idee mit sto imparando (ich lerne gerade) – „estò“ ist Spanisch, auf Italienisch nur sto. Und „seit vier Wochen“ heißt da quattro settimane (da = seit), per quattro settimane wäre „für vier Wochen“. Gefragt war aber warum – darauf antwortet man mit perché …",
       besser: "Imparo l'italiano perché amo l'Italia. Sto imparando da quattro settimane.",
       besserDe: "Ich lerne Italienisch, weil ich Italien liebe. Ich lerne seit vier Wochen.",
-      gruppe: "p_verstaendigung", lektion: "l1",
+      thema: "hoeflich",
       karten: [
         { it: "Sto imparando da quattro settimane.", de: "Ich lerne seit vier Wochen." },
         { it: "perché amo l'Italia", de: "weil ich Italien liebe" }
@@ -459,7 +459,7 @@ window.RUECKMELDUNGEN = {
       text: "Richtig! In der Sie-Form schreibt man Lei gern groß: E Lei?",
       besser: "Sto bene, grazie. E Lei? Tutto bene?",
       besserDe: "Mir geht es gut, danke. Und Ihnen? Alles gut?",
-      gruppe: "p_begruessung", lektion: "l1",
+      thema: "l1",
       karten: [
         { it: "Tutto bene?", de: "Alles gut?" }
       ] }
@@ -469,14 +469,14 @@ window.RUECKMELDUNGEN = {
       text: "Richtig! Eine kleine Verfeinerung: vor einem Selbstlaut kürzt man gern – un bicchiere d'acqua. „di acqua“ versteht jeder, d'acqua klingt natürlicher. Zählt jetzt (auch mit zwei Getränken).",
       besser: "La mattina bevo un cappuccino e un bicchiere d'acqua naturale.",
       besserDe: "Morgens trinke ich einen Cappuccino und ein Glas stilles Wasser.",
-      gruppe: "p_restaurant", lektion: "l3" }
+      thema: "l3" }
   ],
   "dialog:Parli tedesco?": [
     { datum: "2026-12-23 11:00", antwort: "Sì parlo tedesco e un po' di italiano",
       text: "Richtig! „un po' di italiano“ = ein bisschen Italienisch – genau so sagt man es. Zählt jetzt.",
       besser: "Sì, parlo tedesco e un po' di italiano. E tu?",
       besserDe: "Ja, ich spreche Deutsch und ein bisschen Italienisch. Und du?",
-      gruppe: "p_verstaendigung", lektion: "l1",
+      thema: "hoeflich",
       karten: [ { it: "un po' di italiano", de: "ein bisschen Italienisch" } ] }
   ],
   "dialog:Che cosa fai nel tempo libero?": [
@@ -484,7 +484,7 @@ window.RUECKMELDUNGEN = {
       text: "Fast – nur der Artikel stimmt nicht: Bei „Sport machen“ sagt man faccio sport, ganz ohne Artikel. Mit Artikel heißt es lo sport (vor sp- steht lo): Mi piace lo sport. Also: Nel mio tempo libero faccio sport.",
       besser: "Nel mio tempo libero faccio sport e ascolto la musica.",
       besserDe: "In meiner Freizeit mache ich Sport und höre Musik.",
-      gruppe: "p_alltag", lektion: "l8",
+      thema: "l8",
       karten: [ { it: "Faccio sport.", de: "Ich mache Sport." } ] }
   ],
 

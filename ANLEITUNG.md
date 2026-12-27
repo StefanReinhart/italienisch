@@ -105,37 +105,17 @@ Zahnrad → *Sprachdaten installieren* → **Italienisch** herunterladen. Dann g
 
 ## 4. Inhalte bearbeiten und veröffentlichen
 
-### Am einfachsten: in der App (am PC)
-
-In der App **Einstellungen → „Wörter, Phrasen und Fragen bearbeiten“** antippen
-(oder direkt https://stefanreinhart.github.io/italienisch/bearbeiten.html öffnen, am besten in Chrome oder Edge).
-
-- Links wählst du den Bereich (Wortschatz, Phrasen, Satzbau, Frage & Antwort) und das Thema, rechts steht die Liste:
-  **links Deutsch, rechts Italienisch**. Einfach hineinklicken und tippen.
-- Jede Änderung wird **sofort automatisch gespeichert** (als Entwurf in diesem Browser).
-- **🚀 Veröffentlichen** schickt alles zu GitHub, erhöht die Versionsnummer und wartet, bis es online ist.
-- Die Seite lädt beim Öffnen immer den aktuellen Stand von GitHub – egal an welchem PC.
-- Jeder Eintrag hat eine feste Kennung: Korrekturen am italienischen Text setzen den Lernstand **nicht** zurück.
-
-**Einmalig einrichten:** Beim ersten Öffnen fragt die Seite nach einem GitHub-Zugangsschlüssel und erklärt Schritt für
-Schritt, wie man ihn anlegt (nur für das Projekt „italienisch“, Recht „Contents: Read and write“). Der Schlüssel bleibt
-nur im Browser des jeweiligen PCs gespeichert.
-
-Nicht in der App bearbeitbar sind die Verben und Grammatik-Erklärungen (`data/grammatik.js`) – die ändert man von Hand.
-
-### Von Hand (für Fortgeschrittene)
-
-**Bearbeiten** (am PC, z. B. mit dem Editor oder Visual Studio Code):
+Die Inhalte bearbeitet man am PC, z. B. mit dem Editor oder Visual Studio Code (oder man bittet Claude darum):
 
 | Was | Datei |
 |---|---|
-| Vokabeln | `data/wortschatz.js` |
-| Phrasen und Satzbau-Sätze | `data/phrasen.js` |
+| Alle Karten (Wörter und Phrasen) | `data/karten.js` |
+| Themen (Namen, Symbole, Reihenfolge) | `data/themen.js` |
+| Satzbau-Sätze | `data/saetze.js` |
 | Verben, Grammatik-Erklärungen | `data/grammatik.js` |
 | Frage & Antwort | `data/gespraech.js` |
 
-Jede Zeile: `italienisch | deutsch | kennung`. Die Kennung (dritte Spalte) nicht ändern – sie verbindet den Eintrag mit dem Lernstand. Fehlt sie (bei neu von Hand eingetippten Zeilen), setzt eine spätere Korrektur am italienischen
-Text den Lernstand zurück – in der App vergibt die Bearbeiten-Seite die Kennung automatisch. Den deutschen Text kann man frei ändern.
+Jede Karte ist eine Zeile in `data/karten.js`: `Kennung | Thema | Art | italienisch | deutsch`. Die Kennung (erste Spalte) nie ändern – sie verbindet die Karte mit dem Lernstand. Thema = Kennung aus `themen.js`, Art = `W` (Wort) oder `P` (Phrase/Satz). Text und Thema darf man frei ändern.
 
 **Testen** (optional): Rechtsklick auf `lokal-starten.ps1` → „Mit PowerShell ausführen“.
 
@@ -158,8 +138,9 @@ Danach auf dem Handy die App öffnen, ganz schließen und wieder öffnen.
 | `index.html` | Die Seite selbst |
 | `app.js` | Alle Abläufe der App |
 | `styles.css` | Aussehen |
-| `data/wortschatz.js` | Grundwortschatz nach Themen |
-| `data/phrasen.js` | Alltagsphrasen und Sätze für den Satzbau |
+| `data/karten.js` | Alle Karteikarten (Wörter und Phrasen), jede in genau einem Thema |
+| `data/themen.js` | Die Themen mit Namen und Symbol |
+| `data/saetze.js` | Sätze für den Satzbau |
 | `data/grammatik.js` | Verben und Grammatik-Erklärungen |
 | `manifest.webmanifest` | Name und Symbol fürs Handy |
 | `sw.js` | Sorgt dafür, dass die App offline läuft |

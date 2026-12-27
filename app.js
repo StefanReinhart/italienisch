@@ -29,34 +29,107 @@ function gewichtetZiehen(liste, gewichtFn, n) {
 }
 
 // ---------- Daten aufbereiten ----------
-// Zeile: "italienisch | deutsch | kennung" – die Kennung bleibt fest, auch wenn sich der Text ändert
+// Zeile: "italienisch | deutsch" (Satzbau-Sätze)
 function zeilen(text) {
   return text.split("\n").map((z) => z.trim()).filter((z) => z && z.includes("|"))
     .map((z) => { const [it, de, id] = z.split("|").map((s) => s.trim()); return { it, de, kennung: id || "" }; });
 }
-const mitKennung = (t) => (e) => ({ it: e.it, de: e.de, id: e.kennung || t.id + ":" + e.it, thema: t.id });
-const THEMEN = WORTSCHATZ.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) }));
-// Namen der Themen, die aus den früheren Lektionen entstanden sind (sonst gilt der Lektionstitel)
-const THEMA_NAMEN = { l3: "Im Café & Restaurant", l2: "Zahlen", l4: "Familie & Personen", l6: "Einkaufen & Kleidung", l7: "Stadt & Weg", l9: "Unterwegs & Reisen", l12: "Körper & Gesundheit" };
-const GRUPPEN_NAME = { l3: "Im Café", l5: "Im Restaurant: Bestellen & Gespräch" }; // Namen der Kartengruppen (das Thema Café + Restaurant heißt anders)
-const lektionName = (L) => THEMA_NAMEN[L.id] || L.titel;
-// Eigene Wörter und Sätze jeder Lektion (aus lektionen-a1.js) – als eigene Gruppen, auch zum freien Üben
-const LEKTION_GRUPPEN = (window.LEKTIONEN || []).filter((l) => l.neu).map((l, i) => {
-  const g = { id: "lk_" + l.id, name: GRUPPEN_NAME[l.id] || THEMA_NAMEN[l.id] || l.titel, icon: l.icon };
-  return { ...g, eintraege: zeilen(l.neu).map(mitKennung(g)) };
-});
-const PHRASEN_GRUPPEN = PHRASEN.map((t) => ({ ...t, eintraege: zeilen(t.liste).map(mitKennung(t)) })).concat(LEKTION_GRUPPEN);
-const ALLE_WOERTER = THEMEN.flatMap((t) => t.eintraege);
-const ALLE_PHRASEN = PHRASEN_GRUPPEN.flatMap((t) => t.eintraege);
-const ALLE_KARTEN = ALLE_WOERTER.concat(ALLE_PHRASEN);
+// Karten (data/karten.js): "Kennung | Thema | Art (W = Wort, P = Phrase) | Italienisch | Deutsch" – jede Karte gehört zu genau einem Thema
+const kartenZeilen = (text) => text.split("\n").map((z) => z.trim()).filter((z) => z && !z.startsWith("#") && z.includes("|"))
+  .map((z) => { const [id, thema, art, it, de] = z.split("|").map((s) => s.trim()); return { id, thema, art, it, de }; });
+const THEMEN_LISTE = window.THEMEN_DATEN.map((t) => ({ id: t.id, sym: t.sym, name: t.name, ohneA1: !!t.ohneA1 }));
+const THEMA_NACH_ID = Object.fromEntries(THEMEN_LISTE.map((t) => [t.id, t]));
+THEMA_NACH_ID.l5 = THEMA_NACH_ID.l3; // alte Kennung „Essen & Restaurant“ führt zum zusammengelegten Thema
+const themaFinden = (id) => THEMA_NACH_ID[id] || null;
+const ALLE_KARTEN = kartenZeilen(window.KARTEN);
+ALLE_KARTEN.forEach((k) => { if (!THEMA_NACH_ID[k.thema]) k.thema = "sonstiges"; if (k.art !== "W") k.art = "P"; }); // Tippfehler in der Datei fangen
 const KARTE_NACH_ID = Object.fromEntries(ALLE_KARTEN.map((k) => [k.id, k]));
-// Verweise: Eine Kategorie kann Karten aus anderen Kategorien mit anzeigen (`verweise: ["wb:già", …]` in den Daten) –
-// dieselbe Karte (gleicher Lernstand), nur an zwei Stellen einsortiert.
-WORTSCHATZ.concat(PHRASEN).forEach((t) => { const g = THEMEN.concat(PHRASEN_GRUPPEN).find((x) => x.id === t.id); if (g) (t.verweise || []).forEach((id) => { const k = KARTE_NACH_ID[id]; if (k && !g.eintraege.includes(k)) g.eintraege.push(k); }); });
+const ALLE_WOERTER = ALLE_KARTEN.filter((k) => k.art === "W");
 const SAETZE_LISTE = zeilen(SAETZE);
-const GRUPPE_NACH_ID = Object.fromEntries(THEMEN.concat(PHRASEN_GRUPPEN).map((g) => [g.id, g]));
-// Aufgelöste Gruppen („Erste Wörter“, „Begrüßung & Vorstellen“): alte Kennungen führen zur Gruppe „Begrüßen & Vorstellen“ (eigene Karten, Vorschläge)
-GRUPPE_NACH_ID.grundwoerter = GRUPPE_NACH_ID.p_begruessung = GRUPPE_NACH_ID.lk_l1;
+// Jedes Thema hat zwei Kartengruppen: Wörter (tw_<Thema>) und Phrasen (tp_<Thema>) – mehr Gruppen gibt es nicht.
+const GRUPPE_NACH_ID = {}, THEMA_KARTEN = {};
+// alle Karten eines Themas (auch aussortierte): erst die Wörter, dann die Phrasen
+const themaKartenBilden = (id) => { THEMA_KARTEN[id] = GRUPPE_NACH_ID["tw_" + id].eintraege.concat(GRUPPE_NACH_ID["tp_" + id].eintraege); };
+THEMEN_LISTE.forEach((Th) => {
+  [["tw_", "Wörter", "W"], ["tp_", "Phrasen", "P"]].forEach(([vor, name, art]) => {
+    GRUPPE_NACH_ID[vor + Th.id] = { id: vor + Th.id, name: Th.name + ": " + name, kurz: name, icon: Th.sym, liste: "", eintraege: ALLE_KARTEN.filter((k) => k.thema === Th.id && k.art === art) };
+  });
+  themaKartenBilden(Th.id);
+});
+const gruppenWoerter = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tw_" + t.id]).filter((g) => g.eintraege.length);
+const gruppenPhrasen = () => THEMEN_LISTE.map((t) => GRUPPE_NACH_ID["tp_" + t.id]).filter((g) => g.eintraege.length);
+
+// ---------- Kennungen: jede Karte hat eine UUID (data/karten.js, erste Spalte) ----------
+// Früher waren die Kennungen lesbar (z. B. lk_l1:Come stai?). Die UUID ergibt sich aus der alten Kennung (UUID Version 5: gleiche Eingabe,
+// immer dieselbe UUID) – so kommen alle Geräte beim Umstellen auf dieselbe UUID. Die Umstellung läuft bei jedem Start und bei jedem Abgleich
+// ohne Schaden; wenn alle Geräte umgestellt sind, kann dieser ganze Block (bis auf sha1/uuidAusText) weg.
+const UUID_RAUM = "3f6c9f0e5b7a4c1d9e2a8d1b7a4c52f6";
+function sha1(bytes) {
+  const rotl = (x, n) => (x << n) | (x >>> (32 - n));
+  const l = bytes.length, w = new Array(80), p = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+  p.set(bytes); p[l] = 0x80;
+  const dv = new DataView(p.buffer); dv.setUint32(p.length - 4, (l * 8) >>> 0); dv.setUint32(p.length - 8, Math.floor((l * 8) / 4294967296));
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+  for (let i = 0; i < p.length; i += 64) {
+    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 80; t++) w[t] = rotl(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
+    let a = h0, b = h1, c = h2, d = h3, e = h4;
+    for (let t = 0; t < 80; t++) {
+      const f = t < 20 ? (b & c) | (~b & d) : t < 40 ? b ^ c ^ d : t < 60 ? (b & c) | (b & d) | (c & d) : b ^ c ^ d;
+      const k = t < 20 ? 0x5A827999 : t < 40 ? 0x6ED9EBA1 : t < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
+      const tmp = (rotl(a, 5) + f + e + k + w[t]) >>> 0;
+      e = d; d = c; c = rotl(b, 30) >>> 0; b = a; a = tmp;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+  }
+  const aus = new Uint8Array(20), dv2 = new DataView(aus.buffer);
+  [h0, h1, h2, h3, h4].forEach((h, i) => dv2.setUint32(i * 4, h));
+  return aus;
+}
+function uuidAusText(text) {
+  const raum = Uint8Array.from(UUID_RAUM.match(/../g).map((h) => parseInt(h, 16))), t = new TextEncoder().encode(text);
+  const eingabe = new Uint8Array(raum.length + t.length); eingabe.set(raum); eingabe.set(t, raum.length);
+  const b = sha1(eingabe).slice(0, 16); b[6] = (b[6] & 0x0f) | 0x50; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+const neueUuid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : uuidAusText("zufall:" + Date.now() + ":" + Math.random()));
+// Karten, die unter neuer Kennung weiterleben (ein Wörterbuch-Eintrag wurde zur richtigen Karte, ein Satz wurde umgeschrieben): alte → neue lesbare Kennung
+const KARTEN_UMZUG = { "wb:studiare": "verben:studiare", "wb:quante": "fragen:quante", "lk_l1:Salve!": "lk_l1:salve" };
+const kennungMerker = new Map();
+function neueKennung(id) { // alte lesbare Kennung → UUID (oder null: ist keine alte Kartenkennung)
+  if (typeof id !== "string" || !id) return null;
+  if (kennungMerker.has(id)) return kennungMerker.get(id);
+  const alt = KARTEN_UMZUG[id] || id;
+  let neu = null;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(alt)) { const u = uuidAusText(alt); if (alt.startsWith("eigen:") || KARTE_NACH_ID[u]) neu = u; }
+  kennungMerker.set(id, neu); return neu;
+}
+function kennungenUmstellen(s) { // stellt alle Einträge eines Lernstands (auch den vom anderen Gerät) auf UUIDs um; true = etwas geändert
+  let geaendert = false;
+  const juenger = (a, b) => ((b && b.zuletzt) || 0) > ((a && a.zuletzt) || 0);
+  const umbenennen = (obj, neuerSchluessel) => {
+    if (!obj) return;
+    Object.keys(obj).forEach((k) => {
+      const nk = neuerSchluessel(k); if (!nk || nk === k) return;
+      if (!(nk in obj) || juenger(obj[nk], obj[k])) obj[nk] = obj[k]; // gibt es schon einen Stand unter der UUID, gilt der jüngere
+      delete obj[k]; geaendert = true;
+    });
+  };
+  const mitRichtung = (k) => { const i = k.indexOf("|"), n = neueKennung(i < 0 ? k : k.slice(0, i)); return n && n + (i < 0 ? "" : k.slice(i)); };
+  const teilKennung = (pos, mind, vorne) => (k) => { const t = k.split("|"); const n = (!vorne || t[0] === vorne) && t.length >= mind && neueKennung(t[pos]); if (!n) return null; t[pos] = n; return t.join("|"); };
+  umbenennen(s.karten, mitRichtung); umbenennen(s.aussortiert, mitRichtung);
+  ["nuesse", "aussprache", "eigeneKarten"].forEach((f) => umbenennen(s[f], (k) => neueKennung(k)));
+  umbenennen(s.typWeg, (k) => { const i = k.lastIndexOf("§"), n = i >= 0 && neueKennung(k.slice(i + 1)); return n ? k.slice(0, i + 1) + n : null; });
+  umbenennen(s.fehlerLog, teilKennung(1, 3, ""));
+  Object.values(s.fehlerLog || {}).forEach((e) => { const n = e && neueKennung(e.id); if (n) { e.id = n; geaendert = true; } });
+  umbenennen(s.postStatus, teilKennung(2, 4, "w"));
+  (s.wuensche || []).forEach((w) => { const n = w && neueKennung(w.id); if (n) { w.id = n; geaendert = true; } });
+  Object.values(s.statistik || {}).forEach((tag) => Object.values(tag || {}).forEach((g) => { // Statistik: Liste der Fehler des Tages ("Kennung|Richtung")
+    if (g && Array.isArray(g.fl)) { const neu = g.fl.map((k) => mitRichtung(k) || k); if (neu.some((k, i) => k !== g.fl[i])) { g.fl = neu; geaendert = true; } }
+  }));
+  return geaendert;
+}
 
 // ---------- Speichern im Handy ----------
 const SPEICHER_KEY = "italienisch-app-v1";
@@ -68,16 +141,15 @@ const STANDARD = {
   nuesse: {},          // id → { drin, seit, serie, zuletzt } – „harte Nüsse“ (von Hand markiert)
   aussortiert: {},     // id → { aus, zuletzt } – Karten, die man nicht mehr lernen möchte (wieder aufnehmbar)
   fehlerLog: {},       // falsche Antworten wörtlich (höchstens 500) – für die 📊 Fehleranalyse
-  eigeneKarten: {},    // „eigen:<it>“ → { it, de, gruppe, lektion } – per Knopf aus Claudes Vorschlägen
+  eigeneKarten: {},    // UUID → { it, de, thema, art } – per Knopf aus Claudes Vorschlägen
   postStatus: {},      // Postfach: Kennung → { status: "archiv" | "geloescht", zuletzt }
   fehlerMuster: {},    // „di→a“ → { falsch, richtig, anzahl, beispiele, … } – typische Verwechslungen
   neuThemen: {},       // Thema-Kennung → { an, zuletzt } – aus diesen Themen kommen im „Neues entdecken“ neue Karten (Häkchen auf der Themen-Seite)
   typWeg: {},          // „di→a§a§<Satz-Kennung>“ → { weg, zuletzt } – Aufgaben, die in den typischen Fehlern per ✓ Sitzt ausgeblendet sind
-  lektionen: {},       // Lektions-ID → { schritte }  (alte Stände: bestanden = früherer Abschluss-Check)
   wuensche: [],        // Wunschliste: Erklärungen { id, it, de, zeit, gesendet } und Antworten zur Prüfung { typ: "antwort", … }
   eigeneAntworten: {}, // Frage-Kennung → selbst als richtig markierte Antworten (vereinfachte Schreibweise)
   claudeFehler: [],    // Fehler, die Claude in Gesprächen gefunden hat: { text, zeit, genutzt }
-  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 10, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["grundwoerter"] },
+  einstellungen: { tempo: 0.9, stimme: "", neueProTag: 10, wdhProTag: 200, fehlerVonVorn: false, nurHoeren: false, automatischVorlesen: true, richtung: "beide", sprechenModus: "zeigen", gespraechText: true, themen: ["tw_l1", "tp_l1"] },
   tage: {},            // Datum → Anzahl geübter Aufgaben
   neueHeute: { datum: "", anzahl: 0 }
 };
@@ -102,7 +174,7 @@ function umstellen(roh) {
     s.einstellungen.richtung = "beide"; // neu: beide Richtungen üben
     s.version = 2;
   }
-  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.fehlerLog = s.fehlerLog || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.typWeg = s.typWeg || {}; s.neuThemen = s.neuThemen || {}; s.lektionen = s.lektionen || {}; s.wuensche = s.wuensche || [];
+  s.grammatik = s.grammatik || {}; s.aussprache = s.aussprache || {}; s.nuesse = s.nuesse || {}; s.aussortiert = s.aussortiert || {}; s.fehlerLog = s.fehlerLog || {}; s.eigeneKarten = s.eigeneKarten || {}; s.postStatus = s.postStatus || {}; s.fehlerMuster = s.fehlerMuster || {}; s.typWeg = s.typWeg || {}; s.neuThemen = s.neuThemen || {}; s.wuensche = s.wuensche || [];
   if (!s.einstellungen.sprechenModus) s.einstellungen.sprechenModus = s.einstellungen.sprechenVerdeckt ? "gedaechtnis" : "zeigen";
   // 25.11.2026: neuer Richtwert 25 neue Karten pro Tag (vorher 10) – einmalig umstellen, falls noch der alte Wert eingestellt ist
   // 16.12.2026: neuer Lernalgorithmus (FSRS) – vorher einmalig eine Sicherung des alten Lernstands auf diesem Gerät ablegen
@@ -112,6 +184,10 @@ function umstellen(roh) {
   if (!s.einstellungen.neu15) { if (s.einstellungen.neueProTag === 25) s.einstellungen.neueProTag = 15; s.einstellungen.neu15 = true; }
   // „Sitzt“ und „Aussortieren“ zählen nicht mit – darum reichen 10 neue Karten pro Tag (einmalig umstellen, falls noch 15 eingestellt sind)
   if (!s.einstellungen.neu10) { if (s.einstellungen.neueProTag === 15) s.einstellungen.neueProTag = 10; s.einstellungen.neu10 = true; }
+  delete s.lektionen; // früherer Lernfortschritt je Lektion – die Lektionen gibt es nicht mehr
+  // Kennungen: lesbare Kennungen → UUIDs (vorher einmalig eine Sicherung des bisherigen Lernstands auf diesem Gerät ablegen)
+  if (!s.uuidUmstellung) { try { localStorage.setItem("italienisch-app-v1-vor-uuid", JSON.stringify(roh)); } catch (e) {} s.uuidUmstellung = Date.now(); }
+  kennungenUmstellen(s);
   return s;
 }
 let datenStand = 0; // zählt jede Speicherung – Zwischenspeicher (z. B. fällige Karten) werden dann neu berechnet
@@ -1297,7 +1373,7 @@ function aussortiertGewusst(r) {
   Object.entries(S.aussortiert || {}).forEach(([key, x]) => { if (!x || !x.aus) return; const [id, rr] = key.split("|"); if (KARTE_NACH_ID[id] && (!rr || rr === r)) ids.add(id); });
   return [...ids];
 }
-// A1-Stoff = Karten der Lektionen und aller Themen (auch der Themen ohne eigene Lektion)
+// A1-Stoff = Karten aller Themen (außer den Themen, die nicht zum A1-Ziel zählen)
 const a1Ids = () => A1_IDS || (A1_IDS = new Set(THEMEN_LISTE.filter((t) => !t.ohneA1).flatMap(themaAlleKarten).map((k) => k.id)));
 // Wie viele Karten könntest du zu diesem Zeitpunkt abrufen? (Summe der Wahrscheinlichkeiten)
 function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
@@ -1825,8 +1901,8 @@ function kartenMenue() {
       <p>Bei „Beide“ kommt ein neues Wort zuerst als Italienisch → Deutsch und erst später auch andersherum.</p>
       <p>Beim Schreiben tippst du die Antwort ein, beim Sprechen sagst du sie ins Mikrofon – das prägt sich besser ein als nur Nachdenken.</p>
       <p>Auch Fehler beim Hören und Sprechen fließen ein: Das Wort kommt dann früher wieder.</p></details>
-    <h2>Wortschatz</h2>${themenAuswahl(THEMEN, gew)}
-    <h2>Phrasen</h2>${themenAuswahl(PHRASEN_GRUPPEN, gew)}
+    <h2>Wortschatz</h2>${themenAuswahl(gruppenWoerter(), gew)}
+    <h2>Phrasen</h2>${themenAuswahl(gruppenPhrasen(), gew)}
     <h2>Aussortiert</h2>
     <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length; return n ? n + (n === 1 ? " Karte" : " Karten") + ", die du nicht mehr lernen musst – antippen zum Ansehen oder Zurückholen" : "noch keine – aussortieren geht bei jeder Karte"; })()}</small></span><span class="pfeil">›</span></button></div>
   `);
@@ -2131,10 +2207,10 @@ const KURSE = () => window.KURSE_LISTE || [];
 const kursNach = (id) => KURSE().find((k) => k.id === id) || null;
 const kursZurRegel = (regelId) => KURSE().find((k) => k.regel === regelId) || null;
 const kursCache = {};
-function kursKarte(K, it) { // Karte zu einem italienischen Text – zuerst aus der Kartengruppe des Kurses
+function kursKarte(K, it) { // Karte zu einem italienischen Text – zuerst aus den Karten des Themas des Kurses
   if (!kursCache[K.id]) {
     const c = (kursCache[K.id] = {});
-    (GRUPPE_NACH_ID[K.gruppe] ? GRUPPE_NACH_ID[K.gruppe].eintraege : []).forEach((k) => { c[k.it] = k; });
+    (THEMA_KARTEN[K.thema] || []).forEach((k) => { c[k.it] = k; });
     ALLE_KARTEN.forEach((k) => { if (!c[k.it]) c[k.it] = k; });
   }
   return kursCache[K.id][it] || null;
@@ -2174,12 +2250,7 @@ function kursAktiv(K) { // Menge der angehakten Baustein-Kennungen
     for (let i = Math.max(0, h.auto || 0); i < auto; i++) an.add(B[i].id); // seitdem automatisch dazugekommen
     return an;
   }
-  let n = auto;
-  if (K.id === "praep") { // Freischaltungen aus Version 146/147
-    const alt = S.grammatik["praepkurs:frei"], v146 = ((S.lektionen || {}).praepkurs || { schritte: [] }).schritte.map((x) => +String(x).replace("frei:", "") || 0);
-    n = alt ? (auto > (alt.auto || 0) ? Math.max(auto, alt.frei) : alt.frei) : Math.max(auto, ...v146);
-  }
-  return new Set(B.slice(0, Math.max(1, n)).map((b) => b.id));
+  return new Set(B.slice(0, Math.max(1, auto)).map((b) => b.id));
 }
 function kursAktivSetzen(K, an) {
   S.grammatik[kursAktivKey(K)] = { an: [...an], auto: kursAuto(K), zuletzt: Date.now(), richtig: 0, falsch: 0, intervall: 0, faellig: 8.64e15 };
@@ -3072,8 +3143,8 @@ function hoerenMenue() {
     <p class="leise">Beim Diktat hörst du Italienisch und schreibst es auf – deutlich schwerer, aber es schult Hören und Rechtschreibung zugleich. Akzente dürfen fehlen. Die App prüft und schlägt die Bewertung vor.</p>
     <h2>Themen</h2>
     <p class="leise">Kästchen ☐ antippen = auswählen (dieselbe Auswahl wie bei den Karteikarten) · Zeile antippen = Karten ansehen.</p>
-    ${themenAuswahl(THEMEN, S.einstellungen.themen)}
-    <h2>Phrasen</h2>${themenAuswahl(PHRASEN_GRUPPEN, S.einstellungen.themen)}`);
+    ${themenAuswahl(gruppenWoerter(), S.einstellungen.themen)}
+    <h2>Phrasen</h2>${themenAuswahl(gruppenPhrasen(), S.einstellungen.themen)}`);
   themenKlickbar(hoerenMenue);
   $app.querySelectorAll("#hoerHilfe button").forEach((b) => (b.onclick = () => { S.einstellungen.hoerHilfe = b.dataset.w; speichern(); ohneSprung(hoerenMenue); }));
   document.getElementById("los").onclick = hoerenStart;
@@ -3142,7 +3213,7 @@ function sprechGewicht(k) {
   return g > 0 ? g + (a && a.letzter < 70 ? 3 : 0) + (a ? 0 : 0.5) : 0; // „Sitzt“ / aussortiert bleibt 0
 }
 // opt.fest: Reihenfolge übernehmen · opt.modusFuer(k): Modus je Satz · opt.endlich: mit Abschluss statt endlos
-// opt.danach: wird am Ende aufgerufen (z. B. Fragen im Lektionsschritt) · opt.zurueck: Ziel des Zurück-Knopfs
+// opt.danach: wird am Ende aufgerufen (z. B. Fragen am Ende einer Runde) · opt.zurueck: Ziel des Zurück-Knopfs
 function sprechenStarten(eintraege, opt = {}) {
   let liste;
   if (opt.fest) liste = eintraege;
@@ -3179,9 +3250,9 @@ function offeneSprechSaetze() {
 }
 const nochmalSprechen = (liste, zurueck, titel) =>
   sprechenStarten(liste, { modusFuer: () => "gedaechtnis", endlich: true, zurueck, titel });
-// ---------- Sätze sprechen (für „Heute üben“ und den Lektionsschritt „Sprechen“) ----------
+// ---------- Sätze sprechen (für „Heute üben“ und die Seite „Sprechen“) ----------
 const istSatz = (k) => k.it.trim().split(/\s+/).length >= 3;
-const LEKTION_SAETZE = 8;
+const SPRECH_SAETZE = 8;
 // Schon bekannte Sätze aus dem Gedächtnis sagen; ganz neue erst anhören und nachsprechen
 const satzModus = (k) => (istNeu(k.id, "it-de") && istNeu(k.id, "de-it") ? "hoeren" : langerSatz(k) ? "zeigen" : "gedaechtnis");
 function saetzeAuswaehlen(karten, n, vorrang) {
@@ -3231,8 +3302,8 @@ function sprechenMenue() {
     <button class="btn voll" id="sLos" ${sprechKarten().length ? "" : "disabled"}>🎤 Sprechen starten (${sprechKarten().length} ${S.einstellungen.nurSaetze === false ? "Einträge" : "Sätze"})</button>
     <h2>Was möchtest du sprechen?</h2>
     <p class="leise">Kästchen ☐ antippen = auswählen (mehrere möglich, dieselbe Auswahl wie bei den Karteikarten) · Zeile antippen = Karten ansehen.</p>
-    <h2>Phrasen</h2>${themenAuswahl(PHRASEN_GRUPPEN, S.einstellungen.themen)}
-    <h2>Wortschatz</h2>${themenAuswahl(THEMEN, S.einstellungen.themen)}`);
+    <h2>Phrasen</h2>${themenAuswahl(gruppenPhrasen(), S.einstellungen.themen)}
+    <h2>Wortschatz</h2>${themenAuswahl(gruppenWoerter(), S.einstellungen.themen)}`);
   $app.querySelectorAll("#smodus button").forEach((b) => (b.onclick = () => { S.einstellungen.sprechenModus = b.dataset.w; speichern(); ohneSprung(sprechenMenue); }));
   themenKlickbar(sprechenMenue);
   $app.querySelectorAll("#snur button").forEach((b) => (b.onclick = () => { S.einstellungen.nurSaetze = b.dataset.w === "saetze"; speichern(); ohneSprung(sprechenMenue); }));
@@ -3581,7 +3652,7 @@ function zahlAufgabe(n) {
     beiAntwort: (ok) => gBewerte(key, ok), nichtGewusst: () => gBewerte(key, false), sicher: () => gSicher(key), gKey: key
   };
 }
-// Übungs-Topf einer Lektion (oder einer einzelnen Übung): Liste von { key, bau }
+// Übungs-Topf (aus den gewählten Übungen): Liste von { key, bau }
 // ---------- Grammatik: Übungsart steigt mit dem Lernstand ----------
 // neu oder zuletzt falsch → 👁️ auswählen · schon einmal gewusst → ✍️ eintippen oder (bei Sätzen, abwechselnd) 🗣️ ganzen Satz sagen.
 // Ein Lernstand je Satz/Form – egal wie geübt wurde. Schalter „Nur auswählen“ (S.einstellungen.nurAuswaehlen) für unterwegs.
@@ -3611,7 +3682,7 @@ function grammatikTopf(specs, themen) {
       VERB_SAETZE.filter((x) => x.inf === inf).forEach((x) => topf.push({ gruppe: gi, key: "vsatz:" + x.s, bau: () => vsatzAufgabe(x) }));
     });
     if (sp.artikel) {
-      let liste = themen ? ARTIKEL_NOMEN.filter((a) => themen.includes(a.thema)) : ARTIKEL_NOMEN;
+      let liste = themen ? ARTIKEL_NOMEN.filter((a) => themen.includes("tw_" + a.thema) || themen.includes("tp_" + a.thema)) : ARTIKEL_NOMEN;
       if (liste.length < 6) liste = ARTIKEL_NOMEN;
       liste.forEach((a) => topf.push({ gruppe: gi, key: "art:" + a.ganz, bau: () => gStufe(artikelAufgabe(a), "art:" + a.ganz, "wort") }));
     }
@@ -3638,26 +3709,6 @@ function uebungStarten(titel, specs, zurueck, nochmal) {
 }
 
 // ---------- Thema üben: ein Thema auswählen, gemischte Aufgaben (Hören, Diktat, Lückensätze, Zahlen, Uhrzeit) ----------
-const THEMEN_UEBEN = [
-  { id: "zahlen", sym: "🔢", name: "Zahlen", gruppen: ["zahlen", "p_zahlen"] },
-  { id: "mengen", sym: "⚖️", name: "Mengen, Grad & Maße", gruppen: ["menge", "p_mengen"] },
-  { id: "uhrzeit", sym: "🕐", name: "Uhrzeit", gruppen: ["zeit"], filter: /\b(ora|ore|orario|mezzo|mezza|quarto|mezzogiorno|mezzanotte|minut\w*|presto|tardi)\b/i },
-  { id: "tage", sym: "📅", name: "Tage, Monate & Zeitangaben", gruppen: ["zeit", "p_zeit_mal"] },
-  { id: "wetter", sym: "🌦️", name: "Wetter & Natur", gruppen: ["wetter"] },
-  { id: "farben", sym: "🎨", name: "Farben & Eigenschaften", gruppen: ["farben"] },
-  { id: "familie", sym: "👨‍👩‍👧", name: "Familie & Personen", gruppen: ["personen"] },
-  { id: "fragen", sym: "❓", name: "Fragewörter & Verbindungswörter", gruppen: ["fragen", "verbindung"] },
-  { id: "essen", sym: "🍝", name: "Essen & Restaurant", gruppen: ["restaurant", "p_restaurant"] },
-  { id: "nahrung", sym: "🥖", name: "Grundnahrungsmittel", gruppen: ["grundnahrung"] },
-  { id: "essentrinken", sym: "🍎", name: "Essen & Trinken", gruppen: ["essen", "trinken", "p_essen_trinken"] },
-  { id: "einkaufen", sym: "🛍️", name: "Einkaufen & Kleidung", gruppen: ["einkaufen", "kleidung", "p_einkaufen"] },
-  { id: "weg", sym: "🗺️", name: "Orte & Weg", gruppen: ["stadt", "weg", "wo", "p_weg", "p_aufforderung"] },
-  { id: "hoeflich", sym: "🙏", name: "Höflichkeit & Verständigung", gruppen: ["p_hoeflichkeit", "p_verstaendigung"] },
-  { id: "reaktionen", sym: "💬", name: "Im Gespräch reagieren", gruppen: ["p_reaktionen"] },
-  { id: "reisen", sym: "🧳", name: "Reisen & Hotel", gruppen: ["verkehr", "p_reisen"] },
-  { id: "gesundheit", sym: "🩺", name: "Körper & Gesundheit", gruppen: ["koerper", "p_alltag"] },
-  { id: "verben", sym: "🔤", name: "Wichtige Verben", gruppen: ["verben"] }
-];
 // Uhrzeit auf Italienisch: 14:30 → „Sono le due e mezza“
 function uhrText(h, m) {
   if (m > 30) return uhrText((h + 1) % 24, 0) + (m === 45 ? " meno un quarto" : " meno " + zahlwort(60 - m));
@@ -3691,117 +3742,15 @@ function themaUebenSeite(arg) {
   return kartenRunde(liste, { antwortArt: S.einstellungen.wdhArt || "beides", zurueck, ersetzen: true });
 }
 
-// ---------- Lektionen: aufbauender Lernpfad ----------
-const LEKTION_LISTE = LEKTIONEN.map((l, i) => ({ ...l, nr: i + 1 }));
-const LEKTION_NACH_ID = Object.fromEntries(LEKTION_LISTE.map((l) => [l.id, l]));
-
-// ---------- Themen: die 12 Lektionen + die früheren „Thema üben“-Themen in einer Liste ----------
-// Jedes Thema: alle zugehörigen Karten, „🧭 Thema üben“ (nur dieses Thema, auch neue Karten – zählen zum Tageslimit)
-// „✨ Neues entdecken“ bei „Heute üben“ nimmt neue Karten automatisch aus den zuletzt geübten Themen.
-const THEMA_ZU_LEKTION = { zahlen: "l2", familie: "l4", essen: "l3", einkaufen: "l6", weg: "l7", uhrzeit: "l8", reisen: "l9", wetter: "l11", gesundheit: "l12" };
-const THEMA_DANACH = { l1: ["hoeflich", "reaktionen"], l2: ["mengen", "fragen"], l3: ["nahrung", "essentrinken"], l6: ["farben"], l8: ["tage", "verben"] }; // Themen ohne eigene Lektion: hinter der passenden Lektion
-const THEMEN_LISTE = (() => {
-  const tNach = Object.fromEntries(THEMEN_UEBEN.map((t) => [t.id, t]));
-  const zuL = Object.fromEntries(Object.entries(THEMA_ZU_LEKTION).map(([t, l]) => [l, tNach[t]]));
-  const aus = [];
-  LEKTION_LISTE.forEach((L) => {
-    if (L.id === "l5") return; // „Essen & Restaurant“ ist mit „Im Café“ zu einem Thema zusammengelegt
-    let Lm = L;
-    if (L.id === "l3") { // Café + Restaurant: Karten, Aufgaben, Fragen und Erklärung beider Lektionen
-      const L5 = LEKTION_NACH_ID.l5;
-      Lm = { ...L, kern: (L.kern || []).concat(L5.kern || []), themen: [...new Set(L.themen.concat(["lk_l5"], L5.themen))] };
-    }
-    aus.push({ id: L.id, sym: L.id === "l7" ? "🗺️" : L.icon, name: THEMA_NAMEN[L.id] || L.titel, L: Lm, T: zuL[L.id] || null });
-    (THEMA_DANACH[L.id] || []).forEach((t) => tNach[t] && aus.push({ id: t, sym: tNach[t].sym, name: tNach[t].name, L: null, T: tNach[t] }));
-  });
-  return aus;
-})();
-// Themen ohne Lektion: Sammlungen, die sonst in keinem Thema stünden, und „Sonstiges“ für alles, was nicht eindeutig passt
-[{ id: "praep", sym: "🔗", name: "Präpositionen & feste Wendungen" }, { id: "fare", sym: "🧩", name: "fare, avere, stare" }, { id: "pron", sym: "👤", name: "Pronomen" },
-  { id: "sonstiges", sym: "🧺", name: "Sonstiges" }, { id: "a2", sym: "⏳", name: "Vergangenheit (A2)", ohneA1: true }]
-  .forEach((t) => THEMEN_LISTE.push({ id: t.id, sym: t.sym, name: t.name, L: null, T: null, ohneA1: !!t.ohneA1 }));
-const THEMA_NACH_ID = Object.fromEntries(THEMEN_LISTE.map((t) => [t.id, t]));
-THEMA_NACH_ID.l5 = THEMA_NACH_ID.l3; // alte Kennung „Essen & Restaurant“ führt zum zusammengelegten Thema
-// alte „Thema üben“-Kennungen (zahlen, essen …) → Thema
-const themaFinden = (id) => THEMA_NACH_ID[id] || (THEMA_ZU_LEKTION[id] && THEMA_NACH_ID[THEMA_ZU_LEKTION[id]]) || null;
-// ---------- Jede Karte gehört zu GENAU EINEM Thema ----------
-// Das Thema bestimmt sich nach der Gruppe, aus der die Karte stammt (Karte.thema). Wörter aus Phrasen (Gruppe „wb“) kommen in das Thema der
-// Phrase, in der sie am häufigsten vorkommen. Was nicht eindeutig passt, landet in „Sonstiges“. Jedes Thema hat zwei Kartengruppen: Wörter und Phrasen.
-const GRUPPE_THEMA = {
-  verbindung: "fragen", fragen: "fragen", wo: "l7", zahlen_zusatz: "l2", zahlen: "l2", p_zahlen: "l2", menge: "mengen", p_mengen: "mengen",
-  personen: "l4", zeit: "tage", p_zeit_mal: "tage", farben: "farben", essen: "essentrinken", trinken: "essentrinken", p_essen_trinken: "essentrinken",
-  grundnahrung: "nahrung", restaurant: "l3", p_restaurant: "l3", einkaufen: "l6", kleidung: "l6", p_einkaufen: "l6", stadt: "l7", weg: "l7", p_weg: "l7",
-  p_esgibt: "l7", verkehr: "l9", p_reisen: "l9", haus: "l10", koerper: "l12", wetter: "l11", freizeit: "l11", verben: "verben",
-  p_verstaendigung: "hoeflich", p_hoeflichkeit: "hoeflich", p_reaktionen: "reaktionen", p_praep: "praep", p_fare: "fare", p_pron: "pron", p_a2_vergangenheit: "a2",
-  lk_l1: "l1", grundwoerter: "l1", p_begruessung: "l1", lk_l2: "l2", lk_l3: "l3", lk_l5: "l3", lk_l4: "l4", lk_l6: "l6", lk_l7: "l7", lk_l8: "l8", lk_l9: "l9", lk_l10: "l10", lk_l11: "l11", lk_l12: "l12"
-};
-// „Alltag & Notfall“ ist gemischt: Uhrzeit, Wetter, Befinden/Notfall und Höfliches gehören in verschiedene Themen
-const ALLTAG_THEMA = { "Ho fame.": "l12", "Ho sete.": "l12", "Sono stanco.": "l12", "Aiuto!": "l12", "Chiami un medico!": "l12", "Mi sento male.": "l12", "Mi fa male la testa.": "l12", "Che ore sono?": "l8", "Sono le tre.": "l8", "Che tempo fa?": "l11", "Fa caldo.": "l11", "Fa freddo.": "l11", "Non c'è problema.": "reaktionen", "Va bene, grazie.": "reaktionen", "Mi piace molto.": "reaktionen" };
-const WB_SONDER = { "il papà": "l4", "la sorellina": "l4", "il dito": "l12", "fare male": "l12", "farsi male": "l12" }; // Wörter aus Phrasen, die in keinem Satz vorkommen
-function themaFuerKarte(k) {
-  if (k.thema === "p_alltag") return ALLTAG_THEMA[k.it] || (k.lektion && GRUPPE_THEMA["lk_" + k.lektion]) || "sonstiges"; // gemischte Gruppe: bekannte Karten fest, eigene nach ihrer Lektion
-  if (k.thema === "p_aufforderung") return /destra|sinistra|dritto|strada|vada|giri|gira\b|prend|va'/i.test(k.it) ? "l7" : "hoeflich"; // Wegbeschreibung oder Einladung
-  if (GRUPPE_THEMA[k.thema]) return GRUPPE_THEMA[k.thema];
-  if (k.thema === "eigen" && k.lektion && GRUPPE_THEMA["lk_" + k.lektion]) return GRUPPE_THEMA["lk_" + k.lektion]; // eigene Karte ohne Gruppe: Thema der Lektion
-  return k.thema === "wb" ? null : "sonstiges";
-}
-let THEMA_KARTEN = null, THEMA_KARTEN_N = -1, WORT_IDS = null, THEMA_VON = null;
-function themenZuordnen() {
-  if (THEMA_KARTEN && THEMA_KARTEN_N === ALLE_KARTEN.length) return;
-  const thema = new Map(), offen = [];
-  ALLE_KARTEN.forEach((k) => { const t = themaFuerKarte(k); if (t && THEMA_NACH_ID[t]) thema.set(k.id, t); else offen.push(k); });
-  const norm = (s) => s.toLowerCase().replace(/[’`´]/g, "'");
-  const saetze = ALLE_KARTEN.filter((k) => thema.has(k.id)).map((k) => ({ t: thema.get(k.id), s: " " + norm(k.it).replace(/[.,;:!?«»"()]/g, " ").replace(/\s+/g, " ") + " " }));
-  offen.forEach((k) => {
-    const formen = norm(k.it).split("/").map((f) => f.trim()).filter(Boolean);
-    let t = "sonstiges";
-    if (k.thema === "wb") {
-      if (formen.length && formen.every((f) => PRAEP_WOERTER.has(f))) t = "praep";
-      else if (formen.length && formen.every((f) => PRONOMEN_WOERTER.has(f))) t = "pron";
-      else {
-        // Suchwörter: Wortstämme ohne Artikel (la mamma → „mamm“ passt zu „mamma“ und „mamme“); es müssen alle Stämme im Satz vorkommen
-        const stimmen = {}, artikel = new Set(["il", "lo", "la", "l'", "i", "gli", "le", "un", "uno", "una", "un'", "di", "a", "da", "in", "per", "con"]);
-        formen.forEach((f) => {
-          const stamm = f.replace(/[.,;:!?]/g, " ").split(/\s+/).map((w) => w.replace(/^(l'|un'|d')/, "")).filter((w) => w && !artikel.has(w)).map((w) => (w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w)).filter((w) => w.length >= 3);
-          if (!stamm.length) return;
-          const res = stamm.map((w) => new RegExp("(^|[^\\p{L}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u"));
-          saetze.forEach((x) => { if (res.every((re) => re.test(x.s))) stimmen[x.t] = (stimmen[x.t] || 0) + 1; });
-        });
-        t = Object.keys(stimmen).sort((a, b) => stimmen[b] - stimmen[a])[0] || WB_SONDER[k.it] || (/^\p{L}+(are|ere|ire|arsi|ersi|irsi)$/u.test(k.it.trim()) ? "verben" : "sonstiges"); // sonst: einzelne Verben → Verben, der Rest → Sonstiges
-      }
-    }
-    thema.set(k.id, t);
-  });
-  // Wort oder Phrase: Ein „Wort“ ist, was auf Deutsch ein Wort ist (fare la spesa = einkaufen, il numero di telefono = die Telefonnummer),
-  // ein einzelnes italienisches Wort oder Artikel + Nomen (il caffè macchiato). Sätze und Fragen (mit . ? !) sind immer Phrasen.
-  const artikelDe = /^(der|die|das|ein|eine|einen|einem|einer|dem|den|des)\s+/i;
-  const deEinWort = (de) => { const alt = de.replace(/\([^)]*\)/g, "").split(/[\/,;]/).map((s) => s.trim().replace(artikelDe, "").replace(/^(sich|zu)\s+/i, "")).filter(Boolean); return alt.length > 0 && alt.every((a) => !/\s/.test(a)); };
-  const itWoerter = (it) => it.trim().replace(/\b(l'|un'|d')/gi, "").split(/\s+/).filter((w) => !/^(il|lo|la|i|gli|le|un|uno|una)$/i.test(w));
-  const WORT_SONDER = new Set(["né … né", "di nuovo", "al / alla / ai / alle", "dal / dalla", "nel / nella", "sul / sulla"]); // Randfälle, die als Wort gelten
-  const istWort = (k) => {
-    const it = k.it.trim();
-    if (WORT_SONDER.has(it)) return true;
-    if (/[.?!…]$/.test(it)) return false;
-    return deEinWort(k.de) || itWoerter(it).length === 1 || (/^(il|lo|la|l'|i|gli|le|un|uno|una|un')/i.test(it) && it.split(/\s+/).length <= 3);
-  };
-  WORT_IDS = new Set(ALLE_KARTEN.filter(istWort).map((k) => k.id)); THEMA_VON = thema; // für Wörterbuch und Phrasenbuch
-  THEMA_KARTEN = {};
-  THEMEN_LISTE.forEach((Th) => {
-    const alle = ALLE_KARTEN.filter((k) => thema.get(k.id) === Th.id), w = alle.filter(istWort), p = alle.filter((k) => !istWort(k));
-    THEMA_KARTEN[Th.id] = w.concat(p);
-    [["tw_", "Wörter", w], ["tp_", "Phrasen", p]].forEach(([vor, name, ks]) => { GRUPPE_NACH_ID[vor + Th.id] = { id: vor + Th.id, name: Th.name + ": " + name, kurz: name, icon: Th.sym, liste: "", eintraege: ks }; });
-  });
-  THEMA_KARTEN_N = ALLE_KARTEN.length;
-}
-// alle Karten eines Themas (auch aussortierte – fürs Üben werden sie herausgefiltert): erst die Wörter, dann die Phrasen
-function themaAlleKarten(Th) { themenZuordnen(); return THEMA_KARTEN[Th.id] || []; }
+// ---------- Jede Karte gehört zu GENAU EINEM Thema (steht in data/karten.js: Thema und Art in der Zeile der Karte) ----------
+function themaAlleKarten(Th) { return THEMA_KARTEN[Th.id] || []; }
 // Thema und Art (Wort oder Phrase) einer Karte – daraus bauen sich Wörterbuch und Phrasenbuch von selbst
-const themaVonKarte = (k) => { themenZuordnen(); return THEMA_NACH_ID[THEMA_VON.get(k.id)] || null; };
-const istWortKarte = (k) => { themenZuordnen(); return WORT_IDS.has(k.id); };
+const themaVonKarte = (k) => THEMA_NACH_ID[k.thema] || null;
+const istWortKarte = (k) => k.art === "W";
 const themaWahlHtml = (id, wert) => `<select id="${id}" class="themawahl" aria-label="Thema"><option value="">Alle Themen</option>${THEMEN_LISTE.map((t) => `<option value="${t.id}"${t.id === wert ? " selected" : ""}>${t.sym} ${esc(t.name)}</option>`).join("")}</select>`;
 function themaStand(Th) {
   const karten = themaAlleKarten(Th);
-  const g = lektionGefestigt({ _karten: karten });
+  const g = themaGefestigt({ _karten: karten });
   return { gesamt: karten.length, kennen: karten.filter((k) => !istNeu(k.id, "it-de") || istAussortiert(k.id, "it-de")).length, prozent: g.prozent };
 }
 // Zuletzt geübte Themen: S.themenGeuebt = { Thema: Zeitpunkt } (wird abgeglichen). „✨ Neues entdecken“ bei „Heute üben“
@@ -3844,8 +3793,8 @@ function themenSeite() {
     <h2>Aussortiert</h2>
     <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
 }
-// Kartengruppen eines Themas (Lektions-Gruppe, Wortschatz- und Phrasen-Gruppen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
-const themaGruppenIds = (Th) => { themenZuordnen(); return ["tw_", "tp_"].map((v) => v + Th.id).filter((id) => GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length); };
+// Kartengruppen eines Themas (Wörter und Phrasen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
+const themaGruppenIds = (Th) => { return ["tw_", "tp_"].map((v) => v + Th.id).filter((id) => GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length); };
 function themaGruppenHtml(Th) {
   const ids = themaGruppenIds(Th);
   if (!ids.length) return "";
@@ -3879,26 +3828,53 @@ function themaSeite(id) {
     kartenRunde(liste, { zurueck: "thema/" + Th.id, entdecken: true, limit: EXTRA_NEUE, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
   };
 }
-// Karten einer Lektion = Kernwortschatz (vorhandene Wörter/Sätze, über den italienischen Text gefunden) + eigene Lektions-Gruppe
-const KARTE_NACH_TEXT = {};
-ALLE_KARTEN.forEach((k) => { if (!k.thema.startsWith("lk_") && !KARTE_NACH_TEXT[k.it]) KARTE_NACH_TEXT[k.it] = k; });
 // ---------- Eigene Karten: aus Claudes Vorschlägen per Knopf hinzugefügt ----------
-// S.eigeneKarten["eigen:<it>"] = { it, de, gruppe (z. B. p_restaurant), lektion (z. B. l5), zuletzt, geloescht }
-// Sie werden beim Start in die passende Phrasen-Gruppe und Lektion einsortiert und kommen sofort zum Üben dran.
-const EIGEN_GRUPPE = { id: "eigen", name: "Meine Karten (von Claude vorgeschlagen)", icon: "⭐", liste: "", eintraege: [] };
+// S.eigeneKarten["<UUID>"] = { it, de, thema (Kennung eines Themas), art (W oder P), zuletzt, geloescht }
+// Sie werden beim Start in ihr Thema einsortiert und kommen sofort zum Üben dran.
 function eigeneKartenEinbauen() {
-  if (!GRUPPE_NACH_ID.eigen) { PHRASEN_GRUPPEN.push(EIGEN_GRUPPE); GRUPPE_NACH_ID.eigen = EIGEN_GRUPPE; }
   Object.entries(S.eigeneKarten || {}).forEach(([id, e]) => {
     if (e.geloescht || KARTE_NACH_ID[id]) return;
-    const gruppe = GRUPPE_NACH_ID[e.gruppe] ? e.gruppe : "eigen";
-    const k = { it: e.it, de: e.de, id, thema: gruppe, lektion: e.lektion };
-    ALLE_KARTEN.push(k); ALLE_PHRASEN.push(k); KARTE_NACH_ID[id] = k;
-    if (!KARTE_NACH_TEXT[k.it]) KARTE_NACH_TEXT[k.it] = k;
-    GRUPPE_NACH_ID[gruppe].eintraege.push(k);
-    if (gruppe !== "eigen") EIGEN_GRUPPE.eintraege.push(k);
-    const lg = e.lektion && GRUPPE_NACH_ID["lk_" + e.lektion];
-    if (lg && lg !== GRUPPE_NACH_ID[gruppe] && !lg.eintraege.includes(k)) lg.eintraege.push(k); // gehört damit auch zu dieser Lektion (nie doppelt)
+    const Th = THEMA_NACH_ID[e.thema] || THEMA_NACH_ID.sonstiges;
+    const k = { it: e.it, de: e.de, id, thema: Th.id, art: e.art === "W" ? "W" : "P" };
+    ALLE_KARTEN.push(k); KARTE_NACH_ID[id] = k;
+    GRUPPE_NACH_ID[(k.art === "W" ? "tw_" : "tp_") + Th.id].eintraege.push(k); themaKartenBilden(Th.id);
   });
+}
+// Wort oder Phrase für eine NEUE Karte vorschlagen (die vorhandenen Karten tragen ihre Art in karten.js). Ein „Wort“ ist, was auf Deutsch
+// ein Wort ist (fare la spesa = einkaufen), ein einzelnes italienisches Wort oder Artikel + Nomen (il caffè macchiato). Sätze und Fragen sind Phrasen.
+function kartenArt(it, de) {
+  it = String(it || "").trim();
+  if (/[.?!…]$/.test(it)) return "P";
+  const artikelDe = /^(der|die|das|ein|eine|einen|einem|einer|dem|den|des)\s+/i;
+  const alt = String(de || "").replace(/\([^)]*\)/g, "").split(/[\/,;]/).map((s) => s.trim().replace(artikelDe, "").replace(/^(sich|zu)\s+/i, "")).filter(Boolean);
+  const itWoerter = it.replace(/\b(l'|un'|d')/gi, "").split(/\s+/).filter((w) => !/^(il|lo|la|i|gli|le|un|uno|una)$/i.test(w));
+  return (alt.length > 0 && alt.every((a) => !/\s/.test(a))) || itWoerter.length === 1 || (/^(il|lo|la|l'|i|gli|le|un|uno|una|un')/i.test(it) && it.split(/\s+/).length <= 3) ? "W" : "P";
+}
+// Einmalig (läuft bei jedem Start, ohne Schaden): Früher gehörte eine Karte zu einer Gruppe (z. B. p_restaurant) und einer Lektion, jetzt nur noch zu
+// einem Thema. Diese Tabelle braucht nur noch die Umstellung alter Einträge im Lernstand – nach der Umstellung aller Geräte kann sie weg.
+const ALTE_GRUPPE_THEMA = {
+  verbindung: "fragen", fragen: "fragen", wo: "l7", zahlen_zusatz: "l2", zahlen: "l2", p_zahlen: "l2", menge: "mengen", p_mengen: "mengen",
+  personen: "l4", zeit: "tage", p_zeit_mal: "tage", farben: "farben", essen: "essentrinken", trinken: "essentrinken", p_essen_trinken: "essentrinken",
+  grundnahrung: "nahrung", restaurant: "l3", p_restaurant: "l3", einkaufen: "l6", kleidung: "l6", p_einkaufen: "l6", stadt: "l7", weg: "l7", p_weg: "l7",
+  p_esgibt: "l7", verkehr: "l9", p_reisen: "l9", haus: "l10", koerper: "l12", wetter: "l11", freizeit: "l11", verben: "verben",
+  p_verstaendigung: "hoeflich", p_hoeflichkeit: "hoeflich", p_reaktionen: "reaktionen", p_praep: "praep", p_fare: "fare", p_pron: "pron", p_a2_vergangenheit: "a2",
+  lk_l1: "l1", grundwoerter: "l1", p_begruessung: "l1", lk_l2: "l2", lk_l3: "l3", lk_l5: "l3", lk_l4: "l4", lk_l6: "l6", lk_l7: "l7", lk_l8: "l8", lk_l9: "l9", lk_l10: "l10", lk_l11: "l11", lk_l12: "l12"
+};
+function gruppenUmstellen() {
+  let geaendert = false;
+  Object.values(S.eigeneKarten || {}).forEach((e) => { // eigene Karten: Gruppe + Lektion → Thema, dazu Wort oder Phrase
+    if (e.thema) return;
+    const lt = e.lektion && ALTE_GRUPPE_THEMA["lk_" + e.lektion];
+    e.thema = e.gruppe === "p_alltag" ? lt || "sonstiges" : e.gruppe === "p_aufforderung" ? (/destra|sinistra|dritto|strada|vada|giri|gira\b|prend|va'/i.test(e.it) ? "l7" : "hoeflich") : ALTE_GRUPPE_THEMA[e.gruppe] || lt || "sonstiges";
+    e.art = kartenArt(e.it, e.de); delete e.gruppe; delete e.lektion; geaendert = true;
+  });
+  const alt = S.einstellungen.themen || []; // „Zum Üben auswählen“: alte Gruppen → die Wörter- und Phrasen-Gruppe des Themas
+  if (alt.some((id) => !GRUPPE_NACH_ID[id])) {
+    const neu = new Set(alt.filter((id) => GRUPPE_NACH_ID[id]));
+    alt.forEach((id) => { const th = !GRUPPE_NACH_ID[id] && ALTE_GRUPPE_THEMA[id]; if (th) { neu.add("tw_" + th); neu.add("tp_" + th); } });
+    S.einstellungen.themen = [...neu]; geaendert = true;
+  }
+  if (geaendert) speichern();
 }
 // Gibt es diesen Satz schon als Karte? (gleicher italienischer Text)
 const karteMitText = (it) => ALLE_KARTEN.find((k) => k.it.toLowerCase().trim() === String(it).toLowerCase().trim());
@@ -3919,11 +3895,11 @@ function eigeneKarteHinzufuegen(v) {
   }
   const da = karteMitText(v.it);
   if (da) { karteEinplanen(da.id); speichern(); return toast("Diese Karte gibt es schon – sie kommt jetzt beim Üben dran.", 3000); }
-  const id = "eigen:" + v.it;
+  const id = neueUuid();
   S.eigeneKarten = S.eigeneKarten || {};
-  S.eigeneKarten[id] = { it: v.it, de: v.de, gruppe: v.gruppe || "", lektion: v.lektion || "", zuletzt: Date.now() };
+  S.eigeneKarten[id] = { it: v.it, de: v.de, thema: THEMA_NACH_ID[v.thema] ? v.thema : "sonstiges", art: v.art || kartenArt(v.it, v.de), zuletzt: Date.now() };
   eigeneKartenEinbauen(); karteEinplanen(id); speichern();
-  const g = GRUPPE_NACH_ID[KARTE_NACH_ID[id].thema];
+  const g = themaVonKarte(KARTE_NACH_ID[id]);
   if (v.still) return;
   toast(`➕ Als Karte aufgenommen${g ? " – bei „" + g.name + "“" : ""}. Sie kommt gleich beim Üben dran.`, 3500);
 }
@@ -3932,7 +3908,7 @@ function karteKnopf(v, text) {
   const k = karteMitText(v.it), ti = satzTeile(v.it);
   if (k && RICHTUNGEN.some((r) => zustand(k.id, r))) return `<span class="leise rm-dabei">✓ als Karte dabei</span>`;
   if (ti.length > 1 && ti.every((t) => { const x = karteMitText(t); return x && RICHTUNGEN.some((r) => zustand(x.id, r)); })) return `<span class="leise rm-dabei">✓ als Karten dabei</span>`;
-  return `<button class="btn zweit rm-karte" data-neukarte="${esc(JSON.stringify({ it: v.it, de: v.de, gruppe: v.gruppe || "", lektion: v.lektion || "" }))}">➕ ${text || "Als Karte üben"}</button>`;
+  return `<button class="btn zweit rm-karte" data-neukarte="${esc(JSON.stringify({ it: v.it, de: v.de, thema: v.thema || "" }))}">➕ ${text || "Als Karte üben"}</button>`;
 }
 // Wie viel eines Themas sitzt wirklich? Anteil der Karten (in den eingestellten Richtungen), die erst in einem halben Jahr oder später
 // wiederkommen. Dazu „im Lernen“: schon einmal gewusst, aber noch nicht fest.
@@ -3941,7 +3917,7 @@ function festTeil(eintraege, istFest, istLernen) {
   eintraege.forEach((x) => { if (istFest(x)) fest++; else if (istLernen(x)) lernen++; });
   return { gesamt: eintraege.length, fest, lernen };
 }
-function lektionGefestigt(L) { // L._karten = Karten des Themas (oder aller Themen)
+function themaGefestigt(L) { // L._karten = Karten des Themas (oder aller Themen)
   const richt = richtungenFuer(S.einstellungen.richtung);
   const paare = (L._karten || []).flatMap((k) => richt.map((r) => zustand(k.id, r)));
   const karten = festTeil(paare, (z) => stufeVon(z) === 4, (z) => z && z.wdh > 0);
@@ -3950,7 +3926,7 @@ function lektionGefestigt(L) { // L._karten = Karten des Themas (oder aller Them
 }
 // über alle Themen (jede Karte nur einmal gezählt)
 function gesamtGefestigt() {
-  return lektionGefestigt({ _karten: [...new Map(THEMEN_LISTE.flatMap(themaAlleKarten).map((k) => [k.id, k])).values()] });
+  return themaGefestigt({ _karten: [...new Map(THEMEN_LISTE.flatMap(themaAlleKarten).map((k) => [k.id, k])).values()] });
 }
 const festBalken = (g) => `<div class="balken" title="${g.prozent} % sitzen fest"><i style="width:${g.prozent}%"></i><i class="lernen" style="width:${g.lernenProzent}%"></i></div>`;
 // ---------- Heute üben: ein Tagesablauf von ca. 15 Minuten ----------
@@ -3973,7 +3949,7 @@ function heuteFehlerKarten() {
   return verteilen(liste);
 }
 const heuteTypfehlerAufgaben = () => mischen(fehlerMusterListe().slice(0, 5).flatMap((m) => musterAufgaben(m, 4))).slice(0, heuteAnzahl("typfehler"));
-// 3. Neues entdecken: neue Karten aus den aktiven Lektionen (älteste zuerst), zuerst in Richtung „verstehen“
+// 3. Neues entdecken: neue Karten aus den angehakten Themen, zuerst in Richtung „verstehen“
 function heuteWiederholenListe(nurIds) { // nurIds: nur Karten mit diesen Kennungen (z. B. ein Thema) – sonst alle
   // Schreiben = 👁️ + ✍️ · Sprechen = 👁️ + 🗣️ · Beides = alle drei
   const art = S.einstellungen.wdhArt || "beides";
@@ -4031,27 +4007,6 @@ function karteEntdecken(k, r, kannte, note = 2, zaehlen = true) {
 function karteGanzSicher(k) {
   [...new Set([...LERN_RICHTUNGEN.filter((x) => richtungOk(k, x)), "it-de-h"])].forEach((x) => { if (!istAussortiert(k.id, x)) richtungSicherSetzen(k.id, x, true); });
 }
-// Lebt eine Karte unter neuer Kennung weiter (z. B. ein Wörterbuch-Eintrag wurde zur richtigen Karte), zieht ihr Lernstand mit um.
-// Nichts wird überschrieben: Hat die neue Karte schon einen Stand, bleibt er, der alte Eintrag verschwindet. Läuft bei jedem Start, ohne Schaden.
-const KARTEN_UMZUG = { "wb:studiare": "verben:studiare", "wb:quante": "fragen:quante", "lk_l1:Salve!": "lk_l1:salve" };
-function kartenUmziehen() {
-  let geaendert = false;
-  Object.entries(KARTEN_UMZUG).forEach(([alt, neu]) => {
-    if (!KARTE_NACH_ID[neu]) return;
-    Object.keys(S.karten).filter((k) => k.startsWith(alt + "|")).forEach((k) => {
-      const nk = schluessel(neu, k.split("|")[1]);
-      if (!S.karten[nk]) S.karten[nk] = { ...S.karten[k], zuletzt: Date.now() };
-      delete S.karten[k]; geaendert = true;
-    });
-    Object.keys(S.aussortiert).filter((k) => k === alt || k.startsWith(alt + "|")).forEach((k) => {
-      const nk = neu + k.slice(alt.length);
-      if (!S.aussortiert[nk]) S.aussortiert[nk] = { ...S.aussortiert[k], zuletzt: Date.now() };
-      delete S.aussortiert[k]; geaendert = true;
-    });
-    if (S.nuesse[alt]) { if (!S.nuesse[neu]) S.nuesse[neu] = { ...S.nuesse[alt], zuletzt: Date.now() }; delete S.nuesse[alt]; geaendert = true; }
-  });
-  if (geaendert) speichern();
-}
 // Die Hör-Dialoge gibt es nicht mehr: ihre Merker (dlg:…) aus dem Lernstand entfernen. Läuft bei jedem Start, ohne Schaden.
 function dialogMerkerEntfernen() {
   const weg = Object.keys(S.grammatik).filter((k) => k.startsWith("dlg:"));
@@ -4070,7 +4025,7 @@ function richtungenEinplanenEinmalig() {
   S.einstellungen.richtungenGeplant = true;
   speichern();
 }
-// Lektion weiter: nächster offener Schritt (Erklärung, Grammatik, Sprechen) der vordersten aktiven Lektion
+// „Heute üben“: die Schritte des Tages (Wiederholen, Fehler, Neues entdecken, Frage & Antwort)
 function heuteSchritte() {
   const st = heuteStand();
   const nWdh = heuteWiederholenListe().length, nFehler = heuteFehlerKarten().length, nTyp = fehlerMusterListe().length ? Math.min(heuteAnzahl("typfehler"), heuteTypfehlerAufgaben().length) : 0;
@@ -4089,7 +4044,7 @@ function heuteSchritte() {
   ].map((s) => (aus[s.id] ? { ...s, leer: true, text: "ausgeschaltet (⚙️ Einstellungen)" } : s));
 }
 let letzterKontext = null;
-function schrittFertig() { // am Ende einer Übung aufrufen; true = kam aus "Heute üben" oder einer Lektion
+function schrittFertig() { // am Ende einer Übung aufrufen; true = kam aus "Heute üben"
   let kam = false;
   if (heuteAktiv) {
     const st = heuteStand();
@@ -5007,9 +4962,9 @@ function rueckmeldungHtml(r) {
     <div class="leise">💬 Claude zu deiner Antwort${r.datum ? " vom " + r.datum.split("-").reverse().join(".") : ""}: „${esc(r.antwort)}“</div>
     <div>${esc(r.text)}</div>
     ${r.besser ? `<div class="rm-besser"><span class="leise">Ausführlicher:</span> <b>${esc(r.besser)}</b> ${lautBtn(r.besser, true)}${r.besserDe ? `<div class="leise">${esc(r.besserDe)}</div>` : ""}
-      ${karteKnopf({ it: r.besser, de: r.besserDe || "", gruppe: r.gruppe, lektion: r.lektion })}</div>` : ""}
+      ${karteKnopf({ it: r.besser, de: r.besserDe || "", thema: r.thema })}</div>` : ""}
     ${(r.karten || []).length ? `<div class="rm-teile"><div class="leise">Daraus lohnt sich auch:</div>${r.karten.map((v) => `<div class="rm-teil">
-      <span><b>${esc(v.it)}</b> ${lautBtn(v.it, true)}<br><span class="leise">${esc(v.de)}</span></span>${karteKnopf({ gruppe: r.gruppe, lektion: r.lektion, ...v }, "Karte")}</div>`).join("")}</div>` : ""}
+      <span><b>${esc(v.it)}</b> ${lautBtn(v.it, true)}<br><span class="leise">${esc(v.de)}</span></span>${karteKnopf({ thema: r.thema, ...v }, "Karte")}</div>`).join("")}</div>` : ""}
   </div>`;
 }
 const alleRueckmeldungen = () => Object.entries(window.RUECKMELDUNGEN || {}).flatMap(([key, liste]) => liste.map((r) => ({ key, ...r })))
@@ -5087,7 +5042,7 @@ function postEintraege() {
 function postAntwortHtml(p) {
   return `<div>${esc(p.text).replace(/\n/g, "<br>")}</div>
     ${(p.karten || []).length ? `<div class="rm-teile">${p.karten.map((v) => `<div class="rm-teil">
-      <span><b>${esc(v.it)}</b> ${lautBtn(v.it, true)}<br><span class="leise">${esc(v.de)}</span></span>${karteKnopf({ gruppe: p.gruppe, lektion: p.lektion, ...v }, "Karte")}</div>`).join("")}</div>` : ""}`;
+      <span><b>${esc(v.it)}</b> ${lautBtn(v.it, true)}<br><span class="leise">${esc(v.de)}</span></span>${karteKnopf({ thema: p.thema, ...v }, "Karte")}</div>`).join("")}</div>` : ""}`;
 }
 // Archiv / gelöscht: S.postStatus[kennung] = { status: "archiv" | "geloescht" | "", zuletzt }
 const postStatus = (key) => ((S.postStatus || {})[key] || {}).status || "";
@@ -5249,10 +5204,10 @@ function schluesselWarnung() {
 // ---------- Lernstand sichern und zwischen Geräten abgleichen (über GitHub) ----------
 // Mit GitHub-Schlüssel legt die App den Lernstand als lernstand.json auf einem eigenen Zweig „lernstand“ ab
 // (gehört nicht zur Webseite). Jedes Gerät holt beim Öffnen den Stand und führt ihn mit dem eigenen zusammen:
-// pro Karte/Aufgabe gilt der zuletzt geübte Stand, Tage und Lektionsschritte werden vereinigt.
+// pro Karte/Aufgabe gilt der zuletzt geübte Stand, Tage werden vereinigt.
 const SYNC_API = "https://api.github.com/repos/StefanReinhart/italienisch", SYNC_ZWEIG = "lernstand", SYNC_DATEI = "lernstand.json";
 let syncSha = null, syncTimer = null, syncLaeuft = false, syncLetzterInhalt = null, syncStatus = "";
-const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "typWeg", "neuThemen", "rueckGesehen", "lektionen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt", "lernweg"];
+const SYNC_FELDER = ["karten", "grammatik", "aussprache", "nuesse", "aussortiert", "fehlerLog", "eigeneKarten", "postStatus", "fehlerMuster", "typWeg", "neuThemen", "rueckGesehen", "eigeneAntworten", "claudeFehler", "tage", "neueHeute", "heute", "statistik", "verlauf", "themenGeuebt", "lernweg"];
 // Inhalt als Text mit sortierten Schlüsseln – so erkennt die App zuverlässig „nichts Neues“ und lädt nicht unnötig hoch
 const sortiert = (x) => (Array.isArray(x) ? x.map(sortiert) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => [k, sortiert(x[k])])) : x);
 const syncInhalt = (s) => JSON.stringify(sortiert(Object.fromEntries(SYNC_FELDER.map((f) => [f, s[f]]))));
@@ -5279,7 +5234,6 @@ function zusammenfuehren(lokal, fern) {
   lokal.statistik = mische(lokal.statistik, fern.statistik, (a, b) => mische(a, b, (x, y) => (y.w + y.n + (y.g || 0) + (y.a || 0) > x.w + x.n + (x.g || 0) + (x.a || 0) ? y : x)));
   // Verlauf (geschätzter Wortschatz je Tag): echter Messwert schlägt nachträgliche Schätzung, sonst der spätere
   lokal.verlauf = mische(lokal.verlauf, fern.verlauf, (a, b) => (a.geschaetzt && !b.geschaetzt ? b : b.geschaetzt && !a.geschaetzt ? a : (b.zeit || 0) > (a.zeit || 0) ? b : a));
-  lokal.lektionen = mische(lokal.lektionen, fern.lektionen, (a, b) => ({ ...a, ...b, schritte: [...new Set([...(a.schritte || []), ...(b.schritte || [])])], bestanden: a.bestanden || b.bestanden }));
   lokal.eigeneAntworten = mische(lokal.eigeneAntworten, fern.eigeneAntworten, (a, b) => [...new Set([...(a || []), ...(b || [])])]);
   const cf = new Map((lokal.claudeFehler || []).map((f) => [f.text, f])); (fern.claudeFehler || []).forEach((f) => cf.has(f.text) || cf.set(f.text, f)); lokal.claudeFehler = [...cf.values()];
   const tag = (x) => (x && x.datum) || "";
@@ -5300,6 +5254,7 @@ async function syncHolen() {
   const j = await r.json(); syncSha = j.sha;
   const fern = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))));
   const vorher = syncInhalt(S);
+  kennungenUmstellen(fern); // das andere Gerät hat evtl. noch die alten Kennungen
   zusammenfuehren(S, fern);
   eigeneKartenEinbauen(); // Karten, die auf dem anderen Gerät hinzugefügt wurden
   syncLetzterInhalt = syncInhalt(fern);
@@ -5338,7 +5293,7 @@ async function abgleichen(still = true) {
     S.letzteSicherung = Date.now();
     try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(S)); } catch (e) {}
     syncStatus = `✓ Abgeglichen ${new Date().toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
-    if (geaendert && (!location.hash || location.hash === "#start" || location.hash === "#heute" || location.hash === "#lektionen")) ohneSprung(route);
+    if (geaendert && (!location.hash || location.hash === "#start" || location.hash === "#heute")) ohneSprung(route);
     if (!still) toast(geaendert ? "Abgeglichen – Stand vom anderen Gerät übernommen ✓" : "Abgeglichen ✓");
   } catch (e) { syncStatus = "Abgleich hat nicht geklappt: " + e.message; if (!still) toast(syncStatus, 5000); }
   finally { syncLaeuft = false; }
@@ -5396,35 +5351,15 @@ async function wuenscheSenden() {
 }
 setTimeout(wuenscheSenden, 4000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(wuenscheSenden, 2000); });
-// Verdeckt: nur Deutsch sichtbar, Italienisch erst nach Antippen
-const eintragVerdecktHtml = (e, i) => `<div class="eintrag" data-auf="${i}" style="cursor:pointer">${lautBtn(e.it, true)}<div class="mitte">
-  <div class="it">${esc(e.de)}</div><div class="de verdeckt-it" data-it="${esc(e.it)}">👆 antippen zum Aufdecken</div></div></div>`;
-function phrasenGruppe(id) {
-  const g = GRUPPE_NACH_ID[id]; if (!g) return geheZu("phrasen");
-  setzeKopf(g.name, "phrasen");
-  const verdeckt = !!S.einstellungen.phrasenVerdeckt;
-  zeige(`${umschalter("pverdeckt", verdeckt ? "ja" : "nein", [["nein", "Alles zeigen"], ["ja", "Italienisch verdecken"]])}
-    <p class="leise">${verdeckt ? "Du siehst nur den deutschen Satz. Hör ihn dir mit 🔊 an oder überleg selbst – antippen zeigt das Italienische." : "🔊 zum Anhören · Satz antippen für Erklärung und Lernstand."}</p>
-    <div class="liste">${g.eintraege.map((e, i) => (verdeckt ? eintragVerdecktHtml(e, i) : kachelHtml(e))).join("")}</div>
-    <div class="reihe"><button class="btn" id="ueben">🎤 Diese Sätze sprechen üben</button></div>`);
-  $app.querySelectorAll("#pverdeckt button").forEach((b) => (b.onclick = () => { S.einstellungen.phrasenVerdeckt = b.dataset.w === "ja"; speichern(); ohneSprung(() => phrasenGruppe(id)); }));
-  $app.querySelectorAll("[data-auf]").forEach((z) => (z.onclick = (ev) => {
-    if (ev.target.closest("[data-sprich]")) return;
-    const feld = z.querySelector("[data-it]");
-    if (feld.classList.contains("verdeckt-it")) { feld.textContent = feld.dataset.it; feld.classList.remove("verdeckt-it"); feld.style.color = "var(--gruen)"; feld.style.fontWeight = "650"; }
-  }));
-  document.getElementById("ueben").onclick = () => sprechenStarten(g.eintraege);
-}
 // ---------- Wörterbuch: nur Wörter (keine Sätze), Verben mit ihren Formen ----------
-// Quellen: Wortschatz-Themen, einzelne Wörter aus den Lektionen.
+// Alle Wörter stammen aus den Karten (Art W in data/karten.js).
 const istEinzelwort = (e) => !/[.?!…]$/.test(e.it.trim()) && e.it.trim().split(/\s+/).length <= 4;
 // Das Wörterbuch ist eine Ansicht: alle Karten, die ein Wort sind (wächst mit jeder neuen Karte von selbst), alphabetisch ohne Artikel
 let WB_LISTE = null, WB_LISTE_N = -1;
 function woerterbuchListe() {
-  themenZuordnen();
   if (WB_LISTE && WB_LISTE_N === ALLE_KARTEN.length) return WB_LISTE;
   const gesehen = new Set(), aus = [];
-  ALLE_KARTEN.filter((k) => WORT_IDS.has(k.id)).forEach((e) => { const t = e.it.toLowerCase().trim(); if (gesehen.has(t)) return; gesehen.add(t); aus.push(e); });
+  ALLE_KARTEN.filter(istWortKarte).forEach((e) => { const t = e.it.toLowerCase().trim(); if (gesehen.has(t)) return; gesehen.add(t); aus.push(e); });
   const ohneArt = (s) => s.replace(/^(il |lo |la |i |gli |le |l')/i, "");
   WB_LISTE = aus.sort((a, b) => ohneArt(a.it).localeCompare(ohneArt(b.it), "it")); WB_LISTE_N = ALLE_KARTEN.length;
   return WB_LISTE;
@@ -5574,9 +5509,8 @@ function nachschlagen() {
 // ---------- Phrasenbuch: alle Phrasen und Sätze zum Nachschlagen (das Gegenstück zum Wörterbuch) ----------
 let phrasenbuchSuche = "", phrasenbuchAnsicht = "az", phrasenbuchThema = "";
 function phrasenbuchListe() {
-  themenZuordnen();
   const gesehen = new Set(), aus = [];
-  ALLE_KARTEN.forEach((k) => { const t = k.it.toLowerCase().trim(); if (gesehen.has(t) || WORT_IDS.has(k.id)) return; gesehen.add(t); aus.push(k); }); // Wörter stehen im Wörterbuch
+  ALLE_KARTEN.forEach((k) => { const t = k.it.toLowerCase().trim(); if (gesehen.has(t) || istWortKarte(k)) return; gesehen.add(t); aus.push(k); }); // Wörter stehen im Wörterbuch
   return aus;
 }
 function phrasenbuchSeite() {
@@ -5689,8 +5623,6 @@ function einstellungen(arg) {
     })()}
     <h2>🎨 Aussehen</h2>
     <button class="btn zweit voll" data-gehe="galerie">🎨 Übungs-Galerie – so sehen die Übungen aus</button>
-    <h2>Inhalte</h2>
-    <a class="btn zweit voll" href="bearbeiten.html" style="text-decoration:none">✏️ Wörter, Phrasen und Fragen bearbeiten (am PC)</a>
     <p class="leise" style="margin-top:20px"><span id="versionText">Version ?</span> · Vorlesen: ${TTS ? "ja" : "nein"} · Spracherkennung: ${SR ? "ja" : "nein"}</p>`);
   // Versionsnummer aus dem Offline-Speicher lesen (wird beim Veröffentlichen automatisch erhöht)
   if (window.caches) caches.keys().then((k) => { const v = k.map((x) => (x.match(/italienisch-v(\d+)/) || [])[1]).filter(Boolean).sort((a, b) => b - a)[0]; const el = document.getElementById("versionText"); if (v && el) el.textContent = "Version " + v; }).catch(() => {});
@@ -5811,18 +5743,18 @@ function uebungsKarte(c) {
 function galerieSeite() {
   setzeKopf("🎨 Übungs-Galerie", "einstellungen");
   const sitzt = `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>kommt in 6 Monaten</small></button>`;
-  const akt = { sicher: sitzt, id: "p_praep:aroma", r: "it-de", nochmal: "galNochmal", pruefen: "meine Antwort" };
+  const akt = { sicher: sitzt, id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "it-de", nochmal: "galNochmal", pruefen: "meine Antwort" };
   const bew = [{ n: 0, cls: "b-nochmal", name: "✗ Nicht gewusst", klein: "1 Min" }, { n: 1, cls: "b-schwer", name: "Schwer", klein: "10 Min" }, { n: 2, cls: "b-gut", name: "Gut", klein: "3 Tage" }, { n: 3, cls: "b-leicht", name: "Leicht", klein: "8 Tage" }];
   const bsp = [
-    ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nav: { zurueck: false } }],
+    ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, aktionen: { id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "it-de" }, nav: { zurueck: false } }],
     ["2. Karteikarte – aufgedeckt, bewerten", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", geloest: true, loesung: "in Italien / nach Italien", hinweis: "Länder → in. Beispiele: Sono in Italia. · Vado in Italia in estate.", antwort: { art: "bewerten", knoepfe: bew }, aktionen: akt, nav: { zurueck: true, weiter: "Überspringen ›" } }],
-    ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👁️ Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, aktionen: { id: "p_praep:aroma", r: "it-de" }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👁️ Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, aktionen: { id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "it-de" }, nichtGewusst: true, nav: { zurueck: true } }],
     ["4. Quiz: Auswahl – richtig beantwortet", { fortschritt: [3, 10], kopf: "👁️ Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;a&nbsp;&nbsp;</u> Roma.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: true, text: "✅ Richtig! <b>Abito a Roma.</b>" }, antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"], gewaehlt: "a", richtig: "a" }, aktionen: akt, nichtGewusst: true, nav: { zurueck: true } }],
     ["5. Eintippen – falsch beantwortet", { fortschritt: [4, 10], kopf: "✍️ Fehlendes Wort eintippen", neben: "Ich fahre nach Mailand.", haupt: "Vado <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Milano.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: false, text: "❌ Leider falsch (du: „in“). Richtig: <b>Vado a Milano.</b>" }, antwort: { art: "tippen", wert: "in", mikro: true }, aktionen: { ...akt, pruefen: "in" }, nichtGewusst: true, nav: { zurueck: true } }],
     ["6. Hören", { fortschritt: [2, 10], kopf: "🎧 Hör genau hin", haupt: "Was bedeutet das?", ton: "in Italia", antwort: { art: "wahl", optionen: ["in Italien", "in der Stadt", "im Büro", "zu Hause"], gewaehlt: "in Italien", richtig: "in Italien" }, geloest: true, meldung: { ok: true, text: "✅ Richtig! <b>in Italia = in Italien</b>" }, aktionen: { ...akt, pruefen: null, pruefenAus: true }, nichtGewusst: true, nav: { zurueck: true } }],
-    ["7. Sprechen", { fortschritt: [5, 15], kopf: "🗣️ Sag auf Italienisch", haupt: "Ich wohne in Rom.", antwort: { art: "sprechen", status: "Tippe aufs Mikrofon und sag den Satz." }, aktionen: { id: "p_praep:aroma", r: "de-it", nochmal: "galNochmal" }, nichtGewusst: true, nav: { zurueck: true } }],
-    ["8. Frage & Antwort", { fortschritt: [2, 5], kopf: "🗣️ Beantworte die Frage", haupt: "Dove abiti?", neben: "Wo wohnst du?", ton: "Dove abiti?", antwort: { art: "tippen", mikro: true }, aktionen: { id: "p_praep:aroma", r: "de-it" }, nichtGewusst: true, nav: { zurueck: true } }],
-    ["9. Satzbau", { fortschritt: [1, 8], kopf: "🧩 Bilde den Satz", haupt: "Ich wohne in Rom.", antwort: { art: "ordnen", woerter: ["Roma", "a", "Abito"], gewaehlt: ["Abito"], benutzt: [2] }, aktionen: { id: "p_praep:aroma", r: "de-it" }, nichtGewusst: true, nav: { zurueck: true } }]
+    ["7. Sprechen", { fortschritt: [5, 15], kopf: "🗣️ Sag auf Italienisch", haupt: "Ich wohne in Rom.", antwort: { art: "sprechen", status: "Tippe aufs Mikrofon und sag den Satz." }, aktionen: { id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "de-it", nochmal: "galNochmal" }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["8. Frage & Antwort", { fortschritt: [2, 5], kopf: "🗣️ Beantworte die Frage", haupt: "Dove abiti?", neben: "Wo wohnst du?", ton: "Dove abiti?", antwort: { art: "tippen", mikro: true }, aktionen: { id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "de-it" }, nichtGewusst: true, nav: { zurueck: true } }],
+    ["9. Satzbau", { fortschritt: [1, 8], kopf: "🧩 Bilde den Satz", haupt: "Ich wohne in Rom.", antwort: { art: "ordnen", woerter: ["Roma", "a", "Abito"], gewaehlt: ["Abito"], benutzt: [2] }, aktionen: { id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "de-it" }, nichtGewusst: true, nav: { zurueck: true } }]
   ];
   zeige(`
     <p>So sollen künftig <b>alle</b> Übungen aussehen: Karteikarten, Quiz, Hören, Sprechen, Frage &amp; Antwort und Satzbau. Es gibt <b>ein</b> Gerüst; jede Übungsart schaltet nur die Teile an oder aus, die sie braucht. Ändert man etwas am Gerüst, gilt es überall.</p>
@@ -5840,19 +5772,19 @@ function route(zurueck) {
     start: startseite, karten: kartenMenue, karte: karteZeigen, grammatik: grammatikMenue, verben: () => verbenMenue(arg),
     tabellen: verbTabellen, verb: () => verbSeite(arg), regeln: () => regelnSeite(arg), kurs: () => kursSeite(arg), kursregeln: () => kursRegelnSeite(arg), kurssaetze: () => kursSaetzeSeite(arg), kurswendungen: () => kursWendungenSeite(arg), kursquer: () => kursQuerSeite(arg), praepkurs: () => kursSeite("praep" + (arg ? ":" + arg : "")), praepregeln: () => kursRegelnSeite("praep:" + arg), artikel: artikelStart, cecisono: ceListe, verbsatz: vsatzListe, satzliste: satzbauListe,
     heute: heuteMenue, claude: claudeMenue,
-    lektionen: () => ersetzeDurch("themen"), lektion: () => ersetzeDurch(arg ? "thema/" + arg : "themen"), themen: themenSeite, thema: () => themaSeite(arg), lerkl: () => lektionErklaerung(arg),
+    themen: themenSeite, thema: () => themaSeite(arg),
     uebung: () => (arg === "zahlen" ? uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen") : LUECKEN[arg] ? lueckenSeite(arg) : geheZu("grammatik")), satzbau: () => { satz = null; satzbauZeigen(); }, quiz: quizZeigen,
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, fehlerkarten: fehlerKartenSeite, fehlerliste: () => fehlerListeSeite(arg), typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: () => (arg ? phrasenGruppe(arg) : phrasenbuchSeite()), nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), phrasenbuch: phrasenbuchSeite, wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
+    phrasen: phrasenbuchSeite, nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), phrasenbuch: phrasenbuchSeite, wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle
 }
+gruppenUmstellen(); // alte Gruppen-Einträge im Lernstand auf Themen umstellen
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
-kartenUmziehen(); // Lernstand alter Kennungen zur neuen Karte umziehen
 dialogMerkerEntfernen(); // Merker der entfernten Hör-Dialoge aus dem Lernstand löschen
 richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)
 neuThemenVorbelegen(); // einmalig: Themen mit begonnenen Karten für „Neues entdecken“ vorab anhaken

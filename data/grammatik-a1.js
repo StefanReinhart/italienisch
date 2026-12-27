@@ -718,10 +718,10 @@ const FARE_VERWECHSLUNG = {
 const PRAEP_REGEL_TEILE = { staedte: ["staedte"], orte: ["orte"], personen: ["personen"], di: ["di"], conper: ["conper"], trafra: ["trafra"], artikel: ["artikel"], zeit1: ["zeit1"], zeit2: ["zeit2"], lage: ["lage"], verben: ["verben"] };
 window.KURSE_LISTE = [
   { id: "praep", titel: "Präpositionen", sym: "📍", mixTitel: "Präpositionen gemischt", intro: "Die Präpositionen in 11 kleinen Bausteinen – jeder einzeln übbar:",
-    gruppe: "p_praep", regel: "praep", regelTitel: "Regeln der Präpositionen", verwechslung: PRAEP_VERWECHSLUNG, verwechslungZuletzt: ["il"],
+    thema: "praep", regel: "praep", regelTitel: "Regeln der Präpositionen", verwechslung: PRAEP_VERWECHSLUNG, verwechslungZuletzt: ["il"],
     einEbene: true, quer: window.PRAEP_QUER,
     bausteine: window.PRAEP_KURS.map((b) => ({ ...b, regeln: PRAEP_REGEL_TEILE[b.id] || [] })) },
   { id: "fare", titel: "fare-Kurs", sym: "🔨", mixTitel: "fare & Co. gemischt", intro: "Wann sagt man fare – und wann avere, essere oder stare? Schritt für Schritt:",
-    gruppe: "p_fare", regel: "fare", regelTitel: "Regeln: fare, avere, essere, stare", verwechslung: FARE_VERWECHSLUNG,
+    thema: "fare", regel: "fare", regelTitel: "Regeln: fare, avere, essere, stare", verwechslung: FARE_VERWECHSLUNG,
     bausteine: window.FARE_KURS }
 ];

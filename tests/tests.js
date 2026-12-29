@@ -55,7 +55,7 @@ test("Karteikarten: Weiter und Zurück zeigen die echte Karte", async () => {
   await klick('[data-uk="navweiter"]'); gleich(sitzung.pos, 1, "Weiter ohne Bewertung geht zur nächsten Karte");
   await klick('[data-uk="zurueck"]'); gleich(sitzung.rueck, 0, "Zurück zeigt Karte 1");
   pruefe(/nicht bewertet/.test(document.querySelector(".uk-kopf").textContent), "Rückblick sagt 'nicht bewertet'");
-  pruefe(document.querySelectorAll("[data-neu]").length >= 4, "im Rückblick kann man bewerten");
+  pruefe(document.querySelector('[data-uk="aufdecken"]'), "die übergangene Karte ist wieder zugedeckt und lässt sich aufdecken und bewerten");
   await klick('[data-uk="navweiter"]'); gleich(sitzung.rueck, null, "Weiter aus dem Rückblick geht zur jetzigen Karte");
   await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]');
   pruefe(sitzung === null && /Geschafft/.test(text()), "nach der letzten Karte endet die Runde");
@@ -79,7 +79,7 @@ test("Karteikarten: Schalter-Regel (angeklickt = weiter, weggeklickt = bleibt)",
   const id = sitzung.liste[sitzung.pos].k.id;
   await klick(".b-sicher"); pruefe(istSicher(id, "it-de"), "Sitzt ist gesetzt"); pruefe(sitzung.rueck == null, "Sitzt angeklickt: weiter");
   await klick('[data-uk="zurueck"]'); pruefe(/🏆/.test(schalter()[0]), "Sitzt zeigt den Pokal");
-  await klick('[data-neu="4"]'); pruefe(!istSicher(id, "it-de"), "Sitzt weggeklickt"); pruefe(sitzung.rueck != null, "Sitzt weggeklickt: bleibt");
+  await klick(".b-sicher"); pruefe(!istSicher(id, "it-de"), "Sitzt weggeklickt"); pruefe(sitzung.rueck != null, "Sitzt weggeklickt: bleibt");
 });
 test("Karteikarten: Schalter sind nie gesperrt", async () => {
   const K = frisch(); runde(K, "it-de", 3); await warte(300);
@@ -97,7 +97,7 @@ test("Karteikarten: Rückblick – anders bewerten", async () => {
   await klick('[data-uk="aufdecken"]'); await klick('[data-n="2"]');
   await klick('[data-uk="zurueck"]'); pruefe(/bewertet mit/.test(document.querySelector(".uk-kopf").textContent), "Rückblick nennt die Bewertung");
   const eintrag = sitzung.verlauf[0]; gleich(eintrag.n, 2, "Bewertung gemerkt");
-  await klick('[data-neu="3"]'); gleich(sitzung.verlauf[0].n, 3, "neu bewertet");
+  await klick('[data-n="3"]'); gleich(sitzung.verlauf[0].n, 3, "neu bewertet");
   await klick('[data-uk="navweiter"]'); gleich(sitzung.rueck, null, "Weiter geht zur jetzigen Karte");
 });
 test("Karteikarten: Schreiben – eigene Antwort steht im Rückblick", async () => {
@@ -128,21 +128,36 @@ test("Karteikarten: Runde mit 'danach' ruft den nächsten Schritt auf", async ()
   await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]'); gleich(danach, 1, "danach wurde aufgerufen");
 });
 
-test("Runden-Steuerung: Einhängepunkte verlassen und beimBlaettern", async () => {
-  let n = 0; const verlassen = []; let blaettern = 0;
-  const R = rundeNeu({ zeichnen: () => {}, naechste: () => ({ nr: ++n }), verlassen: (a) => verlassen.push(a.nr), beimBlaettern: () => blaettern++ });
+test("Runden-Steuerung: Einhängepunkt verlassen", async () => {
+  let n = 0; const verlassen = [];
+  const R = rundeNeu({ zeichnen: () => {}, naechste: () => ({ nr: ++n }), verlassen: (a) => verlassen.push(a.nr) });
   R.aktuell = { nr: 0 };
-  rundeWeiter(R); gleich(verlassen, [0], "verlassen läuft, bevor die Aufgabe in den Verlauf kommt"); gleich(blaettern, 0, "kein Blättern beim normalen Weiter");
-  rundeZurueck(R); gleich(blaettern, 1, "Zurück ist Blättern");
-  rundeWeiter(R); gleich(blaettern, 2, "Weiter im Verlauf ist Blättern"); gleich(verlassen, [0], "im Verlauf wird nichts neu verlassen");
+  rundeWeiter(R); gleich(verlassen, [0], "verlassen läuft, bevor die Aufgabe in den Verlauf kommt");
+  rundeZurueck(R); rundeWeiter(R); gleich(verlassen, [0], "im Verlauf blättern verlässt nichts neu");
 });
-test("Karteikarten: Nochmal im Rückblick und Schalter im Rückblick", async () => {
+test("Karteikarten: Zurückgeblätterte Karte ist die echte Karte (gleicher Bildschirm)", async () => {
   const K = frisch(); runde(K, "it-de", 4); await warte(300);
   await klick('[data-uk="aufdecken"]'); await klick('[data-n="2"]'); await klick('[data-uk="zurueck"]');
-  await klick("#kRNochmal"); gleich(sitzung.rueckUebung, 0, "Nochmal übt die Karte erneut");
-  await klick('[data-uk="navweiter"]'); gleich(sitzung.rueckUebung, null, "beim Weiterblättern ist die Übung beendet"); gleich(sitzung.rueck, null, "zurück bei der jetzigen Karte");
-  await klick('[data-uk="zurueck"]'); pruefe(/Rückblick/.test(document.querySelector(".uk-kopf").textContent), "wieder der normale Rückblick");
-  const id = rundeAufgabe(sitzung).k.id; await klick(".b-pause"); pruefe(istPausiert(id, "it-de"), "Pause gesetzt"); gleich(sitzung.rueck, null, "angeklickt im Rückblick: weiter zur jetzigen Karte");
+  const kopf = document.querySelector(".uk-kopf").textContent; pruefe(/bewertet mit/.test(kopf) && /Was heißt das/.test(kopf), "gleiche Frage wie live, dazu die Bewertung");
+  pruefe(document.querySelector("#kNochmal") && !document.querySelector("#kRNochmal"), "gleiche Knopfleiste mit Nochmal");
+  pruefe(document.querySelector(".vorschlag") && /Anders bewerten/.test(text()), "bisherige Bewertung ist hervorgehoben");
+  await klick("#kNochmal"); pruefe(!rundeAufgabe(sitzung).aufgedeckt && sitzung.rueck === 0, "Nochmal deckt die Karte zu, man bleibt auf ihr");
+  await klick('[data-uk="aufdecken"]'); await klick('[data-n="3"]'); gleich(sitzung.verlauf[0].n, 3, "neu bewertet, ersetzt die erste Bewertung");
+  const id = rundeAufgabe(sitzung).k.id; await klick(".b-pause"); pruefe(istPausiert(id, "it-de"), "Pause gesetzt"); gleich(sitzung.rueck, null, "angeklickt in der Vergangenheit: weiter zur jetzigen Karte");
+});
+test("Karteikarten: übergangene Karte lässt sich nachträglich bewerten", async () => {
+  const K = frisch(); runde(K, "it-de", 3); await warte(300);
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="zurueck"]');
+  await klick('[data-uk="aufdecken"]'); await klick('[data-n="2"]');
+  gleich(sitzung.verlauf[0].n, 2, "nachträglich mit Gut bewertet"); pruefe(S.karten[K[0].id + "|it-de"].wdh >= 3, "Lernstand wurde angepasst");
+});
+
+test("Neues entdecken: Zurück zeigt die Karte mit normalen Bewertungsknöpfen", async () => {
+  frisch(); const neue = ALLE_KARTEN.filter((k) => !langerSatz(k)).slice(100, 104);
+  kartenRunde(neue.map((k) => ({ k, r: "it-de" })), { entdecken: true, limit: 3 }); await warte(400);
+  await klick('[data-uk="aufdecken"]'); await klick('[data-ent="kannte"]'); await klick('[data-uk="zurueck"]');
+  pruefe(document.querySelectorAll("[data-n]").length >= 4 && !document.querySelector("[data-ent]"), "in der Vergangenheit: Schwer/Gut/Leicht statt Kannte/Neu");
+  await klick('[data-n="0"]'); gleich(sitzung.verlauf[0].n, 0, "als Nicht gewusst neu bewertet");
 });
 
 // ---------- Hören / Schreiben ----------

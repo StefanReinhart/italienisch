@@ -94,6 +94,7 @@ und optional `verlassen(aufgabe)` / `beimBlaettern()`. **Weiter, Zurück und die
   `rundeSchalterVerdrahten(R, [schlüssel])`, `rundeAufgabe(R)` (die gezeigte Aufgabe: jetzige oder frühere).
 - Regeln: Schalter angeklickt → weiter, weggeklickt → bleibt. „Weiter“ geht auch ohne Antwort (Aufgabe bleibt über „‹ Zurück“ als echte Aufgabe erreichbar).
   Es gibt kein „Überspringen“. Schalter sind nie gesperrt.
+  Zurückgeblättert zeigt jede Übung dieselbe Aufgabe wie live (Karteikarten: `karteZeigen` mit `hist`; eine frühere Karte lässt sich anders bewerten, `karteNeuBewerten`) – nie eine Sonderansicht.
 - Die Übungen: Karteikarten `sitzung` (`kartenRunde`, `karteAufgabe`), Quiz `quiz` (`quizStarten`), Sprechen `sprechen` (`sprechenStarten`),
   Satzbau `satz` (`satzbauStart`), Frage & Antwort `gespraech` (`gespraechStart`). Eine neue Übung liefert nur ihre Aufgabe (`zeigen`), das Prüfen und das Bewerten.
 - Pausiert: `S.aussortiert[schlüssel] = { aus: true, bis: Datum }` (2–4 Wochen); `ausAn` = nur Aussortiert, `pausAn` = Pause, `istWeg` = beides (fürs Auswählen).

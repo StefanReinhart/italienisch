@@ -403,6 +403,14 @@ function wiederAufnehmen(id, r) {
   [id, r ? id + "|" + r : null].filter(Boolean).forEach((key) => { const x = S.aussortiert[key]; if (x && x.aus) S.aussortiert[key] = { aus: false, zuletzt: Date.now() }; });
   speichern();
 }
+// Regel für alle Schalter (Sitzt · Aussortiert · Pausiert): angeklickt → weiter zur nächsten Karte/Aufgabe · weggeklickt → bleibt
+function weiterNachSchalter() {
+  const h = location.hash;
+  if (h === "#karte" && sitzung && sitzung.weiterOhne) return sitzung.weiterOhne();
+  if (h === "#quiz" && quiz) { quiz.pos++; return quizZeigen(); }
+  if (h === "#sprechen-ueben" && sprechen) { const w = $app.querySelector('[data-uk="navweiter"]'); if (w) return w.click(); }
+  neuZeichnen();
+}
 // den gerade offenen Übungsbildschirm neu zeichnen (ohne die Runde neu zu starten)
 function neuZeichnen() {
   const h = location.hash;
@@ -1042,31 +1050,9 @@ $app.addEventListener("click", (e) => {
     e.stopPropagation();
     const istPause = ab.dataset.pause !== undefined;
     const [id, nurR] = (istPause ? ab.dataset.pause : ab.dataset.aussort).split("|"); // nurR: nur dieser Lernstand
-    if (istPause ? istPausiert(id, nurR) : istAussortiert(id, nurR)) { wiederAufnehmen(id, nurR); neuZeichnen(); return; } // nochmal antippen = zurücknehmen
+    if (istPause ? istPausiert(id, nurR) : istAussortiert(id, nurR)) { wiederAufnehmen(id, nurR); neuZeichnen(); return; } // weggeklickt → bleibt
     if (istPause) pausierenSetzen(id, nurR); else aussortierenSetzen(id, true, nurR);
-    if (sitzung && location.hash === "#karte") {
-      // die jetzige Karte bleibt für „‹ Zurück“ sichtbar (nur fürs weitere Üben ist sie ausgeschlossen)
-      const aktuell = sitzung.liste[sitzung.pos];
-      sitzung.liste = sitzung.liste.filter((x, i) => i <= sitzung.pos || x.k.id !== id || (nurR && x.r !== nurR));
-      if (aktuell && aktuell.k.id === id && (!nurR || aktuell.r === nurR)) {
-        (sitzung.verlauf = sitzung.verlauf || []).push({ k: aktuell.k, r: aktuell.r, n: null, aussortiert: true, eingabe: null, vorher: null });
-        sitzung.fertig++; sitzung.pos++;
-      }
-      sitzung.gesamt = sitzung.liste.length; sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
-    }
-    if (quiz && location.hash === "#quiz") { // Quiz: Aufgaben zu dieser Karte entfallen, weiter zur nächsten
-      quiz.aufgaben = quiz.aufgaben.filter((a, i) => i <= quiz.pos || !(a.karte && a.karte.id === id));
-      quiz.pos++; quizZeigen();
-    }
-    if (sprechen && location.hash === "#sprechen-ueben") { // Sprechen: Satz fällt aus der Runde, weiter zum nächsten
-      const behalten = sprechen.liste.map((x, i) => i <= sprechen.pos || x.id !== id); // die jetzige bleibt für „Zurück“
-      sprechen.liste = sprechen.liste.filter((x, i) => behalten[i]);
-      if (sprechen.modi) sprechen.modi = sprechen.modi.filter((m, i) => behalten[i]);
-      Object.assign(sprechen, { ergebnis: null, status: "", gezeigt: false, gewertet: false, vorgelesen: false, sicher: false, nichtGewusst: false, fehlerKey: null });
-      if (sprechen.liste[sprechen.pos] && sprechen.liste[sprechen.pos].id === id) sprechen.pos++; // weiter zur nächsten Karte
-      if (sprechen.pos >= sprechen.liste.length) { if (sprechen.endlich || !sprechen.liste.length) return sprechenFertig(); sprechen.pos = 0; }
-      sprechenZeigen();
-    }
+    weiterNachSchalter(); // angeklickt → weiter (die Karte bleibt in der Runde und über „‹ Zurück“ erreichbar)
     return;
   }
   // ➕ Vorschlag von Claude als Karte übernehmen
@@ -2056,6 +2042,12 @@ function karteZeigen() {
   // „Neues entdecken“: Kannte ich schon → wie „Gut“ · Neu für mich → kommt bald zum Wiederholen, ohne als Fehler zu zählen
   const vorher = () => (S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null);
   const vorherAlle = () => Object.fromEntries(RICHTUNGEN.map((rr) => [schluessel(k.id, rr), S.karten[schluessel(k.id, rr)] ? JSON.stringify(S.karten[schluessel(k.id, rr)]) : null]));
+  // Regel: ein Schalter (Sitzt / Aussortiert / Pausiert) wird angeklickt → weiter zur nächsten Karte, ohne Bewertung; die Karte bleibt über „‹ Zurück“ erreichbar
+  sitzung.weiterOhne = () => {
+    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: null, eingabe: null, vorher: vorher(), vorherAlle: sitzung.entdecken ? vorherAlle() : undefined, entdeckt: !!sitzung.entdecken, gezaehlt: false });
+    sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern(); karteZeigen();
+  };
+
   $app.querySelectorAll("[data-ent]").forEach((b) => (b.onclick = () => {
     const v = vorher(), vAlle = vorherAlle(), kannte = b.dataset.ent === "kannte";
     karteEntdecken(k, r, kannte); // gilt für die ganze Karte – zählt als EINE neue Karte des Tages
@@ -2097,6 +2089,7 @@ function karteRueckblick() {
   const haupt = `<div class="uk-haupt">${esc(itDe ? k.it : k.de)}</div>${itDe ? `<div class="uk-ton">${lautBtn(k.it)}</div>` : ""}`;
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   const gehe = (rueck) => { sitzung.rueckUebung = null; sitzung.rueck = rueck; karteZeigen(); };
+  sitzung.weiterOhne = () => gehe(i + 1 < sitzung.verlauf.length ? i + 1 : null); // ein Schalter wurde angeklickt → weiter
   const verdrahten = () => {
     q("zurueck").onclick = () => gehe(i - 1);
     q("navweiter").onclick = () => gehe(i + 1 < sitzung.verlauf.length ? i + 1 : null);
@@ -2107,30 +2100,16 @@ function karteRueckblick() {
     q("aufdecken").onclick = () => { sitzung.rueckUebung = null; karteZeigen(); };
     return;
   }
-  if (eintrag.aussortiert) { // 🗃️ aussortiert: ansehen, aber nicht mehr bewerten
-    zeige(uebungsKarte({
-      fortschritt: fort,
-      inhalt: `<div class="uk-kopf">Rückblick · ${istAussortiert(k.id, r) ? "🗃️ aussortiert" : istPausiert(k.id, r) ? "⏸️ pausiert" : "wieder aufgenommen"}</div>${haupt}`,
-      geloest: true, loesung: `${esc(itDe ? k.de : k.it)}${lautBtn(k.it)}`,
-      nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""),
-      meldung: { art: "info", ok: false, text: istAussortiert(k.id, r) ? "🗃️ Diese Karte hast du aussortiert – sie kommt nicht mehr dran. Hier siehst du sie noch einmal." : istPausiert(k.id, r) ? "⏸️ Diese Karte ist pausiert – sie kommt in 2–4 Wochen wieder dran." : "Diese Karte kommt wieder dran." },
-      aktionen: { id: k.id, r, pruefenAus: true },
-      nichtGewusst: true, nichtGewusstAus: true,
-      nav
-    }));
-    verdrahten();
-    return;
-  }
   const knopf = (m, cls, name) => ({ attr: "data-neu", wert: m, cls: cls + (m === n ? " vorschlag" : ""), name });
   zeige(uebungsKarte({
     fortschritt: fort,
-    inhalt: `<div class="uk-kopf">Rückblick · bewertet mit <b>${namen[n]}</b></div>${haupt}`,
+    inhalt: `<div class="uk-kopf">Rückblick · ${n == null ? "nicht bewertet" : "bewertet mit <b>" + namen[n] + "</b>"}</div>${haupt}`,
     geloest: true,
     loesung: `${esc(itDe ? k.de : k.it)}${lautBtn(k.it)}`,
     nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""),
     meldung: eingabe ? { art: "info", ok: false, text: `Deine Antwort: <b>${esc(eingabe)}</b>` } : null,
     antwort: { art: "bewerten", titel: "Anders bewerten (ersetzt die erste Bewertung):", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")] },
-    aktionen: { id: k.id, r, fehlerKey: eintrag.fehlerKey, sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">${n === 4 ? "🏆" : "☐"} Sitzt</button>`, nochmal: "kRNochmal", pruefen: eingabe || null, pruefenAus: r === "it-de-h" },
+    aktionen: { id: k.id, r, fehlerKey: eintrag.fehlerKey, sicher: sitztSchalter(n === 4, 'data-neu="4"'), nochmal: "kRNochmal", pruefen: eingabe || null, pruefenAus: r === "it-de-h" },
     nichtGewusst: true,
     nav
   }));
@@ -2140,13 +2119,19 @@ function karteRueckblick() {
   q("nichtgewusst").onclick = () => { if (n === 0) return toast("Schon als „Nicht gewusst“ bewertet.", 2500); const b = $app.querySelector('[data-neu="0"]'); if (b) b.click(); };
   // Neu bewerten: Stand von vor der ersten Bewertung wiederherstellen, dann neu bewerten
   $app.querySelectorAll("[data-neu]").forEach((b) => (b.onclick = () => {
-    const m = +b.dataset.neu; if (m === n) return;
+    const m = +b.dataset.neu;
+    if (m === 4 && n === 4) { // Sitzt wieder wegklicken: Stand von vor der Bewertung zurück, man bleibt auf der Karte
+      if (eintrag.vorherAlle) Object.entries(eintrag.vorherAlle).forEach(([kk, vv]) => { if (vv) S.karten[kk] = JSON.parse(vv); else delete S.karten[kk]; });
+      else if (eintrag.vorher) S.karten[schluessel(k.id, r)] = JSON.parse(JSON.stringify(eintrag.vorher)); else delete S.karten[schluessel(k.id, r)];
+      eintrag.n = null; speichern(); return karteZeigen();
+    }
+    if (m === n) return;
     const key = schluessel(k.id, r);
     if (eintrag.vorherAlle) { // „Neues entdecken“: alle Richtungen der Karte zurücksetzen und die Antwort neu anwenden
       Object.entries(eintrag.vorherAlle).forEach(([kk, vv]) => { if (vv) S.karten[kk] = JSON.parse(vv); else delete S.karten[kk]; });
       const zaehlen = !eintrag.gezaehlt; eintrag.gezaehlt = true; if (zaehlen) sitzung.gezaehlt = (sitzung.gezaehlt || 0) + 1;
       karteEntdecken(k, r, m > 0, m, zaehlen); eintrag.n = m; speichern();
-      toast(`Neu bewertet: ${namen[m]}`, 2000); return karteZeigen();
+      if (m !== 4) toast(`Neu bewertet: ${namen[m]}`, 2000); return m === 4 ? sitzung.weiterOhne() : karteZeigen();
     }
     if (eintrag.vorher) S.karten[key] = JSON.parse(JSON.stringify(eintrag.vorher)); else delete S.karten[key];
     bewerte(k.id, r, m);
@@ -2154,7 +2139,8 @@ function karteRueckblick() {
     if (n === 0 && m !== 0) { const j = sitzung.liste.findIndex((x, idx) => idx >= sitzung.pos && x.k.id === k.id && x.r === r); if (j >= 0) sitzung.liste.splice(j, 1); sitzung.fertig++; }
     if (n !== 0 && m === 0) { sitzung.liste.push({ k, r }); sitzung.fertig = Math.max(0, sitzung.fertig - 1); }
     eintrag.n = m; speichern();
-    toast(`Neu bewertet: ${namen[m]}`, 2000);
+    if (m !== 4) toast(`Neu bewertet: ${namen[m]}`, 2000);
+    if (m === 4) return sitzung.weiterOhne(); // Sitzt angeklickt → weiter
     karteZeigen();
   }));
 }
@@ -2776,7 +2762,12 @@ function gPauseUmschalten(keys) {
   keys.forEach((k) => (S.aussortiert[k] = an ? { aus: true, bis: pausenEnde(), zuletzt: Date.now() } : { aus: false, zuletzt: Date.now() }));
   speichern();
 }
-const qgKlick = (b, keys) => (b.dataset.qgsitzt ? gSitztUmschalten(keys) : b.dataset.qgpause ? gPauseUmschalten(keys) : gAusUmschalten(keys));
+// schaltet um und sagt, ob der Schalter jetzt AN ist (Regel: angeklickt → weiter · weggeklickt → bleibt)
+const qgKlick = (b, keys) => {
+  if (b.dataset.qgsitzt) { gSitztUmschalten(keys); return keys.every(gSitztEcht); }
+  if (b.dataset.qgpause) { gPauseUmschalten(keys); return keys.every(pausAn); }
+  gAusUmschalten(keys); return keys.every(ausAn);
+};
 const gKeysAttr = (keys) => esc(keys.join("|||"));
 const gHaken = (keys) => { const an = keys.every(gSitztEcht); return `<span class="haken haken-gross" data-gsitzt="${gKeysAttr(keys)}" role="checkbox" aria-checked="${an}" title="Sitzt">${an ? "✓" : ""}</span>`; };
 const gAusKnopf = (keys) => `<span class="g-aus${keys.every(ausAn) ? " an" : ""}" data-gaus="${gKeysAttr(keys)}" role="button" title="${keys.every(ausAn) ? "Wieder aufnehmen" : "Aussortieren – kommt nie wieder"}">🗃️</span>`;
@@ -2948,7 +2939,7 @@ function quizZeigen() {
     if (nm) nm.onclick = () => { a._uebung = true; a._erg = null; a._gesprochen = false; quizZeigen(); };
     // Grammatik: ✓ Sitzt und 🗃️ Aussortieren als Schalter
     $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => {
-      qgKlick(b, [a.gKey]);
+      if (qgKlick(b, [a.gKey])) { quiz.pos++; return quizZeigen(); } // angeklickt → weiter · weggeklickt → bleibt
       ohneSprung(zeichnen);
     }));
     // Karten-Aufgaben: ✓ Sitzt (nochmal antippen = zurücknehmen, Stand von vorher kommt zurück)
@@ -3087,8 +3078,8 @@ function satzbauZeigen() {
   const l = uk("leeren"); if (l) l.onclick = () => { satz.gewaehlt = []; satzbauZeigen(); };
   uk("navweiter").onclick = satzbauWeiter;
   uk("zurueck").onclick = () => { satz.rueck = satz.verlauf.length - 1; satzbauZeigen(); };
-  // ✓ Sitzt / 🗃️ Aussortieren
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { qgKlick(b, [key]); satzbauZeigen(); }));
+  // Sitzt / Aussortiert / Pausiert: angeklickt → weiter · weggeklickt → bleibt
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [key])) return satzbauWeiter(); satzbauZeigen(); }));
   // 🤷 Weiß nicht: Lösung zeigen, zählt als falsch, nächste Wiederholung in einem Tag
   uk("nichtgewusst").onclick = () => {
     if (satz.nichtGewusst) return toast("Schon gemerkt – der Satz kommt morgen wieder.", 2500);
@@ -3120,7 +3111,7 @@ function satzbauRueckblick() {
   const uk = (n) => $app.querySelector(`[data-uk="${n}"]`);
   uk("zurueck").onclick = () => { satz.rueck = i - 1; satzbauZeigen(); };
   uk("navweiter").onclick = () => { satz.rueck = i + 1 < satz.verlauf.length ? i + 1 : null; satzbauZeigen(); };
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { qgKlick(b, [key]); satzbauZeigen(); }));
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [key])) satz.rueck = i + 1 < satz.verlauf.length ? i + 1 : null; satzbauZeigen(); }));
   // 🔁 Nochmal: diesen Satz erneut bauen (zählt nicht für den Lernstand); der aktuelle Satz bleibt unverändert vorgemerkt
   document.getElementById("sbNochmal").onclick = () => {
     const woerter = v.s.it.replace(/[.?!]$/, "").split(" ");
@@ -3363,7 +3354,7 @@ function sprechenZeigen() {
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // ✓ Sitzt (nochmal antippen = zurücknehmen)
   const ssk = q("sitzt");
-  if (ssk) ssk.onclick = () => { const an = !sprechen.sicher; richtungSicherSetzen(k.id, "de-it", an); sprechen.sicher = an; speichern(); sprechenZeigen(); };
+  if (ssk) ssk.onclick = () => { const an = !sprechen.sicher; richtungSicherSetzen(k.id, "de-it", an); sprechen.sicher = an; speichern(); if (an) { const w = q("navweiter"); if (w) return w.click(); } sprechenZeigen(); };
   // Nochmal sprechen: Ergebnis wegräumen und gleich wieder zuhören (zählt nicht noch einmal für den Lernstand)
   const ns = document.getElementById("nochmalS");
   if (ns) ns.onclick = () => { sprechen.ergebnis = null; sprechen.status = ""; sprechenZeigen(); q("mikro").click(); };
@@ -3589,7 +3580,7 @@ function gespraechZeigen() {
   klick("navweiter", () => wechseln(g.pos + 1));
   klick("zurueck", () => wechseln(g.pos - 1));
   // ✓ Sitzt und 🗃️ Aussortieren (Schalter, wie bei den Grammatik-Aufgaben)
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { qgKlick(b, [q.key]); gespraechZeigen(); }));
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [q.key])) return wechseln(g.pos + 1); gespraechZeigen(); }));
   klick("nichtgewusst", () => {
     if (g.nichtGewusst) return toast("Schon gemerkt – die Frage kommt öfter wieder.", 2500);
     g.nichtGewusst = true;

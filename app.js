@@ -408,7 +408,7 @@ function weiterNachSchalter() {
   const h = location.hash;
   if (h === "#karte" && sitzung && sitzung.weiterOhne) return sitzung.weiterOhne();
   if (h === "#quiz" && quiz) { quiz.pos++; return quizZeigen(); }
-  if (h === "#sprechen-ueben" && sprechen) { const w = $app.querySelector('[data-uk="navweiter"]'); if (w) return w.click(); }
+  if (h === "#sprechen-ueben" && sprechen) return rundeWeiter(sprechen);
   neuZeichnen();
 }
 // den gerade offenen Übungsbildschirm neu zeichnen (ohne die Runde neu zu starten)
@@ -2804,7 +2804,7 @@ function gespraechThemaSeite(id) {
     <p class="leise" style="margin-top:4px">Fällige und schwierige Fragen kommen zuerst.</p>
     <div class="fortschritt"><span>${gStandText(st, "Fragen")}</span>${kursBalken(st.prozent)}</div>
     <div class="liste">${t.fragen.map((q) => gZeile(q.key, `${esc(q.f)} ${lautBtn(q.f, true)}`, `${esc(q.de || "")}${q.b ? ` · z. B. <i>${esc(q.b)}</i>` : ""}`)).join("")}</div>`);
-  document.getElementById("gtUeben").onclick = () => { gespraech = { liste: gZiehen(t.fragen, (q) => q.key, t.fragen.length), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); };
+  document.getElementById("gtUeben").onclick = () => { gespraechStart(gZiehen(t.fragen, (q) => q.key, t.fragen.length)); };
 }
 function verbTabellen() {
   setzeKopf("Verbtabellen", "grammatik");
@@ -3191,6 +3191,15 @@ function hoerAufgabe(k, pool) {
 
 // ---------- Sprechen ----------
 let sprechen = null;
+// eine Karte mit ihrem Zustand (Ergebnis, Fehleranalyse …) – so bleibt sie über „‹ Zurück“ als echte Aufgabe erhalten
+const sprechAufgabe = (pos) => ({ pos, k: sprechen.liste[pos], ergebnis: null, status: "", gezeigt: false, gewertet: false, fehlerKey: null, vorgelesen: false, nichtGewusst: false, nichtOk: false, sicher: false });
+// nicht gewusst → kommt am Ende der Runde nochmal (höchstens zweimal zusätzlich); ohne „endlich“ geht es im Kreis
+function sprechenNaechste() {
+  const R = sprechen, a = R.aktuell;
+  if (R.endlich && a.nichtOk && (R.wieder[a.k.id] || 0) < 2) { R.wieder[a.k.id] = (R.wieder[a.k.id] || 0) + 1; R.liste.push(a.k); if (R.modi) R.modi.push("gedaechtnis"); }
+  else if (R.endlich && a.pos === R.liste.length - 1) return null; // Rundenende
+  return sprechAufgabe((a.pos + 1) % R.liste.length);
+}
 function sprechGewicht(k) {
   const a = S.aussprache[k.id];
   const g = gewicht(k.id, "de-it");
@@ -3210,8 +3219,9 @@ function sprechenStarten(eintraege, opt = {}) {
   if (!opt.fest && !opt.modusFuer && !opt.endlich && !opt.danach && opt.trotzdem && S.einstellungen.sprechenModus === "gedaechtnis") { // „Trotzdem üben“: junge Karten nach Gewicht, nicht fällige zählen schwach
     return kartenRunde(liste.slice(0, 12).map((k) => ({ k, r: "de-it" })), { titel: opt.titel || "Sprechen", zurueck: opt.zurueck || "sprechen", trotzdem: true });
   }
-  sprechen = { liste, pos: 0, ergebnis: null, status: "", gezeigt: false, modi: opt.modusFuer ? liste.map(opt.modusFuer) : null,
-    endlich: !!opt.endlich, danach: opt.danach || null, zurueck: opt.zurueck || null, titel: opt.titel || "Sprechen", gewusst: 0, gefragt: 0, wieder: {}, verfehlt: [] };
+  sprechen = rundeNeu({ liste, modi: opt.modusFuer ? liste.map(opt.modusFuer) : null,
+    endlich: !!opt.endlich, danach: opt.danach || null, zurueck: opt.zurueck || null, titel: opt.titel || "Sprechen", gewusst: 0, gefragt: 0, wieder: {}, verfehlt: [], zeichnen: sprechenZeigen, naechste: sprechenNaechste, ende: sprechenFertig });
+  sprechen.aktuell = sprechAufgabe(0);
   geheZu("sprechen-ueben");
 }
 // Ergebnis aus dem Gedächtnis merken: nicht gewusst → kommt in dieser Runde nochmal und in die Liste „nicht gewusste Sätze“;
@@ -3221,7 +3231,7 @@ function sprechMerken(k, ok) {
   if (ok) { a.serie = (a.serie || 0) + 1; if (a.serie >= 2) a.offen = false; }
   else { a.serie = 0; a.offen = true; }
   S.aussprache[k.id] = a;
-  if (!ok && sprechen) { sprechen.nichtOk = true; if (!sprechen.verfehlt.includes(k)) sprechen.verfehlt.push(k); }
+  if (!ok && sprechen) { rundeAufgabe(sprechen).nichtOk = true; if (!sprechen.verfehlt.includes(k)) sprechen.verfehlt.push(k); }
 }
 // Sätze, die zuletzt nicht geklappt haben (ältere Stände ohne „offen“: schwache Aussprache oder oft falsch)
 function offeneSprechSaetze() {
@@ -3287,18 +3297,17 @@ function sprechenMenue() {
 function sprechenZeigen() {
   if (!sprechen) return abgelaufen("sprechen");
   setzeKopf(sprechen.titel || "Sprechen", sprechen.zurueck || "sprechen");
-  const k = sprechen.liste[sprechen.pos];
-  const e = sprechen.ergebnis;
-  let modus = sprechen.modi ? sprechen.modi[sprechen.pos] : S.einstellungen.sprechenModus;
+  const R = sprechen, st = rundeAufgabe(R), k = st.k, e = st.ergebnis; // st = Zustand der gezeigten Karte (die jetzige oder eine frühere)
+  let modus = sprechen.modi ? sprechen.modi[st.pos] : S.einstellungen.sprechenModus;
   if (modus === "gedaechtnis" && langerSatz(k)) modus = "zeigen"; // lange Sätze: mit Text nachsprechen statt aus dem Gedächtnis
   // nicht gewusst → kommt am Ende der Runde nochmal (höchstens zweimal zusätzlich)
-  const nochmal = sprechen.endlich && sprechen.nichtOk && (sprechen.wieder[k.id] || 0) < 2;
+  const nochmal = sprechen.endlich && st.nichtOk && (sprechen.wieder[k.id] || 0) < 2;
   const erstes = !sprechen.wieder || !sprechen.wieder[k.id]; // nur das erste Mal zählt für „aus dem Gedächtnis richtig“
-  const letzter = sprechen.endlich && sprechen.pos === sprechen.liste.length - 1 && !nochmal;
+  const letzter = sprechen.endlich && R.rueck == null && st.pos === sprechen.liste.length - 1 && !nochmal;
   const verdeckt = modus === "gedaechtnis";
   // 🙈 Nur hören: auch bei „Lesen + hören“ den Text (italienisch und deutsch) erst auf Wunsch zeigen
-  const hoerVerdeckt = !verdeckt && nurHoeren() && !sprechen.gezeigt && !e;
-  const zeigeItalienisch = (modus === "zeigen" && !hoerVerdeckt) || sprechen.gezeigt || !!e;
+  const hoerVerdeckt = !verdeckt && nurHoeren() && !st.gezeigt && !e;
+  const zeigeItalienisch = (modus === "zeigen" && !hoerVerdeckt) || st.gezeigt || !!e;
   const zeigeLautsprecher = !verdeckt || zeigeItalienisch;
   let ergebnisHtml = "";
   if (e) {
@@ -3315,52 +3324,52 @@ function sprechenZeigen() {
   }
   const hinweisS = zeigeItalienisch && (verdeckt || e) ? (verdeckt ? hinweisHtml(k) : hinweisHtmlOhne(k)).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, "") : ""; // der Frage-Knopf steht schon in der Aktionsleiste
   zeige(uebungsKarte({
-    fortschritt: [sprechen.pos + 1, sprechen.liste.length],
+    fortschritt: [st.pos + 1, sprechen.liste.length],
     inhalt: `<div class="uk-kopf">${erstes ? "" : "🔁 Noch einmal – "}${hoerVerdeckt ? "🎧 Hör zu und sprich nach:" : "Sag auf Italienisch:"}</div>
       ${hoerVerdeckt ? "" : `<div class="uk-haupt">${esc(k.de)}</div>`}
       ${zeigeItalienisch ? `<div class="uk-trenner"></div><div class="uk-loesung">${esc(k.it)}</div>` : ""}
       ${zeigeLautsprecher ? `<div class="uk-ton">${lautBtn(k.it)}${langsamBtn(k.it)}</div>` : ""}
       ${zeigeItalienisch ? "" : `<button class="btn zweit" data-uk="zeigen">${verdeckt ? "Lösung zeigen" : "👁️ Text einblenden"}</button>`}`,
-    geloest: !!(e || sprechen.gezeigt),
+    geloest: !!(e || st.gezeigt),
     nach: hinweisS,
-    antwort: { art: "sprechen", wert: e ? e.text : "", status: sprechen.status || (verdeckt && !zeigeItalienisch ? "Tippe aufs Mikrofon und sag den Satz auf Italienisch." : "Erst anhören, dann aufs Mikrofon tippen und nachsprechen.") },
+    antwort: { art: "sprechen", wert: e ? e.text : "", status: st.status || (verdeckt && !zeigeItalienisch ? "Tippe aufs Mikrofon und sag den Satz auf Italienisch." : "Erst anhören, dann aufs Mikrofon tippen und nachsprechen.") },
     unter: ergebnisHtml,
-    aktionen: { id: k.id, r: "de-it", fehlerKey: sprechen.fehlerKey, pruefen: e ? e.text : null, nochmal: e ? "nochmalS" : null,
-      sicher: sitztSchalter(!!sprechen.sicher, 'data-uk="sitzt"') },
-    nichtGewusst: true, nichtGewusstText: sprechen.nichtGewusst ? "✓ Gemerkt" : null,
-    nav: { zurueck: sprechen.pos > 0, weiter: letzter ? "Fertig ✓" : "Weiter ›", primaer: true }
+    aktionen: { id: k.id, r: "de-it", fehlerKey: st.fehlerKey, pruefen: e ? e.text : null, nochmal: e ? "nochmalS" : null,
+      sicher: sitztSchalter(!!st.sicher, 'data-uk="sitzt"') },
+    nichtGewusst: true, nichtGewusstText: st.nichtGewusst ? "✓ Gemerkt" : null,
+    nav: { zurueck: rundeNavigation(R).zurueck, weiter: letzter ? "Fertig ✓" : "Weiter ›", primaer: true }
   }));
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // ✓ Sitzt (nochmal antippen = zurücknehmen)
   const ssk = q("sitzt");
-  if (ssk) ssk.onclick = () => { const an = !sprechen.sicher; richtungSicherSetzen(k.id, "de-it", an); sprechen.sicher = an; speichern(); if (an) { const w = q("navweiter"); if (w) return w.click(); } sprechenZeigen(); };
+  if (ssk) ssk.onclick = () => { const an = !st.sicher; richtungSicherSetzen(k.id, "de-it", an); st.sicher = an; speichern(); if (an) return rundeWeiter(R); sprechenZeigen(); };
   // Nochmal sprechen: Ergebnis wegräumen und gleich wieder zuhören (zählt nicht noch einmal für den Lernstand)
   const ns = document.getElementById("nochmalS");
-  if (ns) ns.onclick = () => { sprechen.ergebnis = null; sprechen.status = ""; sprechenZeigen(); q("mikro").click(); };
+  if (ns) ns.onclick = () => { st.ergebnis = null; st.status = ""; sprechenZeigen(); q("mikro").click(); };
   const zeigen = q("zeigen");
   if (zeigen) zeigen.onclick = () => {
-    sprechen.gezeigt = true;
+    st.gezeigt = true;
     // nachgeschaut: zählt in der Runde als nicht gewusst, ändert aber den Termin der Karte nicht (nur „Nicht gewusst“ tut das)
-    if (verdeckt && !sprechen.gewertet) { sprechen.gewertet = true; if (erstes) sprechen.gefragt++; sprechMerken(k, false); speichern(); }
+    if (verdeckt && !st.gewertet) { st.gewertet = true; if (erstes) sprechen.gefragt++; sprechMerken(k, false); speichern(); }
     sprechenZeigen(); if (verdeckt) sprich(k.it);
   };
   // "Nur hören": Satz beim Erscheinen automatisch vorlesen
-  if ((modus === "hoeren" || hoerVerdeckt) && !e && !sprechen.vorgelesen) { sprechen.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
+  if ((modus === "hoeren" || hoerVerdeckt) && !e && !st.vorgelesen) { st.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
   const auswerten = (alternativen) => {
         // die Variante nehmen, die dem Zielsatz am nächsten kommt – aus dem Gedächtnis zählen auch gleichbedeutende Sätze
         // (z. B. „Che cosa vuol dire?“ statt „Che cosa significa?“); bei Gleichstand gewinnt der Satz der Karte
         const ziele = verdeckt ? gleicheZiele(k).flatMap(zielFormen) : zielFormen(k.it);
         const beste = alternativen.flatMap((t) => ziele.map((z) => ({ t, z, v: vergleiche(z, t) }))).sort((a, b) => b.v.prozent - a.v.prozent)[0];
-        sprechen.ergebnis = { ...beste.v, text: beste.t, ziel: beste.z };
+        st.ergebnis = { ...beste.v, text: beste.t, ziel: beste.z };
         if (verdeckt && beste.v.prozent < 100) fehlerAusText(beste.z, beste.t, true);
-        if (beste.v.prozent < 100) sprechen.fehlerKey = fehlerLoggen({ q: "sprechen", id: k.id, r: "de-it", ziel: beste.z, ein: beste.t, gespr: true }); // für „📊 Zur Fehleranalyse“ (alle Modi) // z. B. „vicino di“ statt „vicino a“ merken
-        sprechen.status = beste.v.prozent >= 90 ? "Sehr gut! Noch einmal oder weiter." : "Hör dir die richtige Aussprache an und versuch es noch einmal.";
+        if (beste.v.prozent < 100) st.fehlerKey = fehlerLoggen({ q: "sprechen", id: k.id, r: "de-it", ziel: beste.z, ein: beste.t, gespr: true }); // für „📊 Zur Fehleranalyse“ (alle Modi) // z. B. „vicino di“ statt „vicino a“ merken
+        st.status = beste.v.prozent >= 90 ? "Sehr gut! Noch einmal oder weiter." : "Hör dir die richtige Aussprache an und versuch es noch einmal.";
         const a = S.aussprache[k.id] || { versuche: 0, bester: 0, letzter: 0 };
         a.versuche++; a.letzter = beste.v.prozent; a.bester = Math.max(a.bester, beste.v.prozent);
         S.aussprache[k.id] = a;
         // aus dem Gedächtnis gesprochen → zählt für "selbst sagen" (nur der erste Versuch je Karte)
-        if (verdeckt && !sprechen.gezeigt && !sprechen.gewertet) {
-          sprechen.gewertet = true;
+        if (verdeckt && !st.gezeigt && !st.gewertet) {
+          st.gewertet = true;
           const ok = beste.v.prozent >= 80;
           if (erstes) { sprechen.gefragt++; if (ok) sprechen.gewusst++; }
           sprechMerken(k, ok);
@@ -3374,27 +3383,17 @@ function sprechenZeigen() {
   };
   // Das Mikrofon schreibt den erkannten Text INS FELD (änderbar); gewertet wird erst mit „Prüfen“ – oder man tippt den Satz selbst
   const sFeld = q("feld");
-  mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), feld: sFeld, lang: true, fehler: () => { sprechen.status = ""; } });
+  mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), feld: sFeld, lang: true, fehler: () => { st.status = ""; } });
   const sPruefen = () => { if (sFeld && sFeld.value.trim()) auswerten([sFeld.value]); };
   q("pruefen").onclick = sPruefen;
   if (sFeld) sFeld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); sPruefen(); } };
-  // Vor und zurück: der Stand jeder Karte (Ergebnis, Fehleranalyse …) wird gemerkt und beim Zurückkommen wieder angezeigt
-  const SFELDER = ["ergebnis", "status", "gezeigt", "gewertet", "fehlerKey", "vorgelesen", "nichtGewusst", "nichtOk", "sicher"];
-  const wechsel = (pos) => {
-    sprechen.staende = sprechen.staende || {};
-    sprechen.staende[sprechen.pos] = Object.fromEntries(SFELDER.map((f) => [f, sprechen[f]]));
-    sprechen.pos = pos;
-    Object.assign(sprechen, { ergebnis: null, status: "", gezeigt: false, gewertet: false, fehlerKey: null, vorgelesen: false, nichtGewusst: false, nichtOk: false, sicher: false });
-    if (sprechen.staende[pos]) Object.assign(sprechen, sprechen.staende[pos], { vorgelesen: true });
-    sprechenZeigen();
-  };
   // Von Hand als "nicht gewusst" markieren: zählt als Fehler für "selbst sagen" und für die Auswahl beim Sprechen
   const ng = q("nichtgewusst");
   if (ng) ng.onclick = () => {
-    if (sprechen.nichtGewusst) return toast("Schon gemerkt – der Satz kommt öfter wieder.", 2500);
-    if (verdeckt && !sprechen.gewertet && erstes) sprechen.gefragt++;
-    if (sprechen.gewertet && verdeckt && erstes && !sprechen.gezeigt && sprechen.ergebnis && sprechen.ergebnis.prozent >= 80) sprechen.gewusst--; // doch nicht gewusst
-    sprechen.nichtGewusst = true; sprechen.gewertet = true;
+    if (st.nichtGewusst) return toast("Schon gemerkt – der Satz kommt öfter wieder.", 2500);
+    if (verdeckt && !st.gewertet && erstes) sprechen.gefragt++;
+    if (st.gewertet && verdeckt && erstes && !st.gezeigt && st.ergebnis && st.ergebnis.prozent >= 80) sprechen.gewusst--; // doch nicht gewusst
+    st.nichtGewusst = true; st.gewertet = true;
     sprechMerken(k, false);
     weissNichtMorgen({ karte: k }, () => { // 🤷: nächste Wiederholung in einem Tag
       if (zustand(k.id, "de-it")) rueckmeldung(k.id, "de-it", false);
@@ -3405,15 +3404,7 @@ function sprechenZeigen() {
     toast("Gemerkt – der Satz kommt öfter wieder.");
     sprechenZeigen();
   };
-  q("navweiter").onclick = () => {
-    if (letzter) return sprechenFertig();
-    if (nochmal) {
-      sprechen.wieder[k.id] = (sprechen.wieder[k.id] || 0) + 1;
-      sprechen.liste.push(k); if (sprechen.modi) sprechen.modi.push("gedaechtnis");
-    }
-    wechsel((sprechen.pos + 1) % sprechen.liste.length);
-  };
-  q("zurueck").onclick = () => wechsel(Math.max(0, sprechen.pos - 1));
+  rundeVerdrahten(R, q); // Weiter / Zurück: die Runde merkt sich jede Karte mit ihrem Zustand
 }
 
 // ---------- Frage-Antwort-Übung (Gespräch) ----------
@@ -3496,29 +3487,38 @@ function gespraechMenue() {
     <div class="liste">${GESPRAECH_THEMEN.map((t) => `<button class="zeile" data-gehe="gespraech/${t.id}"><span class="sym">💬</span><span class="mitte">${esc(t.thema)}<small>${t.fragen.length} Fragen${z(f(t.fragen))}</small></span><span class="pfeil">›</span></button>`).join("")}</div>`);
   $app.querySelectorAll("#gtext button").forEach((b) => (b.onclick = () => { S.einstellungen.gespraechText = b.dataset.w === "ja"; speichern(); ohneSprung(gespraechMenue); }));
   const starten = (fragen, n) => {
-    gespraech = { liste: gZiehen(fragen, (q) => q.key, n), pos: 0 };
-    neueFrage(); geheZu("gespraech-ueben");
+    gespraechStart(gZiehen(fragen, (q) => q.key, n));
   };
   document.getElementById("alle").onclick = () => starten(ALLE_FRAGEN, 10);
   $app.querySelectorAll("[data-gthema]").forEach((b) => (b.onclick = () => { const t = GESPRAECH_THEMEN.find((x) => x.id === b.dataset.gthema); starten(t.fragen, t.fragen.length); }));
 }
-function neueFrage() { Object.assign(gespraech, { vorbelegt: "", ergebnis: null, gewertet: false, korrigiert: false, gesendet: "", textGezeigt: false, deGezeigt: false, tippGezeigt: false, vorgelesen: false, status: "", nichtGewusst: false, alsRichtigGezaehlt: false, sicher: false }); }
+// eine Frage mit ihrem Zustand (Antwort, Ergebnis …) – so bleibt sie über „‹ Zurück“ als echte Aufgabe erhalten
+const gespraechAufgabe = (q) => ({ q, vorbelegt: "", ergebnis: null, gewertet: false, korrigiert: false, gesendet: "", textGezeigt: false, deGezeigt: false, tippGezeigt: false, vorgelesen: false, status: "", nichtGewusst: false, alsRichtigGezaehlt: false, sicher: false });
+function gespraechStart(liste) {
+  if (!liste.length) return;
+  let i = 1;
+  gespraech = rundeNeu({ liste, zeichnen: gespraechZeigen, naechste: () => (i < liste.length ? gespraechAufgabe(liste[i++]) : null), ende: gespraechEnde });
+  gespraech.aktuell = gespraechAufgabe(liste[0]);
+  geheZu("gespraech-ueben");
+}
+// Rundenende: Abschlussbild
+function gespraechEnde() {
+  setzeKopf("Frage & Antwort", "gespraech");
+  zeige(`<div class="karte"><div class="wort">🎉 Bravo!</div><p>Du hast ${gespraech.liste.length} Fragen beantwortet.</p></div>
+    ${schrittFertig() ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" data-zurueck="${gespraech.zurueck || "gespraech"}">${gespraech.zurueck ? "Zurück" : "Zurück zu den Themen"}</button><button class="btn zweit" data-heim="1">Startseite</button></div>`}`);
+  gespraech = null; return;
+}
 function gespraechZeigen() {
   if (!gespraech) return abgelaufen("gespraech");
   setzeKopf("Frage & Antwort", "gespraech");
-  if (gespraech.pos >= gespraech.liste.length) {
-    zeige(`<div class="karte"><div class="wort">🎉 Bravo!</div><p>Du hast ${gespraech.liste.length} Fragen beantwortet.</p></div>
-      ${schrittFertig() ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" data-zurueck="${gespraech.zurueck || "gespraech"}">${gespraech.zurueck ? "Zurück" : "Zurück zu den Themen"}</button><button class="btn zweit" data-heim="1">Startseite</button></div>`}`);
-    gespraech = null; return;
-  }
-  const q = gespraech.liste[gespraech.pos], g = gespraech, e = g.ergebnis;
+  const R = gespraech, g = rundeAufgabe(R), q = g.q, e = g.ergebnis;
   const frageSichtbar = S.einstellungen.gespraechText || g.textGezeigt || !!e;
   const uk = (name) => $app.querySelector(`[data-uk="${name}"]`);
   const art = e ? (e.stufe === "richtig" ? "gut" : e.stufe === "fast" ? "info" : "schlecht") : null;
   const kopfText = e ? (e.stufe === "richtig" ? (e.eigene ? "✅ Richtig – diese Antwort hast du als richtig markiert." : "✅ Richtig – gute Antwort!") : e.stufe === "fast" ? "🟠 Fast – vergleiche mit der Beispielantwort." : "❌ Das passt noch nicht.") : "";
   const woerter = e && e.stufe === "fast" && e.vergleich ? `<div class="woerter">${e.vergleich.woerter.map((w) => `<span class="w-${w.art}">${esc(w.wort)}${(w.art === "fast" || w.art === "falsch") ? `<small>du: ${esc(w.gehoert)}</small>` : ""}</span>`).join("")}</div>` : "";
   zeige(uebungsKarte({
-    fortschritt: [g.pos + 1, g.liste.length],
+    fortschritt: [(R.rueck != null ? R.rueck : R.verlauf.length) + 1, R.liste.length],
     inhalt: `<div class="uk-kopf">🗣️ Die Frage:</div>
       ${frageSichtbar ? `<div class="uk-haupt">${esc(q.f)}</div>` : `<div class="leise">(nur hören)</div>`}
       <div class="uk-ton">${lautBtn(q.f)}${langsamBtn(q.f)}</div>
@@ -3531,7 +3531,7 @@ function gespraechZeigen() {
     antwort: e ? null : { art: "tippen", wert: g.vorbelegt || "", zeilen: 2, mikro: !!SR, platzhalter: "Antwort eintippen …" },
     aktionen: { id: q.key, paarHtml: gQuizKnoepfe(q.key), nochmal: e ? "nochmalAntworten" : null, pruefen: e ? e.text : null, pruefenKlick: "warrichtig", fehlerKey: e && e.fehlerKey },
     nichtGewusst: true, nichtGewusstText: g.nichtGewusst ? "✓ Gemerkt" : null,
-    nav: { zurueck: g.pos > 0, weiter: "Weiter ›", primaer: !!e }
+    nav: { ...rundeNavigation(R), primaer: !!e }
   }));
   if (!g.vorgelesen) { g.vorgelesen = true; setTimeout(() => sprich(q.f), 300); }
   const auswerten = (texte) => {
@@ -3547,19 +3547,8 @@ function gespraechZeigen() {
   klick("textzeigen", () => { g.textGezeigt = true; gespraechZeigen(); });
   klick("dezeigen", () => { g.deGezeigt = true; gespraechZeigen(); });
   klick("tipp", () => { g.tippGezeigt = true; gespraechZeigen(); sprich(q.b); });
-  // Vor und zurück: der Stand jeder Frage (Antwort, Ergebnis …) wird gemerkt und beim Zurückkommen wieder angezeigt
-  const FELDER = ["vorbelegt", "ergebnis", "gewertet", "korrigiert", "gesendet", "textGezeigt", "deGezeigt", "tippGezeigt", "vorgelesen", "status", "nichtGewusst", "alsRichtigGezaehlt", "sicher"];
-  const wechseln = (neu) => {
-    g.staende = g.staende || {};
-    g.staende[g.pos] = Object.fromEntries(FELDER.map((f) => [f, g[f]]));
-    g.pos = neu; neueFrage();
-    if (g.staende[neu]) Object.assign(g, g.staende[neu], { vorgelesen: true });
-    gespraechZeigen();
-  };
-  klick("navweiter", () => wechseln(g.pos + 1));
-  klick("zurueck", () => wechseln(g.pos - 1));
-  // ✓ Sitzt und 🗃️ Aussortieren (Schalter, wie bei den Grammatik-Aufgaben)
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [q.key])) return wechseln(g.pos + 1); gespraechZeigen(); }));
+  rundeVerdrahten(R, uk); // Weiter / Zurück: die Runde merkt sich jede Frage mit ihrem Zustand
+  rundeSchalterVerdrahten(R, [q.key]); // Sitzt / Aussortiert / Pausiert: angeklickt → weiter · weggeklickt → bleibt
   klick("nichtgewusst", () => {
     if (g.nichtGewusst) return toast("Schon gemerkt – die Frage kommt öfter wieder.", 2500);
     g.nichtGewusst = true;
@@ -4077,8 +4066,7 @@ function heuteStarten(id) {
     return karten(liste, { entdecken: true, limit: n, neuKeys: new Set(liste.map((x) => schluessel(x.k.id, x.r))) });
   }
   if (id === "gespraech") {
-    gespraech = { liste: gZiehen(ALLE_FRAGEN, (q) => q.key, heuteAnzahl("fragen")), pos: 0 };
-    neueFrage(); return geheZu("gespraech-ueben");
+    return gespraechStart(gZiehen(ALLE_FRAGEN, (q) => q.key, heuteAnzahl("fragen")));
   }
 }
 
@@ -4357,7 +4345,7 @@ function fehlerListeSeite(art) {
       start: () => sprechenStarten(l, { trotzdem: true, zurueck: "fehlerliste/sprechen" }) }; }, // schwache Sätze, unabhängig vom Termin
     fragen: () => { const l = schwacheFragen(); return { titel: "Frage & Antwort", einheit: ["Frage", "Fragen"], n: l.length, text: "Diese Fragen hast du oft falsch beantwortet.",
       zeilen: l.map((q) => ({ t: q.f, d: q.de, s: gStandText(S.grammatik[q.key]) })),
-      start: () => { gespraech = { liste: mischen(l), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); } }; }
+      start: () => gespraechStart(mischen(l)) }; }
   };
   if (!sicht[art]) return geheZu("fehler");
   const c = sicht[art]();
@@ -5096,7 +5084,7 @@ function wunschHinzufuegen(id, nachricht, antwort) {
   const kAkt = sitzung && sitzung.liste && sitzung.liste[sitzung.pos], ein = sitzung && sitzung.eingabe;
   if (antwort) w.antwort = String(antwort);
   else if (kAkt && kAkt.k.id === id && ein && ein.eingabe) w.antwort = String(ein.eingabe).replace(/^🎤 /, "");
-  else if (sprechen && sprechen.liste && sprechen.liste[sprechen.pos] && sprechen.liste[sprechen.pos].id === id && sprechen.ergebnis) w.antwort = sprechen.ergebnis.text;
+  else if (sprechen && rundeAufgabe(sprechen) && rundeAufgabe(sprechen).k.id === id && rundeAufgabe(sprechen).ergebnis) w.antwort = rundeAufgabe(sprechen).ergebnis.text;
   if ((S.wuensche || []).some((x) => wunschSchluessel(x) === wunschSchluessel(w))) return;
   S.wuensche = (S.wuensche || []).concat(w);
   speichern();

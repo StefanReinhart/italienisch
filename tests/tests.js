@@ -149,14 +149,33 @@ test("Satzbau: Schalter-Regel", async () => {
 test("Sprechen: Weiter, Zurück, Schalter-Regel", async () => {
   const K = frisch(); sprechenStarten(K.slice(0, 4), { fest: true }); await warte(500);
   pruefe(!/Überspringen/.test(text()), "kein Überspringen");
-  await klick('[data-uk="navweiter"]'); gleich(sprechen.pos, 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(sprechen.pos, 0, "Zurück");
-  await klick('[data-uk="sitzt"]'); gleich(sprechen.pos, 1, "Sitzt angeklickt: weiter");
+  await klick('[data-uk="navweiter"]'); const sp = () => rundeAufgabe(sprechen).pos; gleich(sp(), 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(sp(), 0, "Zurück");
+  await klick('[data-uk="sitzt"]'); gleich(sprechen.rueck, null, "Sitzt angeklickt: weiter zur jetzigen Karte"); gleich(sp(), 1, "Sitzt angeklickt: weiter");
 });
 test("Frage & Antwort: Weiter, Zurück, Schalter-Regel", async () => {
-  frisch(); gespraech = { liste: gZiehen(ALLE_FRAGEN, (q) => q.key, 3), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); await warte(500);
+  frisch(); gespraechStart(gZiehen(ALLE_FRAGEN, (q) => q.key, 3)); await warte(500); const gp = () => (gespraech.rueck != null ? gespraech.rueck : gespraech.verlauf.length);
   pruefe(!/Überspringen/.test(text()), "kein Überspringen");
-  await klick('[data-uk="navweiter"]'); gleich(gespraech.pos, 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(gespraech.pos, 0, "Zurück");
-  await klick("[data-qgpause]"); gleich(gespraech.pos, 1, "Pausiert angeklickt: weiter");
+  await klick('[data-uk="navweiter"]'); gleich(gp(), 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(gp(), 0, "Zurück"); pruefe(/Frage/.test(text()), "Zurück zeigt die echte Frage"); await klick('[data-uk="navweiter"]');
+  await klick("[data-qgpause]"); gleich(gp(), 2, "Pausiert angeklickt: weiter");
+});
+
+test("Frage & Antwort: Antwort bleibt über Zurück erhalten, Rundenende", async () => {
+  frisch(); gespraechStart(gZiehen(ALLE_FRAGEN, (q) => q.key, 2)); await warte(500);
+  const f = document.querySelector('[data-uk="feld"]'); f.value = "xyz"; await klick('[data-uk="pruefen"]');
+  pruefe(rundeAufgabe(gespraech).ergebnis, "Antwort wurde ausgewertet");
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="zurueck"]');
+  pruefe(rundeAufgabe(gespraech).ergebnis && /Deine Antwort/.test(text()), "Zurück zeigt die Frage mit dem Ergebnis");
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]');
+  pruefe(gespraech === null && /Bravo/.test(text()), "nach der letzten Frage endet die Runde");
+});
+test("Sprechen: Zustand bleibt über Zurück, nicht gewusst kommt nochmal, Rundenende", async () => {
+  const K = frisch(); S.einstellungen.sprechenModus = "gedaechtnis"; sprechenStarten(K.slice(0, 2), { fest: true, endlich: true }); await warte(500);
+  await klick('[data-uk="zeigen"]'); pruefe(rundeAufgabe(sprechen).gezeigt, "Lösung gezeigt");
+  await klick('[data-uk="navweiter"]'); gleich(sprechen.liste.length, 3, "die nicht gewusste Karte wird hinten angehängt");
+  await klick('[data-uk="zurueck"]'); pruefe(rundeAufgabe(sprechen).gezeigt, "Zurück zeigt die Karte mit ihrem Zustand");
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]');
+  pruefe(/Sätze geübt/.test(text()), "am Ende kommt der Abschluss");
+  S.einstellungen.sprechenModus = "zeigen";
 });
 
 // ---------- Lernstand-Regeln ----------

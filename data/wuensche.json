@@ -13,5 +13,13 @@
   "antwort": "il mio colore preferito è blu",
   "stufe": "richtig",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Hai fame?",
+  "frage": "Hai fame?",
+  "antwort": "Sì ho molta fame",
+  "stufe": "richtig",
+  "zeit": "2026-12-29"
  }
 ]

@@ -68,5 +68,13 @@
   "frage": "C'è un problema?",
   "antwort": "Sì ho bisogno di aiuto",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Ti piace cucinare?",
+  "frage": "Ti piace cucinare?",
+  "antwort": "Sì amo cucinare",
+  "stufe": "falsch",
+  "zeit": "2026-12-29"
  }
 ]

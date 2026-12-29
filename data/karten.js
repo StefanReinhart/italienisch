@@ -1668,7 +1668,7 @@ fffe8d96-1556-54a4-8c3f-88b9dcd4954d | a540b287-836e-5bc8-a609-351b1acf1e5d | A1
 71ec2d45-e725-5cae-9869-0398ef8a11a2 | a540b287-836e-5bc8-a609-351b1acf1e5d | A1 | W | sull'albero | auf dem Baum
 
 # 🔗 Präpositionen & feste Wendungen – Phrasen (184)
-d268eb38-af81-563f-bed7-00efc853bf8e | a540b287-836e-5bc8-a609-351b1acf1e5d | A1 | P | del / della / dei / delle | vom, von der; einige (di + Artikel)
+d268eb38-af81-563f-bed7-00efc853bf8e | a540b287-836e-5bc8-a609-351b1acf1e5d | A1 | P | del / dello / della / dell' / dei / degli / delle | vom, von der; einige (di + Artikel)
 1cd9c214-a5b7-5a6c-82b2-c546e979a988 | a540b287-836e-5bc8-a609-351b1acf1e5d | A1 | P | un libro su Roma | ein Buch über Rom
 f16ca2f7-4d29-5bd4-8c5d-f66e4914da3e | a540b287-836e-5bc8-a609-351b1acf1e5d | A1 | P | sopra il tavolo | über dem Tisch / auf dem Tisch
 25bc947c-5b49-56f7-97c7-0f1a3f0be00b | a540b287-836e-5bc8-a609-351b1acf1e5d | A1 | P | più di dieci euro | über (mehr als) zehn Euro

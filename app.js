@@ -3786,49 +3786,6 @@ function themaSeite(id) {
 // ---------- Eigene Karten: aus Claudes Vorschlägen per Knopf hinzugefügt ----------
 // S.eigeneKarten["<UUID>"] = { it, de, thema (UUID eines Themas), niveau (A1 oder A2), art (W oder P), zuletzt, geloescht }
 // Sie werden beim Start in ihr Thema einsortiert und kommen sofort zum Üben dran.
-// ---------- Umstellung der Übungs-Kennungen (vorübergehend) ----------
-// Lückensätze, Verben im Satz, c'è / ci sono, Satzbau-Sätze, Artikel-Übungen und Fragen hatten den Text als Kennung (z. B. lk:praep_mix:Stasera vado ___ Marco.)
-// und haben jetzt UUIDs. Alte Einträge im Lernstand werden beim Start und vor jedem Abgleich umgestellt – ohne Schaden mehrfach möglich.
-// Die alten Texte stehen dafür noch in den Daten (s bzw. k, f, it). Wenn alle Geräte umgestellt sind, kann dieser Block weg.
-let UEBUNG_ALT = null, UEBUNG_TEXT = null;
-function alteUebungsKennungen() { // alte Kennung → neue Kennung
-  const m = new Map();
-  Object.entries(window.LUECKEN || {}).forEach(([set, d]) => (d.saetze || []).forEach((x) => m.set("lk:" + set + ":" + (x.k || x.s), lkKey(set, x))));
-  (window.VERB_SAETZE || []).forEach((x) => m.set("vsatz:" + x.s, vsKey(x)));
-  (window.CE_CI_SONO || []).forEach((x) => m.set("ce:" + x.s, ceKey(x)));
-  ALLE_FRAGEN.forEach((q) => m.set("dialog:" + q.f, q.key));
-  SAETZE_LISTE.forEach((x) => m.set("satz:" + x.it, satzKey(x)));
-  ARTIKEL_NOMEN.forEach((a) => m.set("art:" + a.ganz, artKey(a)));
-  ALLE_KARTEN.forEach((k) => { if (!m.has("satz:" + k.it)) m.set("satz:" + k.it, satzKey(k)); }); // Satzbau mit Sätzen aus Karten
-  UEBUNG_TEXT = new Map(); // Lückensätze, deren Übung früher anders hieß (z. B. orte → praep_ort): über den Satztext finden
-  Object.entries(window.LUECKEN || {}).forEach(([set, d]) => (d.saetze || []).forEach((x) => { const tx = x.k || x.s; if (!UEBUNG_TEXT.has(tx)) UEBUNG_TEXT.set(tx, lkKey(set, x)); }));
-  return m;
-}
-function uebungsKennungenUmstellen(s) { // true = etwas geändert
-  UEBUNG_ALT = UEBUNG_ALT || alteUebungsKennungen();
-  const neu = (k) => typeof k !== "string" ? null : UEBUNG_ALT.get(k) || (k.startsWith("lk:") ? UEBUNG_TEXT.get(k.split(":").slice(2).join(":")) : null) || null;
-  let geaendert = false;
-  const juenger = (a, b) => ((b && b.zuletzt) || 0) > ((a && a.zuletzt) || 0);
-  const umbenennen = (obj, neuerSchluessel) => {
-    if (!obj) return;
-    Object.keys(obj).forEach((k) => {
-      const nk = neuerSchluessel(k); if (!nk || nk === k) return;
-      if (!(nk in obj) || juenger(obj[nk], obj[k])) obj[nk] = obj[k];
-      delete obj[k]; geaendert = true;
-    });
-  };
-  const teil = (pos, mind, vorne) => (k) => { const t = k.split("|"); const n = t[0] === vorne && t.length >= mind && neu(t[pos]); if (!n) return null; t[pos] = n; return t.join("|"); };
-  ["grammatik", "aussortiert", "nuesse", "eigeneAntworten"].forEach((f) => umbenennen(s[f], neu));
-  umbenennen(s.typWeg, (k) => { const i = k.lastIndexOf("§"), n = i >= 0 && neu(k.slice(i + 1)); return n ? k.slice(0, i + 1) + n : null; });
-  umbenennen(s.fehlerLog, (k) => { const t = k.split("|"), n = t.length >= 3 && neu(t[1]); if (!n) return null; t[1] = n; return t.join("|"); });
-  Object.values(s.fehlerLog || {}).forEach((e) => { const n = e && neu(e.id); if (n) { e.id = n; geaendert = true; } });
-  umbenennen(s.postStatus, (k) => teil(2, 4, "w")(k) || teil(1, 4, "r")(k));
-  (s.wuensche || []).forEach((w) => { const n = w && neu(w.id); if (n) { w.id = n; geaendert = true; } });
-  // Reste von Aufgaben, die es nicht mehr gibt (Satz gelöscht oder umgeschrieben, Übung umbenannt): ohne UUID bleibt nichts übrig, was sie finden könnte
-  ["grammatik", "aussortiert", "nuesse"].forEach((f) => Object.keys(s[f] || {}).forEach((k) => { if (/^(lk|vsatz|ce|satz|art|dialog):/.test(k) && !/[0-9a-f]{8}-[0-9a-f]{4}-/.test(k)) { delete s[f][k]; geaendert = true; } }));
-  return geaendert;
-}
-
 
 function eigeneKartenEinbauen() {
   Object.entries(S.eigeneKarten || {}).forEach(([id, e]) => {
@@ -3981,11 +3938,10 @@ function karteGanzSicher(k) {
   [...new Set([...LERN_RICHTUNGEN.filter((x) => richtungOk(k, x)), "it-de-h"])].forEach((x) => { if (!istAussortiert(k.id, x)) richtungSicherSetzen(k.id, x, true); });
 }
 // Die Hör-Dialoge gibt es nicht mehr: ihre Merker (dlg:…) aus dem Lernstand entfernen. Läuft bei jedem Start, ohne Schaden.
-function dialogMerkerEntfernen() {
-  const weg = Object.keys(S.grammatik).filter((k) => k.startsWith("dlg:"));
-  if (!weg.length) return;
-  weg.forEach((k) => delete S.grammatik[k]);
-  speichern();
+function dialogMerkerEntfernen(s = S) { // auch vor dem Abgleich auf den Stand vom anderen Gerät anwenden, sonst kommen die Merker von dort zurück
+  const weg = Object.keys(s.grammatik || {}).filter((k) => k.startsWith("dlg:"));
+  weg.forEach((k) => delete s.grammatik[k]);
+  return weg.length > 0;
 }
 // Einmalig: Karten, bei denen 👁️ lesen schon läuft, 🗣️ sprechen / ✍️ schreiben aber noch ganz neu sind, werden gestaffelt eingeplant
 // (je Tag ein paar Karten) – sie tauchen im „Neues entdecken“ nicht mehr auf, sondern kommen von selbst beim Wiederholen dran.
@@ -5227,7 +5183,7 @@ async function syncHolen() {
   const j = await r.json(); syncSha = j.sha;
   const fern = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))));
   const vorher = syncInhalt(S);
-  uebungsKennungenUmstellen(fern); // das andere Gerät hat evtl. noch die alten Übungs-Kennungen
+  dialogMerkerEntfernen(fern);
   zusammenfuehren(S, fern);
   eigeneKartenEinbauen(); // Karten, die auf dem anderen Gerät hinzugefügt wurden
   syncLetzterInhalt = syncInhalt(fern);
@@ -5756,10 +5712,8 @@ function route(zurueck) {
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle
 }
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
-if (!S.uebungenUmstellung) { try { localStorage.setItem("italienisch-app-v1-vor-uebungs-uuid", JSON.stringify(S)); } catch (e) {} S.uebungenUmstellung = Date.now(); }
-if (uebungsKennungenUmstellen(S)) speichern(); // Übungs-Kennungen: Texte → UUIDs
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
-dialogMerkerEntfernen(); // Merker der entfernten Hör-Dialoge aus dem Lernstand löschen
+if (dialogMerkerEntfernen()) speichern(); // Merker der entfernten Hör-Dialoge aus dem Lernstand löschen
 richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)
 neuThemenVorbelegen(); // einmalig: Themen mit begonnenen Karten für „Neues entdecken“ vorab anhaken
 satzFehlerNachholen(); // Wortstellungs-Fehler aus der Fehleranalyse auch bei „Satzbau“ vormerken (je Eintrag einmal)

@@ -1610,7 +1610,10 @@ function empfehlungHinweis(a) {
 const LERNWEG_AB = 80;
 const pz = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
 const verbeProzent = (filter) => { const vs = ALLE_VERBEN.filter(filter); return vs.length ? Math.round(vs.reduce((s, v) => s + verbStand(v).prozent, 0) / vs.length) : 0; };
-const lueckenProzent = (id) => (LUECKEN[id] ? gStandSumme(LUECKEN[id].saetze.map((x) => "lk:" + id + ":" + x.s)).prozent : 0);
+// Schlüssel eines Lückensatzes im Lernstand: „lk:<Übung>:<Satz>“. Wird der angezeigte Satz später geändert, bleibt der alte Text als `k` stehen,
+// damit der Lernstand dranbleibt.
+const lkKey = (setId, x) => "lk:" + setId + ":" + (x.k || x.s);
+const lueckenProzent = (id) => (LUECKEN[id] ? gStandSumme(LUECKEN[id].saetze.map((x) => lkKey(id, x))).prozent : 0);
 // große Übungen (Artikel, Fragen): Anteil der sitzenden – gemessen an mindestens „min“ geübten
 const poolProzent = (prefix, min) => { const keys = Object.keys(S.grammatik).filter((k) => k.startsWith(prefix)); return pz(keys.filter((k) => gStand(k).art === "sitzt").length, Math.max(keys.length, min)); };
 const verstandenZahl = () => ALLE_KARTEN.filter((k) => istGelernt(k.id, "it-de")).length;
@@ -1857,12 +1860,36 @@ function kartenRunde(liste, extra = {}) {
   sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, ...extra };
   return extra.ersetzen ? ersetzeDurch("karte") : geheZu("karte");
 }
+// Falsche Antworten (deutsche Übersetzungen) zu einer Karte: die ÄHNLICHSTEN anderen Karten statt zufälliger. Ähnlich = gleiche Art (Wort/Phrase),
+// ähnliche Länge, gleiche italienische oder deutsche Wörter, gleicher Wortanfang (dagli → dalla, dallo), gleiches Thema. Ein bisschen Zufall bleibt,
+// damit nicht immer dieselben drankommen. Richtige Alternativen und Antworten, die in der richtigen stecken (oder umgekehrt), werden nie angeboten.
+function aehnlicheUebersetzungen(k, pool, n = 3) {
+  const norm = (s) => String(s).toLowerCase().replace(/[.,!?;:¿¡"«»()]/g, " ").replace(/\s+/g, " ").trim();
+  const woerter = (s) => norm(s).split(" ").filter(Boolean);
+  const kt = woerter(k.it), kd = new Set(woerter(k.de).filter((w) => w.length > 2)), kz = new Set(kt);
+  const ziel = norm(k.de), richtig = new Set([ziel, ...((window.KARTEN_ALTERNATIVEN_DE || {})[k.id] || []).map(norm)]);
+  const gesehen = new Set(), bewertet = [];
+  pool.forEach((x) => {
+    const d = norm(x.de);
+    if (x.id === k.id || !d || gesehen.has(d) || richtig.has(d) || d.includes(ziel) || ziel.includes(d)) return;
+    gesehen.add(d);
+    const xt = woerter(x.it);
+    let p = x.art === k.art ? 3 : 0;
+    p -= Math.abs(xt.length - kt.length) * 1.5 + Math.abs(x.it.length - k.it.length) / 10;
+    p += xt.filter((w) => kz.has(w)).length * 3;
+    p += xt[0] && kt[0] && xt[0].slice(0, 2) === kt[0].slice(0, 2) ? 1.5 : 0;
+    p += woerter(x.de).filter((w) => w.length > 2 && kd.has(w)).length * 1.5;
+    p += x.thema && x.thema === k.thema ? 1 : 0;
+    bewertet.push({ de: x.de, p: p + Math.random() * 1.5 });
+  });
+  return bewertet.sort((a, b) => b.p - a.p).slice(0, n).map((b) => b.de);
+}
 // Hilfe „Auswählen“: die richtige Übersetzung plus drei falsche – je Karte und Position immer dieselben
 function wahlOptionen(k) {
   const m = (sitzung.wahlMerk = sitzung.wahlMerk || {}), id = k.id + "#" + sitzung.pos;
   if (!m[id]) {
-    const quelle = sitzung.wahlPool && sitzung.wahlPool.length > 3 ? sitzung.wahlPool : ALLE_WOERTER;
-    const falsche = mischen([...new Set(quelle.filter((x) => x.de !== k.de).map((x) => x.de))]).slice(0, 3);
+    const quelle = sitzung.wahlPool && sitzung.wahlPool.length > 3 ? sitzung.wahlPool : ALLE_KARTEN;
+    const falsche = aehnlicheUebersetzungen(k, quelle);
     m[id] = mischen([k.de, ...falsche]);
   }
   return m[id];
@@ -2146,7 +2173,7 @@ function kursTeile(K, B) {
   // eine Eintragung = ganze Satz-Gruppe (Kennung) oder { set, nr: [Nummern] } = nur diese Sätze der Gruppe
   const saetze = B.saetze.flatMap((e) => {
     const set = typeof e === "string" ? e : e.set; if (!LUECKEN[set]) return [];
-    return LUECKEN[set].saetze.map((x, i) => ({ set, x, i, key: "lk:" + set + ":" + x.s })).filter((y) => typeof e === "string" || e.nr.includes(y.i));
+    return LUECKEN[set].saetze.map((x, i) => ({ set, x, i, key: lkKey(set, x) })).filter((y) => typeof e === "string" || e.nr.includes(y.i));
   });
   const texte = B.id === "mix" ? K.bausteine.flatMap((b) => b.wendungen) : B.wendungen;
   const gesehen = new Set(), karten = [];
@@ -2664,7 +2691,7 @@ function ungesehen(key) {
   if (!kartenText || kartenAnzahl !== ALLE_KARTEN.length) { kartenText = new Map(); ALLE_KARTEN.forEach((k) => { const t = k.it.toLowerCase().trim(); if (!kartenText.has(t)) kartenText.set(t, k); }); kartenAnzahl = ALLE_KARTEN.length; }
   if (!satzDe) {
     satzDe = new Map();
-    Object.entries(window.LUECKEN || {}).forEach(([id, set]) => (set.saetze || []).forEach((x) => { try { satzDe.set("lk:" + id + ":" + x.s, lueckeFuellen(x.s, x.a)); } catch (e) {} }));
+    Object.entries(window.LUECKEN || {}).forEach(([id, set]) => (set.saetze || []).forEach((x) => { try { satzDe.set(lkKey(id, x), lueckeFuellen(x.s, x.a)); } catch (e) {} }));
     (window.CE_CI_SONO || []).forEach((x) => { try { satzDe.set("ce:" + x.s, lueckeFuellen(x.s, x.a)); } catch (e) {} });
   }
   const text = satzDe.get(key) || (String(key).startsWith("satz:") ? String(key).slice(5) : null);
@@ -2735,7 +2762,7 @@ function lueckeFett(s, a) { const teile = String(a).split(" … "); let i = 0; r
 function lueckenSeite(setId) {
   const set = LUECKEN[setId]; if (!set) return geheZu("grammatik");
   setzeKopf("🧷 " + set.titel, "grammatik");
-  const keys = set.saetze.map((x) => "lk:" + setId + ":" + x.s), st = gStandSumme(keys);
+  const keys = set.saetze.map((x) => lkKey(setId, x)), st = gStandSumme(keys);
   zeige(`
     <button class="btn voll" id="lkUeben" style="min-height:60px;font-size:19px">▶ 10 Lückensätze üben</button>
     <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
@@ -3119,7 +3146,7 @@ function diktatAufgabe(k) {
   };
 }
 function hoerAufgabe(k, pool) {
-  const falsche = mischen([...new Set(pool.filter((x) => x.de !== k.de).map((x) => x.de))]).slice(0, 3);
+  const falsche = aehnlicheUebersetzungen(k, pool);
   return {
     frage: `<div class="leise">Was bedeutet das?</div>
       <div class="mitte-zentriert" style="margin:8px 0;flex-direction:row;justify-content:center">${lautBtn(k.it)}${langsamBtn(k.it)}</div>`,
@@ -3556,7 +3583,7 @@ function lueckeFuellen(s, a) {
   return s.replace(/___/g, () => teile[Math.min(i++, teile.length - 1)]);
 }
 function lueckeAufgabe(setId, x) {
-  const set = LUECKEN[setId], key = "lk:" + setId + ":" + x.s;
+  const set = LUECKEN[setId], key = lkKey(setId, x);
   const amAnfang = x.s.startsWith("___");
   const gross = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const optionen = x.o ? mischen(x.o) : set.optionen.map((o) => (amAnfang ? gross(o) : o));
@@ -3615,7 +3642,7 @@ function grammatikTopf(specs, themen) {
     }
     if (sp.ce) CE_CI_SONO.forEach((x) => topf.push({ gruppe: gi, key: "ce:" + x.s, bau: () => gStufe(ceAufgabe(x), "ce:" + x.s, "satz") }));
     if (sp.zahlen) ZAHLEN_POOL.forEach((n) => topf.push({ gruppe: gi, key: "zahl:" + n, bau: () => zahlAufgabe(n) }));
-    if (sp.luecke && LUECKEN[sp.luecke]) LUECKEN[sp.luecke].saetze.forEach((x) => topf.push({ gruppe: gi, key: "lk:" + sp.luecke + ":" + x.s, bau: () => gStufe(lueckeAufgabe(sp.luecke, x), "lk:" + sp.luecke + ":" + x.s, "satz") }));
+    if (sp.luecke && LUECKEN[sp.luecke]) LUECKEN[sp.luecke].saetze.forEach((x) => topf.push({ gruppe: gi, key: lkKey(sp.luecke, x), bau: () => gStufe(lueckeAufgabe(sp.luecke, x), lkKey(sp.luecke, x), "satz") }));
   });
   return topf;
 }
@@ -4100,7 +4127,7 @@ function fehlerFuerClaude() {
     else if (art === "art") zeilen.push(`Artikel: ${wert}`);
     else if (art === "ce") { const x = CE_CI_SONO.find((c) => c.s === wert); if (x) zeilen.push(`c'è / ci sono: ${x.s.replace("___", x.a)}`); }
     else if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.s === wert); if (x) zeilen.push(`Verb im Satz: ${x.s.replace("___", konjugiere(ALLE_VERBEN.find((v) => v.inf === x.inf))[x.p])}`); }
-    else if (art === "lk") { const set = LUECKEN[rest[0]], s = rest.slice(1).join(":"), x = set && set.saetze.find((c) => c.s === s); if (x) zeilen.push(`${set.titel}: ${lueckeFuellen(x.s, x.a).replace(" → ", " = ")}`); }
+    else if (art === "lk") { const set = LUECKEN[rest[0]], s = rest.slice(1).join(":"), x = set && set.saetze.find((c) => (c.k || c.s) === s); if (x) zeilen.push(`${set.titel}: ${lueckeFuellen(x.s, x.a).replace(" → ", " = ")}`); }
     else if (art === "zahl") zeilen.push(`Zahl: ${wert} = ${zahlMitAkzent(+wert)}`);
     else if (art === "uhr") zeilen.push(`Uhrzeit: ${rest[0]}:${String(rest[1]).padStart(2, "0")} = ${uhrText(+rest[0], +rest[1])}`);
     else if (art === "satz") zeilen.push(`Satzbau: ${wert}`);
@@ -4257,7 +4284,7 @@ function schwacheGrammatik() {
     if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.s === wert); if (x) aufgaben.push(vsatzAufgabe(x)); }
     if (art === "zahl") aufgaben.push(zahlAufgabe(+wert));
     if (art === "uhr") aufgaben.push(uhrAufgabe(+rest[0], +rest[1]));
-    if (art === "lk") { const setId = rest[0], s = rest.slice(1).join(":"); const x = LUECKEN[setId] && LUECKEN[setId].saetze.find((c) => c.s === s); if (x) aufgaben.push(lueckeAufgabe(setId, x)); }
+    if (art === "lk") { const setId = rest[0], s = rest.slice(1).join(":"); const x = LUECKEN[setId] && LUECKEN[setId].saetze.find((c) => (c.k || c.s) === s); if (x) aufgaben.push(lueckeAufgabe(setId, x)); }
   });
   return aufgaben;
 }
@@ -4683,7 +4710,7 @@ function musterBausteine(m, r, f) {
   const gross = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   Object.entries(LUECKEN).forEach(([setId, set]) => set.saetze.forEach((x) => {
     const opt = (x.o || set.optionen || []).map(musterNorm);
-    const tid = typId(m, r, "lk:" + setId + ":" + x.s);
+    const tid = typId(m, r, lkKey(setId, x));
     if (musterNorm(x.a) === r && opt.includes(f) && !typWeg(tid)) aufgaben.push(() => musterWerten(lueckeAufgabe(setId, x), m, tid));
   }));
   const wortRe = new RegExp("(^|[\\s'’])(" + r.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=[\\s.,!?;:]|$)", "i");
@@ -4805,7 +4832,7 @@ const fehlerId = (m) => "fehler:" + [m.falsch, m.richtig].sort().join(" / ");
 function grammatikZiel(key) {
   const m = String(key).match(/^(lk|vsatz|ce|verb|art|satz|zahl|uhr|dialog):(.*)$/); if (!m) return null;
   const art = m[1], rest = m[2];
-  if (art === "lk") { const i = rest.indexOf(":"), x = LUECKEN[rest.slice(0, i)] && LUECKEN[rest.slice(0, i)].saetze.find((y) => y.s === rest.slice(i + 1)); return x ? { id: key, it: lueckeFuellen(x.s, x.a).replace(/\s*\([^)]*\)/g, ""), de: x.de || "" } : null; }
+  if (art === "lk") { const i = rest.indexOf(":"), x = LUECKEN[rest.slice(0, i)] && LUECKEN[rest.slice(0, i)].saetze.find((y) => (y.k || y.s) === rest.slice(i + 1)); return x ? { id: key, it: lueckeFuellen(x.s, x.a).replace(/\s*\([^)]*\)/g, ""), de: x.de || "" } : null; }
   if (art === "vsatz") { const x = VERB_SAETZE.find((y) => y.s === rest), v = x && ALLE_VERBEN.find((y) => y.inf === x.inf); return x && v ? { id: key, it: x.s.replace("___", konjugiere(v)[x.p]), de: x.de } : null; }
   if (art === "ce") { const x = CE_CI_SONO.find((y) => y.s === rest); return x ? { id: key, it: x.s.replace("___", x.a), de: x.de } : null; }
   if (art === "verb") { const j = rest.lastIndexOf(":"), v = ALLE_VERBEN.find((y) => y.inf === rest.slice(0, j)), p = +rest.slice(j + 1); return v ? { id: key, it: PERSONEN[p].split("/")[0] + " " + konjugiere(v)[p], de: v.inf + " = " + v.de } : null; }

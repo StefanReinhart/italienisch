@@ -11,6 +11,8 @@ window.ABGELEHNTE_ANTWORTEN = {
 // KARTEN_ALTERNATIVEN: italienische Antworten (Deutsch → Italienisch), KARTEN_ALTERNATIVEN_DE: deutsche (Italienisch → Deutsch).
 // Format:  "kennung": ["andere richtige Antwort", …],
 window.KARTEN_ALTERNATIVEN = {
+  "725c52b3-07cd-5852-8d77-68476e7809e3": ["Parla a voce bassa, il bambino dorme.", "Parla a voce più bassa, il bambino dorme.", "Parla piano, il bambino dorme."], // Parla più piano, il bambino dorme.
+  "daa0fd67-b0af-5d59-abec-c28eac08899e": ["Si chiama Paolo."], // Lui si chiama Paolo.
   "ae91a486-b1ba-5a4a-be2d-ce7682543a96": ["Non lo so."], // Non so.
   "0b2b3585-3be4-5275-a4c4-e4f66941b12c": ["Ha settanta anni."], // Ha settant'anni.
   "d4204b7d-91b9-59a3-ba76-42b5be5afe77": ["Ritorno tra due giorni.", "Torno fra due giorni.", "Ritorno fra due giorni."], // Torno tra due giorni.
@@ -416,7 +418,8 @@ window.HINWEISE = {
   "067e4edb-4f98-539f-a8df-b326fd9aa9b5": "Può = können Sie (von potere) + Grundform parlare. più = mehr: più lentamente heißt wörtlich „mehr langsam“ = langsamer. So bildet man im Italienischen fast jeden Vergleich: più grande (größer), più caro (teurer), più piccolo (kleiner). Mit non … più heißt es „nicht mehr“: Non ho più tempo. Mit du: Puoi parlare più lentamente? Etwas langsamer = un po' più lentamente. Statt lentamente geht auch piano (Può parlare più piano?) – piano heißt langsam UND leise und ist im Gespräch sogar häufiger.", // Può parlare più lentamente?
   "a30edabd-1981-5bcb-9b26-937a16d56bbd": "Lei (Sie) darf man weglassen: Come si chiama? ist genauso richtig und üblicher. Lei sagt man nur zur Betonung oder damit klar ist, dass „Sie“ gemeint ist – denn Come si chiama? kann auch „Wie heißt er/sie?“ bedeuten.", // Come si chiama Lei?
   "0b77551b-79d9-508e-836a-bb4c3b6362ef": "piano = langsam (auch: leise) – im Gespräch häufiger als lentamente. Beides ist richtig: Puoi parlare un po' più lentamente? Mit Sie: Può parlare un po' più piano?", // Puoi parlare un po' più piano?
-  "725c52b3-07cd-5852-8d77-68476e7809e3": "piano heißt leise UND langsam – hier leise, das macht der Zusammenhang klar (das Kind schläft). Ganz eindeutig leise: a voce bassa (mit leiser Stimme). Lauter = più forte.", // Parla più piano, il bambino dorme.
+  "725c52b3-07cd-5852-8d77-68476e7809e3": "piano heißt leise UND langsam – hier leise, das macht der Zusammenhang klar (das Kind schläft). Ganz eindeutig leise: a voce bassa (mit leiser Stimme). Lauter = più forte. Du: parla – Sie: parli (Parli a voce bassa, signora).", // Parla più piano, il bambino dorme.
+  "daa0fd67-b0af-5d59-abec-c28eac08899e": "Das „lui“ (er) darf wegfallen: Si chiama Paolo. = Er heißt Paolo. Italienisch lässt das Subjekt meist weg, weil die Verbform schon zeigt, wer gemeint ist (si chiama = er/sie heißt). Mit „lui“ betont man den Gegensatz: Lui si chiama Paolo, lei si chiama Anna.", // Lui si chiama Paolo.
   "42a9332e-e090-5950-8598-10b31b302f68": "a voce bassa = mit leiser Stimme – eindeutig „leise“, nicht „langsam“. Mit Sie: Può parlare a voce più bassa? Gegenteil: Puoi parlare più forte? (lauter).", // Puoi parlare a voce più bassa?
   "445707fe-fff0-5536-be1d-ad0fe74addb0": "un po' più = etwas mehr → un po' più lentamente = etwas langsamer. Statt lentamente geht auch piano: Può parlare un po' più piano?", // Può parlare un po' più lentamente?
   "31ed6204-686b-5b64-874f-952b64fb07f8": "Auch richtig: Cosa fai stasera? / Che cosa fai stasera? – „che“ allein ist am umgangssprachlichsten.", // Che fai stasera?

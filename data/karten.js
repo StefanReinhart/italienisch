@@ -9,7 +9,7 @@
 window.KARTEN = `
 # 👋 Begrüßen & Vorstellen – Wörter (19)
 db0ed440-ecaf-59bf-8aa1-fd63bb27ca1a | 6376adc3-f05f-5b2e-b9c8-7f482dcf9c07 | A1 | W | infinito | unendlich (Grazie infinite! = tausend Dank)
-9f7c3c33-ff77-5fa9-ba43-c0b29a415033 | 6376adc3-f05f-5b2e-b9c8-7f482dcf9c07 | A1 | W | darci | uns (einander) geben – dare + ci; darci del tu = uns duzen
+9f7c3c33-ff77-5fa9-ba43-c0b29a415033 | 6376adc3-f05f-5b2e-b9c8-7f482dcf9c07 | A1 | W | darci | uns (einander) geben
 a001d746-5330-533c-a606-50107046f667 | 6376adc3-f05f-5b2e-b9c8-7f482dcf9c07 | A1 | W | tutto | alles, ganz
 897600cd-5dee-590c-a18c-f424a321c00a | 6376adc3-f05f-5b2e-b9c8-7f482dcf9c07 | A1 | W | bene | gut (wie: mir geht es gut)
 fd59db54-20b5-5b0c-8dce-a8381dfc3f12 | 6376adc3-f05f-5b2e-b9c8-7f482dcf9c07 | A1 | W | lentamente | langsam (wie man etwas tut: langsam fahren)

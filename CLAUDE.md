@@ -100,6 +100,10 @@ und optional `verlassen(aufgabe)` / `beimBlaettern()`. **Weiter, Zurück und die
 - Pausiert: `S.aussortiert[schlüssel] = { aus: true, bis: Datum }` (2–4 Wochen); `ausAn` = nur Aussortiert, `pausAn` = Pause, `istWeg` = beides (fürs Auswählen).
 - Hören üben und Schreiben üben sind „Heute üben“ nur mit einer Richtung (gleiche Reihenfolge `faelligSortiert`, gemeinsames Tageslimit).
 
+## Regeln für neuen Code
+
+Ausführlich in `UMBAU-DATEIEN.md` (Abschnitt „Regeln für neuen Code“). Kurz: neuer Code kommt in den thematisch passenden Abschnitt (nie einfach ans Ende); eine Funktion höchstens etwa 80 Zeilen, längere von Anfang an in Zusammenstellen · Zeichnen · Verdrahten teilen; neue Übungen nur über `rundeNeu` und `uebungsKarte`; kein Code, der beim Laden sofort läuft (außer dem Start der App); keine neuen globalen Variablen für den Zustand einer Übung; neues Verhalten bekommt einen Test, Ersetztes wird im selben Schritt gelöscht; neue Datei = in `index.html` **und** `sw.js` eintragen; Daten gehören nach `data/`.
+
 ## Lernstand-Abgleich
 
 Die App sichert den Lernstand (mit GitHub-Schlüssel) als `lernstand.json` auf dem Zweig **`lernstand`**

@@ -84,6 +84,19 @@ Die Zeilenbereiche sind die heutigen Abschnittsgrenzen; vor dem Schnitt wird jed
 | Fehlersuche: „Wo stand das vorher?“ | Commit-Beschreibung nennt jede Verschiebung; `git log --follow` hilft bei Dateien nicht, daher Schritt 1 als ein einzelner Commit |
 | Handy-Cache alt | Versionsnummer wird wie immer erhöht; nach Schritt 1 einmal die App auf dem Handy neu öffnen und prüfen |
 
+## Regeln für neuen Code (gelten ab jetzt – auch vor der Aufteilung)
+1. **Gehört zu einem Abschnitt:** Neuer Code kommt in den Abschnitt (Überschrift `// ---------- … ----------`), zu dem er thematisch passt – nie ans Ende der Datei „weil dort Platz ist“. Passt kein Abschnitt, kommt ein neuer Abschnitt an die passende Stelle (nach der Aufteilung: in die passende Datei; Zuordnung siehe Tabelle oben).
+2. **Eine neue Übung** liefert nur ihre Aufgabe (Zustand, Zeichnen, Prüfen, Bewerten) und läuft über `rundeNeu` und `uebungsKarte` (siehe `CLAUDE.md`, Abschnitt Runden-Steuerung). Weiter, Zurück und die Schalter werden nie nachgebaut; es gibt keine Sonderansicht beim Zurückblättern.
+3. **Länge:** Eine Funktion hat höchstens etwa **80 Zeilen**. Wird sie länger, wird sie beim Schreiben in „Daten zusammenstellen“, „Bildschirm zeichnen“ und „Knöpfe verdrahten“ geteilt. Bestehende lange Funktionen (`karteZeigen`, `einstellungen`, `quizZeigen`, `sprechenZeigen`) werden in Schritt 3 gekürzt, nicht länger gemacht.
+4. **Kein Code beim Laden:** Außer den fünf Stellen unter „Technische Regeln“ Punkt 4 läuft beim Laden nichts. Neue Startaufgaben gehören in `js/16-start.js` (bis zur Aufteilung: an den Anfang des Starts am Ende von `app.js`).
+5. **Globale Variablen** nur, wenn sie wirklich über mehrere Bildschirme gelten (Lernstand, Runde). Zustand einer Übung gehört in die Runde bzw. die Aufgabe, nicht in ein neues `let`.
+6. **Neue Datei:** In `index.html` (richtige Stelle in der Reihenfolge) **und** in `DATEIEN` in `sw.js` eintragen. Das Veröffentlichungsskript bricht ab, wenn eins fehlt (kommt in Schritt 0).
+7. **Test:** Neues Verhalten bekommt einen Test in `tests/tests.js`, bevor es veröffentlicht wird. Gelöscht oder umgebaut wird ein Verhalten nur zusammen mit seinem Test.
+8. **Daten statt Code:** Karten, Hinweise, Antwortmuster, Grammatik-Sätze, Postfach gehören in `data/` (siehe `CLAUDE.md`), nicht in `app.js`.
+9. **Namen:** Funktionen und Konstanten deutsch und sprechend (`karteNeuBewerten`, `istWeg`); Schlüssel für Lernstand und Aufgaben nur über die vorhandenen Hilfen (`schluessel`, `lkKey`, `satzKey` …), nie von Hand zusammengesetzt.
+10. **Aufräumen:** Wer eine Funktion ersetzt, löscht die alte im selben Schritt. Tote Funktionen und Stile werden nicht stehen gelassen.
+11. **Ein Chat gleichzeitig** ändert den Code; vor einem Umbau auf beiden PCs veröffentlichen und synchronisieren.
+
 ## Was nicht Teil dieses Umbaus ist
 - Kein Build-Werkzeug, keine Module (`import`), kein Framework: das bliebe ein eigener, viel größerer Schritt.
 - Keine Änderung am Aussehen, an Daten oder am Lernstand.

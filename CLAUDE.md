@@ -46,7 +46,7 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
      dieser Karte (hinweise.js) – nicht nur im Postfach. Gilt eine genannte Variante als richtig, auch in
      KARTEN_ALTERNATIVEN eintragen.
 4. Einträge mit `"typ": "antwort"` sind Antworten aus „Frage & Antwort“, bei denen der Nutzer fragt
-   „War meine Antwort richtig?“ (zählen in der App NICHT automatisch als richtig) (`id` = Kennung der Frage, z. B. `dialog:Che cosa prendi?`, `frage`, `antwort`). Prüfen:
+   „War meine Antwort richtig?“ (zählen in der App NICHT automatisch als richtig) (`id` = Kennung der Frage, z. B. `dialog:<UUID der Frage>` (UUID steht als `id` in `data/gespraech.js`), `frage`, `antwort`). Prüfen:
    - **Richtig:** in `data/gespraech.js` bei dieser Frage ein passendes, möglichst allgemeines Antwortmuster
      ergänzen (Schreibweise steht oben in der Datei), damit es auf allen Geräten erkannt wird.
    - **Falsch:** in `data/hinweise.js` unter `window.ABGELEHNTE_ANTWORTEN` eintragen
@@ -96,6 +96,10 @@ zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, i
   Wörterbuch und Phrasenbuch
   sind Ansichten über alle Karten (Art W bzw. P) – dafür nichts extra pflegen. Neue Grundformen also als `W`-Karte
   eintragen. Unregelmäßige Verben zusätzlich in `data/verbformen.js` (`VERBEN_FORMEN_EXTRA`).
+- **Übungsaufgaben** haben ebenfalls eine UUID als `id`: Lückensätze (`LUECKEN`), `VERB_SAETZE`, `CE_CI_SONO` (je Objekt `{ id: "…", s: …`), Satzbau-Sätze
+  (`data/saetze.js`, dritte Spalte) und Fragen (`data/gespraech.js`). Schlüssel im Lernstand, in `hinweise.js`, `postfach.js` und `rueckmeldungen.js`:
+  `lk:<Übung>:<UUID>`, `vsatz:<UUID>`, `ce:<UUID>`, `satz:<UUID>`, `dialog:<UUID>`, `art:<UUID der Karte>`. Der Satztext darf sich ändern. Neue
+  Aufgabe = neue UUID. `veroeffentlichen.ps1` prüft, dass alle UUIDs gültig und im ganzen Projekt eindeutig sind.
 - Neue Datendateien in `index.html` UND in die Liste in `sw.js` eintragen.
 - Vor dem Veröffentlichen lokal testen (`lokal-starten.ps1 -OhneBrowser`), auch mit leerem Lernstand.
 

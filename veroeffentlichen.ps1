@@ -83,13 +83,32 @@ try {
     if ($f[4] -eq '' -or $f[5] -eq '') { $probleme.Add("$kurz : Italienisch oder Deutsch fehlt") }
   }
   if ($anzahl -eq 0) { $probleme.Add("In data\karten.js wurden keine Karten gefunden.") }
+  # Übungsaufgaben (Lückensätze, Verben im Satz, c'è / ci sono, Satzbau, Fragen): jede hat eine UUID, die im ganzen Projekt nur einmal vorkommt
+  $aufgaben = 0
+  foreach ($datei in "data\grammatik.js", "data\grammatik-a1.js", "data\grammatik-pron.js", "data\gespraech.js") {
+    foreach ($m in [regex]::Matches([IO.File]::ReadAllText("$PSScriptRoot\$datei", $utf8), '(?m)^\s*\{ id: "([^"]*)", (?:k|s|f): "')) {
+      $aufgaben++; $k = $m.Groups[1].Value
+      if ($k -notmatch $uuid) { $probleme.Add("In $datei ist eine Aufgaben-Kennung keine UUID: $k") }
+      elseif ($gesehen.ContainsKey($k)) { $probleme.Add("In $datei kommt die Kennung $k doppelt vor.") }
+      else { $gesehen[$k] = $datei }
+    }
+  }
+  foreach ($z in ([IO.File]::ReadAllText("$PSScriptRoot\data\saetze.js", $utf8) -split "`n")) {
+    $f = $z.Trim() -split ' \| '
+    if ($f.Count -ne 3 -or $z.Trim().StartsWith('//') -or $z.Trim().StartsWith('window.')) { continue }
+    $aufgaben++; $k = $f[2]
+    if ($k -notmatch $uuid) { $probleme.Add("In data\saetze.js ist eine Kennung keine UUID: $k") }
+    elseif ($gesehen.ContainsKey($k)) { $probleme.Add("In data\saetze.js kommt die Kennung $k doppelt vor.") }
+    else { $gesehen[$k] = "data\saetze.js" }
+  }
+  if ($aufgaben -eq 0) { $probleme.Add("Es wurden keine Übungsaufgaben mit Kennung gefunden.") }
   foreach ($datei in "data\postfach.js", "data\rueckmeldungen.js", "data\grammatik.js", "data\grammatik-a1.js", "data\grammatik-pron.js") {
     foreach ($m in [regex]::Matches([IO.File]::ReadAllText("$PSScriptRoot\$datei", $utf8), '\bthema: "([^"]*)"')) {
       if ($themen -notcontains $m.Groups[1].Value) { $probleme.Add("In $datei steht ein Thema, das es nicht gibt: $($m.Groups[1].Value)") }
     }
   }
   if ($probleme.Count -gt 0) { Fehler ("Die Karten oder Themen sind nicht in Ordnung - nichts wurde hochgeladen:`n  " + (($probleme | Select-Object -First 8) -join "`n  ") + $(if ($probleme.Count -gt 8) { "`n  ... und $($probleme.Count - 8) weitere" } else { "" })) }
-  Write-Host "      $anzahl Karten und $($themen.Count) Themen geprüft: alles in Ordnung."
+  Write-Host "      $anzahl Karten, $($themen.Count) Themen und $aufgaben Übungsaufgaben geprüft: alles in Ordnung."
 
   Write-Host "3/5 Erhöhe die Versionsnummer ..."
   $sw = [IO.File]::ReadAllText("$PSScriptRoot\sw.js", $utf8)

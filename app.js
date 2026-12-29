@@ -45,7 +45,8 @@ const ALLE_KARTEN = kartenZeilen(window.KARTEN);
 ALLE_KARTEN.forEach((k) => { if (!THEMA_NACH_ID[k.thema]) k.thema = AUFFANG_THEMA.id; if (k.art !== "W") k.art = "P"; if (k.niveau !== "A2") k.niveau = "A1"; }); // Tippfehler in der Datei fangen (die Prüfung beim Veröffentlichen meldet sie)
 const KARTE_NACH_ID = Object.fromEntries(ALLE_KARTEN.map((k) => [k.id, k]));
 const ALLE_WOERTER = ALLE_KARTEN.filter((k) => k.art === "W");
-const SAETZE_LISTE = zeilen(SAETZE);
+const SAETZE_LISTE = zeilen(SAETZE).map((x) => ({ it: x.it, de: x.de, id: x.kennung })); // id = UUID aus data/saetze.js (dritte Spalte)
+const SATZ_NACH_ID = Object.fromEntries(SAETZE_LISTE.map((x) => [x.id, x]));
 // Jedes Thema hat zwei Kartengruppen: Wörter (tw_<Thema>) und Phrasen (tp_<Thema>) – mehr Gruppen gibt es nicht.
 const GRUPPE_NACH_ID = {}, THEMA_KARTEN = {};
 // alle Karten eines Themas (auch aussortierte): erst die Wörter, dann die Phrasen
@@ -1610,9 +1611,9 @@ function empfehlungHinweis(a) {
 const LERNWEG_AB = 80;
 const pz = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
 const verbeProzent = (filter) => { const vs = ALLE_VERBEN.filter(filter); return vs.length ? Math.round(vs.reduce((s, v) => s + verbStand(v).prozent, 0) / vs.length) : 0; };
-// Schlüssel eines Lückensatzes im Lernstand: „lk:<Übung>:<Satz>“. Wird der angezeigte Satz später geändert, bleibt der alte Text als `k` stehen,
-// damit der Lernstand dranbleibt.
-const lkKey = (setId, x) => "lk:" + setId + ":" + (x.k || x.s);
+// Schlüssel einer Übungsaufgabe im Lernstand: Art + UUID der Aufgabe (der Satztext darf sich ändern). Lückensätze: lk:<Übung>:<UUID>
+const lkKey = (setId, x) => "lk:" + setId + ":" + x.id;
+const vsKey = (x) => "vsatz:" + x.id, ceKey = (x) => "ce:" + x.id, satzKey = (x) => "satz:" + x.id, artKey = (a) => "art:" + a.id;
 const lueckenProzent = (id) => (LUECKEN[id] ? gStandSumme(LUECKEN[id].saetze.map((x) => lkKey(id, x))).prozent : 0);
 // große Übungen (Artikel, Fragen): Anteil der sitzenden – gemessen an mindestens „min“ geübten
 const poolProzent = (prefix, min) => { const keys = Object.keys(S.grammatik).filter((k) => k.startsWith(prefix)); return pz(keys.filter((k) => gStand(k).art === "sitzt").length, Math.max(keys.length, min)); };
@@ -1633,7 +1634,7 @@ function lernwegStraenge() {
       { id: "g_unbestimmt", name: "un / uno / una / un'", ziel: "ein, eine", los: "uebung/unbestimmt", messen: () => lueckenProzent("unbestimmt") },
       { id: "g_mehrzahl", name: "Mehrzahl", ziel: "il figlio → i figli", los: "uebung/mehrzahl", messen: () => lueckenProzent("mehrzahl") },
       { id: "g_possessiv", name: "mio / mia / miei / mie", ziel: "mein, meine", los: "uebung/possessiv", messen: () => lueckenProzent("possessiv") },
-      { id: "g_ce", name: "c'è / ci sono", ziel: "es gibt", los: "cecisono", messen: () => gStandSumme(CE_CI_SONO.map((x) => "ce:" + x.s)).prozent },
+      { id: "g_ce", name: "c'è / ci sono", ziel: "es gibt", los: "cecisono", messen: () => gStandSumme(CE_CI_SONO.map(ceKey)).prozent },
       { id: "g_fragen", name: "Fragewörter", ziel: "chi, che cosa, dove, quando, come, perché …", los: "uebung/fragewoerter", messen: () => lueckenProzent("fragewoerter") },
       { id: "g_gespraech", name: "Frage & Antwort", ziel: "Fragen frei auf Italienisch beantworten", los: "gespraech", messen: () => poolProzent("dialog:", 20) }
     ] },
@@ -2532,11 +2533,11 @@ function grammatikMenue() {
       <button class="zeile" data-gehe="verben"><span class="sym">🔤</span><span class="mitte">Verben konjugieren<small>essere, avere, -are/-ere/-ire, unregelmäßige${hinweis(fv)}</small>${kursBalken(verbeProzent(() => true))}</span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="themen"><span class="sym">📚</span><span class="mitte">Themen<small>Zahlen, Uhrzeit, Familie, Essen … – je Thema alle Karten und 🧭 Thema üben</small>${kursBalken(gesamtGefestigt().prozent)}</span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="uebung/zahlen"><span class="sym">🔢</span><span class="mitte">Zahlen<small>0 bis 100 und mehr${hinweis(gFaellig("zahl:"))}</small>${kursBalken(poolProzent("zahl:", 20))}</span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small>${kursBalken(gStandSumme(VERB_SAETZE.map((x) => "vsatz:" + x.s)).prozent)}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="verbsatz"><span class="sym">✍️</span><span class="mitte">Verben im Satz (eintippen)<small>Die Verbform selbst schreiben – wirkt am stärksten${hinweis(gFaellig("vsatz:"))}</small>${kursBalken(gStandSumme(VERB_SAETZE.map(vsKey)).prozent)}</span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="tabellen"><span class="sym">📋</span><span class="mitte">Verbtabellen nachschlagen<small>Alle Formen zum Anhören</small></span><span class="pfeil">›</span></button>
       <button class="zeile" data-gehe="artikel"><span class="sym">🏷️</span><span class="mitte">Artikel üben<small>il, lo, la, l', i, gli, le${hinweis(fa)}</small>${kursBalken(poolProzent("art:", 30))}</span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="satzliste"><span class="sym">🧩</span><span class="mitte">Satzbau<small>Wörter in die richtige Reihenfolge bringen${hinweis(fs)}</small>${kursBalken(gStandSumme(SAETZE_LISTE.map((x) => "satz:" + x.it)).prozent)}</span><span class="pfeil">›</span></button>
-      <button class="zeile" data-gehe="cecisono"><span class="sym">📍</span><span class="mitte">c'è / ci sono<small>„es gibt“ – Einzahl oder Mehrzahl?${hinweis(gFaellig("ce:"))}</small>${kursBalken(gStandSumme(CE_CI_SONO.map((x) => "ce:" + x.s)).prozent)}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="satzliste"><span class="sym">🧩</span><span class="mitte">Satzbau<small>Wörter in die richtige Reihenfolge bringen${hinweis(fs)}</small>${kursBalken(gStandSumme(SAETZE_LISTE.map(satzKey)).prozent)}</span><span class="pfeil">›</span></button>
+      <button class="zeile" data-gehe="cecisono"><span class="sym">📍</span><span class="mitte">c'è / ci sono<small>„es gibt“ – Einzahl oder Mehrzahl?${hinweis(gFaellig("ce:"))}</small>${kursBalken(gStandSumme(CE_CI_SONO.map(ceKey)).prozent)}</span><span class="pfeil">›</span></button>
     </div>
     ${grammatikGruppenHtml(hinweis)}
     <p class="leise">Die App merkt sich deine Fehler: Was du falsch hattest, kommt bald wieder, was sitzt, erst zum nächsten Termin. Balken = Anteil, der sitzt.</p>
@@ -2556,12 +2557,12 @@ function ceAufgabe(x) {
   return {
     frage: `<div class="leise">${esc(x.de)}</div><div class="gross" style="font-size:24px">${esc(x.s).replace("___", "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</div>`,
     optionen, richtig: x.a, zwei: true, sprechen: ganz, erklaerung: ganz,
-    beiAntwort: (ok) => gBewerte("ce:" + x.s, ok), sicher: () => gSicher("ce:" + x.s), gKey: "ce:" + x.s
+    beiAntwort: (ok) => gBewerte(ceKey(x), ok), sicher: () => gSicher(ceKey(x)), gKey: ceKey(x)
   };
 }
 // Übung "Verben im Satz": Verbform selbst eintippen
 function vsatzAufgabe(x) {
-  const v = ALLE_VERBEN.find((y) => y.inf === x.inf), richtig = konjugiere(v)[x.p], key = "vsatz:" + x.s;
+  const v = ALLE_VERBEN.find((y) => y.inf === x.inf), richtig = konjugiere(v)[x.p], key = vsKey(x);
   const ganz = x.s.replace("___", richtig);
   return {
     frage: `<div class="leise">${esc(x.de)}</div><div class="gross" style="font-size:24px">${esc(x.s).replace("___", "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</div><div class="leise">Verb: <b>${esc(x.inf)}</b> (${esc(v.de)})</div>`,
@@ -2581,15 +2582,15 @@ function satzListeSeite(titel, knopf, zeilen, keys, los, schalter) {
     <div class="liste">${zeilen.map((z, i) => gZeile(keys[i], z.it, z.de ? esc(z.de) : "")).join("")}</div>`);
   document.getElementById("slUeben").onclick = los;
 }
-const satzbauListe = () => satzListeSeite("🧩 Satzbau", "▶ Satzbau üben", SAETZE_LISTE.map((x) => ({ it: esc(x.it), de: x.de })), SAETZE_LISTE.map((x) => "satz:" + x.it), () => { satz = null; geheZu("satzbau"); });
-const vsatzListe = () => satzListeSeite("✍️ Verben im Satz", "▶ 10 Sätze üben", VERB_SAETZE.map((x) => { const v = ALLE_VERBEN.find((y) => y.inf === x.inf); return { it: lueckeFett(x.s, v ? konjugiere(v)[x.p] : "…") + ` <span class="leise">(${esc(x.inf)})</span>`, de: x.de }; }), VERB_SAETZE.map((x) => "vsatz:" + x.s), vsatzStart);
-const ceListe = () => satzListeSeite("📍 c'è / ci sono", "▶ 10 Sätze üben", CE_CI_SONO.map((x) => ({ it: lueckeFett(x.s, x.a), de: x.de })), CE_CI_SONO.map((x) => "ce:" + x.s), ceStart, true);
+const satzbauListe = () => satzListeSeite("🧩 Satzbau", "▶ Satzbau üben", SAETZE_LISTE.map((x) => ({ it: esc(x.it), de: x.de })), SAETZE_LISTE.map(satzKey), () => { satz = null; geheZu("satzbau"); });
+const vsatzListe = () => satzListeSeite("✍️ Verben im Satz", "▶ 10 Sätze üben", VERB_SAETZE.map((x) => { const v = ALLE_VERBEN.find((y) => y.inf === x.inf); return { it: lueckeFett(x.s, v ? konjugiere(v)[x.p] : "…") + ` <span class="leise">(${esc(x.inf)})</span>`, de: x.de }; }), VERB_SAETZE.map(vsKey), vsatzStart);
+const ceListe = () => satzListeSeite("📍 c'è / ci sono", "▶ 10 Sätze üben", CE_CI_SONO.map((x) => ({ it: lueckeFett(x.s, x.a), de: x.de })), CE_CI_SONO.map(ceKey), ceStart, true);
 function vsatzStart() {
-  const aufgaben = gZiehen(VERB_SAETZE, (x) => "vsatz:" + x.s, 10).map(vsatzAufgabe);
+  const aufgaben = gZiehen(VERB_SAETZE, vsKey, 10).map(vsatzAufgabe);
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "verbsatz", titel: "Verben im Satz", nochmal: "verbsatz" });
 }
 function ceStart() {
-  const aufgaben = gZiehen(CE_CI_SONO, (x) => "ce:" + x.s, 10).map((x) => gStufe(ceAufgabe(x), "ce:" + x.s, "satz"));
+  const aufgaben = gZiehen(CE_CI_SONO, ceKey, 10).map((x) => gStufe(ceAufgabe(x), ceKey(x), "satz"));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "cecisono", titel: "c'è / ci sono", nochmal: "cecisono" });
 }
 function konjugiere(v) {
@@ -2692,9 +2693,9 @@ function ungesehen(key) {
   if (!satzDe) {
     satzDe = new Map();
     Object.entries(window.LUECKEN || {}).forEach(([id, set]) => (set.saetze || []).forEach((x) => { try { satzDe.set(lkKey(id, x), lueckeFuellen(x.s, x.a)); } catch (e) {} }));
-    (window.CE_CI_SONO || []).forEach((x) => { try { satzDe.set("ce:" + x.s, lueckeFuellen(x.s, x.a)); } catch (e) {} });
+    (window.CE_CI_SONO || []).forEach((x) => { try { satzDe.set(ceKey(x), lueckeFuellen(x.s, x.a)); } catch (e) {} });
   }
-  const text = satzDe.get(key) || (String(key).startsWith("satz:") ? String(key).slice(5) : null);
+  const text = satzDe.get(key) || (String(key).startsWith("satz:") ? (SATZ_NACH_ID[String(key).slice(5)] || KARTE_NACH_ID[String(key).slice(5)] || {}).it : null);
   if (!text) return false;
   const k = kartenText.get(text.toLowerCase().trim());
   return !!k && !RICHTUNGEN.some((r) => zustand(k.id, r));
@@ -2798,7 +2799,7 @@ function verbTabellen() {
 }
 const ARTIKEL_NOMEN = ALLE_WOERTER.map((w) => {
   const m = w.it.match(/^(il|lo|la|i|gli|le) (.+)$/) || w.it.match(/^(l')(.+)$/);
-  return m ? { artikel: m[1], nomen: m[2], de: w.de, ganz: w.it, thema: w.thema } : null;
+  return m ? { id: w.id, artikel: m[1], nomen: m[2], de: w.de, ganz: w.it, thema: w.thema } : null;
 }).filter(Boolean);
 function verbAufgabe(v, p) {
   const key = `verb:${v.inf}:${p}`, formen = konjugiere(v), richtig = formen[p];
@@ -2819,10 +2820,10 @@ function verbSchreibregel(v, p) {
 const artikelAufgabe = (a) => ({
   frage: `<div class="leise">Welcher Artikel passt?</div><div class="gross">___ ${esc(a.nomen)}</div>`,
   optionen: ["il", "lo", "la", "l'", "i", "gli", "le"], richtig: a.artikel, sprechen: a.ganz,
-  erklaerung: `${a.ganz} = ${a.de}`, zwei: true, beiAntwort: (ok) => gBewerte("art:" + a.ganz, ok), sicher: () => gSicher("art:" + a.ganz), gKey: "art:" + a.ganz
+  erklaerung: `${a.ganz} = ${a.de}`, zwei: true, beiAntwort: (ok) => gBewerte(artKey(a), ok), sicher: () => gSicher(artKey(a)), gKey: artKey(a)
 });
 function artikelStart() {
-  const aufgaben = gZiehen(ARTIKEL_NOMEN, (a) => "art:" + a.ganz, 10).map((a) => gStufe(artikelAufgabe(a), "art:" + a.ganz, "wort"));
+  const aufgaben = gZiehen(ARTIKEL_NOMEN, artKey, 10).map((a) => gStufe(artikelAufgabe(a), artKey(a), "wort"));
   quizStarten({ aufgaben, pos: 0, punkte: 0, zurueck: "grammatik", titel: "Artikel üben", nochmal: "artikel" });
 }
 
@@ -2993,7 +2994,7 @@ function kleinAnfang(w) {
 }
 function satzbauStart(pool, verlauf) {
   pool = pool && pool.length ? pool : SAETZE_LISTE;
-  const s = gZiehen(pool, (x) => "satz:" + x.it, 1)[0];
+  const s = gZiehen(pool, satzKey, 1)[0];
   const woerter = s.it.replace(/[.?!]$/, "").split(" ");
   woerter[0] = kleinAnfang(woerter[0]);
   let gemischt = mischen(woerter.map((w, i) => ({ w, i })));
@@ -3012,7 +3013,7 @@ function satzbauZeigen() {
   if (!satz) return satzbauStart();
   if (satz.rueck != null) return satzbauRueckblick();
   const { s, gemischt, gewaehlt, geprueft } = satz;
-  const key = "satz:" + s.it;
+  const key = satzKey(s);
   const fertig = gewaehlt.length === gemischt.length;
   const eingabe = gewaehlt.map((k) => gemischt[k].w).join(" ");
   const richtig = fertig && eingabe === satz.woerter.join(" ");
@@ -3060,7 +3061,7 @@ function satzbauZeigen() {
 }
 // Schon gelöste Sätze noch einmal ansehen
 function satzbauRueckblick() {
-  const i = satz.rueck, v = satz.verlauf[i], key = "satz:" + v.s.it;
+  const i = satz.rueck, v = satz.verlauf[i], key = satzKey(v.s);
   zeige(uebungsKarte({
     kopf: "Schon gelöst:", haupt: esc(v.s.de),
     geloest: true, loesung: esc(v.s.it), ton: v.s.it,
@@ -3445,7 +3446,7 @@ function musterPasst(M, T, i = 0, j = 0) {
   const ok = m.seq.every((alts, k) => j + k < T.length && alts.includes(T[j + k]));
   return ok && musterPasst(M, T, i + 1, j + m.seq.length);
 }
-const GESPRAECH_THEMEN = GESPRAECH.map((t, ti) => ({ ...t, id: "g" + ti, fragen: t.fragen.map((q) => ({ ...q, key: "dialog:" + (q.id || q.f), muster: q.m.map(musterBauen) })) }));
+const GESPRAECH_THEMEN = GESPRAECH.map((t, ti) => ({ ...t, id: "g" + ti, fragen: t.fragen.map((q) => ({ ...q, key: "dialog:" + q.id, muster: q.m.map(musterBauen) })) }));
 const ALLE_FRAGEN = GESPRAECH_THEMEN.flatMap((t) => t.fragen);
 // Antworten, die man selbst als richtig markiert hat (auf diesem Gerät), in vereinfachter Schreibweise
 const antwortNorm = (t) => woerterVon(t).map((x) => x.n).join(" ");
@@ -3633,14 +3634,14 @@ function grammatikTopf(specs, themen) {
     if (sp.verben) sp.verben.forEach((inf) => {
       const v = ALLE_VERBEN.find((x) => x.inf === inf); if (!v) return;
       [0, 1, 2, 3, 4, 5].forEach((p) => topf.push({ gruppe: gi, key: `verb:${inf}:${p}`, bau: () => gStufe(verbAufgabe(v, p), `verb:${inf}:${p}`, "wort") }));
-      VERB_SAETZE.filter((x) => x.inf === inf).forEach((x) => topf.push({ gruppe: gi, key: "vsatz:" + x.s, bau: () => vsatzAufgabe(x) }));
+      VERB_SAETZE.filter((x) => x.inf === inf).forEach((x) => topf.push({ gruppe: gi, key: vsKey(x), bau: () => vsatzAufgabe(x) }));
     });
     if (sp.artikel) {
       let liste = themen ? ARTIKEL_NOMEN.filter((a) => themen.includes("tw_" + a.thema) || themen.includes("tp_" + a.thema)) : ARTIKEL_NOMEN;
       if (liste.length < 6) liste = ARTIKEL_NOMEN;
-      liste.forEach((a) => topf.push({ gruppe: gi, key: "art:" + a.ganz, bau: () => gStufe(artikelAufgabe(a), "art:" + a.ganz, "wort") }));
+      liste.forEach((a) => topf.push({ gruppe: gi, key: artKey(a), bau: () => gStufe(artikelAufgabe(a), artKey(a), "wort") }));
     }
-    if (sp.ce) CE_CI_SONO.forEach((x) => topf.push({ gruppe: gi, key: "ce:" + x.s, bau: () => gStufe(ceAufgabe(x), "ce:" + x.s, "satz") }));
+    if (sp.ce) CE_CI_SONO.forEach((x) => topf.push({ gruppe: gi, key: ceKey(x), bau: () => gStufe(ceAufgabe(x), ceKey(x), "satz") }));
     if (sp.zahlen) ZAHLEN_POOL.forEach((n) => topf.push({ gruppe: gi, key: "zahl:" + n, bau: () => zahlAufgabe(n) }));
     if (sp.luecke && LUECKEN[sp.luecke]) LUECKEN[sp.luecke].saetze.forEach((x) => topf.push({ gruppe: gi, key: lkKey(sp.luecke, x), bau: () => gStufe(lueckeAufgabe(sp.luecke, x), lkKey(sp.luecke, x), "satz") }));
   });
@@ -3785,6 +3786,50 @@ function themaSeite(id) {
 // ---------- Eigene Karten: aus Claudes Vorschlägen per Knopf hinzugefügt ----------
 // S.eigeneKarten["<UUID>"] = { it, de, thema (UUID eines Themas), niveau (A1 oder A2), art (W oder P), zuletzt, geloescht }
 // Sie werden beim Start in ihr Thema einsortiert und kommen sofort zum Üben dran.
+// ---------- Umstellung der Übungs-Kennungen (vorübergehend) ----------
+// Lückensätze, Verben im Satz, c'è / ci sono, Satzbau-Sätze, Artikel-Übungen und Fragen hatten den Text als Kennung (z. B. lk:praep_mix:Stasera vado ___ Marco.)
+// und haben jetzt UUIDs. Alte Einträge im Lernstand werden beim Start und vor jedem Abgleich umgestellt – ohne Schaden mehrfach möglich.
+// Die alten Texte stehen dafür noch in den Daten (s bzw. k, f, it). Wenn alle Geräte umgestellt sind, kann dieser Block weg.
+let UEBUNG_ALT = null, UEBUNG_TEXT = null;
+function alteUebungsKennungen() { // alte Kennung → neue Kennung
+  const m = new Map();
+  Object.entries(window.LUECKEN || {}).forEach(([set, d]) => (d.saetze || []).forEach((x) => m.set("lk:" + set + ":" + (x.k || x.s), lkKey(set, x))));
+  (window.VERB_SAETZE || []).forEach((x) => m.set("vsatz:" + x.s, vsKey(x)));
+  (window.CE_CI_SONO || []).forEach((x) => m.set("ce:" + x.s, ceKey(x)));
+  ALLE_FRAGEN.forEach((q) => m.set("dialog:" + q.f, q.key));
+  SAETZE_LISTE.forEach((x) => m.set("satz:" + x.it, satzKey(x)));
+  ARTIKEL_NOMEN.forEach((a) => m.set("art:" + a.ganz, artKey(a)));
+  ALLE_KARTEN.forEach((k) => { if (!m.has("satz:" + k.it)) m.set("satz:" + k.it, satzKey(k)); }); // Satzbau mit Sätzen aus Karten
+  UEBUNG_TEXT = new Map(); // Lückensätze, deren Übung früher anders hieß (z. B. orte → praep_ort): über den Satztext finden
+  Object.entries(window.LUECKEN || {}).forEach(([set, d]) => (d.saetze || []).forEach((x) => { const tx = x.k || x.s; if (!UEBUNG_TEXT.has(tx)) UEBUNG_TEXT.set(tx, lkKey(set, x)); }));
+  return m;
+}
+function uebungsKennungenUmstellen(s) { // true = etwas geändert
+  UEBUNG_ALT = UEBUNG_ALT || alteUebungsKennungen();
+  const neu = (k) => typeof k !== "string" ? null : UEBUNG_ALT.get(k) || (k.startsWith("lk:") ? UEBUNG_TEXT.get(k.split(":").slice(2).join(":")) : null) || null;
+  let geaendert = false;
+  const juenger = (a, b) => ((b && b.zuletzt) || 0) > ((a && a.zuletzt) || 0);
+  const umbenennen = (obj, neuerSchluessel) => {
+    if (!obj) return;
+    Object.keys(obj).forEach((k) => {
+      const nk = neuerSchluessel(k); if (!nk || nk === k) return;
+      if (!(nk in obj) || juenger(obj[nk], obj[k])) obj[nk] = obj[k];
+      delete obj[k]; geaendert = true;
+    });
+  };
+  const teil = (pos, mind, vorne) => (k) => { const t = k.split("|"); const n = t[0] === vorne && t.length >= mind && neu(t[pos]); if (!n) return null; t[pos] = n; return t.join("|"); };
+  ["grammatik", "aussortiert", "nuesse", "eigeneAntworten"].forEach((f) => umbenennen(s[f], neu));
+  umbenennen(s.typWeg, (k) => { const i = k.lastIndexOf("§"), n = i >= 0 && neu(k.slice(i + 1)); return n ? k.slice(0, i + 1) + n : null; });
+  umbenennen(s.fehlerLog, (k) => { const t = k.split("|"), n = t.length >= 3 && neu(t[1]); if (!n) return null; t[1] = n; return t.join("|"); });
+  Object.values(s.fehlerLog || {}).forEach((e) => { const n = e && neu(e.id); if (n) { e.id = n; geaendert = true; } });
+  umbenennen(s.postStatus, (k) => teil(2, 4, "w")(k) || teil(1, 4, "r")(k));
+  (s.wuensche || []).forEach((w) => { const n = w && neu(w.id); if (n) { w.id = n; geaendert = true; } });
+  // Reste von Aufgaben, die es nicht mehr gibt (Satz gelöscht oder umgeschrieben, Übung umbenannt): ohne UUID bleibt nichts übrig, was sie finden könnte
+  ["grammatik", "aussortiert", "nuesse"].forEach((f) => Object.keys(s[f] || {}).forEach((k) => { if (/^(lk|vsatz|ce|satz|art|dialog):/.test(k) && !/[0-9a-f]{8}-[0-9a-f]{4}-/.test(k)) { delete s[f][k]; geaendert = true; } }));
+  return geaendert;
+}
+
+
 function eigeneKartenEinbauen() {
   Object.entries(S.eigeneKarten || {}).forEach(([id, e]) => {
     if (e.geloescht || KARTE_NACH_ID[id]) return;
@@ -4124,13 +4169,13 @@ function fehlerFuerClaude() {
   Object.entries(S.grammatik).filter(([, g]) => gSchwach(g)).sort((a, b) => schwaecheWert(b[1]) - schwaecheWert(a[1])).slice(0, 6).forEach(([key]) => {
     const [art, ...rest] = key.split(":"), wert = rest.join(":");
     if (art === "verb") { const inf = rest.slice(0, -1).join(":"), p = +rest[rest.length - 1], v = ALLE_VERBEN.find((x) => x.inf === inf); if (v) zeilen.push(`Verbform: ${PERSONEN[p].split("/")[0]} ${konjugiere(v)[p]} (von ${inf})`); }
-    else if (art === "art") zeilen.push(`Artikel: ${wert}`);
-    else if (art === "ce") { const x = CE_CI_SONO.find((c) => c.s === wert); if (x) zeilen.push(`c'è / ci sono: ${x.s.replace("___", x.a)}`); }
-    else if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.s === wert); if (x) zeilen.push(`Verb im Satz: ${x.s.replace("___", konjugiere(ALLE_VERBEN.find((v) => v.inf === x.inf))[x.p])}`); }
-    else if (art === "lk") { const set = LUECKEN[rest[0]], s = rest.slice(1).join(":"), x = set && set.saetze.find((c) => (c.k || c.s) === s); if (x) zeilen.push(`${set.titel}: ${lueckeFuellen(x.s, x.a).replace(" → ", " = ")}`); }
+    else if (art === "art") zeilen.push(`Artikel: ${(KARTE_NACH_ID[wert] || {}).it || wert}`);
+    else if (art === "ce") { const x = CE_CI_SONO.find((c) => c.id === wert); if (x) zeilen.push(`c'è / ci sono: ${x.s.replace("___", x.a)}`); }
+    else if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.id === wert); if (x) zeilen.push(`Verb im Satz: ${x.s.replace("___", konjugiere(ALLE_VERBEN.find((v) => v.inf === x.inf))[x.p])}`); }
+    else if (art === "lk") { const set = LUECKEN[rest[0]], s = rest.slice(1).join(":"), x = set && set.saetze.find((c) => c.id === s); if (x) zeilen.push(`${set.titel}: ${lueckeFuellen(x.s, x.a).replace(" → ", " = ")}`); }
     else if (art === "zahl") zeilen.push(`Zahl: ${wert} = ${zahlMitAkzent(+wert)}`);
     else if (art === "uhr") zeilen.push(`Uhrzeit: ${rest[0]}:${String(rest[1]).padStart(2, "0")} = ${uhrText(+rest[0], +rest[1])}`);
-    else if (art === "satz") zeilen.push(`Satzbau: ${wert}`);
+    else if (art === "satz") zeilen.push(`Satzbau: ${(SATZ_NACH_ID[wert] || KARTE_NACH_ID[wert] || {}).it || wert}`);
     else if (art === "dialog") { const q = ALLE_FRAGEN.find((x) => x.key === key); if (q) zeilen.push(`Antworten auf „${q.f}“ (z. B. ${q.b})`); }
   });
   // Fehler, die Claude in früheren Gesprächen gefunden hat (über „Fehler aus dem Gespräch übernehmen“)
@@ -4279,18 +4324,18 @@ function schwacheGrammatik() {
   Object.entries(S.grammatik).filter(([key, g]) => gSchwach(g)).sort((a, b) => schwaecheWert(b[1]) - schwaecheWert(a[1])).forEach(([key]) => {
     const [art, ...rest] = key.split(":"), wert = rest.join(":");
     if (art === "verb") { const [inf, p] = [rest.slice(0, -1).join(":"), +rest[rest.length - 1]]; const v = ALLE_VERBEN.find((x) => x.inf === inf); if (v) aufgaben.push(verbAufgabe(v, p)); }
-    if (art === "art") { const a = ARTIKEL_NOMEN.find((x) => x.ganz === wert); if (a) aufgaben.push(artikelAufgabe(a)); }
-    if (art === "ce") { const x = CE_CI_SONO.find((c) => c.s === wert); if (x) aufgaben.push(ceAufgabe(x)); }
-    if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.s === wert); if (x) aufgaben.push(vsatzAufgabe(x)); }
+    if (art === "art") { const a = ARTIKEL_NOMEN.find((x) => x.id === wert); if (a) aufgaben.push(artikelAufgabe(a)); }
+    if (art === "ce") { const x = CE_CI_SONO.find((c) => c.id === wert); if (x) aufgaben.push(ceAufgabe(x)); }
+    if (art === "vsatz") { const x = VERB_SAETZE.find((c) => c.id === wert); if (x) aufgaben.push(vsatzAufgabe(x)); }
     if (art === "zahl") aufgaben.push(zahlAufgabe(+wert));
     if (art === "uhr") aufgaben.push(uhrAufgabe(+rest[0], +rest[1]));
-    if (art === "lk") { const setId = rest[0], s = rest.slice(1).join(":"); const x = LUECKEN[setId] && LUECKEN[setId].saetze.find((c) => (c.k || c.s) === s); if (x) aufgaben.push(lueckeAufgabe(setId, x)); }
+    if (art === "lk") { const setId = rest[0], s = rest.slice(1).join(":"); const x = LUECKEN[setId] && LUECKEN[setId].saetze.find((c) => c.id === s); if (x) aufgaben.push(lueckeAufgabe(setId, x)); }
   });
   return aufgaben;
 }
 const schwacheSaetze = () => {
-  const liste = SAETZE_LISTE.filter((s) => gSchwach(S.grammatik["satz:" + s.it])), bekannt = new Set(SAETZE_LISTE.map((s) => s.it));
-  Object.keys(S.grammatik).filter((k) => k.startsWith("satz:") && !bekannt.has(k.slice(5)) && gSchwach(S.grammatik[k])).forEach((k) => { const c = karteMitText(k.slice(5)); if (c) liste.push({ it: c.it, de: c.de }); });
+  const liste = SAETZE_LISTE.filter((s) => gSchwach(S.grammatik[satzKey(s)])), bekannt = new Set(SAETZE_LISTE.map((s) => s.id));
+  Object.keys(S.grammatik).filter((k) => k.startsWith("satz:") && !bekannt.has(k.slice(5)) && gSchwach(S.grammatik[k])).forEach((k) => { const c = KARTE_NACH_ID[k.slice(5)]; if (c) liste.push({ it: c.it, de: c.de, id: c.id }); });
   return liste;
 };
 const schwacheFragen = () => ALLE_FRAGEN.filter((q) => gSchwach(S.grammatik[q.key]));
@@ -4334,7 +4379,7 @@ function fehlerListeSeite(art) {
       zeilen: l.map((a) => ({ t: a.erklaerung, s: gStandText(S.grammatik[a.gKey]) })),
       start: () => quizStarten({ aufgaben: mischen(l.slice(0, 15)), pos: 0, punkte: 0, zurueck: "fehlerliste/gram", titel: "Grammatik-Fehler", nochmal: "fehlerliste/gram" }) }; },
     satz: () => { const l = schwacheSaetze(); return { titel: "Satzbau", einheit: ["Satz", "Sätze"], n: l.length, text: "Diese Sätze hast du beim Zusammensetzen oft falsch gehabt.",
-      zeilen: l.map((s) => ({ t: s.it, d: s.de, s: gStandText(S.grammatik["satz:" + s.it]) })),
+      zeilen: l.map((s) => ({ t: s.it, d: s.de, s: gStandText(S.grammatik[satzKey(s)]) })),
       start: () => { satz = null; geheZu("satzbau-fehler"); } }; },
     sprechen: () => { const l = schwachesSprechen(); return { titel: "Sprechen", einheit: ["Wort oder Satz", "Wörter und Sätze"], n: l.length, text: "Diese Wörter und Sätze hat die Spracherkennung zuletzt nicht gut verstanden, oder du hattest sie beim Sagen oft falsch.",
       zeilen: l.map((k) => { const a = S.aussprache[k.id], z = zustand(k.id, "de-it"); return { t: k.it, d: k.de, id: k.id, s: [a && a.versuche ? `🎤 zuletzt ${Math.round(a.letzter)} %` : "", z && z.falsch ? `🗣️ ${z.falsch} × falsch` : ""].filter(Boolean).join(" · ") }; }),
@@ -4568,7 +4613,7 @@ function satzFehlerMerken(key) {
   const k = e.id && KARTE_NACH_ID[e.id];
   const wortzahl = k ? k.it.split(/\s+/).length : 0; // zum Legen nur Sätze mit 3 bis 12 Wörtern
   if (k && wortzahl >= 3 && wortzahl <= 12 && fehlerArten(e).includes("Satzbau (Wortstellung)")) {
-    const sk = "satz:" + k.it, g = S.grammatik[sk] || { intervall: 0, faellig: 0, richtig: 0, falsch: 0 };
+    const sk = satzKey(k), g = S.grammatik[sk] || { intervall: 0, faellig: 0, richtig: 0, falsch: 0 };
     g.falsch++; g.intervall = 0; g.faellig = Date.now(); g.zuletzt = Date.now();
     S.grammatik[sk] = g;
   }
@@ -4832,13 +4877,13 @@ const fehlerId = (m) => "fehler:" + [m.falsch, m.richtig].sort().join(" / ");
 function grammatikZiel(key) {
   const m = String(key).match(/^(lk|vsatz|ce|verb|art|satz|zahl|uhr|dialog):(.*)$/); if (!m) return null;
   const art = m[1], rest = m[2];
-  if (art === "lk") { const i = rest.indexOf(":"), x = LUECKEN[rest.slice(0, i)] && LUECKEN[rest.slice(0, i)].saetze.find((y) => (y.k || y.s) === rest.slice(i + 1)); return x ? { id: key, it: lueckeFuellen(x.s, x.a).replace(/\s*\([^)]*\)/g, ""), de: x.de || "" } : null; }
-  if (art === "vsatz") { const x = VERB_SAETZE.find((y) => y.s === rest), v = x && ALLE_VERBEN.find((y) => y.inf === x.inf); return x && v ? { id: key, it: x.s.replace("___", konjugiere(v)[x.p]), de: x.de } : null; }
-  if (art === "ce") { const x = CE_CI_SONO.find((y) => y.s === rest); return x ? { id: key, it: x.s.replace("___", x.a), de: x.de } : null; }
+  if (art === "lk") { const i = rest.indexOf(":"), x = LUECKEN[rest.slice(0, i)] && LUECKEN[rest.slice(0, i)].saetze.find((y) => y.id === rest.slice(i + 1)); return x ? { id: key, it: lueckeFuellen(x.s, x.a).replace(/\s*\([^)]*\)/g, ""), de: x.de || "" } : null; }
+  if (art === "vsatz") { const x = VERB_SAETZE.find((y) => y.id === rest), v = x && ALLE_VERBEN.find((y) => y.inf === x.inf); return x && v ? { id: key, it: x.s.replace("___", konjugiere(v)[x.p]), de: x.de } : null; }
+  if (art === "ce") { const x = CE_CI_SONO.find((y) => y.id === rest); return x ? { id: key, it: x.s.replace("___", x.a), de: x.de } : null; }
   if (art === "verb") { const j = rest.lastIndexOf(":"), v = ALLE_VERBEN.find((y) => y.inf === rest.slice(0, j)), p = +rest.slice(j + 1); return v ? { id: key, it: PERSONEN[p].split("/")[0] + " " + konjugiere(v)[p], de: v.inf + " = " + v.de } : null; }
-  if (art === "art") return { id: key, it: rest, de: "Artikel" };
+  if (art === "art") { const k = KARTE_NACH_ID[rest]; return k ? { id: key, it: k.it, de: "Artikel – " + k.de } : null; }
   if (art === "dialog") { const x = ALLE_FRAGEN.find((y) => y.key === key); return x ? { id: key, it: x.f, de: x.de || "" } : null; }
-  if (art === "satz") { const x = SAETZE_LISTE.find((y) => y.it === rest); return x ? { id: key, it: x.it, de: x.de } : null; }
+  if (art === "satz") { const x = SATZ_NACH_ID[rest] || KARTE_NACH_ID[rest]; return x ? { id: key, it: x.it, de: x.de } : null; }
   if (art === "zahl") return { id: key, it: zahlMitAkzent(+rest), de: rest };
   if (art === "uhr") { const [h, mi] = rest.split(":").map(Number); return { id: key, it: uhrText(h, mi), de: h + ":" + String(mi).padStart(2, "0") }; }
   return null;
@@ -5182,6 +5227,7 @@ async function syncHolen() {
   const j = await r.json(); syncSha = j.sha;
   const fern = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))));
   const vorher = syncInhalt(S);
+  uebungsKennungenUmstellen(fern); // das andere Gerät hat evtl. noch die alten Übungs-Kennungen
   zusammenfuehren(S, fern);
   eigeneKartenEinbauen(); // Karten, die auf dem anderen Gerät hinzugefügt wurden
   syncLetzterInhalt = syncInhalt(fern);
@@ -5710,6 +5756,8 @@ function route(zurueck) {
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle
 }
 eigeneKartenEinbauen(); // eigene Karten (per Knopf hinzugefügt) einsortieren, bevor die erste Seite erscheint
+if (!S.uebungenUmstellung) { try { localStorage.setItem("italienisch-app-v1-vor-uebungs-uuid", JSON.stringify(S)); } catch (e) {} S.uebungenUmstellung = Date.now(); }
+if (uebungsKennungenUmstellen(S)) speichern(); // Übungs-Kennungen: Texte → UUIDs
 window.addEventListener("hashchange", () => route(true)); // Zurück/Vor im Verlauf
 dialogMerkerEntfernen(); // Merker der entfernten Hör-Dialoge aus dem Lernstand löschen
 richtungenEinplanenEinmalig(); // einmalig: 🗣️ / ✍️ schon begonnener Karten gestaffelt einplanen (speichert selbst)

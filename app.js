@@ -1033,7 +1033,16 @@ $app.addEventListener("click", (e) => {
   if (atg) {
     e.stopPropagation();
     const [id, r] = atg.dataset.austoggle.split("|");
-    aussortierenSetzen(id, !ausAn(id + "|" + r), r); ohneSprung(route);
+    if (istAussortiert(id, r)) wiederAufnehmen(id, r); else aussortierenSetzen(id, true, r);
+    ohneSprung(route);
+    return;
+  }
+  const ptg = e.target.closest("[data-pausetoggle]"); // ⏸️ je Lernstand auf der Kartenseite an/aus
+  if (ptg) {
+    e.stopPropagation();
+    const [id, r] = ptg.dataset.pausetoggle.split("|");
+    if (istPausiert(id, r)) wiederAufnehmen(id, r); else pausierenSetzen(id, r);
+    ohneSprung(route);
     return;
   }
   const ab = e.target.closest("[data-aussort],[data-pause]");
@@ -1050,15 +1059,6 @@ $app.addEventListener("click", (e) => {
   const nk = e.target.closest("[data-neukarte]");
   if (e.target.closest("#startPost")) document.getElementById("post").click();
   // 🏆 im Mini-Lernstand: „kann ich“ für diese Richtung
-  // ↺ Nochmal lernen (Kartenseite): diese Richtung fängt wieder an und kommt gleich bei der nächsten Wiederholung dran
-  const nl = e.target.closest("[data-neulernen]");
-  if (nl) {
-    e.stopPropagation();
-    const [id, r] = nl.dataset.neulernen.split("|"), key = schluessel(id, r), z = fsrsBereit(S.karten[key]);
-    if (z) S.karten[key] = { ...z, status: "neulernen", S: Math.min(z.S, 1), intervall: 0, wdh: 0, faellig: Date.now(), sicher: undefined, vorSicher: undefined, zuletzt: Date.now() };
-    speichern(); toast("↺ Die Karte kommt gleich beim Wiederholen wieder dran.", 3000); ohneSprung(route);
-    return;
-  }
   // ✓ sitzt / 🗃️ aussortieren in den Übersichtslisten (Grammatik: Schlüssel mit ||| getrennt · Karten: Kennung)
   const na = e.target.closest("#nurausw [data-w]");
   if (na) { S.einstellungen.nurAuswaehlen = na.dataset.w === "ja"; speichern(); ohneSprung(route); return; }
@@ -5294,15 +5294,10 @@ function standWert(id) {
 }
 const fehlerZahl = (id) => RICHTUNGEN.reduce((s, r) => s + ((zustand(id, r) || {}).falsch || 0), 0);
 const nachLernstand = (liste) => liste.slice().sort((a, b) => standWert(a.id) - standWert(b.id) || fehlerZahl(b.id) - fehlerZahl(a.id));
+// Eine Zeile je Lernstand der Karte: Name + die drei Schalter (wie in den Lernkarten): Sitzt · Aussortiert · Pausiert
 function lernstandZeile(id, r) {
-  const z = zustand(id, r), name = { "it-de": "👁️ lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" }[r];
-  const sicher = istSicher(id, r);
-  const ausR = ausAn(id + "|" + r);
-  const knoepfe = `<div class="ls-knoepfe"><button class="btn zweit klein-btn${ausR ? " an" : ""}" data-austoggle="${esc(id)}|${r}">${ausR ? "🗃️ aussortiert ✓" : "🗃️ Aussortieren"}</button><button class="btn zweit klein-btn${sicher ? " an" : ""}" data-sicher="${esc(id)}|${r}" role="checkbox" aria-checked="${sicher}">${sicher ? "✓" : "☐"} Sitzt</button>${z && (z.wdh || z.S) && !istLernstatus(fsrsBereit(z)) ? `<button class="btn zweit klein-btn" data-neulernen="${esc(id)}|${r}">↺ Nochmal lernen</button>` : ""}</div>`;
-  if (!z || !z.wdh) return `<tr><td>${name}</td><td colspan="2" class="leise">${z ? "noch nicht gewusst" : "noch nicht gelernt"}${knoepfe}</td></tr>`;
-  const tage = Math.round((z.faellig - Date.now()) / TAG);
-  const wann = tage <= 0 ? "heute dran" : tage === 1 ? "morgen wieder" : `in ${tage < 60 ? tage + " Tagen" : Math.round(tage / 30) + " Monaten"} wieder`;
-  return `<tr><td>${name}</td><td>${lernstandHtml(id, r)}</td><td class="leise">${wann}<br>${z.richtig} × richtig · ${z.falsch} × falsch${knoepfe}</td></tr>`;
+  const name = { "it-de": "👁️ lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" }[r], k = `${esc(id)}|${r}`;
+  return `<tr><td>${name}</td><td><div class="al-paar">${sitztSchalter(istSicher(id, r), `data-sicher="${k}"`)}${schalter(istAussortiert(id, r), "🗃️", "Aussortiert", `data-austoggle="${k}"`, "b-aussort")}${schalter(istPausiert(id, r), "⏸️", "Pausiert", `data-pausetoggle="${k}"`, "b-pause")}</div></td></tr>`;
 }
 // Liste der aussortierten Karten – antippen öffnet die Karte, dort „↩️ Wieder aufnehmen“
 // Aussortierte Grammatik-Aufgaben (Verbformen, Zahlen, Artikel …): keine Karten, nur Kennungen wie „verb:avere:0“ ohne „|“

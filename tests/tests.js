@@ -160,6 +160,18 @@ test("Neues entdecken: Zurück zeigt die Karte mit normalen Bewertungsknöpfen",
   await klick('[data-n="0"]'); gleich(sitzung.verlauf[0].n, 0, "als Nicht gewusst neu bewertet");
 });
 
+test("Kartenseite: Lernstand je Richtung mit den drei Schaltern", async () => {
+  const K = frisch(), id = K[0].id; location.hash = "#wort/" + encodeURIComponent(id); await warte(500);
+  const zeilen = [...document.querySelectorAll(".lernstand-tab tr")]; pruefe(zeilen.length >= 3, "Zeile je Lernstand");
+  pruefe(zeilen.every((z) => z.querySelectorAll("td").length === 2 && z.querySelectorAll(".btn").length === 3), "je Zeile Name + drei Schalter, keine weiteren Spalten");
+  pruefe(!/Nochmal lernen/.test(text()), "kein 'Nochmal lernen'-Knopf mehr");
+  pruefe(/☐ Sitzt/.test(zeilen[0].textContent) && /Aussortiert/.test(zeilen[0].textContent) && /Pausiert/.test(zeilen[0].textContent), "Beschriftung wie in den Lernkarten");
+  await klick('[data-pausetoggle="' + id + '|it-de"]'); pruefe(istPausiert(id, "it-de"), "Pausiert gesetzt"); pruefe(/⏸️ Pausiert/.test(text()), "Pausiert zeigt das Symbol");
+  await klick('[data-pausetoggle="' + id + '|it-de"]'); pruefe(!istPausiert(id, "it-de"), "Pause weggeklickt");
+  await klick('[data-austoggle="' + id + '|it-de"]'); pruefe(istAussortiert(id, "it-de"), "Aussortiert gesetzt");
+  await klick('[data-austoggle="' + id + '|it-de"]'); pruefe(!istAussortiert(id, "it-de"), "Aussortiert weggeklickt");
+});
+
 // ---------- Hören / Schreiben ----------
 for (const [seite, r, name] of [["hoeren", "it-de-h", "Hören"], ["schreiben", "de-it-s", "Schreiben"]]) {
   test(`${name} üben: nur die eigene Richtung, gemeinsames Tageslimit`, async () => {

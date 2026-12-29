@@ -309,7 +309,13 @@ window.RUECKMELDUNGEN = {
       karten: [
         { it: "Mi piace molto cucinare.", de: "Ich koche sehr gern." },
         { it: "soprattutto la pasta", de: "vor allem Pasta" }
-      ] }
+      ] },
+    { datum: "2026-12-29 20:00", antwort: "Sì amo cucinare",
+      text: "Das war richtig! „amo cucinare“ = ich liebe es zu kochen – sehr natürlich, sogar stärker als „mi piace“. Die App kannte diese Antwort noch nicht; ich habe sie eingetragen, jetzt zählt sie. Zum Unterschied: mi piace = ich mag es gern, amo / adoro = ich liebe es.",
+      besser: "Sì, amo cucinare, soprattutto la pasta.",
+      besserDe: "Ja, ich liebe es zu kochen, vor allem Pasta.",
+      thema: "71404246-41e7-551b-8ace-28398f40db6a",
+      karten: [ { it: "amo cucinare", de: "ich liebe es zu kochen" }, { it: "soprattutto la pasta", de: "vor allem Pasta" } ] }
   ],
   "dialog:405ec0f3-a445-5531-95a7-362f1c843f3c": [
     { datum: "2026-12-13 18:00", antwort: "sono di … in Germania",
@@ -528,6 +534,14 @@ window.RUECKMELDUNGEN = {
       besserDe: "Zwei plus drei ist fünf.",
       thema: "d0ea8285-6a14-56c3-a761-0409b07e68ed",
       karten: [ { it: "cinque meno due fa tre", de: "fünf minus zwei ist drei" } ] }
+  ],
+  "dialog:9adeb716-7266-53cd-9c9b-f8e638a5bcf6": [
+    { datum: "2026-12-29 20:00", antwort: "Sì ho bisogno di aiuto",
+      text: "Das war richtig! „Ho bisogno di aiuto“ = ich brauche Hilfe (avere bisogno di + Hauptwort). Die App kannte diese Antwort noch nicht; ich habe sie eingetragen, jetzt zählt sie. Zum Merken: bisogno di + Hauptwort (di aiuto, di un medico), aber bisogno di + Grundform (ho bisogno di dormire).",
+      besser: "Sì, c'è un problema: ho bisogno di aiuto, per favore.",
+      besserDe: "Ja, es gibt ein Problem: Ich brauche Hilfe, bitte.",
+      thema: "317b0653-99d6-510e-a888-0f65338d3ece",
+      karten: [ { it: "ho bisogno di aiuto", de: "ich brauche Hilfe" } ] }
   ],
 
 };

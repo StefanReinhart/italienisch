@@ -21,5 +21,13 @@
   "antwort": "Sì ho molta fame",
   "stufe": "richtig",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Come ti chiami?",
+  "frage": "Come ti chiami?",
+  "antwort": "mi chiamo Stefano e tu",
+  "stufe": "richtig",
+  "zeit": "2026-12-29"
  }
 ]

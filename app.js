@@ -1816,7 +1816,7 @@ function kategorieSeite(arg) {
     const liste = heuteWiederholenListe(new Set(ids));
     if (!liste.length) return toast(wdhHeuteUebrig() ? "In dieser Gruppe ist gerade nichts zu wiederholen." : "Das Tageslimit für Wiederholungen ist für heute erreicht.", 3500);
     heuteAktiv = null;
-    kartenRunde(liste, { antwortArt: S.einstellungen.wdhArt || "beides", zurueck });
+    kartenRunde(liste, { zurueck });
   };
   const kn = document.getElementById("kNeu");
   if (kn) kn.onclick = () => {
@@ -3211,18 +3211,6 @@ const nochmalSprechen = (liste, zurueck, titel) =>
   sprechenStarten(liste, { modusFuer: () => "gedaechtnis", endlich: true, zurueck, titel });
 // ---------- Sätze sprechen (für „Heute üben“ und die Seite „Sprechen“) ----------
 const istSatz = (k) => k.it.trim().split(/\s+/).length >= 3;
-const SPRECH_SAETZE = 8;
-// Schon bekannte Sätze aus dem Gedächtnis sagen; ganz neue erst anhören und nachsprechen
-const satzModus = (k) => (istNeu(k.id, "it-de") && istNeu(k.id, "de-it") ? "hoeren" : langerSatz(k) ? "zeigen" : "gedaechtnis");
-function saetzeAuswaehlen(karten, n, vorrang) {
-  const saetze = [...new Map(karten.filter(istSatz).map((k) => [k.id, k])).values()];
-  const bekannt = saetze.filter((k) => satzModus(k) === "gedaechtnis");
-  const gew = (k) => sprechGewicht(k) * (istFaellig(k.id, "de-it") ? 3 : 1) * (vorrang && vorrang.has(k.id) ? 1.5 : 1);
-  const liste = gewichtetZiehen(bekannt, gew, n);
-  // zu wenig bekannte Sätze: mit neuen aus den Vorrang-Karten auffüllen (die werden erst angehört)
-  if (liste.length < n) liste.push(...saetze.filter((k) => !liste.includes(k) && (!vorrang || vorrang.has(k.id))).slice(0, n - liste.length));
-  return liste;
-}
 function sprechenFertig() {
   const d = sprechen.danach, n = new Set(sprechen.liste).size, g = sprechen.gewusst, f = sprechen.gefragt;
   const verfehlt = sprechen.verfehlt, zurueck = sprechen.zurueck || "sprechen";
@@ -3698,7 +3686,7 @@ function themaUebenSeite(arg) {
   if (!liste.length) { toast(wdhHeuteUebrig() ? "In diesem Thema ist gerade nichts zu wiederholen." : "Das Tageslimit für Wiederholungen ist für heute erreicht.", 3500); return ersetzeDurch(zurueck); }
   themaGeuebtMerken(Th.id);
   heuteAktiv = null;
-  return kartenRunde(liste, { antwortArt: S.einstellungen.wdhArt || "beides", zurueck, ersetzen: true });
+  return kartenRunde(liste, { zurueck, ersetzen: true });
 }
 
 // ---------- Jede Karte gehört zu GENAU EINEM Thema (steht in data/karten.js: Thema und Art in der Zeile der Karte) ----------
@@ -3714,7 +3702,6 @@ function themaStand(Th) {
 }
 // Zuletzt geübte Themen: S.themenGeuebt = { Thema: Zeitpunkt } (wird abgeglichen). „✨ Neues entdecken“ bei „Heute üben“
 // nimmt neue Karten aus den zuletzt geübten Themen (höchstens 3). Noch nie ein Thema geübt → die ersten Themen der Liste.
-const NEU_THEMEN_MAX = 3;
 function themaGeuebtMerken(id) { S.themenGeuebt = S.themenGeuebt || {}; S.themenGeuebt[id] = Date.now(); speichern(); }
 // „Neues entdecken“ nimmt neue Karten aus den Themen, die du auf der Themen-Seite angehakt hast – abwechselnd aus allen.
 const neuThemaAn = (id) => !!(S.neuThemen[id] && S.neuThemen[id].an);
@@ -3862,7 +3849,6 @@ function themaGefestigt(L) { // L._karten = Karten des Themas (oder aller Themen
 function gesamtGefestigt() {
   return themaGefestigt({ _karten: [...new Map(THEMEN_LISTE.flatMap(themaAlleKarten).map((k) => [k.id, k])).values()] });
 }
-const festBalken = (g) => `<div class="balken" title="${g.prozent} % sitzen fest"><i style="width:${g.prozent}%"></i><i class="lernen" style="width:${g.lernenProzent}%"></i></div>`;
 // ---------- Heute üben: ein Tagesablauf von ca. 15 Minuten ----------
 let heuteAktiv = null; // Schritt, der gerade aus "Heute üben" heraus läuft
 function heuteStand() {
@@ -4047,7 +4033,7 @@ function heuteStarten(id) {
   if (id === "wiederholen") {
     const liste = heuteWiederholenListe();
     if (!liste.length) { heuteAktiv = null; return heuteMenue(); }
-    return karten(liste, { antwortArt: S.einstellungen.wdhArt || "beides", wdhRunde: true });
+    return karten(liste, { wdhRunde: true });
   }
   if (id === "fehler") {
     const liste = heuteFehlerKarten(), typ = () => {
@@ -4593,8 +4579,6 @@ function fehlerAufnehmen(key, an) {
   if (keys.length > FEHLERLOG_MAX) keys.sort((a, b) => S.fehlerLog[a].z - S.fehlerLog[b].z).slice(0, keys.length - FEHLERLOG_MAX).forEach((k) => delete S.fehlerLog[k]);
   speichern();
 }
-const fehlerKnopf = (key) => (key && (fehlerKandidaten[key] || (S.fehlerLog && S.fehlerLog[key]))
-  ? `<button class="btn zweit klein-btn${fehlerGespeichert(key) ? " an" : ""}" data-flog="${esc(key)}" title="Diesen Fehler in die Fehleranalyse aufnehmen (nochmal antippen = wieder heraus)">${fehlerGespeichert(key) ? "✓ In der Fehleranalyse" : "📊 Zur Fehleranalyse"}</button>` : "");
 // Fehlerart bestimmen (alle von Hand aufgenommenen Fehler zählen – es wird nichts als „nur Tippfehler“ aussortiert): Rechtschreibung, Satzbau, Präposition, Artikel, Verb, Endung, fehlendes/zusätzliches Wort …
 function fehlerArten(e) {
   if (e.vertippt) return ["Rechtschreibung"];
@@ -4779,15 +4763,6 @@ function typFehlerSeite(arg) {
     if (!musterNorm(f) || !musterNorm(r) || musterNorm(f) === musterNorm(r)) return toast("Bitte beide Felder ausfüllen (falsch und richtig).");
     musterVonHand = true; fehlerMerken(f, r, ""); musterVonHand = false; speichern(); toast("Eingetragen."); ohneSprung(() => typFehlerSeite());
   };
-}
-// Ein paar Aufgaben zu den häufigsten typischen Fehlern – zum Einstreuen in „Gemischt“
-function typFehlerEinstreuen(n) {
-  const ms = mischen(fehlerMusterListe().slice(0, 5));
-  const aus = [];
-  for (const m of ms) { if (aus.length >= n) break; aus.push(...musterAufgaben(m, 1)); }
-  // nur wenige typische Fehler: mehrere Aufgaben zum selben Fehler (andere Sätze)
-  if (aus.length < n && ms.length) musterAufgaben(ms[0], n).forEach((a) => { if (aus.length < n && !aus.some((x) => x.erklaerung === a.erklaerung)) aus.push(a); });
-  return aus.slice(0, n);
 }
 function musterUeben(ms, titel) {
   const aufgaben = mischen(ms.flatMap((m) => musterAufgaben(m, ms.length > 1 ? 4 : 12))).slice(0, 15);

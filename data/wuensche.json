@@ -37,5 +37,13 @@
   "antwort": "nella mia città c'è da vedere il duomo",
   "stufe": "richtig",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Quanto fa due più tre?",
+  "frage": "Quanto fa due più tre?",
+  "antwort": "due + tre fa cinque",
+  "stufe": "richtig",
+  "zeit": "2026-12-29"
  }
 ]

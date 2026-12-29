@@ -1905,16 +1905,6 @@ function aehnlicheUebersetzungen(k, pool, n = 3) {
   });
   return bewertet.sort((a, b) => b.p - a.p).slice(0, n).map((b) => b.de);
 }
-// Hilfe „Auswählen“: die richtige Übersetzung plus drei falsche – je Karte und Position immer dieselben
-function wahlOptionen(k) {
-  const m = (sitzung.wahlMerk = sitzung.wahlMerk || {}), id = k.id + "#" + sitzung.pos;
-  if (!m[id]) {
-    const quelle = sitzung.wahlPool && sitzung.wahlPool.length > 3 ? sitzung.wahlPool : ALLE_KARTEN;
-    const falsche = aehnlicheUebersetzungen(k, quelle);
-    m[id] = mischen([k.de, ...falsche]);
-  }
-  return m[id];
-}
 function karteZeigen() {
   if (!sitzung) return abgelaufen("karten");
   setzeKopf(sitzung.titel || "Karteikarten", sitzung.zurueck || "karten");
@@ -1941,7 +1931,6 @@ function karteZeigen() {
   // ✍️ schreiben = eintippen · 🗣️ sprechen = Mikrofon (oder aufdecken) · 👁️ lesen = aufdecken (Mikro: nachsprechen)
   const schreib = r === "de-it-s";
   const tippen = schreib && !sitzung.frei && !sitzung.entdecken;
-  const wahl = sitzung.hilfe === "wahl" && itDe && !sitzung.entdecken; // Hilfe: Übersetzung auswählen statt aufdecken
   const mikro = SR && !sitzung.entdecken && r === "de-it"; // Mikrofon nur, wenn Italienisch gesprochen wird (🗣️ sprechen)
   const ein = sitzung.eingabe;
   // nach einer falschen Antwort: statt „Deine Antwort“ + Lösung die Lösung mit markierten Fehlern zeigen
@@ -1964,7 +1953,7 @@ function karteZeigen() {
     nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
     meldung: ein && sitzung.aufgedeckt ? { art, ok: art === "gut", text: esc(ein.text), extra: ein.eingabe && !markiert ? `<div class="leise" style="text-align:center">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : "" } : null,
     antwort: !sitzung.aufgedeckt
-      ? (wahl ? { art: "wahl", optionen: wahlOptionen(k), richtig: k.de, gewaehlt: null } : tippen ? { art: "tippen", wert: "", zeilen: k.it.split(/\s+/).length > 3 ? 2 : 1, platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it", feld: !!mikro && !itDe })
+      ? (tippen ? { art: "tippen", wert: "", zeilen: k.it.split(/\s+/).length > 3 ? 2 : 1, platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it", feld: !!mikro && !itDe })
       : sitzung.entdecken
         ? { art: "bewerten", reihe: true, knoepfe: [{ attr: "data-ent", wert: "kannte", cls: "btn zweit", name: "👍 Kannte ich schon" }, { attr: "data-ent", wert: "neu", cls: "btn", name: "✨ Neu für mich" }], fuss: "Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen." }
         : { art: "bewerten", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")], fuss: ein ? "Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten." : null },
@@ -1987,13 +1976,6 @@ function karteZeigen() {
   if (sitzung.aufgedeckt && !itDe && S.einstellungen.automatischVorlesen) sprich(k.it);
   const auf = q("aufdecken");
   if (auf) auf.onclick = () => { sitzung.aufgedeckt = true; karteZeigen(); };
-  // Auswählen als Hilfe: die App prüft und schlägt die Bewertung vor – die Stufe wählst du wie immer selbst
-  $app.querySelectorAll('[data-uk="option"]').forEach((b) => (b.onclick = () => {
-    const gewaehlt = b.dataset.o, ok = gewaehlt === k.de;
-    sitzung.eingabe = { stufe: ok ? "richtig" : "falsch", text: ok ? "✅ Richtig!" : "❌ Leider falsch.", eingabe: gewaehlt, dauer: Date.now() - (sitzung.start || Date.now()) };
-    if (!ok) sitzung.eingabe.fehlerKey = fehlerLoggen({ q: r === "it-de-h" ? "hoeren" : "auswahl", id: k.id, r, ziel: `${k.it} = ${k.de}`, ein: gewaehlt });
-    sitzung.aufgedeckt = true; karteZeigen();
-  }));
   // Nochmal: dieselbe Karte noch einmal beantworten (bewertet wird erst mit den Knöpfen darunter); gesprochen → gleich wieder zuhören
   const kn = document.getElementById("kNochmal");
   if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); sitzung.aufgedeckt = false; sitzung.eingabe = null; sitzung.start = Date.now(); karteZeigen(); const m = gespr && q("mikro"); if (m) m.click(); };
@@ -3138,7 +3120,7 @@ function schreibenRunde(trotzdem) {
     liste = verteilen(f.slice(0, Math.min(heuteAnzahl("wdh"), wdhHeuteUebrig())));
     if (!liste.length) return toast("Das Tageslimit für Wiederholungen ist für heute erreicht.", 3500);
   }
-  kartenRunde(liste, { titel: "Schreiben", zurueck: "schreiben", trotzdem: trotzdem === true, wahlPool: pool });
+  kartenRunde(liste, { titel: "Schreiben", zurueck: "schreiben", trotzdem: trotzdem === true });
 }
 // Hören ist die Karteikarte in der Richtung 🎧 – derselbe Plan wie „Heute üben“: Fälliges zuerst, sonst „Trotzdem üben“
 function hoerRunde(art, trotzdem) {
@@ -3156,7 +3138,7 @@ function hoerRunde(art, trotzdem) {
     liste = verteilen(f.slice(0, Math.min(heuteAnzahl("wdh"), wdhHeuteUebrig())));
     if (!liste.length) return toast("Das Tageslimit für Wiederholungen ist für heute erreicht.", 3500);
   }
-  kartenRunde(liste, { titel, zurueck, trotzdem: trotzdem === true, wahlPool: pool });
+  kartenRunde(liste, { titel, zurueck, trotzdem: trotzdem === true });
 }
 function hoerenStart() { hoerRunde("hoeren"); }
 // Hörübungen (Hören, Diktat, Grammatik & Hören, Thema üben) zählen für 🎧 hören – sobald die Karte einmal gelesen verstanden wurde.

@@ -61,5 +61,12 @@
   "antwort": "Sì ho bisogno di aiuto",
   "stufe": "falsch",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:C'è un problema?",
+  "frage": "C'è un problema?",
+  "antwort": "Sì ho bisogno di aiuto",
+  "zeit": "2026-12-29"
  }
 ]

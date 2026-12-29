@@ -119,6 +119,17 @@ try {
     $fehlenSw = @($jsDateien | Where-Object { $swText -notmatch [regex]::Escape("./js/$_") })
     if ($fehlenSw.Count -gt 0) { Fehler ("Diese Dateien fehlen im Offline-Speicher (sw.js, Liste DATEIEN) - nichts wurde hochgeladen: " + ($fehlenSw -join ", ")) }
     Write-Host "      $($jsDateien.Count) Programmdateien in js\ sind in index.html und sw.js eingetragen."
+    # Längenprüfung (Regel 3 in UMBAU-DATEIEN.md): keine Funktion länger als 90 Zeilen - längere in Zusammenstellen / Zeichnen / Verdrahten teilen
+    $zuLang = @()
+    foreach ($jf in (Get-ChildItem "$PSScriptRoot\js" -Filter "*.js")) {
+      $zl = [IO.File]::ReadAllLines($jf.FullName, $utf8); $start = -1; $fname = ""
+      for ($i = 0; $i -lt $zl.Count; $i++) {
+        if ($start -lt 0 -and $zl[$i] -match '^(?:async )?function\s+([\w$]+)' -and $zl[$i] -notmatch '\}\s*(//.*)?$') { $start = $i; $fname = $Matches[1] }
+        elseif ($start -ge 0 -and $zl[$i] -eq '}') { if (($i - $start + 1) -gt 90) { $zuLang += "$($jf.Name): $fname ($($i - $start + 1) Zeilen)" }; $start = -1 }
+      }
+    }
+    if ($zuLang.Count -gt 0) { Fehler ("Diese Funktionen sind länger als 90 Zeilen - bitte teilen (Zeichnen / Verdrahten), nichts wurde hochgeladen:`n  " + ($zuLang -join "`n  ")) }
+    Write-Host "      Keine Funktion ist länger als 90 Zeilen."
   }
   if (-not $OhneTests) {
     Write-Host "      Starte die automatischen Tests (ca. 1 Minute) ..."

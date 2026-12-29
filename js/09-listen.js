@@ -207,116 +207,136 @@ function quizZeigen() {
   if (a.beimStart && !rueckblick && quiz.gestartet !== a) a.beimStart(); // nur beim ersten Zeigen (nicht bei jedem Neuzeichnen, z. B. nach einem Schalter)
   quiz.gestartet = a;
   // beantwortet: schon beantwortet (auch nach „Zurück“) – weitere Antworten sind dann Übung und zählen nicht noch einmal
-  let beantwortet = rueckblick, richtigGezaehlt = !!(a._erg && a._erg.ok && !a._erg.ng);
-  const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
-  const feldWert = () => { const f = q("feld"); return f ? f.value : null; };
-  // Ergebnis festhalten (bei Übung: Sitzt/Nicht-gewusst-Stand der ersten Antwort bleibt erhalten) und neu zeichnen
-  const aufloesen = (ok, text, wahl, still) => {
-    if (a.sprechen && !still) sprich(a.sprechen);
-    if (!still) a._erg = { ...(a._uebung && a._erg ? a._erg : {}), ok, text, wahl: wahl || null, eingabe: feldWert() };
-    ohneSprung(zeichnen);
-  };
-  // Eine Antwort entgegennehmen: erste Antwort zählt, jede weitere ist Übung
-  const nochmalAntwort = () => { if (beantwortet) a._uebung = true; beantwortet = true; };
-  const zeichnen = () => {
-    const e = a._erg, ok = !!(e && e.ok);
-    const id = (a.karte && a.karte.id) || a.gKey || null;
-    // ✓ Sitzt bei Karten-Aufgaben: nur nach richtiger Antwort; bei Grammatik gibt es ein fertiges Paar (Sitzt + Aussortieren)
-    // Typische Fehler (a.typId): ✓ Sitzt blendet nur diese Aufgabe aus – auch bei Lückensätzen mit Grammatik-Kennung
-    const sicherKnopf = a.typId || (a.sicher && !a.gKey) ? sitztSchalter(!!(e && e.sicher), 'data-uk="sitzt"') : "";
-    const nichtGewusst = a.nichtGewusst || (a.gKey ? () => gBewerte(a.gKey, false) : null);
-    zeige(uebungsKarte({
-      fortschritt: [(R.rueck != null ? R.rueck : R.verlauf.length) + 1, R.liste.length],
-      inhalt: a.frage,
-      geloest: !!e,
-      nach: (a.nachHtml || "").replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
-      meldung: e ? { ok, text: `${e.text} <b>${esc(a.erklaerung)}</b>`, extra: a.tippen && !ok && e.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, e.eingabe)}</div>` : "" } : null,
-      antwort: a.tippen ? { art: "tippen", wert: e ? e.eingabe || "" : "", zeilen: String(a.richtig || "").split(/\s+/).length > 3 ? 2 : 1, mikro: !!SR && !a.keinMikro } : { art: "wahl", optionen: a.optionen, zwei: a.zwei, gewaehlt: e && e.wahl, richtig: a.richtig },
-      aktionen: { id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, sicher: sicherKnopf, paarHtml: a.gKey ? gQuizKnoepfe(a.gKey, a.typId ? sicherKnopf : null) : null, nochmal: "qNochmal",
-        pruefen: e ? (e.eingabe || e.wahl || null) : null, pruefenAus: !!a.deutsch, fehlerKey: e && !ok ? a._fk : null },
-      nichtGewusst: !!nichtGewusst,
-      nichtGewusstAus: !!(e && !ok && !e.ng), // falsch beantwortet: Fehler ist schon gezählt
-      nichtGewusstText: e && e.ng ? "✓ Gemerkt" : null,
-      nav: rundeNavigation(R)
-    }));
-    rundeVerdrahten(R, q); // Weiter / Zurück: die Runde merkt sich jede Aufgabe mit ihrem Zustand
-    // 🔁 Nochmal: dieselbe Aufgabe noch einmal lösen – als Übung, zählt nicht noch einmal
-    const nm = document.getElementById("qNochmal");
-    if (nm) nm.onclick = () => { a._uebung = true; a._erg = null; a._gesprochen = false; quizZeigen(); };
-    rundeSchalterVerdrahten(R, [a.gKey]); // Grammatik: Sitzt / Aussortiert / Pausiert – angeklickt → weiter · weggeklickt → bleibt
-    // Karten-Aufgaben: ✓ Sitzt (nochmal antippen = zurücknehmen, Stand von vorher kommt zurück)
-    const qs = q("sitzt");
-    if (qs) qs.onclick = () => {
-      if (!a._erg) a._erg = { ok: true, text: "✓", sicher: false }; // Sitzt auch vor der Antwort
-      if (a.typId) { // nur diese Aufgabe in den typischen Fehlern aus- bzw. wieder einblenden
-        const an = !a._erg.sicher;
-        typWegSetzen(a.typId, an); a._erg.sicher = an; speichern();
-        if (an) return rundeWeiter(R);
-        return ohneSprung(zeichnen);
-      }
-      if (a._erg.sicher) { // nochmal antippen = zurücknehmen, Stand von vorher kommt zurück
-        (a._erg.snap || []).forEach(([key, v]) => { if (v === "null") delete S.karten[key]; else S.karten[key] = JSON.parse(v); });
-        a._erg.sicher = false; speichern();
-        return ohneSprung(zeichnen);
-      }
-      a._erg.snap = a.karte ? RICHTUNGEN.map((r) => { const key = schluessel(a.karte.id, r); return [key, JSON.stringify(S.karten[key] || null)]; }) : null;
-      a.sicher(); a._erg.sicher = true; speichern(); rundeWeiter(R);
-    };
-    // Auswahl
-    $app.querySelectorAll('[data-uk="option"]').forEach((b) => (b.onclick = () => {
-      nochmalAntwort();
-      const wahl = b.dataset.o, ok = wahl === a.richtig;
-      if (a._uebung) return aufloesen(ok, (ok ? "✅ Richtig!" : "❌ Leider falsch.") + " <small>(Übung – zählt nicht)</small>", wahl);
-      if (!ok && !a.deutsch) { fehlerMerken(wahl, a.richtig, a.erklaerung); speichern(); } // typische Verwechslung merken
-      if (!ok) a._fk = fehlerLoggen({ q: a.deutsch ? "hoeren" : "auswahl", id: a.karte && a.karte.id, r: a.deutsch ? "it-de-h" : undefined, ziel: a.erklaerung, ein: wahl, wahl: { falsch: wahl, richtig: a.richtig } }); // für „📊 Zur Fehleranalyse“
-      if (ok) { quiz.punkte++; richtigGezaehlt = true; }
-      if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
-      aufloesen(ok, ok ? "✅ Richtig!" : "❌ Leider falsch.", wahl);
-    }));
-    // Eintippen: tolerant bei Groß-/Kleinschreibung; fehlender Akzent zählt als richtig, mit Hinweis
-    const feld = q("feld");
-    if (feld) {
-      if (!e) feld.focus();
-      const pruefen = () => {
-        if (!feld.value.trim()) return;
-        nochmalAntwort();
-        // „tuo / tua“ gilt auch als „tuo tua“ oder „tuo“; bei Was-Fragen zählen che / cosa / che cosa gleich
-        const eing = saeubern(feld.value), formen = zielFormen(a.richtig).concat(a.auch || []).map(saeubern);
-        const genau = formen.some((z) => z === eing || wasGleich(eing, z));
-        const ok = genau || formen.some((z) => ohneAkzente(eing) === ohneAkzente(z) || wasGleich(ohneAkzente(eing), ohneAkzente(z)));
-        const z = genau ? eing : formen[0];
-        if (a._uebung) return aufloesen(ok, (ok ? "✅ Richtig!" : `❌ Leider falsch (du: „${esc(feld.value.trim())}“). Richtig:`) + " <small>(Übung – zählt nicht)</small>");
-        if (!ok && !a.deutsch) { if (a.richtig.split(" ").length <= 3) fehlerMerken(feld.value, a.richtig, a.erklaerung); else fehlerAusText(a.richtig, feld.value); a._fk = fehlerLoggen({ q: "tippen", id: a.karte && a.karte.id, ziel: a.richtig, ein: feld.value }); }
-        if (ok) { quiz.punkte++; richtigGezaehlt = true; }
-        if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
-        aufloesen(ok, ok ? (eing === z ? "✅ Richtig!" : "✅ Richtig – achte noch auf den Akzent:") : `❌ Leider falsch (du: „${esc(feld.value.trim())}“). Richtig:`);
-      };
-      feld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); pruefen(); } };
-      q("pruefen").onclick = pruefen;
-      // Antwort sprechen: der passendste Erkennungs-Vorschlag kommt INS FELD – dort lässt er sich noch ändern, dann „Prüfen“
-      mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), feld, lang: false,
-        wert: (alt) => {
-          const zz = ohneAkzente(saeubern(a.richtig));
-          // oft erkennt das Handy ganze Sätze – dann das passende Wort darin suchen
-          const genau = alt.find((t) => ohneAkzente(saeubern(t)) === zz);
-          const imSatz = alt.find((t) => (" " + ohneAkzente(saeubern(t)) + " ").includes(" " + zz + " "));
-          return genau || (imSatz ? a.richtig : alt[0]);
-        },
-        nachFeld: () => { a._gesprochen = true; } });
+  quizAnzeigen({ R, a, beantwortet: rueckblick, richtigGezaehlt: !!(a._erg && a._erg.ok && !a._erg.ng) });
+}
+// Ergebnis festhalten (bei Übung: Sitzt/Nicht-gewusst-Stand der ersten Antwort bleibt erhalten) und neu zeichnen
+function quizAufloesen(qz, ok, text, wahl, still) {
+  const { a } = qz, f = $app.querySelector('[data-uk="feld"]');
+  if (a.sprechen && !still) sprich(a.sprechen);
+  if (!still) a._erg = { ...(a._uebung && a._erg ? a._erg : {}), ok, text, wahl: wahl || null, eingabe: f ? f.value : null };
+  ohneSprung(() => quizAnzeigen(qz));
+}
+// Eine Antwort entgegennehmen: erste Antwort zählt, jede weitere ist Übung
+const quizNochmalAntwort = (qz) => { if (qz.beantwortet) qz.a._uebung = true; qz.beantwortet = true; };
+// Zeichnen: die Aufgabe mit ihrem Ergebnis (qz = Zustand dieser Anzeige: Runde, Aufgabe, schon beantwortet, Punkt gezählt)
+function quizAnzeigen(qz) {
+const { R, a } = qz, e = a._erg, ok = !!(e && e.ok);
+  const id = (a.karte && a.karte.id) || a.gKey || null;
+  // ✓ Sitzt bei Karten-Aufgaben: nur nach richtiger Antwort; bei Grammatik gibt es ein fertiges Paar (Sitzt + Aussortieren)
+  // Typische Fehler (a.typId): ✓ Sitzt blendet nur diese Aufgabe aus – auch bei Lückensätzen mit Grammatik-Kennung
+  const sicherKnopf = a.typId || (a.sicher && !a.gKey) ? sitztSchalter(!!(e && e.sicher), 'data-uk="sitzt"') : "";
+  const nichtGewusst = a.nichtGewusst || (a.gKey ? () => gBewerte(a.gKey, false) : null);
+  qz.e = e; qz.ok = ok; qz.nichtGewusst = nichtGewusst; // für die Knöpfe
+  zeige(uebungsKarte({
+    fortschritt: [(R.rueck != null ? R.rueck : R.verlauf.length) + 1, R.liste.length],
+    inhalt: a.frage,
+    geloest: !!e,
+    nach: (a.nachHtml || "").replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
+    meldung: e ? { ok, text: `${e.text} <b>${esc(a.erklaerung)}</b>`, extra: a.tippen && !ok && e.eingabe ? `<div class="loesung loesung-markiert">${antwortMarkiertHtml(a.richtig, e.eingabe)}</div>` : "" } : null,
+    antwort: a.tippen ? { art: "tippen", wert: e ? e.eingabe || "" : "", zeilen: String(a.richtig || "").split(/\s+/).length > 3 ? 2 : 1, mikro: !!SR && !a.keinMikro } : { art: "wahl", optionen: a.optionen, zwei: a.zwei, gewaehlt: e && e.wahl, richtig: a.richtig },
+    aktionen: { id, r: a.karte && (a.deutsch || a.tippen) ? hoerR(a.karte) : undefined, sicher: sicherKnopf, paarHtml: a.gKey ? gQuizKnoepfe(a.gKey, a.typId ? sicherKnopf : null) : null, nochmal: "qNochmal",
+      pruefen: e ? (e.eingabe || e.wahl || null) : null, pruefenAus: !!a.deutsch, fehlerKey: e && !ok ? a._fk : null },
+    nichtGewusst: !!nichtGewusst,
+    nichtGewusstAus: !!(e && !ok && !e.ng), // falsch qz.beantwortet: Fehler ist schon gezählt
+    nichtGewusstText: e && e.ng ? "✓ Gemerkt" : null,
+    nav: rundeNavigation(R)
+  }));
+  quizVerdrahten(qz);
+}
+// Knöpfe verdrahten: Weiter · Zurück · Nochmal · Schalter · Sitzt (Antworten und Nicht gewusst folgen darunter)
+function quizVerdrahten(qz) {
+  const { R, a } = qz, q = (name) => $app.querySelector(`[data-uk="${name}"]`);
+  rundeVerdrahten(R, q); // Weiter / Zurück: die Runde merkt sich jede Aufgabe mit ihrem Zustand
+  // 🔁 Nochmal: dieselbe Aufgabe noch einmal lösen – als Übung, zählt nicht noch einmal
+  const nm = document.getElementById("qNochmal");
+  if (nm) nm.onclick = () => { a._uebung = true; a._erg = null; a._gesprochen = false; quizZeigen(); };
+  rundeSchalterVerdrahten(R, [a.gKey]); // Grammatik: Sitzt / Aussortiert / Pausiert – angeklickt → weiter · weggeklickt → bleibt
+  // Karten-Aufgaben: ✓ Sitzt (nochmal antippen = zurücknehmen, Stand von vorher kommt zurück)
+  const qs = q("sitzt");
+  if (qs) qs.onclick = () => {
+    if (!a._erg) a._erg = { ok: true, text: "✓", sicher: false }; // Sitzt auch vor der Antwort
+    if (a.typId) { // nur diese Aufgabe in den typischen Fehlern aus- bzw. wieder einblenden
+      const an = !a._erg.sicher;
+      typWegSetzen(a.typId, an); a._erg.sicher = an; speichern();
+      if (an) return rundeWeiter(R);
+      return ohneSprung(() => quizAnzeigen(qz));
     }
-    // 🙈 Nicht gewusst (zählt nur einmal)
-    const ng = q("nichtgewusst");
-    if (ng) ng.onclick = () => {
-      if (a._erg && a._erg.ng) return toast("Schon gemerkt – die Aufgabe kommt öfter wieder.", 2500);
-      if (!beantwortet || richtigGezaehlt) weissNichtMorgen(a, nichtGewusst); // falsche Antwort ist schon als Fehler gezählt – Wiederholung in einem Tag
-      if (!beantwortet) { beantwortet = true; aufloesen(false, "🤷 Kein Problem – so ist es richtig:"); }
-      if (a._erg) a._erg.ng = true;
-      if (richtigGezaehlt) { quiz.punkte--; richtigGezaehlt = false; } // geraten zählt nicht als gewusst – der Punkt der Runde geht zurück
-      toast("Gemerkt – kommt öfter wieder.");
-      ohneSprung(zeichnen);
-    };
+    if (a._erg.sicher) { // nochmal antippen = zurücknehmen, Stand von vorher kommt zurück
+      (a._erg.snap || []).forEach(([key, v]) => { if (v === "null") delete S.karten[key]; else S.karten[key] = JSON.parse(v); });
+      a._erg.sicher = false; speichern();
+      return ohneSprung(() => quizAnzeigen(qz));
+    }
+    a._erg.snap = a.karte ? RICHTUNGEN.map((r) => { const key = schluessel(a.karte.id, r); return [key, JSON.stringify(S.karten[key] || null)]; }) : null;
+    a.sicher(); a._erg.sicher = true; speichern(); rundeWeiter(R);
   };
-  zeichnen();
+  quizAuswahlVerdrahten(qz, q);
+  quizTippenVerdrahten(qz, q);
+  quizNichtGewusstVerdrahten(qz, q);
+}
+// Auswahl-Antwort
+function quizAuswahlVerdrahten(qz, q) {
+  const { a } = qz;
+  // Auswahl
+  $app.querySelectorAll('[data-uk="option"]').forEach((b) => (b.onclick = () => {
+    quizNochmalAntwort(qz);
+    const wahl = b.dataset.o, ok = wahl === a.richtig;
+    if (a._uebung) return quizAufloesen(qz, ok, (ok ? "✅ Richtig!" : "❌ Leider falsch.") + " <small>(Übung – zählt nicht)</small>", wahl);
+    if (!ok && !a.deutsch) { fehlerMerken(wahl, a.richtig, a.erklaerung); speichern(); } // typische Verwechslung merken
+    if (!ok) a._fk = fehlerLoggen({ q: a.deutsch ? "hoeren" : "auswahl", id: a.karte && a.karte.id, r: a.deutsch ? "it-de-h" : undefined, ziel: a.erklaerung, ein: wahl, wahl: { falsch: wahl, richtig: a.richtig } }); // für „📊 Zur Fehleranalyse“
+    if (ok) { quiz.punkte++; qz.richtigGezaehlt = true; }
+    if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
+    quizAufloesen(qz, ok, ok ? "✅ Richtig!" : "❌ Leider falsch.", wahl);
+  }));
+}
+// Eintippen und Sprechen
+function quizTippenVerdrahten(qz, q) {
+  const { a, e } = qz;
+  // Eintippen: tolerant bei Groß-/Kleinschreibung; fehlender Akzent zählt als richtig, mit Hinweis
+  const feld = q("feld");
+  if (feld) {
+    if (!e) feld.focus();
+    const pruefen = () => {
+      if (!feld.value.trim()) return;
+      quizNochmalAntwort(qz);
+      // „tuo / tua“ gilt auch als „tuo tua“ oder „tuo“; bei Was-Fragen zählen che / cosa / che cosa gleich
+      const eing = saeubern(feld.value), formen = zielFormen(a.richtig).concat(a.auch || []).map(saeubern);
+      const genau = formen.some((z) => z === eing || wasGleich(eing, z));
+      const ok = genau || formen.some((z) => ohneAkzente(eing) === ohneAkzente(z) || wasGleich(ohneAkzente(eing), ohneAkzente(z)));
+      const z = genau ? eing : formen[0];
+      if (a._uebung) return quizAufloesen(qz, ok, (ok ? "✅ Richtig!" : `❌ Leider falsch (du: „${esc(feld.value.trim())}“). Richtig:`) + " <small>(Übung – zählt nicht)</small>");
+      if (!ok && !a.deutsch) { if (a.richtig.split(" ").length <= 3) fehlerMerken(feld.value, a.richtig, a.erklaerung); else fehlerAusText(a.richtig, feld.value); a._fk = fehlerLoggen({ q: "tippen", id: a.karte && a.karte.id, ziel: a.richtig, ein: feld.value }); }
+      if (ok) { quiz.punkte++; qz.richtigGezaehlt = true; }
+      if (a.beiAntwort) a.beiAntwort(ok); else geuebt();
+      quizAufloesen(qz, ok, ok ? (eing === z ? "✅ Richtig!" : "✅ Richtig – achte noch auf den Akzent:") : `❌ Leider falsch (du: „${esc(feld.value.trim())}“). Richtig:`);
+    };
+    feld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); pruefen(); } };
+    q("pruefen").onclick = pruefen;
+    // Antwort sprechen: der passendste Erkennungs-Vorschlag kommt INS FELD – dort lässt er sich noch ändern, dann „Prüfen“
+    mikrofonVerdrahten({ knopf: q("mikro"), status: q("status"), feld, lang: false,
+      wert: (alt) => {
+        const zz = ohneAkzente(saeubern(a.richtig));
+        // oft erkennt das Handy ganze Sätze – dann das passende Wort darin suchen
+        const genau = alt.find((t) => ohneAkzente(saeubern(t)) === zz);
+        const imSatz = alt.find((t) => (" " + ohneAkzente(saeubern(t)) + " ").includes(" " + zz + " "));
+        return genau || (imSatz ? a.richtig : alt[0]);
+      },
+      nachFeld: () => { a._gesprochen = true; } });
+  }
+}
+// Nicht gewusst (zählt nur einmal)
+function quizNichtGewusstVerdrahten(qz, q) {
+  const { a } = qz;
+  // 🙈 Nicht gewusst (zählt nur einmal)
+  const ng = q("nichtgewusst");
+  if (ng) ng.onclick = () => {
+    if (a._erg && a._erg.ng) return toast("Schon gemerkt – die Aufgabe kommt öfter wieder.", 2500);
+    if (!qz.beantwortet || qz.richtigGezaehlt) weissNichtMorgen(a, qz.nichtGewusst); // falsche Antwort ist schon als Fehler gezählt – Wiederholung in einem Tag
+    if (!qz.beantwortet) { qz.beantwortet = true; quizAufloesen(qz, false, "🤷 Kein Problem – so ist es richtig:"); }
+    if (a._erg) a._erg.ng = true;
+    if (qz.richtigGezaehlt) { quiz.punkte--; qz.richtigGezaehlt = false; } // geraten zählt nicht als gewusst – der Punkt der Runde geht zurück
+    toast("Gemerkt – kommt öfter wieder.");
+    ohneSprung(() => quizAnzeigen(qz));
+  };
 }
 
 // Satzbau

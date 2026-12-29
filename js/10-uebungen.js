@@ -272,6 +272,12 @@ function sprechenMenue() {
 function sprechenZeigen() {
   if (!sprechen) return abgelaufen("sprechen");
   setzeKopf(sprechen.titel || "Sprechen", sprechen.zurueck || "sprechen");
+  const c = sprechenKontext(); // 1. Daten zusammenstellen
+  zeige(uebungsKarte(sprechenBildschirm(c))); // 2. Bildschirm zeichnen
+  sprechenVerdrahten(c); // 3. Knöpfe verdrahten
+}
+// 1. Was ist zu zeigen? Die Karte, ihr Zustand, Modus und das Ergebnis des letzten Sprechens
+function sprechenKontext() {
   const R = sprechen, st = rundeAufgabe(R), k = st.k, e = st.ergebnis; // st = Zustand der gezeigten Karte (die jetzige oder eine frühere)
   let modus = sprechen.modi ? sprechen.modi[st.pos] : S.einstellungen.sprechenModus;
   if (modus === "gedaechtnis" && langerSatz(k)) modus = "zeigen"; // lange Sätze: mit Text nachsprechen statt aus dem Gedächtnis
@@ -298,7 +304,12 @@ function sprechenZeigen() {
     </div>`;
   }
   const hinweisS = zeigeItalienisch && (verdeckt || e) ? (verdeckt ? hinweisHtml(k) : hinweisHtmlOhne(k)).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, "") : ""; // der Frage-Knopf steht schon in der Aktionsleiste
-  zeige(uebungsKarte({
+  return { R, st, k, e, modus, nochmal, erstes, letzter, verdeckt, hoerVerdeckt, zeigeItalienisch, zeigeLautsprecher, ergebnisHtml, hinweisS };
+}
+// 2. Die Angaben für die Übungskarte
+function sprechenBildschirm(c) {
+  const { R, st, k, e, modus, nochmal, erstes, letzter, verdeckt, hoerVerdeckt, zeigeItalienisch, zeigeLautsprecher, ergebnisHtml, hinweisS } = c;
+  return {
     fortschritt: [st.pos + 1, sprechen.liste.length],
     inhalt: `<div class="uk-kopf">${erstes ? "" : "🔁 Noch einmal – "}${hoerVerdeckt ? "🎧 Hör zu und sprich nach:" : "Sag auf Italienisch:"}</div>
       ${hoerVerdeckt ? "" : `<div class="uk-haupt">${esc(k.de)}</div>`}
@@ -313,7 +324,11 @@ function sprechenZeigen() {
       sicher: sitztSchalter(!!st.sicher, 'data-uk="sitzt"') },
     nichtGewusst: true, nichtGewusstText: st.nichtGewusst ? "✓ Gemerkt" : null,
     nav: { zurueck: rundeNavigation(R).zurueck, weiter: letzter ? "Fertig ✓" : "Weiter ›", primaer: true }
-  }));
+  };
+}
+// 3. Knöpfe verdrahten: Sitzt · Nochmal · Lösung zeigen · Vorlesen · Weiter und Zurück
+function sprechenVerdrahten(c) {
+  const { R, st, k, e, modus, nochmal, erstes, letzter, verdeckt, hoerVerdeckt, zeigeItalienisch, zeigeLautsprecher, ergebnisHtml, hinweisS } = c;
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // ✓ Sitzt (nochmal antippen = zurücknehmen)
   const ssk = q("sitzt");
@@ -330,6 +345,13 @@ function sprechenZeigen() {
   };
   // "Nur hören": Satz beim Erscheinen automatisch vorlesen
   if ((modus === "hoeren" || hoerVerdeckt) && !e && !st.vorgelesen) { st.vorgelesen = true; setTimeout(() => sprich(k.it), 300); }
+  sprechenAuswertenVerdrahten(c, q);
+  sprechenNichtGewusstVerdrahten(c, q);
+  rundeVerdrahten(R, q); // Weiter / Zurück: die Runde merkt sich jede Karte mit ihrem Zustand
+}
+// Sprechen und Auswerten: Mikrofon, Eintippen, Vergleich mit dem Zielsatz
+function sprechenAuswertenVerdrahten(c, q) {
+  const { R, st, k, e, modus, nochmal, erstes, letzter, verdeckt, hoerVerdeckt, zeigeItalienisch, zeigeLautsprecher, ergebnisHtml, hinweisS } = c;
   const auswerten = (alternativen) => {
         // die Variante nehmen, die dem Zielsatz am nächsten kommt – aus dem Gedächtnis zählen auch gleichbedeutende Sätze
         // (z. B. „Che cosa vuol dire?“ statt „Che cosa significa?“); bei Gleichstand gewinnt der Satz der Karte
@@ -362,6 +384,10 @@ function sprechenZeigen() {
   const sPruefen = () => { if (sFeld && sFeld.value.trim()) auswerten([sFeld.value]); };
   q("pruefen").onclick = sPruefen;
   if (sFeld) sFeld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); sPruefen(); } };
+}
+// Von Hand als „nicht gewusst“ markieren
+function sprechenNichtGewusstVerdrahten(c, q) {
+  const { R, st, k, e, modus, nochmal, erstes, letzter, verdeckt, hoerVerdeckt, zeigeItalienisch, zeigeLautsprecher, ergebnisHtml, hinweisS } = c;
   // Von Hand als "nicht gewusst" markieren: zählt als Fehler für "selbst sagen" und für die Auswahl beim Sprechen
   const ng = q("nichtgewusst");
   if (ng) ng.onclick = () => {
@@ -379,7 +405,6 @@ function sprechenZeigen() {
     toast("Gemerkt – der Satz kommt öfter wieder.");
     sprechenZeigen();
   };
-  rundeVerdrahten(R, q); // Weiter / Zurück: die Runde merkt sich jede Karte mit ihrem Zustand
 }
 
 // ---------- Frage-Antwort-Übung (Gespräch) ----------

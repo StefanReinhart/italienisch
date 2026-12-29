@@ -1,9 +1,16 @@
 // ---------- Einstellungen ----------
 function einstellungen(arg) {
   setzeKopf("Einstellungen", arg === "heute" ? "heute" : "start");
+  zeige(einstellungenHtml());
+  einstellungenReglerVerdrahten(arg);
+  einstellungenGithubVerdrahten();
+  einstellungenSicherungVerdrahten();
+}
+// Der Bildschirm: Heute üben · Vorlesen und Lernen · Sichern · Wünsche an Claude · Aussehen
+function einstellungenHtml() {
   const E = S.einstellungen;
   const H = E.heute || {};
-  zeige(`
+  return `
     <h2 id="einstHeute" style="margin-top:4px">📅 Heute üben – Anzahl je Schritt</h2>
     <div class="einstellung">
       ${HEUTE_REGLER.map(([k, name, was, max, schritt]) => `<label for="ha_${k}">${name}: <span id="haw_${k}">${heuteAnzahl(k) ? heuteAnzahl(k) + " " + was : "aus"}</span></label>
@@ -61,7 +68,11 @@ function einstellungen(arg) {
     })()}
     <h2>🎨 Aussehen</h2>
     <button class="btn zweit voll" data-gehe="galerie">🎨 Übungs-Galerie – so sehen die Übungen aus</button>
-    <p class="leise" style="margin-top:20px"><span id="versionText">Version ?</span> · Vorlesen: ${TTS ? "ja" : "nein"} · Spracherkennung: ${SR ? "ja" : "nein"}</p>`);
+    <p class="leise" style="margin-top:20px"><span id="versionText">Version ?</span> · Vorlesen: ${TTS ? "ja" : "nein"} · Spracherkennung: ${SR ? "ja" : "nein"}</p>`;
+}
+// Regler und Schalter (Heute üben, Stimme, Tempo, Neue Karten, Wiederholungen …)
+function einstellungenReglerVerdrahten(arg) {
+  const E = S.einstellungen;
   // Versionsnummer aus dem Offline-Speicher lesen (wird beim Veröffentlichen automatisch erhöht)
   if (window.caches) caches.keys().then((k) => { const v = k.map((x) => (x.match(/italienisch-v(\d+)/) || [])[1]).filter(Boolean).sort((a, b) => b - a)[0]; const el = document.getElementById("versionText"); if (v && el) el.textContent = "Version " + v; }).catch(() => {});
   const sel = document.getElementById("stimme");
@@ -82,6 +93,9 @@ function einstellungen(arg) {
   }));
   const haS = document.getElementById("haStandard"); if (haS) haS.onclick = () => { delete E.heute; speichern(); ohneSprung(einstellungen); toast("Übliche Werte eingestellt ✓"); };
   if (arg === "heute") { const h = document.getElementById("einstHeute"); if (h) h.scrollIntoView(); }
+}
+// GitHub-Schlüssel und Wünsche an Claude
+function einstellungenGithubVerdrahten() {
   document.getElementById("ghSpeichern").onclick = () => {
     const roh = document.getElementById("ghSchluessel").value.replace(/[^\x21-\x7E]/g, ""), m = roh.match(/(?:github_pat_|gh[pousr]_)[A-Za-z0-9_\-]+/), s = m ? m[0] : roh;
     if (s.length < 30) return toast("Das ist zu kurz für einen GitHub-Schlüssel – bitte vollständig kopieren.", 4000);
@@ -103,6 +117,9 @@ function einstellungen(arg) {
     const text = "Fragen und Wünsche zur Italienisch-App:\n" + (S.wuensche || []).map((w) => `${w.id} – ${wunschText(w)}`).join("\n");
     try { await navigator.clipboard.writeText(text); toast("Liste kopiert ✓"); } catch (e) { toast("Kopieren ging nicht."); }
   };
+}
+// Sichern: abgleichen, als Datei sichern, einlesen, Lernstand löschen
+function einstellungenSicherungVerdrahten() {
   const sj = document.getElementById("syncJetzt");
   if (sj) sj.onclick = async () => { sj.disabled = true; sj.textContent = "Gleiche ab …"; await abgleichen(false); ohneSprung(einstellungen); };
   document.getElementById("export").onclick = () => {

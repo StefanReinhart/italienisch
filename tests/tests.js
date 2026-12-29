@@ -36,6 +36,21 @@ test("Runden-Steuerung: Weiter, Zurück, Schalter, Ende", async () => {
   rundeWeiter(R); gleich(beendet, 1, "Rundenende wird gemeldet"); gleich(R.verlauf.length, 3, "das Ende fügt nichts zum Verlauf hinzu");
 });
 
+test("Einstellungen: Regler und Schalter ändern die Einstellungen", async () => {
+  frisch(); const E = S.einstellungen, alt = JSON.stringify([E.tempo, E.neueProTag, E.wdhProTag, E.automatischVorlesen, E.heute, S.schluesselInfo]);
+  try {
+    location.hash = "#einstellungen"; await warte(500);
+    const setze = (id, wert, ev) => { const el = document.getElementById(id); el.value = wert; el.dispatchEvent(new Event(ev || "input")); };
+    setze("tempo", "0.7"); gleich(E.tempo, 0.7, "Sprechtempo");
+    setze("neu", "20"); gleich(E.neueProTag, 20, "Neue Karten pro Tag");
+    setze("wdhPT", "150"); gleich(E.wdhProTag, 150, "Wiederholungen pro Tag");
+    const auto = document.getElementById("auto"), v0 = E.automatischVorlesen; auto.checked = !v0; auto.dispatchEvent(new Event("change")); gleich(E.automatischVorlesen, !v0, "Automatisch vorlesen");
+    const ha = document.querySelector("[data-ha]"); ha.value = ha.max; ha.dispatchEvent(new Event("input")); gleich(E.heute[ha.dataset.ha], +ha.max, "Heute üben: Anzahl");
+    setze("ghAblauf", "2027-03-01", "change"); pruefe(S.schluesselInfo && S.schluesselInfo.ablauf > 0, "Ablaufdatum des Schlüssels gemerkt");
+    pruefe(document.getElementById("export") && document.getElementById("import") && document.getElementById("reset"), "Sicherungs-Knöpfe sind da");
+  } finally { const a = JSON.parse(alt); E.tempo = a[0]; E.neueProTag = a[1]; E.wdhProTag = a[2]; E.automatischVorlesen = a[3]; if (a[4] === undefined) delete E.heute; else E.heute = a[4]; S.schluesselInfo = a[5]; speichern(); }
+});
+
 // ---------- Aufbau ----------
 test("Alle wichtigen Funktionen und Konstanten sind geladen", async () => {
   const namen = ["laden", "speichern", "bewerte", "faelligeKarten", "faelligSortiert", "kartenRunde", "karteZeigen", "karteNeuBewerten", "quizStarten", "quizZeigen", "quizEnde", "sprechenStarten", "sprechenZeigen", "satzbauStart", "satzbauZeigen", "gespraechStart", "gespraechZeigen", "rundeNeu", "rundeWeiter", "rundeZurueck", "rundeSchalter", "uebungsKarte", "aktionsLeiste", "route", "wortSeite", "themenSeite", "pausiertSeite", "aussortiertSeite", "einstellungen", "postfachSeite", "abgleichen", "schluesselPruefen", "wuenscheSenden", "eigeneKartenEinbauen", "heuteStarten", "fehleranalyseSeite", "hoerenMenue", "schreibenMenue", "istWeg", "pausAn", "ausAn", "ALLE_KARTEN", "THEMEN_LISTE", "KARTE_NACH_ID", "RUNDEN_SEITEN", "S"];
@@ -204,6 +219,23 @@ test("Quiz: Weiter, Zurück und Sitzt vor der Antwort", async () => {
   const q0 = qpos(); await klick(".b-pause"); gleich(qpos(), q0 + 1, "Pausiert angeklickt: weiter");
   await klick('[data-uk="zurueck"]'); pruefe(/⏸️/.test(schalter()[2]), "Pause sichtbar"); await klick(".b-pause"); gleich(qpos(), q0, "Pausiert weggeklickt: bleibt");
 });
+test("Quiz: Auswahl-Antwort, Nicht gewusst und Nochmal", async () => {
+  const K = frisch(); quizStarten({ aufgaben: K.slice(0, 3).map((k) => hoerAufgabe(k, K)), pos: 0, punkte: 0, zurueck: "start", titel: "Test" }); await warte(500);
+  const optionen = () => [...document.querySelectorAll('[data-uk="option"]')];
+  const rich = rundeAufgabe(quiz).richtig; optionen().find((b) => b.dataset.o === rich).click(); await warte(300);
+  gleich(quiz.punkte, 1, "richtige Auswahl gibt einen Punkt"); pruefe(/Richtig/.test(text()), "Meldung 'Richtig'");
+  await klick('[data-uk="nichtgewusst"]'); gleich(quiz.punkte, 0, "geraten zählt nicht: der Punkt geht zurück"); pruefe(/Gemerkt/.test(text()), "Weiß nicht wird gemerkt");
+  await klick("#qNochmal"); pruefe(!rundeAufgabe(quiz)._erg, "Nochmal macht die Aufgabe wieder offen");
+  optionen().find((b) => b.dataset.o !== rich).click(); await warte(300);
+  pruefe(/Übung – zählt nicht/.test(text()), "zweite Antwort ist Übung"); gleich(quiz.punkte, 0, "Übung gibt keinen Punkt");
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="nichtgewusst"]');
+  pruefe(/Kein Problem/.test(text()), "Weiß nicht vor der Antwort zeigt die Lösung"); pruefe(rundeAufgabe(quiz)._erg && rundeAufgabe(quiz)._erg.ng, "als 'nicht gewusst' vermerkt");
+});
+test("Quiz: falsche Auswahl zählt keinen Punkt und wird als Fehler gemerkt", async () => {
+  const K = frisch(); quizStarten({ aufgaben: K.slice(0, 2).map((k) => hoerAufgabe(k, K)), pos: 0, punkte: 0, zurueck: "start", titel: "Test" }); await warte(500);
+  const rich = rundeAufgabe(quiz).richtig; [...document.querySelectorAll('[data-uk="option"]')].find((b) => b.dataset.o !== rich).click(); await warte(300);
+  gleich(quiz.punkte, 0, "kein Punkt"); pruefe(/falsch/.test(text()), "Meldung 'falsch'"); pruefe(rundeAufgabe(quiz)._fk, "Fehler wurde protokolliert");
+});
 test("Quiz: falsche Antwort tippen, Schalter bleiben bedienbar", async () => {
   const K = frisch(); quizStarten({ aufgaben: K.slice(0, 3).map((k) => kursDeItAufgabe(k, false)), pos: 0, punkte: 0, zurueck: "start", titel: "Test" }); await warte(300);
   const f = document.querySelector('[data-uk="feld"]'); f.value = "xyz"; await klick('[data-uk="pruefen"]');
@@ -288,6 +320,15 @@ test("Frage & Antwort: Antwort bleibt über Zurück erhalten, Rundenende", async
   pruefe(rundeAufgabe(gespraech).ergebnis && /Deine Antwort/.test(text()), "Zurück zeigt die Frage mit dem Ergebnis");
   await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]');
   pruefe(gespraech === null && /Bravo/.test(text()), "nach der letzten Frage endet die Runde");
+});
+test("Sprechen: Antwort eintippen wird ausgewertet, Nicht gewusst wird gemerkt", async () => {
+  const K = frisch(); S.einstellungen.sprechenModus = "gedaechtnis"; sprechenStarten(K.slice(0, 3), { fest: true, endlich: true }); await warte(500);
+  const feld = document.querySelector('[data-uk="feld"]'); pruefe(feld, "Eingabefeld ist da"); feld.value = rundeAufgabe(sprechen).k.it; await klick('[data-uk="pruefen"]');
+  const e = rundeAufgabe(sprechen).ergebnis; pruefe(e && e.prozent === 100, "richtig gesagt: 100 %"); gleich(sprechen.gewusst, 1, "zählt als gewusst"); gleich(sprechen.gefragt, 1, "zählt als gefragt");
+  pruefe(/Super/.test(text()), "Urteil wird angezeigt");
+  await klick('[data-uk="navweiter"]');
+  await klick('[data-uk="nichtgewusst"]'); pruefe(rundeAufgabe(sprechen).nichtGewusst, "als nicht gewusst vermerkt"); pruefe(sprechen.verfehlt.length === 1, "steht in der Liste der nicht gewussten Sätze");
+  S.einstellungen.sprechenModus = "zeigen";
 });
 test("Sprechen: Zustand bleibt über Zurück, nicht gewusst kommt nochmal, Rundenende", async () => {
   const K = frisch(); S.einstellungen.sprechenModus = "gedaechtnis"; sprechenStarten(K.slice(0, 2), { fest: true, endlich: true }); await warte(500);

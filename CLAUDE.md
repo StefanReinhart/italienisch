@@ -127,7 +127,7 @@ Der Programmcode liegt in 18 Dateien, die **in der Reihenfolge der Nummern** gel
 
 ## Regeln für neuen Code
 
-Ausführlich in `UMBAU-DATEIEN.md` (Abschnitt „Regeln für neuen Code“). Kurz: neuer Code kommt in den thematisch passenden Abschnitt (nie einfach ans Ende); eine Funktion höchstens etwa 80 Zeilen, längere von Anfang an in Zusammenstellen · Zeichnen · Verdrahten teilen; neue Übungen nur über `rundeNeu` und `uebungsKarte`; kein Code, der beim Laden sofort läuft (außer dem Start der App); keine neuen globalen Variablen für den Zustand einer Übung; neues Verhalten bekommt einen Test, Ersetztes wird im selben Schritt gelöscht; neue Datei = in `index.html` **und** `sw.js` eintragen; Daten gehören nach `data/`.
+Ausführlich in `UMBAU-DATEIEN.md` (Abschnitt „Regeln für neuen Code“). Kurz: neuer Code kommt in den thematisch passenden Abschnitt (nie einfach ans Ende); eine Funktion höchstens etwa 80 Zeilen (das Veröffentlichungsskript bricht bei mehr als 90 ab), längere von Anfang an in Zusammenstellen · Zeichnen · Verdrahten teilen (Vorbild: `karteKontext` · `karteBildschirm` · `karteVerdrahten`); neue Übungen nur über `rundeNeu` und `uebungsKarte`; kein Code, der beim Laden sofort läuft (außer dem Start der App); keine neuen globalen Variablen für den Zustand einer Übung; neues Verhalten bekommt einen Test, Ersetztes wird im selben Schritt gelöscht; neue Datei = in `index.html` **und** `sw.js` eintragen; Daten gehören nach `data/`.
 
 ## Lernstand-Abgleich
 

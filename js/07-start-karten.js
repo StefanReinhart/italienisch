@@ -248,6 +248,12 @@ function karteZeigen() {
   if (!sitzung) return abgelaufen("karten");
   setzeKopf(sitzung.titel || "Karteikarten", sitzung.zurueck || "karten");
   if (!sitzung.aktuell) return karteEnde();
+  const c = karteKontext(); // 1. Daten zusammenstellen
+  zeige(uebungsKarte(karteBildschirm(c))); // 2. Bildschirm zeichnen
+  karteVerdrahten(c); // 3. Knöpfe verdrahten
+}
+// 1. Was ist zu zeigen? Die Karte, ihr Zustand und alles, was daraus folgt (Richtung, Eingabe, Vorschlag …)
+function karteKontext() {
   const R = sitzung, hist = R.rueck != null, st = rundeAufgabe(R), k = st.k, r = st.r; // st = Zustand der gezeigten Karte: die jetzige oder (nach „‹ Zurück“) eine frühere
   if (!st.start) st.start = Date.now(); // für „schnell gewusst“ → Leicht
   const itDe = r === "it-de" || r === "it-de-h"; // 🎧 hören zeigt wie 👁️ vorne Italienisch – aber erst nur zum Anhören
@@ -273,7 +279,12 @@ function karteZeigen() {
   const hilfe = !st.aufgedeckt && !tippen ? `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>` : "";
   const art = ein ? (ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info") : null;
   const sicherKnopf = sitztSchalter(hist ? st.n === 4 : sitzung.entdecken ? karteSitzt(k) : istSicher(k.id, r), 'data-n="4"');
-  zeige(uebungsKarte({
+  return { R, hist, st, k, r, itDe, hoerVerdeckt, vorne, hinten, key, neu, tippen, mikro, ein, markiert, vorschlag, knopf, frage, haupt, hilfe, art, sicherKnopf };
+}
+// 2. Die Angaben für die Übungskarte (nur Daten, keine Knöpfe verdrahten)
+function karteBildschirm(c) {
+  const { R, hist, st, k, r, itDe, hoerVerdeckt, vorne, hinten, key, neu, tippen, mikro, ein, markiert, vorschlag, knopf, frage, haupt, hilfe, art, sicherKnopf } = c;
+  return {
     fortschritt: sitzung.entdecken && sitzung.limit ? [Math.min((sitzung.gezaehlt || 0) + 1, sitzung.limit), sitzung.limit] : [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt],
     inhalt: `<div class="uk-kopf">${hist ? "↩️ " + (st.n == null ? "nicht bewertet" : "bewertet mit <b>" + KARTE_NAMEN[st.n] + "</b>") + " · " : ""}${neu ? "✨ Neu · " : ""}${frage}</div>${lernstandHtml(k.id, r)}${haupt}${hilfe}`,
     geloest: !!st.aufgedeckt,
@@ -288,7 +299,11 @@ function karteZeigen() {
     aktionen: { id: k.id, r: sitzung.entdecken ? undefined : r, sicher: sicherKnopf, nochmal: "kNochmal", pruefen: ein && ein.eingabe ? ein.eingabe : null, pruefenAus: r === "it-de-h", fehlerKey: ein && ein.fehlerKey },
     nichtGewusst: true,
     nav: { ...rundeNavigation(R), primaer: hist }
-  }));
+  };
+}
+// 3. Knöpfe der Karte verdrahten: Weiter · Zurück · Aufdecken · Nochmal · Weiß nicht · Text einblenden
+function karteVerdrahten(c) {
+  const { R, hist, st, k, r, itDe, hoerVerdeckt, vorne, hinten, key, neu, tippen, mikro, ein, markiert, vorschlag, knopf, frage, haupt, hilfe, art, sicherKnopf } = c;
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // Zurück = die zuletzt gesehenen Karten noch einmal ansehen · Weiter = nächste Karte (ohne Bewertung; über „‹ Zurück“ wieder erreichbar)
   rundeVerdrahten(R, q); // Weiter / Zurück: ohne Bewertung weiter ist erlaubt, die Karte bleibt über „‹ Zurück“ erreichbar
@@ -306,6 +321,12 @@ function karteZeigen() {
   // Nochmal: dieselbe Karte noch einmal beantworten (bewertet wird erst mit den Knöpfen darunter); gesprochen → gleich wieder zuhören
   const kn = document.getElementById("kNochmal");
   if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); st.aufgedeckt = false; st.eingabe = null; st.start = Date.now(); karteZeigen(); const m = gespr && q("mikro"); if (m) m.click(); };
+  karteEingabeVerdrahten(c, q);
+  karteBewertenVerdrahten(c);
+}
+// Eingabe: eintippen oder sprechen
+function karteEingabeVerdrahten(c, q) {
+  const { R, hist, st, k, r, itDe, hoerVerdeckt, vorne, hinten, key, neu, tippen, mikro, ein, markiert, vorschlag, knopf, frage, haupt, hilfe, art, sicherKnopf } = c;
   const feld = q("feld");
   if (feld) {
     const pruefen = () => {
@@ -346,6 +367,10 @@ function karteZeigen() {
       kFeld.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); kPruefen(); } };
     }
   }
+}
+// Bewerten: Kannte ich schon / Neu für mich (Neues entdecken) und Nicht gewusst · Schwer · Gut · Leicht · Sitzt
+function karteBewertenVerdrahten(c) {
+  const { R, hist, st, k, r, itDe, hoerVerdeckt, vorne, hinten, key, neu, tippen, mikro, ein, markiert, vorschlag, knopf, frage, haupt, hilfe, art, sicherKnopf } = c;
   // „Neues entdecken“: Kannte ich schon → wie „Gut“ · Neu für mich → kommt bald zum Wiederholen, ohne als Fehler zu zählen
   const vorher = () => karteVorher(k, r), vorherAlle = () => karteVorherAlle(k);
 

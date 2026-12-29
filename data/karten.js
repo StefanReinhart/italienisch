@@ -585,7 +585,7 @@ f5825ee8-bee2-5223-a92b-3e7ffc18219d | 53e71eba-66d9-5d4f-8d97-52cdc084b050 | A1
 af323d5f-0fbb-5c8b-a564-0d1353f8ccbf | 53e71eba-66d9-5d4f-8d97-52cdc084b050 | A1 | W | lo zucchero | der Zucker
 1f3fe308-e06e-5436-a32b-a1423ada47c7 | 53e71eba-66d9-5d4f-8d97-52cdc084b050 | A1 | W | il limone | die Zitrone
 
-# 🍎 Essen & Trinken – Wörter (45)
+# 🍎 Essen & Trinken – Wörter (47)
 cd776662-497c-55d1-a552-138dbb17ad71 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | la pizza | die Pizza
 87567373-341e-5189-b146-b7ab25141678 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | il dolce | die Süßspeise / der Nachtisch
 55e61393-7c1f-507f-a10b-19e92aaaa833 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | il gelato | das Eis
@@ -631,6 +631,8 @@ f4c4c708-21b2-5a3a-a5c8-248a4f2b3f95 | 71404246-41e7-551b-8ace-28398f40db6a | A1
 54208bf1-d849-5855-bacf-bde0757aebb5 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | il ghiaccio | das Eis (Eiswürfel)
 d2640f06-6cf1-5191-8a75-d1b7ac9dcf95 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | il vino della casa | der Hauswein
 644ad27b-bf8b-5716-b430-b136515dfd4b | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | la lasagna | die Lasagne
+a6b1e235-1d51-420b-afcc-b21509019c01 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | l'aceto | der Essig
+b5e949f2-0292-4987-940f-781c7e905051 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | W | il cibo | das Essen, die Nahrung
 
 # 🍎 Essen & Trinken – Phrasen (15)
 46f33b71-a492-569e-b7b8-878c220bcbcf | 71404246-41e7-551b-8ace-28398f40db6a | A1 | P | Mi piace molto la pasta. | Ich mag Nudeln sehr.
@@ -649,7 +651,7 @@ a1f2949c-9ea2-5a09-94ed-4652332a24b8 | 71404246-41e7-551b-8ace-28398f40db6a | A1
 7e975413-0cf2-526e-bcb5-cd57f13a8048 | 71404246-41e7-551b-8ace-28398f40db6a | A1 | P | Mi piace mangiare al ristorante. | Ich esse gern im Restaurant.
 96360c49-b15a-5024-b967-4eb6d1f1f1ee | 71404246-41e7-551b-8ace-28398f40db6a | A1 | P | Il caffè è buonissimo! | Der Kaffee ist super!
 
-# 👪 Familie & Personen – Wörter (61)
+# 👪 Familie & Personen – Wörter (65)
 15552ae9-faa1-5e70-bd54-509292393918 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | io | ich
 6eb027da-aa49-5070-aab6-6af6db663ed2 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | tu | du
 7b8c77f4-a84a-536a-b1c4-d0f1a29002f4 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | lui | er
@@ -711,6 +713,10 @@ c3ad762d-2736-5cd4-a62a-b6b20d878702 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1
 508d9342-9945-5308-b5f8-76a3e7f6ec62 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | i parenti | die Verwandten
 4d618ad6-98a1-577b-af38-a83cf2b928e5 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | il mio fratellino | mein kleiner Bruder
 003684dc-2ffa-5837-87fb-c6939d05c849 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | la mia mamma | meine Mama
+839d544d-975e-41cd-b49b-cfbb9b112745 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | il dottore / la dottoressa | der Arzt / die Ärztin (auch als Titel)
+63a5f3ba-49dc-42bb-b477-dddd209384e8 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | l'amore | die Liebe
+5a9ebaf6-3091-430c-a87d-f4b746ac9c14 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | il bacio | der Kuss
+1c6bec8b-f019-4177-940d-18b02c7d188c | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | W | il saluto | der Gruß
 
 # 👪 Familie & Personen – Phrasen (49)
 2e2fd8bb-48d7-557c-a154-3cffbf5b6c60 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | P | Ho un'amica a Roma e un amico a Milano. | Ich habe eine Freundin in Rom und einen Freund in Mailand.
@@ -763,7 +769,7 @@ ca3b5162-23dd-5a78-8a4b-abec8636a9f6 | bea3c62e-0905-578a-b174-9d14e3acf064 | A1
 2e372537-a95a-5794-8660-4602008d674b | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | P | Abbiamo una casa a Monaco. | Wir haben ein Haus in München.
 6efa784e-2081-5f09-b3cc-caf982684f2e | bea3c62e-0905-578a-b174-9d14e3acf064 | A1 | P | Hai un cellulare? | Hast du ein Handy?
 
-# 🛒 Einkaufen & Kleidung – Wörter (55)
+# 🛒 Einkaufen & Kleidung – Wörter (57)
 0b583820-c947-574d-a32b-a93cecb24820 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | il negozio | das Geschäft
 674d8675-dc15-5141-b0b8-53d88cb8a8d9 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | il supermercato | der Supermarkt
 97d879a7-a54a-5d06-9613-997eefee3cf5 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | il mercato | der Markt
@@ -819,6 +825,8 @@ a8922fd4-10ab-59ba-8d0c-ac547c7feba8 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1
 2f620fa4-dcd6-5280-b47c-0151baa84ab7 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | il resto | das Wechselgeld
 60dde2c3-4baf-5f21-b521-8291c5d83713 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | questo / questa | dieser / diese
 5b7666f2-7f3b-5efd-b2ed-238eedc640a7 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | quello / quella | der / die dort
+49f09c92-0c26-4741-bcdf-8ff3782bb6d0 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | la calza | der Strumpf (le calze = Strümpfe, Socken)
+1a3aaa96-4d0a-4e2b-9396-3dc553d61f26 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | W | il maglione | der Pullover
 
 # 🛒 Einkaufen & Kleidung – Phrasen (56)
 48f6513a-fefc-5980-ba31-30691a32e8cc | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | P | Quanto costa? | Was kostet das?
@@ -878,7 +886,7 @@ a6f277a8-f423-56a7-99c2-8ea3dcc489e3 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1
 1ab11cad-6634-5d81-9fe3-f68f123c82ae | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | P | Ecco il resto. | Hier ist das Wechselgeld.
 87cff7bf-5031-5816-bbf1-b9ce1b69de45 | 88a3f032-b0b9-52e2-9710-026bbb9d3d45 | A1 | P | Pago con la carta. | Ich zahle mit Karte.
 
-# 🎨 Farben & Eigenschaften – Wörter (35)
+# 🎨 Farben & Eigenschaften – Wörter (43)
 0ac0d5d5-a72f-5293-9c65-847f1d6b5c44 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | rosso | rot
 3831cde6-4eb2-5ad6-ba34-e8e6f2755131 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | blu | blau
 8721f620-de53-542a-921b-8aa804a8fa14 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | verde | grün
@@ -914,8 +922,16 @@ df0ba276-97e7-56cb-bead-c0d4f6ccfca5 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1
 3de5f6ea-df40-502b-b483-e120961f9a21 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | profondo | tief
 14a1510a-2b33-50b8-a92b-75d449303403 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | pesante | schwer
 2efe6b23-7749-5871-bbd2-15ef8f55861c | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | leggero | leicht
+ff99d7d6-5962-4065-a793-79c9aec7cf09 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | castano | (haar)braun
+691aaeee-0d10-4920-83c9-708d78cbec65 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | magro | dünn, mager
+40a4a076-6990-4773-8572-1b0a95a55220 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | ricco | reich
+9ce21d68-e216-40db-88b0-469ecc5450f3 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | sporco | schmutzig
+4004551e-4386-435f-9641-7afbf52715ee | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | falso | falsch
+16276a33-b0fc-4e0d-9db2-10b7f3e6fdf7 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | vero | wahr, richtig
+468b52a1-2a08-4ccf-993b-85fa1f5430b6 | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | intelligente | intelligent
+aa3b1019-8d99-4a90-b09c-a792e9a9e05c | 9141073c-8aac-570c-91a2-3ea95729bd41 | A1 | W | straniero | ausländisch; der Ausländer
 
-# 🗺️ Stadt & Weg – Wörter (72)
+# 🗺️ Stadt & Weg – Wörter (77)
 6ae9d15d-edf0-5d97-a12e-5acaa7ec721d | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | qui | hier
 73102402-2089-5c5e-98fa-4794d34ee379 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | lì | dort
 a1972489-b75b-55d0-a86e-ad8a6c6b5d0c | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | giù | unten, nach unten
@@ -988,6 +1004,11 @@ bf832320-2060-5af6-a021-fc134a945a52 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1
 9151a7b4-2d29-5275-9380-da62b9327193 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | fino a | bis (zu)
 874b7f25-3c1e-5c9f-ae77-46dc93a185b7 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | poi | dann
 26b76b3e-adc1-51ef-ab6a-2b77123daeb8 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | a piedi | zu Fuß
+a11c589d-385d-44e3-953c-05f5c648e932 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | la polizia | die Polizei
+c684458d-1fb6-456d-b088-d993ab4a228e | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | avanti | vorwärts, weiter
+3823eb8f-fac0-4584-9d15-5fc218fe1521 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | indietro | zurück, rückwärts
+08aa6c91-c46e-46ec-8ed5-570181da9c2d | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | qua | hier(her)
+a13b8dfa-85fd-4fda-8765-b8e65d947d6f | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | W | lo stop | das Stoppschild, Stopp
 
 # 🗺️ Stadt & Weg – Phrasen (65)
 b32d1edd-fa9f-526e-bef4-c97e279a33c6 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | P | qui vicino | hier in der Nähe
@@ -1056,7 +1077,7 @@ f8579317-54f0-5294-8c41-466b8b089b47 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1
 a8a6bf7e-cd37-5ec2-bc45-f768f8c82b33 | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | P | È la chiave di Marco. | Das ist Marcos Schlüssel.
 41ce2850-caa2-55a3-8cbc-94531b61639c | 2a0cd955-0dc4-57d2-b7f8-00b8bd46c3f6 | A1 | P | Questo autobus va in centro? | Fährt dieser Bus ins Zentrum?
 
-# 🕐 Tagesablauf & Uhrzeit – Wörter (19)
+# 🕐 Tagesablauf & Uhrzeit – Wörter (20)
 d0fbf92a-918e-5b8b-8b64-3114ca0c60e6 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | W | la serata | der Abend (wie er verläuft)
 1ab97f4b-4358-5b64-b30a-44dd1f977196 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | W | la televisione | der Fernseher, das Fernsehen
 53d2dc02-1b99-5a21-afa3-8aaee5231f4b | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | W | svegliare | wecken
@@ -1076,6 +1097,7 @@ ef5bc9a1-4250-5f55-96f0-947045cf5ce2 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1
 1e306347-3945-5532-81ac-99225294bb22 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | W | alzarsi | aufstehen
 7f05653e-4be2-5f42-839f-b13de88bab3f | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | W | chiamarsi | heißen
 9ce14243-dfe1-5420-a206-132fe0670a0d | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | W | di solito | normalerweise
+aa3e8b6d-e409-4e99-8ebd-2ffe3eb203f6 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | W | l'orologio | die Uhr
 
 # 🕐 Tagesablauf & Uhrzeit – Phrasen (38)
 e6227c2a-f2af-510c-8b57-fd75ee9c6645 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | P | Che ore sono? | Wie spät ist es?
@@ -1117,7 +1139,7 @@ a06b3d02-3212-51fb-a724-a28f0fcdbdee | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1
 447d6f40-11a4-5ce7-864f-8201be113fc4 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | P | Mi lavo e faccio colazione. | Ich wasche mich und frühstücke.
 4950718f-9793-5674-839f-4f6a2cbdf9a8 | 4a89fc88-8a59-5dd5-9057-46d44de72ee5 | A1 | P | Noi parliamo italiano. | Wir sprechen Italienisch.
 
-# 📅 Tage, Monate & Zeitangaben – Wörter (50)
+# 📅 Tage, Monate & Zeitangaben – Wörter (54)
 b1fa5af1-d6ed-5777-85c3-0b8352d32d9f | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | il giorno | der Tag
 d4b2e41d-7b7d-51e7-ab53-b474bf601a7b | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | la settimana | die Woche
 a80c45fa-8aa7-5e14-a0fc-db46f23e7ad6 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | il mese | der Monat
@@ -1168,6 +1190,10 @@ cae5f00d-a268-5df5-99a5-ce2f49a0655b | a2a908bc-9958-50dd-99d9-f416df51d46c | A1
 58d241fd-e921-5943-8c6a-a4d105c0fa81 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | la prima volta | das erste Mal
 ff6c9ff0-69ab-5854-932c-59da1928af3f | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | l'ultima volta | das letzte Mal
 a692469d-1aa8-5044-a722-7d6d347f28e2 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | il compleanno | der Geburtstag
+0be54e42-088b-44c1-aa17-7a7ba999c9a3 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | la data | das Datum
+b3e25658-fab6-4c27-97dd-e4f9f1f5d59a | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | l'augurio | der Glückwunsch (Auguri! = Alles Gute!)
+9b876f72-3b8b-4dc3-ab05-daf4dd4baa34 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | il Natale | Weihnachten
+bed8acc8-2c10-4532-83fe-739ddfb39e56 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | W | la Pasqua | Ostern
 
 # 📅 Tage, Monate & Zeitangaben – Phrasen (8)
 e42ce3eb-f4f7-5f2d-9231-6c8dfc1f5347 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | P | ogni giorno | jeden Tag
@@ -1179,7 +1205,7 @@ b6486d5f-8b7d-5f5f-9437-c09d388d0a2d | a2a908bc-9958-50dd-99d9-f416df51d46c | A1
 c8fe13f1-fea9-5abb-a961-0b974dff1cca | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | P | Da una settimana. | Seit einer Woche.
 814fa3b5-9a2c-5dff-b386-1c5934c8f026 | a2a908bc-9958-50dd-99d9-f416df51d46c | A1 | P | Il mio compleanno è a maggio. | Mein Geburtstag ist im Mai.
 
-# 🔤 Wichtige Verben – Wörter (61)
+# 🔤 Wichtige Verben – Wörter (72)
 8587952d-3c00-5d9c-92d6-fc89f0feb327 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | essere | sein
 94f4b682-b263-55ad-9e6e-e6eb7cf31943 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | avere | haben
 964cf303-082e-5b3b-ab80-a6f593b4f37f | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | fare | machen / tun
@@ -1241,8 +1267,19 @@ c2ec4f41-71d7-55df-90fa-a009afb06db5 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1
 e091fe5f-4780-5ad1-96e6-e4a240794faf | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | accomodarsi | hereinkommen, Platz nehmen (Si accomodi! = Bitte setzen Sie sich / Kommen Sie herein)
 36ade8d8-266a-5e26-81f9-1399900e6779 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | lavarsi | sich waschen
 7d9257c9-f96a-5b39-829c-e5daf2151591 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | sentirsi | sich fühlen
+dc647503-7865-41ba-b55b-69df054f7c88 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | ballare | tanzen
+9b1e7c24-1233-461c-b78f-73da07903362 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | cantare | singen
+d05721ea-8130-455e-93ee-2d5aba1e92e5 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | fumare | rauchen
+fe5dc7eb-41c5-4685-8970-68499a1c7dd2 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | incontrare | treffen, begegnen
+fb7899ec-8872-4d10-8a6f-28ea49d81bf5 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | insegnare | unterrichten, lehren
+442dbbc6-a5b3-4f04-911f-f648adab4930 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | mettere | legen, stellen, setzen
+9cf9d5a5-0ee5-4a02-b20f-708ef0b54ba7 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | morire | sterben
+3f5b57f2-1931-411b-9f64-03fd5e5bb22a | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | nascere | geboren werden
+ccd20665-f028-4d83-b974-79c977770a5d | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | spedire | schicken, versenden
+9537f3e9-7548-40c4-b4cc-8bf9dac531e1 | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | suonare | spielen (ein Instrument), klingeln
+5358eccb-3e94-4e31-8aab-faba233fec6b | 8860fcf3-ef5c-5c24-aa44-b8cf92b8fae1 | A1 | W | vedersi | sich sehen, sich treffen
 
-# 🚆 Unterwegs & Reisen – Wörter (41)
+# 🚆 Unterwegs & Reisen – Wörter (45)
 b36ac937-08c3-58bd-95a1-9fc048b6ee95 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | il treno | der Zug
 e463915a-ef45-5360-b9dc-5ab2ae13ee5a | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | l'autobus | der Bus
 977c44fc-8282-5de2-a47e-277953344341 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | la macchina | das Auto
@@ -1284,6 +1321,10 @@ b141b5c6-964e-5717-b674-437b1edb5b1a | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1
 477b25db-8dec-5d44-91e6-99a74c37ddfe | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | prossimo | nächster
 cd2e003f-ab3c-58b2-b94f-39de6e9a23cf | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | cambiare | umsteigen, wechseln
 32b583da-7592-58d2-bf7e-819ed8bf89fa | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | in orario | pünktlich
+a46670ed-834e-425c-be62-57cd9d913307 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | la moto | das Motorrad
+d138e4c0-787f-4185-a6d9-5cb6bb2e6b85 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | l'estero | das Ausland (all'estero = im Ausland)
+d5d3b331-22ec-49e4-a641-953b58acbc53 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | l'agenzia | die Agentur (l'agenzia di viaggi = das Reisebüro)
+21f383d5-6416-4d71-8063-7ff2efcfc522 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | W | l'informazione | die Auskunft, die Information
 
 # 🚆 Unterwegs & Reisen – Phrasen (41)
 b397d6b1-99a3-5140-98f5-e609ccc46f5d | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | P | Un biglietto per Roma, per favore. | Eine Fahrkarte nach Rom, bitte.
@@ -1328,7 +1369,7 @@ bd5068ee-34a8-5313-888e-10362a01e811 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1
 5a004cfa-005f-5e1f-9dbc-389eebfc3075 | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | P | Vengono domani. | Sie kommen morgen.
 3b619203-bdd8-5c9e-a289-f9117a7efadd | 2a7db0a7-7f51-5cb8-ba2d-4d69bb6f8926 | A1 | P | Dov'è la fermata dell'autobus? | Wo ist die Bushaltestelle?
 
-# 🏨 Im Hotel – Wörter (41)
+# 🏨 Im Hotel – Wörter (42)
 4ecc1514-595b-5b5b-8c07-085b12d43433 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | W | la casa | das Haus / Zuhause
 1b8284c6-348c-505e-8cdc-c054e438d095 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | W | l'appartamento | die Wohnung
 e9384a01-341d-540d-bf8a-f8aa05b26a70 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | W | la porta | die Tür
@@ -1370,6 +1411,7 @@ ead183bb-33bf-54d0-a37f-8afd0a606b2e | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1
 c1409c25-a942-5a46-8e11-374363cd8c37 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | W | la colazione inclusa | Frühstück inklusive
 146249a5-53b1-5f81-ac4d-57cc51fc12fc | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | W | l'ascensore | der Aufzug
 55f1f124-35fc-53dd-948e-60ba0557e7c0 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | W | funzionare | funktionieren
+c9126fe7-6476-4244-88ad-c92d16bf3d83 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | W | l'hotel | das Hotel
 
 # 🏨 Im Hotel – Phrasen (28)
 d52c2623-f078-5516-a792-e58a7d25af36 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | P | Buonasera, ho una prenotazione a nome Weber. | Guten Abend, ich habe eine Reservierung auf den Namen Weber.
@@ -1401,7 +1443,7 @@ a6587a7f-49b9-5c72-b148-2edcfd5380ec | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1
 2f8b6e4d-514f-5609-a7c6-d674fb9353ba | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | P | Potete aiutarmi? | Könnt ihr mir helfen?
 466132c4-0667-5419-ba12-7a29adefb865 | 6e40ce93-15bf-56b1-a2d8-a15080795a32 | A1 | P | Non posso dormire, c'è rumore. | Ich kann nicht schlafen, es ist laut.
 
-# ⚽ Freizeit & Wetter – Wörter (58)
+# ⚽ Freizeit & Wetter – Wörter (64)
 043755f2-ee84-512a-b3d4-3fa0f11168ed | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | il tempo | das Wetter / die Zeit
 54f9e96d-9cde-5ab7-84b5-ebb68ad19ba7 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | il sole | die Sonne
 c6b5b436-9c77-5eb6-8219-5538f35f1fc7 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | la pioggia | der Regen
@@ -1460,6 +1502,12 @@ b42d187e-80a0-548c-8b97-0a58e336cff7 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1
 ed8a241f-a048-51e7-8191-313811612bbc | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | non … mai | nie
 ce3c5bee-95a2-5072-9175-2149fe8e45e5 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | piove | es regnet
 174004ed-1108-5ee8-a823-2b2678b1f6f5 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | nevica | es schneit
+66813a44-14bd-4d87-970b-b2aac191ecd0 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | la radio | das Radio
+0d48e9c3-2f5f-4916-bcdb-6da6277980b2 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | la tv | der Fernseher, das Fernsehen
+346d30c1-897d-4efb-aca2-c77858596f5f | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | l'arte | die Kunst
+002c6b7c-2e36-46a1-b163-c08da675a2e3 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | l'animale | das Tier
+fcd9e38e-4595-4cae-a9d7-0d454f155503 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | il quadro | das Bild, das Gemälde
+def73598-f377-4fd2-9aa1-0a5dbbf635de | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | W | la pianta | die Pflanze
 
 # ⚽ Freizeit & Wetter – Phrasen (25)
 0b257213-3f48-5f50-ab7c-3d4c6efbd9a4 | d5d371fc-dc9e-55b4-b39c-24b9a8eab904 | A1 | P | Che tempo fa? | Wie ist das Wetter?
@@ -1572,6 +1620,19 @@ b7fe73fe-b8fd-5df9-b125-63a20973ad44 | 317b0653-99d6-510e-a888-0f65338d3ece | A1
 7c7b0536-243a-55f7-b3b1-8a0b34730e84 | 317b0653-99d6-510e-a888-0f65338d3ece | A1 | P | Ho caldo. | Mir ist warm.
 c9d3fa4f-1100-50d0-8db2-2043aa6c57ad | 317b0653-99d6-510e-a888-0f65338d3ece | A1 | P | Sto meglio, grazie. | Es geht mir besser, danke.
 d47fa9e8-462b-59d5-a4b0-3e67bee4c3ae | 317b0653-99d6-510e-a888-0f65338d3ece | A1 | P | Dov'è il pronto soccorso? | Wo ist die Notaufnahme?
+
+# 🎒 Schule, Büro & Post – Wörter (11)
+2cd85fe2-2313-450f-991e-7151442a060e | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | l'alfabeto | das Alphabet
+c3d2f8a7-f7ca-447f-96b2-220e460505f2 | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | la penna | der Stift, der Kugelschreiber
+c2877220-adc6-4e51-8394-5f06a55a7abd | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | la matita | der Bleistift
+f6a8f007-bbef-4b30-9592-3e38f207e96e | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | il quaderno | das Heft
+89d1aaae-1890-4848-9347-fedea897e45e | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | l'esercizio | die Übung
+737ad2d5-119e-405a-9643-ed2c8aa56908 | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | il corso | der Kurs
+393f6712-cf7f-4b16-bc6a-f9f7ccf2e36f | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | l'insegnante | der Lehrer, die Lehrerin
+83cf3cfa-ff1e-4a0a-9b8d-b6c12aaf39dd | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | l'e-mail | die E-Mail
+c6199036-750c-4638-be72-45b0772c3b2f | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | la cartolina | die Postkarte
+6b2c7ead-1317-4487-8388-2b7fdf514099 | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | la busta | der Umschlag
+7786bf23-510e-49d8-9d55-51e58e080d5e | 8f9119f3-c340-4a15-9ed9-9a1828ee0f5d | A1 | W | il francobollo | die Briefmarke
 
 # 🔗 Präpositionen & feste Wendungen – Wörter (92)
 e69969f7-b98c-5fa3-a6f4-37c10d8a667e | a540b287-836e-5bc8-a609-351b1acf1e5d | A1 | W | a | in, nach, zu, um (Uhrzeit)

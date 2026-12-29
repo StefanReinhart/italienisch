@@ -22,6 +22,7 @@ window.THEMEN_DATEN = [
   { id: "6e40ce93-15bf-56b1-a2d8-a15080795a32", sym: "🏨", name: "Im Hotel" },
   { id: "d5d371fc-dc9e-55b4-b39c-24b9a8eab904", sym: "⚽", name: "Freizeit & Wetter" },
   { id: "317b0653-99d6-510e-a888-0f65338d3ece", sym: "🩺", name: "Körper & Gesundheit" },
+  { id: "8f9119f3-c340-4a15-9ed9-9a1828ee0f5d", sym: "🎒", name: "Schule, Büro & Post" },
   { id: "a540b287-836e-5bc8-a609-351b1acf1e5d", sym: "🔗", name: "Präpositionen & feste Wendungen" },
   { id: "eb791380-98fc-5e12-9780-0826bcf344f4", sym: "🧩", name: "fare, avere, stare" },
   { id: "6ab59e53-86b4-5f05-9627-ae728b2b700f", sym: "👤", name: "Pronomen" },

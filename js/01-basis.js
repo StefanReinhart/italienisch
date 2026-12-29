@@ -28,6 +28,18 @@ function gewichtetZiehen(liste, gewichtFn, n) {
   return aus;
 }
 
+// ---------- Bildschirm-Zustand, der beim Wechsel zwischen Seiten erhalten bleibt (Suchtexte, Ansichten, Entwürfe) ----------
+const UI = {
+  scrollBehalten: false,
+  standSuche: "", statSuche: "", statTagWahl: null, // Statistik: Suchtext bleibt erhalten, wenn man von der Karte zurückkommt
+  verbGruppeZuletzt: "alle",
+  satzDe: null, kartenText: null, kartenAnzahl: -1, // Listen: Zwischenspeicher für die Suche
+  heuteOptionenOffen: false,
+  claudeWerte: { szene: "bar", frage: "" },
+  faZeitraum: "30",
+  postEntwurf: "", wunschStatus: "",
+  letzteSuche: "", phrasenbuchSuche: "", phrasenbuchAnsicht: "az", phrasenbuchThema: "",
+};
 // ---------- Daten aufbereiten ----------
 // Zeile: "italienisch | deutsch" (Satzbau-Sätze)
 function zeilen(text) {

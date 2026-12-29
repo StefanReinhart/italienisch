@@ -62,7 +62,7 @@ test("Alle wichtigen Funktionen und Konstanten sind geladen", async () => {
 test("Alle Seiten laden ohne Fehler", async () => {
   frisch();
   const fehlerVorher = window.__f.length;
-  for (const h of ["start", "statistik", "statistik/verstehen", "lernen/verstehen", "heute", "sprechen", "gespraech", "grammatik", "themen", "fehler", "fehleranalyse", "aussortiert", "pausiert", "hoeren", "schreiben", "einstellungen", "lernweg", "nachschlagen", "phrasenbuch", "post", "galerie"]) {
+  for (const h of ["start", "statistik", "statistik/verstehen", "statistik/sicher", "statistik/sagen", "statistik/schreiben", "statistik/hoeren", "statistik/quote", "statistik/neu", "lernen/verstehen", "lernen/sagen", "heute", "claude", "karten", "sprechen", "gespraech", "grammatik", "tabellen", "verben/alle", "themen", "fehler", "fehlerkarten", "fehleranalyse", "aussortiert", "pausiert", "hoeren", "schreiben", "einstellungen", "lernweg", "nachschlagen", "phrasen", "phrasenbuch", "post", "postfach", "postarchiv", "galerie"]) {
     location.hash = "#" + h; await warte(350);
     pruefe(text().length > 50, `Seite #${h} ist leer`);
   }

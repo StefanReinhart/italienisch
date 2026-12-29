@@ -505,7 +505,6 @@ const VERB_GRUPPEN = [
   { id: "unreg", sym: "⚡", name: "Unregelmäßige Verben", text: "andare, fare, volere, potere …", filter: (v) => v.unreg && !["essere", "avere"].includes(v.inf) },
   { id: "alle", sym: "🎲", name: "Alles gemischt", text: "alle Verben durcheinander", filter: () => true }
 ];
-let verbGruppeZuletzt = "alle";
 function verbenUeben(verben, zurueck, titel, anzahl = 10) {
   const pool = verben.flatMap((v) => [0, 1, 2, 3, 4, 5].map((p) => ({ v, p, key: `verb:${v.inf}:${p}` })));
   const aufgaben = gZiehen(pool, (x) => x.key, Math.min(anzahl, pool.length)).map(({ v, p }) => gStufe(verbAufgabe(v, p), `verb:${v.inf}:${p}`, "wort"));
@@ -525,7 +524,7 @@ function verbenMenue(arg) {
 }
 function verbGruppeSeite(gid) {
   const G = VERB_GRUPPEN.find((g) => g.id === gid); if (!G) return geheZu("verben");
-  verbGruppeZuletzt = G.id;
+  UI.verbGruppeZuletzt = G.id;
   setzeKopf(`${G.sym} ${G.name}`, "verben");
   const vs = ALLE_VERBEN.filter(G.filter);
   zeige(`
@@ -537,7 +536,7 @@ function verbGruppeSeite(gid) {
 }
 function verbSeite(inf) {
   const v = ALLE_VERBEN.find((x) => x.inf === decodeURIComponent(inf || "")); if (!v) return geheZu("verben");
-  setzeKopf(`${v.inf} – ${v.de}`, "verben/" + verbGruppeZuletzt);
+  setzeKopf(`${v.inf} – ${v.de}`, "verben/" + UI.verbGruppeZuletzt);
   const f = konjugiere(v), st = verbStand(v);
   zeige(`
     <button class="btn voll" id="vUeben" style="min-height:60px;font-size:19px">▶ Nur dieses Verb üben</button>

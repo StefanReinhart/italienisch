@@ -362,10 +362,9 @@ function fehlerArten(e) {
 }
 const fehlerLogListe = () => Object.entries(S.fehlerLog || {}).filter(([, e]) => !e.weg).map(([key, e]) => ({ key, ...e })).sort((a, b) => b.z - a.z);
 // ---------- 📊 Fehleranalyse: alle falschen Antworten ausgewertet ----------
-let faZeitraum = "30";
 function fehleranalyseSeite() {
   setzeKopf("📊 Fehleranalyse", "fehler");
-  const seit = faZeitraum === "alle" ? 0 : Date.now() - (+faZeitraum) * TAG;
+  const seit = UI.faZeitraum === "alle" ? 0 : Date.now() - (+UI.faZeitraum) * TAG;
   const alle = fehlerLogListe().filter((e) => e.z >= seit);
   const frei = alle.filter((e) => e.q === "gespraech");
   const auswert = alle.filter((e) => e.q !== "gespraech").map((e) => ({ ...e, arten: fehlerArten(e) }));
@@ -395,7 +394,7 @@ function fehleranalyseSeite() {
       <button class="btn zweit klein-btn" data-flog="${esc(e.key)}">🗑 Entfernen</button></div>`;
   zeige(`
     <p>Hier siehst du, <b>welche Arten von Fehlern</b> du machst – ausgewertet werden nur die Fehler, die du selbst mit <b>„📊 Zur Fehleranalyse“</b> aufgenommen hast. Den Knopf gibt es nach jeder falschen Antwort (Karteikarten, Auswahl-Übungen, Satzbau, Sprechen, Frage &amp; Antwort).</p>
-    ${umschalter("faZeit", faZeitraum, [["7", "7 Tage"], ["30", "30 Tage"], ["alle", "Alle"]])}
+    ${umschalter("faZeit", UI.faZeitraum, [["7", "7 Tage"], ["30", "30 Tage"], ["alle", "Alle"]])}
     <div class="statistik">
       <div><b>${echt.length}</b><span>Fehler ausgewertet</span></div>
       <div><b>${frei.length}</b><span>freie Antworten (Frage &amp; Antwort)</span></div>
@@ -415,10 +414,10 @@ function fehleranalyseSeite() {
     <p class="leise">Schickt eine Zusammenfassung mit Beispielen (auch deine freien Antworten) ins Postfach. Du bekommst eine persönliche Auswertung und passende Übungen.</p>
     <h2>Letzte Fehler</h2>
     ${alle.slice(0, 40).map((e) => zeile(auswert.find((x) => x.key === e.key) || e)).join("") || `<p class="leise">Noch keine.</p>`}`);
-  $app.querySelectorAll("#faZeit button").forEach((b) => (b.onclick = () => { faZeitraum = b.dataset.w; ohneSprung(fehleranalyseSeite); }));
+  $app.querySelectorAll("#faZeit button").forEach((b) => (b.onclick = () => { UI.faZeitraum = b.dataset.w; ohneSprung(fehleranalyseSeite); }));
   const fs = document.getElementById("faSenden");
   if (fs) fs.onclick = () => {
-    const text = `📊 Bitte meine Fehler auswerten (${faZeitraum === "alle" ? "alle" : "letzte " + faZeitraum + " Tage"}): ${echt.length} Fehler.\n` +
+    const text = `📊 Bitte meine Fehler auswerten (${UI.faZeitraum === "alle" ? "alle" : "letzte " + UI.faZeitraum + " Tage"}): ${echt.length} Fehler.\n` +
       `Fehlerarten: ${arten.slice(0, 8).map(([a, n]) => a + " " + n).join(", ")}.\n` +
       `Verwechslungen: ${fehlerMusterListe().slice(0, 8).map((m) => m.falsch + "→" + m.richtig + " (" + m.anzahl + ")").join(", ")}.\n` +
       `Beispiele (falsch → richtig):\n` + echt.slice(0, 30).map((e) => `- ${e.ein} → ${e.wahl ? e.wahl.richtig : e.ziel} [${e.arten.join(", ")}]`).join("\n") +

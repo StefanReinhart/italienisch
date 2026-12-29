@@ -23,7 +23,6 @@ function verbFormen(e) {
   const f = konjugiere(v);
   return { formen: refl ? f.map((x, i) => ["mi", "ti", "si", "ci", "vi", "si"][i] + " " + x) : f, unreg: !!VERBEN_UNREGELMAESSIG[inf] };
 }
-let letzteSuche = "";
 function kachelHtml(e, gesucht) {
   const vf = gesucht ? verbFormen(e) : null;
   const form = vf ? vf.formen.findIndex((f) => normWort(f.split(" ").pop()) === gesucht) : -1;
@@ -94,7 +93,7 @@ function wortSeite(arg) {
   if (!e) return geheZu("nachschlagen");
   const gruppe = KARTE_NACH_ID[id] ? themaVonKarte(e) : null, istKarte = !!KARTE_NACH_ID[id], istWortEintrag = istKarte ? istWortKarte(e) : istEinzelwort(e);
   setzeKopf(istWortEintrag ? "Wort" : "Phrase", istWortEintrag ? "nachschlagen" : "phrasenbuch");
-  const vf = verbFormen(e), gesucht = letzteSuche;
+  const vf = verbFormen(e), gesucht = UI.letzteSuche;
   const tabelle = vf ? `<h2>Formen (Gegenwart)${vf.unreg ? " · unregelmäßig" : ""}</h2>
     <table class="tab vformen-tab">${vf.formen.map((f, i) => `<tr${normWort(f.split(" ").pop()) === gesucht ? ' class="treffer"' : ""}><td class="leise">${PERSONEN[i]}</td><td><b>${esc(f)}</b></td><td class="leise">${PERSONEN_DE[i]}</td><td>${lautBtn(f, true)}</td></tr>`).join("")}</table>` : "";
   zeige(`
@@ -134,7 +133,7 @@ function nachschlagen() {
   const n = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const zeichnen = () => {
     const q = n(feld.value.trim());
-    nachschlagen.text = feld.value; letzteSuche = normWort(q);
+    nachschlagen.text = feld.value; UI.letzteSuche = normWort(q);
     const liste = woerterbuchListe().filter((e) => !nachschlagen.thema || (themaVonKarte(e) || {}).id === nachschlagen.thema);
     if (!q) {
       // ohne Suchtext: alle Wörter alphabetisch (ohne Artikel sortiert), mit Buchstaben-Überschriften und Sprungleiste
@@ -166,7 +165,6 @@ function nachschlagen() {
 }
 
 // ---------- Phrasenbuch: alle Phrasen und Sätze zum Nachschlagen (das Gegenstück zum Wörterbuch) ----------
-let phrasenbuchSuche = "", phrasenbuchAnsicht = "az", phrasenbuchThema = "";
 function phrasenbuchListe() {
   const gesehen = new Set(), aus = [];
   ALLE_KARTEN.forEach((k) => { const t = k.it.toLowerCase().trim(); if (gesehen.has(t) || istWortKarte(k)) return; gesehen.add(t); aus.push(k); }); // Wörter stehen im Wörterbuch
@@ -180,16 +178,16 @@ function phrasenbuchSeite() {
   const gruppeVon = (k) => (themaVonKarte(k) || { name: "Sonstiges" }).name;
   zeige(`<p class="leise">${alle.length} Phrasen und Sätze. Oben eintippen zum Suchen (Italienisch, Deutsch oder Thema) · 🔊 zum Anhören · antippen für Erklärung und Lernstand.</p>
     <input type="search" id="psuche" placeholder="Phrase suchen …" autocomplete="off">
-    ${themaWahlHtml("pbThema", phrasenbuchThema)}
-    ${umschalter("pbAnsicht", phrasenbuchAnsicht, [["az", "A–Z"], ["gruppen", "Nach Themen"]])}
+    ${themaWahlHtml("pbThema", UI.phrasenbuchThema)}
+    ${umschalter("pbAnsicht", UI.phrasenbuchAnsicht, [["az", "A–Z"], ["gruppen", "Nach Themen"]])}
     <div class="liste" id="ptreffer"></div>`);
   const feld = document.getElementById("psuche"), aus = document.getElementById("ptreffer");
-  feld.value = phrasenbuchSuche;
+  feld.value = UI.phrasenbuchSuche;
   const zeichnen = () => {
-    phrasenbuchSuche = feld.value; const q = n(feld.value.trim());
-    const liste = alle.filter((k) => (!phrasenbuchThema || (themaVonKarte(k) || {}).id === phrasenbuchThema) && (!q || n(k.it).includes(q) || n(k.de).includes(q) || n(gruppeVon(k)).includes(q)));
+    UI.phrasenbuchSuche = feld.value; const q = n(feld.value.trim());
+    const liste = alle.filter((k) => (!UI.phrasenbuchThema || (themaVonKarte(k) || {}).id === UI.phrasenbuchThema) && (!q || n(k.it).includes(q) || n(k.de).includes(q) || n(gruppeVon(k)).includes(q)));
     if (!liste.length) { aus.innerHTML = `<p class="leise">Nichts gefunden. Probier ein einzelnes Wort – oder schau im 🔎 Wörterbuch.</p>`; return; }
-    if (phrasenbuchAnsicht === "gruppen") {
+    if (UI.phrasenbuchAnsicht === "gruppen") {
       const gruppen = [];
       liste.forEach((k) => { const name = gruppeVon(k); let g = gruppen.find((x) => x.name === name); if (!g) gruppen.push((g = { name, icon: (themaVonKarte(k) || {}).sym || "", eintraege: [] })); g.eintraege.push(k); });
       aus.innerHTML = gruppen.map((g) => `<h2 class="abc-kopf">${g.icon} ${esc(g.name)} <small class="leise">· ${g.eintraege.length}</small></h2>${g.eintraege.map((k) => kachelHtml(k)).join("")}`).join("");
@@ -203,9 +201,9 @@ function phrasenbuchSeite() {
       aus.querySelectorAll("[data-abc]").forEach((b) => (b.onclick = () => document.getElementById("pb-" + b.dataset.abc).scrollIntoView({ behavior: "smooth" })));
     }
   };
-  document.getElementById("pbThema").onchange = (ev) => { phrasenbuchThema = ev.target.value; zeichnen(); };
+  document.getElementById("pbThema").onchange = (ev) => { UI.phrasenbuchThema = ev.target.value; zeichnen(); };
   feld.oninput = zeichnen; zeichnen();
-  $app.querySelectorAll("#pbAnsicht button").forEach((b) => (b.onclick = () => { phrasenbuchAnsicht = b.dataset.w; ohneSprung(phrasenbuchSeite); }));
+  $app.querySelectorAll("#pbAnsicht button").forEach((b) => (b.onclick = () => { UI.phrasenbuchAnsicht = b.dataset.w; ohneSprung(phrasenbuchSeite); }));
 }
 
 const HEUTE_REGLER = [ // [Schlüssel, Name, Einheit, Höchstwert, Schrittweite]

@@ -18,17 +18,16 @@ const gStandText = (st, was) => `${st.sitzt} von ${st.gesamt} ${was} sitzen${st.
 // Sitzt alles, wird trotzdem geübt (außer Aussortiertem), damit eine bewusst gewählte Übung nie leer ist.
 // Aufgaben nur mit Sätzen, die man schon bei einer Karte gesehen hat: Gibt es zu dem Satz eine Karte, die du noch nie geübt hast
 // (z. B. „Che cosa stai facendo?“ = Gerundium, oder Vergangenheit), kommt er nicht als Aufgabe dran – solange es andere gibt.
-let satzDe = null, kartenText = null, kartenAnzahl = -1;
 function ungesehen(key) {
-  if (!kartenText || kartenAnzahl !== ALLE_KARTEN.length) { kartenText = new Map(); ALLE_KARTEN.forEach((k) => { const t = k.it.toLowerCase().trim(); if (!kartenText.has(t)) kartenText.set(t, k); }); kartenAnzahl = ALLE_KARTEN.length; }
-  if (!satzDe) {
-    satzDe = new Map();
-    Object.entries(window.LUECKEN || {}).forEach(([id, set]) => (set.saetze || []).forEach((x) => { try { satzDe.set(lkKey(id, x), lueckeFuellen(x.s, x.a)); } catch (e) {} }));
-    (window.CE_CI_SONO || []).forEach((x) => { try { satzDe.set(ceKey(x), lueckeFuellen(x.s, x.a)); } catch (e) {} });
+  if (!UI.kartenText || UI.kartenAnzahl !== ALLE_KARTEN.length) { UI.kartenText = new Map(); ALLE_KARTEN.forEach((k) => { const t = k.it.toLowerCase().trim(); if (!UI.kartenText.has(t)) UI.kartenText.set(t, k); }); UI.kartenAnzahl = ALLE_KARTEN.length; }
+  if (!UI.satzDe) {
+    UI.satzDe = new Map();
+    Object.entries(window.LUECKEN || {}).forEach(([id, set]) => (set.saetze || []).forEach((x) => { try { UI.satzDe.set(lkKey(id, x), lueckeFuellen(x.s, x.a)); } catch (e) {} }));
+    (window.CE_CI_SONO || []).forEach((x) => { try { UI.satzDe.set(ceKey(x), lueckeFuellen(x.s, x.a)); } catch (e) {} });
   }
-  const text = satzDe.get(key) || (String(key).startsWith("satz:") ? (SATZ_NACH_ID[String(key).slice(5)] || KARTE_NACH_ID[String(key).slice(5)] || {}).it : null);
+  const text = UI.satzDe.get(key) || (String(key).startsWith("satz:") ? (SATZ_NACH_ID[String(key).slice(5)] || KARTE_NACH_ID[String(key).slice(5)] || {}).it : null);
   if (!text) return false;
-  const k = kartenText.get(text.toLowerCase().trim());
+  const k = UI.kartenText.get(text.toLowerCase().trim());
   return !!k && !RICHTUNGEN.some((r) => zustand(k.id, r));
 }
 function gNurOffen(liste, keyFn) {

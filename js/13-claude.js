@@ -125,17 +125,16 @@ function claudeAnweisungen(werte) {
       prompt: `Ich lerne Italienisch. Gib mir nacheinander 10 kurze, alltägliche deutsche Sätze zum Übersetzen ins Italienische (die italienische Lösung soll diese Grenzen einhalten: ${(CLAUDE_NIVEAUS[werte.niveau] || CLAUDE_NIVEAUS.a1).grenzen}). Verwende dabei möglichst diese Wörter:\n${woerterListe(uebungsWoerter)}\n\nImmer nur ein Satz, dann wartest du auf meine Übersetzung. Danach: richtig/falsch, die korrekte Fassung und eine kurze Erklärung auf Deutsch.${fb ? " Baue in die Sätze auch die folgenden Schwachstellen von mir ein." + fb.replace("Lenke das Gespräch", "Lenke die Sätze") : ""}\n\nZum Schluss eine kurze Auswertung und danach genau in diesem Format:\nFEHLERLISTE\n- falsch: … → richtig: … (Erklärung in wenigen Wörtern)\n(eine Zeile pro Fehler, höchstens 8)` }
   ];
 }
-let claudeWerte = { szene: "bar", frage: "" };
 function claudeMenue() {
   setzeKopf("Mit Claude üben", "start");
-  claudeWerte.niveau = S.einstellungen.claudeNiveau || "a1";
-  const liste = claudeAnweisungen(claudeWerte);
+  UI.claudeWerte.niveau = S.einstellungen.claudeNiveau || "a1";
+  const liste = claudeAnweisungen(UI.claudeWerte);
   zeige(`
     <div class="meldung info">💡 Das läuft über <b>dein Claude-Abo</b> in der Claude-App – ohne Zusatzkosten.
       Tippe auf eine Übung: Die Anweisung wird <b>kopiert</b> und Claude geöffnet. Dort lange ins Eingabefeld drücken → <b>Einfügen</b> → senden.
       <br>🎤 Zum <b>Sprechen</b>: erst die Anweisung senden, dann im selben Chat den Sprachmodus starten.</div>
     <h2 style="margin-top:6px">Wie schwer soll Claude sprechen?</h2>
-    ${umschalter("cniveau", claudeWerte.niveau, STUFEN.map((s) => [s, CLAUDE_NIVEAUS[s].name]))}
+    ${umschalter("cniveau", UI.claudeWerte.niveau, STUFEN.map((s) => [s, CLAUDE_NIVEAUS[s].name]))}
     <p class="leise">Gilt für Rollenspiel, Gespräch, Geschichte und Übersetzen. <b>Im Gespräch</b> kannst du jederzeit sagen:
       <b>„più semplice“</b> (einfacher) · <b>„più difficile“</b> (schwerer) · <b>„aiuto“</b> (Hilfe) · <b>„basta“</b> (Schluss mit Fehler-Zusammenfassung).
       Wird es trotzdem langsam schwerer: einfach einen neuen Chat beginnen (etwa alle 15–20 Wechsel).</p>
@@ -171,13 +170,13 @@ function claudeMenue() {
   };
   $app.querySelectorAll("[data-cfweg]").forEach((b) => (b.onclick = () => { S.claudeFehler.splice(+b.dataset.cfweg, 1); speichern(); ohneSprung(claudeMenue); }));
   const sz = document.getElementById("szene");
-  if (sz) sz.onchange = () => { claudeWerte.szene = sz.value; ohneSprung(claudeMenue); };
+  if (sz) sz.onchange = () => { UI.claudeWerte.szene = sz.value; ohneSprung(claudeMenue); };
   const gf = document.getElementById("gfrage");
-  if (gf) gf.onchange = () => { claudeWerte.frage = gf.value.trim(); ohneSprung(claudeMenue); };
+  if (gf) gf.onchange = () => { UI.claudeWerte.frage = gf.value.trim(); ohneSprung(claudeMenue); };
   $app.querySelectorAll("[data-claude]").forEach((b) => (b.onclick = async () => {
-    if (gf) claudeWerte.frage = gf.value.trim();
-    const a = claudeAnweisungen(claudeWerte).find((x) => x.id === b.dataset.claude);
-    if (a.id === "grammatik" && !claudeWerte.frage) { toast("Bitte erst deine Grammatikfrage eintippen."); gf && gf.focus(); return; }
+    if (gf) UI.claudeWerte.frage = gf.value.trim();
+    const a = claudeAnweisungen(UI.claudeWerte).find((x) => x.id === b.dataset.claude);
+    if (a.id === "grammatik" && !UI.claudeWerte.frage) { toast("Bitte erst deine Grammatikfrage eintippen."); gf && gf.focus(); return; }
     let kopiert = false;
     try { await navigator.clipboard.writeText(a.prompt); kopiert = true; } catch (e) {}
     if (a.prompt.includes("Meine typischen Fehler zurzeit")) claudeFehlerGenutzt();

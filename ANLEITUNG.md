@@ -138,6 +138,7 @@ Danach auf dem Handy die App öffnen, ganz schließen und wieder öffnen.
 | `index.html` | Die Seite selbst |
 | `js/01-basis.js` … `js/18-start.js` | Alle Abläufe der App, in 18 Dateien nach Thema (Reihenfolge = Nummer, muss so bleiben) |
 | `styles.css` | Aussehen |
+| `tests/` | Automatische Tests (laufen vor jedem Veröffentlichen; von Hand: `tests\pruefen.ps1`) |
 | `data/karten.js` | Alle Karteikarten (Wörter und Phrasen), jede in genau einem Thema |
 | `data/themen.js` | Die Themen mit Namen und Symbol |
 | `data/saetze.js` | Sätze für den Satzbau |

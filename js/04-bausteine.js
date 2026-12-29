@@ -24,8 +24,7 @@ function abgelaufen(eltern) {
   setTimeout(() => { if (location.hash === hier) ersetzeDurch(eltern); }, 350); // falls es kein "davor" gibt
 }
 // Neue Seite → nach oben. Beim Auswählen/Umschalten auf derselben Seite (ohneSprung) bleibt die Seite stehen.
-let scrollBehalten = false;
-function zeige(html) { const y = window.scrollY; $app.innerHTML = html; akzentLeisten(); window.scrollTo(0, scrollBehalten ? y : 0); }
+function zeige(html) { const y = window.scrollY; $app.innerHTML = html; akzentLeisten(); window.scrollTo(0, UI.scrollBehalten ? y : 0); }
 // Unter jedem italienischen Eingabefeld: à è é ì ò ù zum Antippen (nicht jede Handy-Tastatur hat Akzente)
 const AKZENTE = ["à", "è", "é", "ì", "ò", "ù", "c'è"];
 function akzentLeisten() {
@@ -59,7 +58,7 @@ function akzentLeisten() {
     ort.insertAdjacentElement("afterend", leiste);
   });
 }
-function ohneSprung(fn) { scrollBehalten = true; try { fn(); } finally { scrollBehalten = false; } }
+function ohneSprung(fn) { UI.scrollBehalten = true; try { fn(); } finally { UI.scrollBehalten = false; } }
 // 🙈 Nur hören: italienische Sätze erst einmal nur vorlesen, Text auf Wunsch einblenden (👁️ Karten, Sprechen)
 const nurHoeren = () => !!S.einstellungen.nurHoeren;
 const nurHoerenSchalter = () => `<div class="leise" style="margin:8px 0 4px">Verstehen üben mit:</div>${umschalter("nurHoerenWahl", nurHoeren() ? "an" : "aus", [["aus", "👁️ Lesen"], ["an", "🎧 Nur hören"]])}`;

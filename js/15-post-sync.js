@@ -175,7 +175,7 @@ function postfachSeite() {
   const imArchiv = alle.filter((e) => postStatus(e.key) === "archiv").length;
   zeige(`
     <div class="postschreiben">
-      <textarea id="postText" rows="3" placeholder="Nachricht an Claude – z. B. „Mache eine Karte: Haben Sie einen Tisch für zwei Personen?“">${esc(postEntwurf)}</textarea>
+      <textarea id="postText" rows="3" placeholder="Nachricht an Claude – z. B. „Mache eine Karte: Haben Sie einen Tisch für zwei Personen?“">${esc(UI.postEntwurf)}</textarea>
       <div class="postvorschlaege">${POST_VORSCHLAEGE.map(([sym, t]) => `<button class="chip" data-vorschlag="${esc(t)}">${sym} ${esc(t.replace(/:\s*$/, " …"))}</button>`).join("")}</div>
       <button class="btn voll" id="postSenden">✉️ Senden</button>
       ${githubSchluessel() ? "" : `<p class="leise">Ohne GitHub-Schlüssel bleiben Nachrichten auf diesem Gerät – siehe Einstellungen.</p>`}
@@ -185,14 +185,14 @@ function postfachSeite() {
     ${aus.length ? aus.map((e) => postPaarHtml(e, e.claude ? `<button class="btn zweit post-archiv" data-archiv="${esc(e.key)}">🗄️ Archivieren</button>` : "")).join("")
       : `<p class="leise">Keine Nachrichten im Postfach. Schreib oben einfach los – Claude antwortet hier.</p>`}`);
   const feld = document.getElementById("postText");
-  feld.oninput = () => (postEntwurf = feld.value);
+  feld.oninput = () => (UI.postEntwurf = feld.value);
   $app.querySelectorAll("[data-vorschlag]").forEach((b) => (b.onclick = () => {
-    feld.value = b.dataset.vorschlag; postEntwurf = feld.value; feld.focus();
+    feld.value = b.dataset.vorschlag; UI.postEntwurf = feld.value; feld.focus();
     const p = feld.value.indexOf("…"); if (p >= 0) feld.setSelectionRange(p, p + 1); else feld.setSelectionRange(feld.value.length, feld.value.length);
   }));
   document.getElementById("postSenden").onclick = () => {
     if (!feld.value.trim()) return toast("Bitte erst eine Nachricht eintippen.");
-    if (nachrichtSenden(feld.value)) { postEntwurf = ""; ohneSprung(postfachSeite); }
+    if (nachrichtSenden(feld.value)) { UI.postEntwurf = ""; ohneSprung(postfachSeite); }
   };
   $app.querySelectorAll("[data-archiv]").forEach((b) => (b.onclick = () => { postStatusSetzen([b.dataset.archiv], "archiv"); toast("🗄️ Ins Archiv gelegt."); ohneSprung(postfachSeite); }));
   // Angezeigtes gilt als gelesen
@@ -203,7 +203,6 @@ function postfachSeite() {
   if (geaendert) speichern();
   postSymbol();
 }
-let postEntwurf = "";
 // Archiv: Nachrichten markieren und löschen oder zurück ins Postfach holen
 const postMarkiert = new Set();
 function postArchivSeite() {
@@ -424,7 +423,6 @@ const wunschText = (w) => w.typ === "antwort" ? `Antwort „${w.antwort}“ prü
   : w.typ === "gespraech" ? `Rückmeldung zu „${w.antwort}“ (Frage: ${w.frage})`
   : w.typ === "nachricht" ? `Nachricht: ${w.nachricht}`
   : w.nachricht ? `Frage zu „${w.it}“: ${w.nachricht}` : `Erklärung zu „${w.it}“`;
-let wunschStatus = "";
 async function wuenscheSenden() {
   const offen = (S.wuensche || []).filter((w) => !w.gesendet), schl = githubSchluessel();
   if (!offen.length || !schl || !navigator.onLine) return;
@@ -452,9 +450,9 @@ async function wuenscheSenden() {
       if (p.status === 409 || p.status === 422) continue; // Datei wurde gleichzeitig geändert – noch einmal versuchen
       if (!p.ok) throw new Error("GitHub antwortet mit Fehler " + p.status);
       offen.forEach((w) => (w.gesendet = true)); speichern();
-      wunschStatus = `✓ ${offen.length} Wunsch/Wünsche an GitHub gesendet.`;
+      UI.wunschStatus = `✓ ${offen.length} Wunsch/Wünsche an GitHub gesendet.`;
       return;
-    } catch (e) { wunschStatus = "Senden hat nicht geklappt: " + e.message; return; }
+    } catch (e) { UI.wunschStatus = "Senden hat nicht geklappt: " + e.message; return; }
   }
 }
 setTimeout(wuenscheSenden, 4000);

@@ -133,7 +133,6 @@ function zurueckZuHeute() {
   if (schritte < 0) history.go(schritte); else geheZu("heute");
 }
 // Optionen bei „Heute üben“ (eingeklappt) – kurze Zusammenfassung in der Überschrift
-let heuteOptionenOffen = false;
 const heuteOptionenText = () => `${{ schreiben: "✍️ Schreiben", sprechen: "🎤 Sprechen", beides: "Schreiben + Sprechen" }[S.einstellungen.wdhArt || "beides"]} · ${nurHoeren() ? "🎧 Hören" : "👁️ Lesen"} · Anzahl je Schritt`;
 function heuteMenue() {
   setzeKopf("Heute üben", "start");
@@ -152,16 +151,16 @@ function heuteMenue() {
       return `<button class="zeile${erledigt ? " aktiv" : ""}" data-hschritt="${s.id}"><span class="sym">${s.sym}</span><span class="mitte">${i + 1}. ${s.name}<small>${esc(s.text)}</small></span><span class="haken haken-gross" data-hhaken="${s.id}" role="checkbox" aria-checked="${erledigt}" title="Abhaken">${erledigt ? "✓" : ""}</span></button>`;
     }).join("")}</div>
     ${heuteAnzahl("thema") ? `<button class="zeile" data-gehe="themen" style="margin-top:14px;width:100%"><span class="sym">🧭</span><span class="mitte">Thema üben – zusätzlich, frei wählbar<small>Themen: Zahlen, Uhrzeit, Familie, Essen …</small></span><span class="pfeil">›</span></button>` : ""}
-    <details class="optionen"${heuteOptionenOffen ? " open" : ""}><summary>⚙️ Optionen: ${heuteOptionenText()}</summary>
+    <details class="optionen"${UI.heuteOptionenOffen ? " open" : ""}><summary>⚙️ Optionen: ${heuteOptionenText()}</summary>
     <div class="leise" style="margin:-4px 0 4px">Beim Wiederholen antworte ich mit:</div>
     ${umschalter("wdhArt", S.einstellungen.wdhArt || "beides", [["schreiben", "✍️ Schreiben"], ["sprechen", "🎤 Sprechen"], ["beides", "Beides"]])}
     ${nurHoerenSchalter()}
     <button class="btn zweit voll" data-gehe="einstellungen/heute" style="margin-top:10px">⚙️ Anzahl der Karten je Schritt einstellen</button>    </details>`);
   const los = document.getElementById("heuteLos");
   if (los) los.onclick = () => heuteStarten(offen[0].id);
-  $app.querySelectorAll("#wdhArt button").forEach((b) => (b.onclick = () => { S.einstellungen.wdhArt = b.dataset.w; heuteOptionenOffen = true; speichern(); ohneSprung(heuteMenue); }));
-  const opt = $app.querySelector("details.optionen"); if (opt) opt.ontoggle = () => (heuteOptionenOffen = opt.open);
-  nurHoerenVerdrahten(() => { heuteOptionenOffen = true; heuteMenue(); });
+  $app.querySelectorAll("#wdhArt button").forEach((b) => (b.onclick = () => { S.einstellungen.wdhArt = b.dataset.w; UI.heuteOptionenOffen = true; speichern(); ohneSprung(heuteMenue); }));
+  const opt = $app.querySelector("details.optionen"); if (opt) opt.ontoggle = () => (UI.heuteOptionenOffen = opt.open);
+  nurHoerenVerdrahten(() => { UI.heuteOptionenOffen = true; heuteMenue(); });
   // Zeile antippen = diesen Schritt direkt starten; Kästchen antippen = von Hand abhaken / Haken wegnehmen
   $app.querySelectorAll("[data-hschritt]").forEach((b) => (b.onclick = () => {
     const s = schritte.find((x) => x.id === b.dataset.hschritt);

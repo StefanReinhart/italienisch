@@ -1,7 +1,6 @@
 // ---------- Lernstand: die vier Zahlen oben auf der Startseite ----------
 // "Kann ich sicher" gedrückt? (Ältere Markierungen ohne Kennzeichen: schon ½ Jahr Abstand nach höchstens 3 Wiederholungen)
 const istSicher = (id, r) => stufeVon(zustand(id, r)) === 4;
-let standSuche = ""; // Suchtext bleibt erhalten, wenn man von der Karte zurückkommt
 // Zeile einer Lernstands-Liste: Vorschau mit Lernstufe – Antippen öffnet die Karte (dort alle Einstellungen)
 function standZeile(k, r) {
   const z = zustand(k.id, r), st = stufeVon(z);
@@ -20,12 +19,12 @@ function standSeite(art) {
     <p>Hier stehen alle Karten, die du schon gut kannst (${RICHTUNG_NAME[r]}). Sie kommen nur noch selten dran – immer dann, wenn sie wieder fällig sind.</p>
     <p class="leise">Karte antippen = Karte ansehen. Dort kannst du alles einstellen: ✓ sitzt, ↺ nochmal lernen, ${NUSS_ICON} harte Nuss, 🗃️ aussortieren. Sortiert danach, wann die Karte wiederkommt.</p>
     <button class="btn zweit voll" data-gehe="lernen/${art === "verstehen" || art === "faellig" || art === "serie" ? "verstehen" : art}" style="margin-bottom:8px">📚 Karten im Lernen ansehen (wann kommt welche dran)</button>
-    <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
+    <input type="search" id="ssuche" placeholder="Suchen …" autocomplete="off" value="${esc(UI.standSuche)}">
     <div class="liste" id="sliste"></div>`);
   const feld = document.getElementById("ssuche"), aus = document.getElementById("sliste");
   const n = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const zeichnen = () => {
-    standSuche = feld.value; const q = n(feld.value.trim());
+    UI.standSuche = feld.value; const q = n(feld.value.trim());
     const liste = ALLE_KARTEN.filter((k) => istGelernt(k.id, r) && !istAussortiert(k.id) && richtungOk(k, r))
       .filter((k) => !q || n(k.it).includes(q) || n(k.de).includes(q))
       .sort((a, b) => zustand(a.id, r).faellig - zustand(b.id, r).faellig || a.it.localeCompare(b.it, "it"));
@@ -52,12 +51,12 @@ function lernenSeite(art) {
     ${umschalter("lernenArt", art, [["verstehen", "👁️ Lesen"], ["hoeren", "🎧 Hören"], ["sagen", "🗣️ Sprechen"], ["schreiben", "✍️ Schreiben"]])}
     <div class="statistik"><button style="cursor:default"><b>${imLernen.length}</b><span>Karten lernst du gerade (${RICHTUNG_NAME[r]}) – davon ${fallig} fällig${sitzt ? ` · ${sitzt} sitzen fest` : ""}</span></button></div>
     <p class="leise">Was fällig ist, kommt zuerst dran (das Wackeligste vorn). Ist nichts fällig und du übst „Trotzdem“, zeigt die Prozentzahl, wie wahrscheinlich die Karte als Nächstes kommt – junge, wackelige Karten oft, fast gefestigte selten, „Sitzt“ und Aussortiertes nie. Karte antippen = Karte ansehen.</p>
-    <input type="search" id="lsuche" placeholder="Suchen …" autocomplete="off" value="${esc(standSuche)}">
+    <input type="search" id="lsuche" placeholder="Suchen …" autocomplete="off" value="${esc(UI.standSuche)}">
     <div class="liste" id="lliste"></div>`);
   const feld = document.getElementById("lsuche"), aus = document.getElementById("lliste");
   const n = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const zeichnen = () => {
-    standSuche = feld.value; const q = n(feld.value.trim());
+    UI.standSuche = feld.value; const q = n(feld.value.trim());
     const liste = imLernen.filter((x) => !q || n(x.k.it).includes(q) || n(x.k.de).includes(q))
       .sort((a, b) => (b.faellig - a.faellig) || (b.w - a.w) || a.k.it.localeCompare(b.k.it, "it"));
     aus.innerHTML = liste.length ? liste.map((x) => {
@@ -335,7 +334,6 @@ function statProtokoll(art) {
   return aus;
 }
 const statSummeP = (art) => Math.round(statKarten(art).reduce((s, x) => s + x.p, 0));
-let statSuche = "";
 function statistikListe(art) {
   const titel = { verstehen: "Verstehe ich gerade", sicher: "Sicher gewusst (über 90 %)", sagen: "Kann ich gerade selbst sagen", schreiben: "Kann ich gerade schreiben", hoeren: "Verstehe ich gerade beim Hören", quote: "Wiederholungen der letzten 7 Tage", neu: "Neu gelernt (letzte 7 Tage)" }[art];
   if (art === "tag") return tagesStatistik();
@@ -359,7 +357,7 @@ function statistikListe(art) {
     ${art === "quote" && liste.length ? `<p><b>${ok} von ${liste.length}</b> gewusst (${Math.round((100 * ok) / liste.length)} %).</p>` : ""}
     ${karten ? "" : `<p class="leise">Gezählt wird, was auf diesem Gerät geübt wurde.</p>`}
     <p class="leise">${liste.length} ${liste.length === 1 ? "Eintrag" : "Einträge"} · Karte antippen = Karte ansehen.${karten ? " Aussortierte Karten zählen als gewusst (🗃️, 100 %)." : ""}</p>
-    <input type="search" id="stsuche" placeholder="Suchen …" autocomplete="off" value="${esc(statSuche)}">
+    <input type="search" id="stsuche" placeholder="Suchen …" autocomplete="off" value="${esc(UI.statSuche)}">
     <div class="liste" id="stliste"></div>`);
   const feld = document.getElementById("stsuche"), ziel = document.getElementById("stliste");
   const n = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -370,14 +368,13 @@ function statistikListe(art) {
     return `<button class="zeile" data-gehe="wort/${encodeURIComponent(x.k.id)}"><span class="stat-links${art === "quote" ? (x.ok ? " gut" : " schlecht") : ""}">${links}</span><span class="mitte">${esc(vorne)}<small>${esc(hinten)} · ${unten}</small></span><span class="pfeil">›</span></button>`;
   };
   const zeichnen = () => {
-    statSuche = feld.value; const q = n(feld.value.trim());
+    UI.statSuche = feld.value; const q = n(feld.value.trim());
     const l = liste.filter((x) => !q || n(x.k.it).includes(q) || n(x.k.de).includes(q));
     ziel.innerHTML = l.length ? l.slice(0, 1500).map(zeile).join("") : `<p class="leise">${q ? "Nichts gefunden." : "Noch nichts in dieser Liste."}</p>`;
   };
   feld.oninput = zeichnen; zeichnen();
 }
 // ---------- Tagesstatistik: Fehler je Übungsart, neu entdeckte Karten, Grammatik – für einen Tag (alle Geräte zusammen) ----------
-let statTagWahl = null;
 function tagesDaten(tag) {
   const aus = { r: {}, fl: [], g: 0, gF: 0, w: 0, wOk: 0, n: 0, mitDetails: false };
   RICHTUNGEN.forEach((r) => (aus.r[r] = [0, 0, 0]));
@@ -390,7 +387,7 @@ function tagesDaten(tag) {
   return aus;
 }
 function tagesStatistik() {
-  const tag = statTagWahl || heute(), d = tagesDaten(tag), istHeute = tag === heute();
+  const tag = UI.statTagWahl || heute(), d = tagesDaten(tag), istHeute = tag === heute();
   setzeKopf("📅 Tagesstatistik", "statistik");
   const datum = new Date(tag + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   const NAME = { "it-de": "👁️ lesen", "de-it": "🗣️ sprechen", "de-it-s": "✍️ schreiben", "it-de-h": "🎧 hören" };
@@ -422,13 +419,13 @@ function tagesStatistik() {
     <p class="leise">Geübt = jede Bewertung einer Karte (auch beim Hören, im Kurs …). Neu = Karte bzw. Übungsart zum ersten Mal gelernt. Fehler bei ganz neuen Karten zählen nicht.</p>
     <h2>Karten mit Fehlern (${fk.length})</h2>
     ${fk.length ? `<div class="liste">${fk.map((x) => `<button class="zeile" data-gehe="wort/${encodeURIComponent(x.k.id)}"><span class="sym">${RICHTUNG_SYM[x.r]}</span><span class="mitte">${esc(x.k.it)}<small>${esc(x.k.de)}</small></span><span class="pfeil">›</span></button>`).join("")}</div>` : `<p class="leise">Keine – ${geuebt ? "alles gewusst! 🎉" : "an diesem Tag nichts geübt."}</p>`}`}`);
-  const schieben = (n) => { const t = new Date(new Date(tag + "T12:00:00").getTime() + n * TAG).toISOString().slice(0, 10); statTagWahl = t >= heute() ? null : t; ohneSprung(tagesStatistik); };
+  const schieben = (n) => { const t = new Date(new Date(tag + "T12:00:00").getTime() + n * TAG).toISOString().slice(0, 10); UI.statTagWahl = t >= heute() ? null : t; ohneSprung(tagesStatistik); };
   document.getElementById("tagVor").onclick = () => schieben(-1);
   document.getElementById("tagNach").onclick = () => schieben(1);
 }
 function lernkurveSeite() {
   setzeKopf("📈 Statistik", "start");
-  statTagWahl = null;
+  UI.statTagWahl = null;
   const a = lernAnalyse(), e = a.empfehlung;
   const tage = Object.keys(S.verlauf).sort().slice(-30);
   const v = tage.map((d) => S.verlauf[d]);

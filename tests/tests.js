@@ -21,6 +21,20 @@ function frisch() {
 }
 const runde = (K, r = "it-de", n = 4) => kartenRunde(K.slice(0, n).map((k) => ({ k, r })));
 
+// ---------- Gemeinsame Runden-Steuerung ----------
+test("Runden-Steuerung: Weiter, Zurück, Schalter, Ende", async () => {
+  let n = 0, gezeichnet = 0, beendet = 0;
+  const R = rundeNeu({ zeichnen: () => gezeichnet++, naechste: () => (++n < 4 ? { nr: n } : null), ende: () => beendet++ });
+  R.aktuell = { nr: 0 };
+  gleich(rundeNavigation(R), { zurueck: false, weiter: "Weiter ›" }, "am Anfang gibt es kein Zurück");
+  rundeWeiter(R); rundeWeiter(R); gleich(R.aktuell.nr, 2, "zwei Mal weiter"); gleich(R.verlauf.length, 2, "Verlauf");
+  rundeZurueck(R); gleich(rundeAufgabe(R).nr, 1, "Zurück zeigt die vorige Aufgabe"); rundeZurueck(R); gleich(rundeAufgabe(R).nr, 0, "und noch eine zurück"); gleich(rundeNavigation(R).zurueck, false, "ganz am Anfang: kein Zurück mehr");
+  rundeWeiter(R); gleich(R.rueck, 1, "in der Vergangenheit: eins weiter"); rundeWeiter(R); gleich(R.rueck, null, "zuletzt zurück zur jetzigen Aufgabe"); gleich(R.aktuell.nr, 2, "die jetzige Aufgabe ist unverändert");
+  const g = gezeichnet; rundeSchalter(R, false); gleich(gezeichnet, g + 1, "weggeklickt: bleibt (nur neu gezeichnet)"); gleich(R.aktuell.nr, 2, "weggeklickt: gleiche Aufgabe");
+  rundeSchalter(R, true); gleich(R.aktuell.nr, 3, "angeklickt: weiter");
+  rundeWeiter(R); gleich(beendet, 1, "Rundenende wird gemeldet"); gleich(R.verlauf.length, 3, "das Ende fügt nichts zum Verlauf hinzu");
+});
+
 // ---------- Seiten ----------
 test("Alle Seiten laden ohne Fehler", async () => {
   frisch();
@@ -113,12 +127,17 @@ test("Lückensätze: Schalter-Regel", async () => {
 const loeseSatz = async (a) => { const benutzt = new Set(); for (const w of a.woerter) { const i = a.gemischt.findIndex((x, j) => x.w === w && !benutzt.has(j) && !a.gewaehlt.includes(j)); benutzt.add(i); await klick(`[data-uk="wort"][data-k="${i}"]`); } };
 test("Satzbau: lösen, Weiter, Zurück zeigt die echte Aufgabe", async () => {
   frisch(); satzbauStart(null, []); await warte(400);
-  const s1 = satz.s.de; await loeseSatz(satz); await klick('[data-uk="pruefen"]'); gleich(satz.richtig, true, "richtig gelöst");
-  await klick('[data-uk="navweiter"]'); const s2 = satz.s.de; await klick('[data-uk="navweiter"]'); // zweiten Satz überspringen
+  const s1 = satz.aktuell.s.de; await loeseSatz(satz.aktuell); await klick('[data-uk="pruefen"]'); gleich(satz.aktuell.richtig, true, "richtig gelöst");
+  await klick('[data-uk="navweiter"]'); const s2 = satz.aktuell.s.de; await klick('[data-uk="navweiter"]'); // zweiten Satz überspringen
   await klick('[data-uk="zurueck"]'); pruefe(text().includes(s2) && document.querySelector('[data-uk="wort"]'), "übersprungene Aufgabe ist wieder lösbar");
   const a = satz.verlauf[satz.rueck]; await loeseSatz(a); await klick('[data-uk="pruefen"]'); pruefe(a.geprueft && a.richtig, "nachträglich gelöst");
   await klick('[data-uk="zurueck"]'); pruefe(text().includes(s1) && /Richtig/.test(text()), "erste Aufgabe mit Ergebnis");
   await klick("#sbNochmal"); gleich(satz.verlauf[0].geprueft, false, "Nochmal deckt wieder zu");
+});
+test("Satzbau: Runde aus schwachen Sätzen läuft weiter", async () => {
+  frisch(); satzbauStart([SAETZE_LISTE[0], SAETZE_LISTE[1]]); await warte(300);
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]');
+  pruefe(satz.aktuell && satz.verlauf.length === 2 && satz.pool.length > 0, "Runde läuft nach dem Wechsel der Satzquelle weiter");
 });
 test("Satzbau: Schalter-Regel", async () => {
   frisch(); satzbauStart(null, []); await warte(300);

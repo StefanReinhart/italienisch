@@ -28,7 +28,7 @@ Die Steuerung selbst gibt es genau einmal: Position, Verlauf mit vollem Zustand 
 
 ## Reihenfolge (jeweils: Tests grün → umbauen → Tests grün → veröffentlichen)
 0. **Tests** (`tests/tests.js`, `tests/pruefen.ps1`, läuft vor jedem Veröffentlichen) – ERLEDIGT. Sie spielen alle fünf Maschinen durch.
-1. **Satzbau** auf `Runde` umstellen (kleinste Maschine, Verlauf mit Zustand gibt es schon).
+1. **Satzbau** auf `Runde` umstellen – ERLEDIGT (Version 278; die Steuerung steht in `app.js` unter „Gemeinsame Runden-Steuerung“: `rundeNeu`, `rundeWeiter`, `rundeZurueck`, `rundeSchalter`, `rundeVerdrahten`).
 2. **Frage & Antwort** und **Sprechen** (haben `staende` je Position – das ist der Verlauf mit Zustand).
 3. **Quiz** (Lückensätze, Kurs-Übungen, Thema üben).
 4. **Karteikarten** zuletzt (meiste Sonderfälle: Entdecken, Rückstau, Trotzdem üben, Nochmal).

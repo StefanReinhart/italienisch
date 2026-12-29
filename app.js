@@ -2998,6 +2998,31 @@ function quizZeigen() {
 }
 
 // Satzbau
+// ---------- Gemeinsame Runden-Steuerung (siehe UMBAU-RUNDE.md) ----------
+// Eine Runde R = { aktuell, verlauf, rueck, naechste, zeichnen, ende? }
+//   aktuell  = Zustand der jetzigen Aufgabe (ein Objekt, das die Übung selbst festlegt)
+//   verlauf  = frühere Aufgaben MIT ihrem Zustand – „‹ Zurück“ zeigt sie wieder als echte Aufgabe
+//   rueck    = Stelle im Verlauf, wenn man gerade zurückgeblättert hat, sonst null
+//   naechste = () => Zustand der nächsten Aufgabe (null = Rundenende) · zeichnen = () => Bildschirm neu zeichnen · ende = () => Rundenende
+// Weiter, Zurück und die Schalter (Sitzt · Aussortiert · Pausiert) gibt es hier genau einmal.
+const rundeNeu = (opt) => ({ aktuell: null, verlauf: [], rueck: null, ...opt });
+const rundeAufgabe = (R) => (R.rueck != null ? R.verlauf[R.rueck] : R.aktuell); // die gezeigte Aufgabe
+const rundeNavigation = (R) => ({ zurueck: R.rueck != null ? R.rueck > 0 : R.verlauf.length > 0, weiter: "Weiter ›" });
+function rundeWeiter(R) {
+  if (R.rueck != null) { R.rueck = R.rueck + 1 < R.verlauf.length ? R.rueck + 1 : null; return R.zeichnen(); } // in der Vergangenheit: eins weiter, zuletzt zur jetzigen Aufgabe
+  const jetzt = R.aktuell; R.verlauf.push(jetzt);
+  const neu = R.naechste();
+  if (!neu) { R.verlauf.pop(); return R.ende ? R.ende() : R.zeichnen(); }
+  R.aktuell = neu; R.zeichnen();
+}
+function rundeZurueck(R) { R.rueck = R.rueck != null ? R.rueck - 1 : R.verlauf.length - 1; R.zeichnen(); }
+const rundeSchalter = (R, an) => (an ? rundeWeiter(R) : R.zeichnen()); // angeklickt → weiter · weggeklickt → bleibt
+// Weiter und Zurück an die Knöpfe der Übungskarte hängen (uk = Suchfunktion für [data-uk="…"])
+function rundeVerdrahten(R, uk) { uk("navweiter").onclick = () => rundeWeiter(R); uk("zurueck").onclick = () => rundeZurueck(R); }
+// ✓ Sitzt / 🗃️ Aussortiert / ⏸️ Pausiert für die Aufgabe mit diesen Schlüsseln
+function rundeSchalterVerdrahten(R, keys) {
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => rundeSchalter(R, qgKlick(b, keys))));
+}
 let satz = null;
 // Satzbau: Das erste Wort steht klein, wenn es mitten im Satz auch klein geschrieben würde – sonst verrät der Großbuchstabe den Anfang.
 // Namen und Länder (die irgendwo mitten im Satz groß vorkommen, z. B. Anna, Roma, Italia, Lei) bleiben groß.
@@ -3010,26 +3035,29 @@ function kleinAnfang(w) {
   const nackt = w.replace(/[.,;:?!]+$/, "");
   return GROSS_MITTEN.has(nackt) ? w : w.charAt(0).toLowerCase() + w.slice(1);
 }
-function satzbauStart(pool, verlauf) {
-  pool = pool && pool.length ? pool : SAETZE_LISTE;
+// eine neue Aufgabe: ein Satz mit gemischten Wörtern
+function satzNeu(pool) {
   const s = gZiehen(pool, satzKey, 1)[0];
   const woerter = s.it.replace(/[.?!]$/, "").split(" ");
   woerter[0] = kleinAnfang(woerter[0]);
   let gemischt = mischen(woerter.map((w, i) => ({ w, i })));
   if (gemischt.every((x, i) => x.i === i)) gemischt = gemischt.reverse();
-  satz = { s, woerter, gemischt, gewaehlt: [], geprueft: false, pool, verlauf: verlauf || [], rueck: null };
-  satzbauZeigen();
+  return { s, woerter, gemischt, gewaehlt: [], geprueft: false };
 }
-// Nächster Satz: der jetzige kommt mit seinem ganzen Stand in den Verlauf – „‹ Zurück“ zeigt ihn dann wieder als echte Aufgabe (gelöst, falsch oder noch offen)
-const SATZ_FELDER = ["s", "woerter", "gemischt", "gewaehlt", "geprueft", "richtig", "uebung", "nichtGewusst", "fehlerKey"];
-function satzbauWeiter() {
-  const verlauf = satz.verlauf.concat(Object.fromEntries(SATZ_FELDER.map((f) => [f, satz[f]])));
-  satzbauStart(satz.pool === SAETZE_LISTE ? null : schwacheSaetze(), verlauf);
+function satzbauStart(pool) {
+  pool = pool && pool.length ? pool : SAETZE_LISTE;
+  satz = rundeNeu({
+    pool, zeichnen: satzbauZeigen,
+    // weiter: wieder aus allen Sätzen, bei „Schwache Sätze“ aus den jetzt schwachen (sonst aus allen)
+    naechste: () => { const p = satz.pool === SAETZE_LISTE ? null : schwacheSaetze(); satz.pool = p && p.length ? p : SAETZE_LISTE; return satzNeu(satz.pool); }
+  });
+  satz.aktuell = satzNeu(pool);
+  satzbauZeigen();
 }
 function satzbauZeigen() {
   setzeKopf("Satzbau", "grammatik");
   if (!satz) return satzbauStart();
-  const a = satz.rueck != null ? satz.verlauf[satz.rueck] : satz; // die gezeigte Aufgabe: die jetzige oder (nach „‹ Zurück“) eine frühere
+  const a = rundeAufgabe(satz); // die gezeigte Aufgabe: die jetzige oder (nach „‹ Zurück“) eine frühere
   const { s, gemischt, gewaehlt, geprueft } = a;
   const key = satzKey(s);
   const fertig = gewaehlt.length === gemischt.length;
@@ -3042,7 +3070,7 @@ function satzbauZeigen() {
     antwort: { art: "ordnen", woerter: gemischt.map((x) => x.w), gewaehlt: gewaehlt.map((k) => gemischt[k].w), benutzt: gewaehlt, geprueft, pruefenAus: !fertig },
     aktionen: { id: key, paarHtml: gQuizKnoepfe(key), nochmal: geprueft ? "sbNochmal" : null, pruefen: geprueft && !richtig && eingabe ? eingabe : null, fehlerKey: geprueft && !richtig ? a.fehlerKey : null },
     nichtGewusst: true, nichtGewusstText: a.nichtGewusst ? "✓ Gemerkt" : null,
-    nav: { zurueck: satz.rueck != null ? satz.rueck > 0 : satz.verlauf.length > 0, weiter: "Weiter ›", primaer: geprueft }
+    nav: { ...rundeNavigation(satz), primaer: geprueft }
   }));
   const uk = (n) => $app.querySelector(`[data-uk="${n}"]`);
   $app.querySelectorAll('[data-uk="wort"]').forEach((b) => (b.onclick = () => { if (a.geprueft) return; a.gewaehlt.push(+b.dataset.k); satzbauZeigen(); }));
@@ -3056,11 +3084,8 @@ function satzbauZeigen() {
     satzbauZeigen(); sprich(s.it);
   };
   const l = uk("leeren"); if (l) l.onclick = () => { a.gewaehlt = []; satzbauZeigen(); };
-  const naechste = () => { satz.rueck = satz.rueck != null && satz.rueck + 1 < satz.verlauf.length ? satz.rueck + 1 : null; satzbauZeigen(); }; // in der Vergangenheit: eins weiter, zuletzt zurück zur jetzigen Aufgabe
-  uk("navweiter").onclick = satz.rueck != null ? naechste : satzbauWeiter;
-  uk("zurueck").onclick = () => { satz.rueck = satz.rueck != null ? satz.rueck - 1 : satz.verlauf.length - 1; satzbauZeigen(); };
-  // Sitzt / Aussortiert / Pausiert: angeklickt → weiter · weggeklickt → bleibt
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [key])) return satz.rueck != null ? naechste() : satzbauWeiter(); satzbauZeigen(); }));
+  rundeVerdrahten(satz, uk);
+  rundeSchalterVerdrahten(satz, [key]); // Sitzt / Aussortiert / Pausiert: angeklickt → weiter · weggeklickt → bleibt
   // 🤷 Weiß nicht: Lösung zeigen, zählt als falsch, nächste Wiederholung in einem Tag
   uk("nichtgewusst").onclick = () => {
     if (a.nichtGewusst) return toast("Schon gemerkt – der Satz kommt morgen wieder.", 2500);

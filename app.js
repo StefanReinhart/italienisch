@@ -71,7 +71,7 @@ const STANDARD = {
   grammatik: {},       // "verb:essere:0", "art:il libro", "satz:…" → { intervall, faellig, richtig, falsch }
   aussprache: {},      // id → { versuche, bester, letzter }
   nuesse: {},          // id → { drin, seit, serie, zuletzt } – „harte Nüsse“ (von Hand markiert)
-  aussortiert: {},     // id → { aus, zuletzt } – Karten, die man nicht mehr lernen möchte (wieder aufnehmbar)
+  aussortiert: {},     // id → { aus, zuletzt } – Karten, die man nicht mehr lernen möchte (wieder aufnehmbar); mit „bis“ = ⏸️ pausiert bis zu diesem Datum
   fehlerLog: {},       // falsche Antworten wörtlich (höchstens 500) – für die 📊 Fehleranalyse
   eigeneKarten: {},    // UUID → { it, de, thema, art } – per Knopf aus Claudes Vorschlägen
   postStatus: {},      // Postfach: Kennung → { status: "archiv" | "geloescht", zuletzt }
@@ -374,17 +374,44 @@ function rueckmeldung(id, r, ok) {
 }
 // Aussortieren: ganze Karte (Schlüssel = id) oder nur ein Lernstand (Schlüssel = id|r, z. B. nur 🎧 hören).
 // Aussortiertes kommt dort nicht mehr dran, bis man es bei der Karte wieder aufnimmt.
-const ausAn = (key) => !!(S.aussortiert && S.aussortiert[key] && S.aussortiert[key].aus);
+const ausAn = (key) => !!(S.aussortiert && S.aussortiert[key] && S.aussortiert[key].aus && !S.aussortiert[key].bis); // bis = Datum → das ist eine Pause, kein Aussortieren
 const istAussortiert = (id, r) => ausAn(id) || (!!r && ausAn(id + "|" + r));
-const ohneAussortierte = (liste) => liste.filter((x) => !istAussortiert((x.k || x).id, x.r));
-const aussortKnopf = (id, r) => (KARTE_NACH_ID[id] ? `<button class="btn zweit voll b-aussort" data-aussort="${esc(id)}${r ? "|" + r : ""}">🗃️ Aussortieren<small>${r ? "nur " + RICHTUNG_SYM[r] + " " + RICHTUNG_KURZ[r] : "muss ich nicht mehr lernen"}</small></button>` : "");
+// ⏸️ Pausiert: in S.aussortiert mit Datum „bis“ (2–4 Wochen). Danach kommt die Karte von selbst wieder dran. Zählt nicht als gekonnt.
+const pausAn = (key) => { const x = S.aussortiert && S.aussortiert[key]; return !!(x && x.aus && x.bis && x.bis > Date.now()); };
+const istPausiert = (id, r) => pausAn(id) || (!!r && pausAn(id + "|" + r));
+const istWeg = (id, r) => istAussortiert(id, r) || istPausiert(id, r); // fürs Auswählen: weder aussortiert noch pausiert
+const pausenEnde = () => Date.now() + Math.round(14 + Math.random() * 14) * TAG;
+const ohneAussortierte = (liste) => liste.filter((x) => !istWeg((x.k || x).id, x.r));
+// Schalter in der Knopfleiste: ☐ Name  ↔  Symbol Name (ohne Meldung, ohne Erklärtext)
+const schalter = (an, sym, name, attrs, cls) => `<button class="btn zweit ${cls}${an ? " an" : ""}" ${attrs} aria-pressed="${!!an}">${an ? sym : "☐"} ${name}</button>`;
+const sitztSchalter = (an, attrs) => schalter(an, "🏆", "Sitzt", attrs, "b-sicher");
+const aussortKnopf = (id, r) => (KARTE_NACH_ID[id] ? schalter(istAussortiert(id, r), "🗃️", "Aussortiert", `data-aussort="${esc(id)}${r ? "|" + r : ""}"`, "b-aussort") : "");
+const pauseKnopf = (id, r) => (KARTE_NACH_ID[id] ? schalter(istPausiert(id, r), "⏸️", "Pausiert", `data-pause="${esc(id)}${r ? "|" + r : ""}"`, "b-pause") : "");
 function aussortierenSetzen(id, aus, r) {
   S.aussortiert = S.aussortiert || {};
   S.aussortiert[r ? id + "|" + r : id] = { aus, zuletzt: Date.now() };
   speichern();
-  const was = r ? `für ${RICHTUNG_SYM[r]} ${RICHTUNG_KURZ[r]}` : "ganz";
-  toast(aus ? `🗃️ Aussortiert (${was}) – bei der Karte kannst du es wieder aufnehmen.` : `↩️ Wieder aufgenommen (${was}).`, 3500);
 }
+function pausierenSetzen(id, r) {
+  S.aussortiert = S.aussortiert || {};
+  S.aussortiert[r ? id + "|" + r : id] = { aus: true, bis: pausenEnde(), zuletzt: Date.now() };
+  speichern();
+}
+// zurück in den Lernstapel: hebt Aussortieren oder Pause auf (ganze Karte und, falls angegeben, diesen Lernstand)
+function wiederAufnehmen(id, r) {
+  S.aussortiert = S.aussortiert || {};
+  [id, r ? id + "|" + r : null].filter(Boolean).forEach((key) => { const x = S.aussortiert[key]; if (x && x.aus) S.aussortiert[key] = { aus: false, zuletzt: Date.now() }; });
+  speichern();
+}
+// den gerade offenen Übungsbildschirm neu zeichnen (ohne die Runde neu zu starten)
+function neuZeichnen() {
+  const h = location.hash;
+  if (h === "#karte" && sitzung) return karteZeigen();
+  if (h === "#quiz" && quiz) return quizZeigen();
+  if (h === "#sprechen-ueben" && sprechen) return sprechenZeigen();
+  ohneSprung(route);
+}
+const pausierteEintraege = () => Object.keys(S.aussortiert || {}).filter(pausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null, bis: S.aussortiert[key].bis }; }).filter((x) => KARTE_NACH_ID[x.id]).sort((a, b) => a.bis - b.bis);
 const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null }; }).filter((x) => KARTE_NACH_ID[x.id]);
 // Zentral: Aktionsleiste nach einer Antwort – überall gleich (Karteikarten, Hören/Diktat/Quiz, Sprechen)
 // oben nebeneinander „✓ Sitzt“ und „🗃️ Aussortieren“, darunter klein 🌰 Harte Nuss · 📊 Fehleranalyse · ⁉️ War richtig · ✉️ Frage
@@ -394,8 +421,9 @@ function aktionsLeiste({ sicher = "", id = null, r, fehlerKey = null, aussort = 
   const karte = id && KARTE_NACH_ID[id];
   if (immer) { // Übungskarte: ✓ Sitzt · 🗃️ Aussortieren · 🌰 Harte Nuss · 🔁 Nochmal · ⁉️ War richtig · ✉️ Frage – immer sichtbar, nicht Passendes ausgegraut
     const ziel = id && wunschZiel(id); // Karte, Wörterbuch-Eintrag oder Grammatik-Aufgabe
-    const paarI = paarHtml || [bereit && sicher ? sicher : `<button class="btn zweit b-sicher" disabled>☐ Sitzt<small>nach richtiger Antwort</small></button>`,
-      karte ? aussortKnopf(id, r) : `<button class="btn zweit voll b-aussort" disabled>🗃️ Aussortieren<small>muss ich nicht mehr lernen</small></button>`].join("");
+    const aus0 = (cls, txt) => `<button class="btn zweit ${cls}" disabled>☐ ${txt}</button>`;
+    const paarI = paarHtml || [sicher || aus0("b-sicher", "Sitzt"), karte ? aussortKnopf(id, r) : aus0("b-aussort", "Aussortiert"), karte ? pauseKnopf(id, r) : aus0("b-pause", "Pausiert")].join("");
+
     const kleinI = [
       ziel ? `<button class="al-btn nuss${istNuss(id) ? " an" : ""}" data-nuss="${esc(id)}" aria-pressed="${istNuss(id)}">${NUSS_ICON}<small>Harte Nuss</small></button>` : `<button class="al-btn nuss" disabled>${NUSS_ICON}<small>Harte Nuss</small></button>`,
       `<button class="al-btn" ${bereit && nochmal ? `id="${nochmal}"` : "disabled"}>🔁<small>Nochmal</small></button>`,
@@ -433,11 +461,11 @@ function lernGewicht(s) {
 }
 function kartenStand(id, r) {
   const z = zustand(id, r);
-  return { neu: !z, aus: istAussortiert(id, r), sicher: !!z && stufeVon(z) === 4, faellig: !!z && z.faellig <= Date.now(), intervall: z ? z.intervall || 0 : 0, falsch: z ? z.falsch : 0, richtig: z ? z.richtig : 0, nuss: istNuss(id) };
+  return { neu: !z, aus: istWeg(id, r), sicher: !!z && stufeVon(z) === 4, faellig: !!z && z.faellig <= Date.now(), intervall: z ? z.intervall || 0 : 0, falsch: z ? z.falsch : 0, richtig: z ? z.richtig : 0, nuss: istNuss(id) };
 }
 function grammatikStand(key) {
   const g = S.grammatik[key];
-  return { neu: !g, aus: ausAn(key), sicher: !!g && gStand(key).art === "sitzt", faellig: !!g && g.faellig <= Date.now(), intervall: g ? g.intervall || 0 : 0, falsch: g ? g.falsch : 0, richtig: g ? g.richtig : 0, nuss: istNuss(key) };
+  return { neu: !g, aus: ausAn(key) || pausAn(key), sicher: !!g && gStand(key).art === "sitzt", faellig: !!g && g.faellig <= Date.now(), intervall: g ? g.intervall || 0 : 0, falsch: g ? g.falsch : 0, richtig: g ? g.richtig : 0, nuss: istNuss(key) };
 }
 // Für die freien Übungen (Hören, Diktat, Sprechen, Kurse …): nur Karten, die überhaupt dran sein können. Bleibt nichts übrig, nimmt man alle nicht aussortierten.
 const hoerRichtung = (k, r) => (r === "it-de" ? hoerR(k) : r); // 🎧 überall gleich: Auswahl und Speichern nutzen dieselbe Richtung
@@ -446,7 +474,7 @@ const hoerRichtung = (k, r) => (r === "it-de" ? hoerR(k) : r); // 🎧 überall 
 function faelligInRichtung(karten, richtungFn) {
   const jetzt = Date.now();
   return karten.map((k) => { const r = richtungFn(k); return { k, r, z: zustand(k.id, r) }; })
-    .filter(({ k, r, z }) => z && z.faellig <= jetzt && !istAussortiert(k.id, r) && richtungOk(k, r))
+    .filter(({ k, r, z }) => z && z.faellig <= jetzt && !istWeg(k.id, r) && richtungOk(k, r))
     .map((x) => ({ ...x, w: istLernstatus(fsrsBereit(x.z)) ? -1 : abrufR(x.z) }))
     .sort((a, b) => (a.w < 0 || b.w < 0) ? (a.w < 0 && b.w < 0 ? a.z.faellig - b.z.faellig : a.w < 0 ? -1 : 1) : a.w - b.w)
     .map((x) => x.k);
@@ -462,7 +490,7 @@ function nichtsFaelligSeite(titel, sym, trotzdem, zurueck) {
   document.getElementById("trotzdemUeben").onclick = trotzdem;
 }
 function nebenPool(liste, r = "it-de") {
-  liste = liste.filter((k) => !istAussortiert(k.id, r === "it-de" ? hoerR(k) : r));
+  liste = liste.filter((k) => !istWeg(k.id, r === "it-de" ? hoerR(k) : r));
   const f = liste.filter((k) => gewicht(k.id, hoerRichtung(k, r)) > 0);
   return f.length ? f : liste;
 }
@@ -494,7 +522,7 @@ function rundePlanen(karten, modus) {
   const richt = richtungenFuer(modus);
   const faellige = [], neuNachThema = {};
   ohneAussortierte(karten).forEach((k) => richtungenFuerKarte(k, richt).forEach((r) => {
-    if (istAussortiert(k.id, r)) return; // nur dieser Lernstand aussortiert
+    if (istWeg(k.id, r)) return; // nur dieser Lernstand aussortiert oder pausiert
     if (istFaellig(k.id, r)) faellige.push({ k, r });
     else if (istNeu(k.id, r)) {
       // Deutsch → Italienisch erst, wenn das Wort in der anderen Richtung schon einmal gekonnt wurde
@@ -506,7 +534,7 @@ function rundePlanen(karten, modus) {
   const neue = [];
   for (let i = 0; reihen.some((x) => i < x.length); i++) reihen.forEach((x) => { if (i < x.length) neue.push(x[i]); });
   // 🎧 Nur hören an: fällige 🎧-Karten dazu, bekannte 👁️-Karten als 🎧 üben
-  const mitHoeren = nurHoeren() ? hoerUmwandeln(faellige.concat(ohneAussortierte(karten).filter((k) => istFaellig(k.id, "it-de-h") && !istAussortiert(k.id, "it-de-h")).map((k) => ({ k, r: "it-de-h" })))) : faellige;
+  const mitHoeren = nurHoeren() ? hoerUmwandeln(faellige.concat(ohneAussortierte(karten).filter((k) => istFaellig(k.id, "it-de-h") && !istWeg(k.id, "it-de-h")).map((k) => ({ k, r: "it-de-h" })))) : faellige;
   return { faellige: verteilen(mitHoeren).slice(0, wdhHeuteUebrig()), neue };
 }
 
@@ -527,7 +555,7 @@ function gSicher(key) {
 }
 // Grammatik-Aufgaben: dieselbe Formel wie bei den Karten (lernGewicht)
 const gGewicht = (key) => lernGewicht(grammatikStand(key));
-const gFaellig = (praefix) => Object.entries(S.grammatik).filter(([k, g]) => k.startsWith(praefix) && g.faellig <= Date.now() && !ausAn(k)).length;
+const gFaellig = (praefix) => Object.entries(S.grammatik).filter(([k, g]) => k.startsWith(praefix) && g.faellig <= Date.now() && !ausAn(k) && !pausAn(k)).length;
 
 // ---------- Sprachausgabe (Vorlesen) ----------
 const TTS = "speechSynthesis" in window;
@@ -1009,11 +1037,13 @@ $app.addEventListener("click", (e) => {
     aussortierenSetzen(id, !ausAn(id + "|" + r), r); ohneSprung(route);
     return;
   }
-  const ab = e.target.closest("[data-aussort]");
+  const ab = e.target.closest("[data-aussort],[data-pause]");
   if (ab) {
     e.stopPropagation();
-    const [id, nurR] = ab.dataset.aussort.split("|"); // nurR: nur dieser Lernstand
-    aussortierenSetzen(id, true, nurR);
+    const istPause = ab.dataset.pause !== undefined;
+    const [id, nurR] = (istPause ? ab.dataset.pause : ab.dataset.aussort).split("|"); // nurR: nur dieser Lernstand
+    if (istPause ? istPausiert(id, nurR) : istAussortiert(id, nurR)) { wiederAufnehmen(id, nurR); neuZeichnen(); return; } // nochmal antippen = zurücknehmen
+    if (istPause) pausierenSetzen(id, nurR); else aussortierenSetzen(id, true, nurR);
     if (sitzung && location.hash === "#karte") {
       // die jetzige Karte bleibt für „‹ Zurück“ sichtbar (nur fürs weitere Üben ist sie ausgeschlossen)
       const aktuell = sitzung.liste[sitzung.pos];
@@ -1202,7 +1232,7 @@ function hoerUmwandeln(liste, schwach = false) {
   const schon = new Set(), aus = [];
   liste.forEach((x) => {
     let r = x.r;
-    if (x.r === "it-de" && hoerBereit(x.k.id) && !istAussortiert(x.k.id, "it-de-h")) {
+    if (x.r === "it-de" && hoerBereit(x.k.id) && !istWeg(x.k.id, "it-de-h")) {
       const z = zustand(x.k.id, "it-de-h");
       if (z && !(schwach ? kartenSchwach(z) : z.faellig <= Date.now())) return; // 🎧 ist gerade nicht dran
       r = "it-de-h";
@@ -1232,7 +1262,7 @@ function faelligeKarten() {
 }
 function faelligeKartenBerechnen() {
   const jetzt = Date.now();
-  const roh = Object.entries(S.karten).filter(([key, z]) => { const [id, r] = key.split("|"); return z.faellig <= jetzt && KARTE_NACH_ID[id] && !istAussortiert(id, r) && richtungOk(KARTE_NACH_ID[id], r); });
+  const roh = Object.entries(S.karten).filter(([key, z]) => { const [id, r] = key.split("|"); return z.faellig <= jetzt && KARTE_NACH_ID[id] && !istWeg(id, r) && richtungOk(KARTE_NACH_ID[id], r); });
   const rueckstau = roh.length > 1.5 * (S.einstellungen.wdhProTag || 200);
   const sortiert = roh
     // zuerst Karten im Lernen (nach Zeit), dann Wiederholungen: Wackeligstes zuerst (kleinste Wahrscheinlichkeit R);
@@ -1298,7 +1328,7 @@ let A1_IDS = null;
 // Aussortierte Karten einer Richtung (ganz aussortiert oder nur für diese Richtung) – gelten als gewusst
 function aussortiertGewusst(r) {
   const ids = new Set();
-  Object.entries(S.aussortiert || {}).forEach(([key, x]) => { if (!x || !x.aus) return; const [id, rr] = key.split("|"); if (KARTE_NACH_ID[id] && (!rr || rr === r)) ids.add(id); });
+  Object.entries(S.aussortiert || {}).forEach(([key, x]) => { if (!x || !x.aus || x.bis) return; const [id, rr] = key.split("|"); if (KARTE_NACH_ID[id] && (!rr || rr === r)) ids.add(id); });
   return [...ids];
 }
 // A1-Stoff = Karten aller Themen (außer den Themen, die nicht zum A1-Ziel zählen)
@@ -1308,7 +1338,7 @@ function wortschatzMessen(zeitpunkt = Date.now(), damals = false) {
   const f = damals ? abrufWDamals : abrufW, a1 = a1Ids(), zr = a1Richtungen();
   let itde = 0, deit = 0, inA1 = 0;
   for (const key in S.karten) {
-    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istAussortiert(id, r) || !richtungOk(KARTE_NACH_ID[id], r)) continue; // aussortierte: unten mit 100 % · lange Sätze nicht für sagen
+    const [id, r] = key.split("|"); if (!KARTE_NACH_ID[id] || istWeg(id, r) || !richtungOk(KARTE_NACH_ID[id], r)) continue; // aussortierte: unten mit 100 % · lange Sätze nicht für sagen
     const p = f(S.karten[key], zeitpunkt);
     if (r === "it-de") itde += p; else if (r === "de-it") deit += p; // ✍️ schreiben zählt nicht doppelt als „sagen“
     if (a1.has(id) && zr.includes(r)) inA1 += p; // nur die Richtungen des A1-Ziels (lesen, sprechen, schreiben, hören)
@@ -1432,7 +1462,7 @@ function statKarten(art) {
   const r = { sagen: "de-it", schreiben: "de-it-s", hoeren: "it-de-h" }[art] || "it-de", aus = [];
   for (const key in S.karten) {
     const [id, rr] = key.split("|"), z = S.karten[key], k = KARTE_NACH_ID[id];
-    if (rr !== r || !k || !z.wdh || istAussortiert(id, rr) || !richtungOk(k, rr)) continue;
+    if (rr !== r || !k || !z.wdh || istWeg(id, rr) || !richtungOk(k, rr)) continue;
     const p = abrufR(z);
     if (art === "sicher" && p < ZIELQUOTE) continue;
     aus.push({ k, r, p });
@@ -1835,7 +1865,7 @@ function kartenMenue() {
     <h2>Wortschatz</h2>${themenAuswahl(gruppenWoerter(), gew)}
     <h2>Phrasen</h2>${themenAuswahl(gruppenPhrasen(), gew)}
     <h2>Aussortiert</h2>
-    <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length; return n ? n + (n === 1 ? " Karte" : " Karten") + ", die du nicht mehr lernen musst – antippen zum Ansehen oder Zurückholen" : "noch keine – aussortieren geht bei jeder Karte"; })()}</small></span><span class="pfeil">›</span></button></div>
+    <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length; return n ? n + (n === 1 ? " Karte" : " Karten") + ", die du nicht mehr lernen musst – antippen zum Ansehen oder Zurückholen" : "noch keine – aussortieren geht bei jeder Karte"; })()}</small></span><span class="pfeil">›</span></button>${pausiertZeileHtml()}</div>
   `);
   themenKlickbar(kartenMenue);
   $app.querySelectorAll("#richtung button").forEach((b) => (b.onclick = () => { S.einstellungen.richtung = b.dataset.w; speichern(); ohneSprung(kartenMenue); }));
@@ -1937,7 +1967,7 @@ function karteZeigen() {
     : `<div class="uk-haupt">${esc(vorne)}</div>${itDe ? `<div class="uk-ton">${lautBtn(k.it)}</div>` : ""}`;
   const hilfe = !sitzung.aufgedeckt && !tippen ? `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>` : "";
   const art = ein ? (ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info") : null;
-  const sicherKnopf = sitzung.aufgedeckt && (!ein || ein.stufe !== "falsch") ? `<button class="btn zweit b-sicher" data-n="4" title="Für Karten, die du schon lange sicher kannst">☐ Sitzt<small>kommt in ${Math.round(naechsterAbstand(zustand(k.id, r), 4) / 30)} Monaten</small></button>` : "";
+  const sicherKnopf = sitztSchalter(sitzung.entdecken ? karteSitzt(k) : istSicher(k.id, r), 'data-n="4"');
   zeige(uebungsKarte({
     fortschritt: sitzung.entdecken && sitzung.limit ? [Math.min((sitzung.gezaehlt || 0) + 1, sitzung.limit), sitzung.limit] : [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt],
     inhalt: `<div class="uk-kopf">${neu ? "✨ Neu · " : ""}${frage}</div>${lernstandHtml(k.id, r)}${haupt}${hilfe}`,
@@ -2037,10 +2067,12 @@ function karteZeigen() {
   }));
   $app.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => {
     const n = +b.dataset.n, v = vorher();
+    if (n === 4 && (sitzung.entdecken ? karteSitzt(k) : istSicher(k.id, r))) { // Sitzt nochmal angetippt: wieder zurücknehmen
+      (sitzung.entdecken ? karteRichtungen(k) : [r]).forEach((x) => richtungSicherSetzen(k.id, x, false)); speichern(); return karteZeigen();
+    }
     if (sitzung.entdecken && n === 4) { // ✓ Sitzt im „Neues entdecken“: ganze Karte, alle Richtungen – zählt nicht zu den neuen Karten des Tages
       const vAlle = vorherAlle(); karteGanzSicher(k);
       (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: 4, eingabe: null, vorher: v, vorherAlle: vAlle, entdeckt: true, gezaehlt: false });
-      toast("✓ Sitzt – die ganze Karte kommt erst in einem halben Jahr wieder.");
       sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern(); return karteZeigen();
     }
     const z0 = zustand(k.id, r), nochNichtFaellig = sitzung.trotzdem && z0 && z0.faellig > Date.now();
@@ -2049,7 +2081,6 @@ function karteZeigen() {
       // "Kann ich sicher" bei einer neuen Karte verbraucht keinen Platz bei den neuen Karten des Tages
       if (n !== 4 && sitzung.neuKeys.has(key) && istNeu(k.id, r)) { neueHeuteUebrig(); S.neueHeute.anzahl++; }
       bewerte(k.id, r, n);
-      if (n === 4) toast("✓ Sitzt – kommt erst in einem halben Jahr wieder.");
     } else geuebt();
     (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n, eingabe: sitzung.eingabe && sitzung.eingabe.eingabe, fehlerKey: sitzung.eingabe && sitzung.eingabe.fehlerKey, vorher: v });
     if (n === 0) sitzung.liste.push({ k, r }); else sitzung.fertig++;
@@ -2079,10 +2110,10 @@ function karteRueckblick() {
   if (eintrag.aussortiert) { // 🗃️ aussortiert: ansehen, aber nicht mehr bewerten
     zeige(uebungsKarte({
       fortschritt: fort,
-      inhalt: `<div class="uk-kopf">Rückblick · 🗃️ aussortiert</div>${haupt}`,
+      inhalt: `<div class="uk-kopf">Rückblick · ${istAussortiert(k.id, r) ? "🗃️ aussortiert" : istPausiert(k.id, r) ? "⏸️ pausiert" : "wieder aufgenommen"}</div>${haupt}`,
       geloest: true, loesung: `${esc(itDe ? k.de : k.it)}${lautBtn(k.it)}`,
       nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""),
-      meldung: { art: "info", ok: false, text: "🗃️ Diese Karte hast du aussortiert – sie kommt nicht mehr dran. Hier siehst du sie noch einmal." },
+      meldung: { art: "info", ok: false, text: istAussortiert(k.id, r) ? "🗃️ Diese Karte hast du aussortiert – sie kommt nicht mehr dran. Hier siehst du sie noch einmal." : istPausiert(k.id, r) ? "⏸️ Diese Karte ist pausiert – sie kommt in 2–4 Wochen wieder dran." : "Diese Karte kommt wieder dran." },
       aktionen: { id: k.id, r, pruefenAus: true },
       nichtGewusst: true, nichtGewusstAus: true,
       nav
@@ -2099,7 +2130,7 @@ function karteRueckblick() {
     nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""),
     meldung: eingabe ? { art: "info", ok: false, text: `Deine Antwort: <b>${esc(eingabe)}</b>` } : null,
     antwort: { art: "bewerten", titel: "Anders bewerten (ersetzt die erste Bewertung):", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")] },
-    aktionen: { id: k.id, r, fehlerKey: eintrag.fehlerKey, sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">${n === 4 ? "✓" : "☐"} Sitzt</button>`, nochmal: "kRNochmal", pruefen: eingabe || null, pruefenAus: r === "it-de-h" },
+    aktionen: { id: k.id, r, fehlerKey: eintrag.fehlerKey, sicher: `<button class="btn zweit b-sicher${n === 4 ? " vorschlag" : ""}" data-neu="4">${n === 4 ? "🏆" : "☐"} Sitzt</button>`, nochmal: "kRNochmal", pruefen: eingabe || null, pruefenAus: r === "it-de-h" },
     nichtGewusst: true,
     nav
   }));
@@ -2314,9 +2345,9 @@ function kursAufgaben(K, bausteine, n, schwerpunkt) {
   const artMoeglich = (k, art) => (art === "sagen" || art === "schreiben" ? !langerSatz(k) && richtungOk(k, artRichtung(k, art)) : true);
   const artenFuer = (k) => { const m = arten.filter((a) => artMoeglich(k, a)), f = m.filter((a) => gewicht(k.id, artRichtung(k, a)) > 0); return f.length ? f : m; };
   const kWeight = (x) => Math.max(0, ...arten.filter((a) => artMoeglich(x.k, a)).map((a) => gewicht(x.k.id, artRichtung(x.k, a)))) * x.f;
-  const faelligeArten = (k) => arten.filter((a) => artMoeglich(k, a)).filter((a) => { const rr = artRichtung(k, a), z = zustand(k.id, rr); return z && z.faellig <= Date.now() && !istAussortiert(k.id, rr); });
+  const faelligeArten = (k) => arten.filter((a) => artMoeglich(k, a)).filter((a) => { const rr = artRichtung(k, a), z = zustand(k.id, rr); return z && z.faellig <= Date.now() && !istWeg(k.id, rr); });
   const faelligOderNeu = karten.filter((x) => istNeu(x.k.id, "it-de") ? kWeight(x) > 0 : faelligeArten(x.k).length > 0); // wie „Heute üben“: Fälliges und Neues
-  const kOffen = faelligOderNeu.length ? faelligOderNeu : karten.filter((x) => kWeight(x) > 0), kPoolK = kOffen.length ? kOffen : karten.filter((x) => !istAussortiert(x.k.id));
+  const kOffen = faelligOderNeu.length ? faelligOderNeu : karten.filter((x) => kWeight(x) > 0), kPoolK = kOffen.length ? kOffen : karten.filter((x) => !istWeg(x.k.id));
   const gezogeneK = gewichtetZiehen(kPoolK.length ? kPoolK : karten, kWeight, Math.min(kPoolK.length || karten.length, n - aufgaben.length));
   // neue Wendungen erst kennenlernen (lesen/hören), bekannte in allen Übungsarten
   gezogeneK.forEach((x, i) => {
@@ -2366,14 +2397,15 @@ function kursEinEbeneSeite(K) {
 // Stand einer Karte in allen Übungsarten, z. B. „👁️ jung · 🗣️ im Lernen“
 function karteStandText(k) {
   if (istAussortiert(k.id)) return "🗃️ aussortiert";
-  return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
+  if (istPausiert(k.id)) return "⏸️ pausiert";
+  return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : istPausiert(k.id, r) ? "⏸️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
 }
 // Wendungen eines Bausteins: erst die Liste mit Stand (Häkchen „sitzt“), oben die Knöpfe zum Kennenlernen und Üben
 function kursWendungenSeite(arg) {
   const [kid, bid] = String(arg || "").split(":"), K = kursNach(kid), B = K && K.bausteine.find((b) => b.id === bid);
   if (!B) return geheZu("grammatik");
   const ziel = "kurs/" + K.id + ":" + B.id, { karten } = kursTeile(K, B);
-  const neu = karten.filter((k) => istNeu(k.id, "it-de") && !istAussortiert(k.id));
+  const neu = karten.filter((k) => istNeu(k.id, "it-de") && !istWeg(k.id));
   const sitzen = karten.filter(kursKarteSitzt).length, p = karten.length ? Math.round((100 * sitzen) / karten.length) : 0;
   setzeKopf("🗂️ " + B.name, ziel);
   zeige(`
@@ -2489,7 +2521,7 @@ function kursSeite(arg) {
 }
 function kursBausteinSeite(K, B) {
   const i = K.bausteine.indexOf(B), st = kursStand(K, B), { karten } = kursTeile(K, B), ziel = "kurs/" + K.id + ":" + B.id;
-  const neu = karten.filter((k) => istNeu(k.id, "it-de") && !istAussortiert(k.id));
+  const neu = karten.filter((k) => istNeu(k.id, "it-de") && !istWeg(k.id));
   setzeKopf(`${B.sym} ${i + 1}. ${B.name}`, "kurs/" + K.id);
   zeige(`
     <p>${esc(B.text)}</p>
@@ -2681,6 +2713,7 @@ function verbSeite(inf) {
 function gStand(key) {
   const g = S.grammatik[key];
   if (ausAn(key)) return { art: "aus", text: "🗃️ aussortiert" };
+  if (pausAn(key)) return { art: "pause", text: "⏸️ pausiert" };
   if (!g || !(g.richtig + g.falsch)) return { art: "neu", text: "noch nicht geübt" };
   if (g.faellig <= Date.now()) return { art: "faellig", text: "<b>zum Wiederholen</b>" };
   if (g.intervall >= VERB_SITZT_AB) return { art: "sitzt", text: "✓ sitzt" };
@@ -2713,7 +2746,7 @@ function gNurOffen(liste, keyFn) {
   // wie bei den Karten: erst das Fällige und Neue; nur wenn es das nicht gibt, kommen junge Aufgaben nach Gewicht dran
   const fn = basis.filter((x) => { const g = S.grammatik[keyFn(x)]; return gGewicht(keyFn(x)) > 0 && (!g || g.faellig <= Date.now()); });
   const o = fn.length ? fn : basis.filter((x) => gGewicht(keyFn(x)) > 0);
-  return o.length ? o : basis.filter((x) => !ausAn(keyFn(x)));
+  return o.length ? o : basis.filter((x) => !ausAn(keyFn(x)) && !pausAn(keyFn(x)));
 }
 
 const gZiehen = (liste, keyFn, n, faktor) => gewichtetZiehen(gNurOffen(liste, keyFn), (x) => gGewicht(keyFn(x)) * (faktor ? faktor(x) : 1) || 0.3, n);
@@ -2724,18 +2757,26 @@ function gSitztUmschalten(keys) {
   const an = keys.every(gSitztEcht);
   keys.forEach((k) => {
     if (an) { const g = S.grammatik[k]; if (g) { g.intervall = 0; g.faellig = Date.now(); g.zuletzt = Date.now(); } return; }
-    if (ausAn(k)) { S.aussortiert[k] = { aus: false, zuletzt: Date.now() }; }
+    if (ausAn(k) || pausAn(k)) { S.aussortiert[k] = { aus: false, zuletzt: Date.now() }; }
     if (!gSitztEcht(k)) gSicher(k);
   });
-  speichern(); toast(an ? "Haken weg – wird wieder normal geübt." : "✓ Sitzt – kommt erst in 120 Tagen zur Kontrolle wieder.", 2800);
+  speichern();
 }
 // 🗃️ Aussortieren: kommt nie wieder (nochmal antippen = wieder aufnehmen)
 function gAusUmschalten(keys) {
   const aus = !keys.every(ausAn);
   S.aussortiert = S.aussortiert || {};
   keys.forEach((k) => (S.aussortiert[k] = { aus, zuletzt: Date.now() }));
-  speichern(); toast(aus ? "🗃️ Aussortiert – kommt nicht mehr dran. Nochmal 🗃️ antippen = wieder aufnehmen." : "Wieder aufgenommen.", 3000);
+  speichern();
 }
+// ⏸️ Pausiert (2–4 Wochen) – nochmal antippen = sofort wieder aufnehmen
+function gPauseUmschalten(keys) {
+  const an = !keys.every(pausAn);
+  S.aussortiert = S.aussortiert || {};
+  keys.forEach((k) => (S.aussortiert[k] = an ? { aus: true, bis: pausenEnde(), zuletzt: Date.now() } : { aus: false, zuletzt: Date.now() }));
+  speichern();
+}
+const qgKlick = (b, keys) => (b.dataset.qgsitzt ? gSitztUmschalten(keys) : b.dataset.qgpause ? gPauseUmschalten(keys) : gAusUmschalten(keys));
 const gKeysAttr = (keys) => esc(keys.join("|||"));
 const gHaken = (keys) => { const an = keys.every(gSitztEcht); return `<span class="haken haken-gross" data-gsitzt="${gKeysAttr(keys)}" role="checkbox" aria-checked="${an}" title="Sitzt">${an ? "✓" : ""}</span>`; };
 const gAusKnopf = (keys) => `<span class="g-aus${keys.every(ausAn) ? " an" : ""}" data-gaus="${gKeysAttr(keys)}" role="button" title="${keys.every(ausAn) ? "Wieder aufnehmen" : "Aussortieren – kommt nie wieder"}">🗃️</span>`;
@@ -2760,10 +2801,10 @@ function richtungSicherSetzen(id, r, an) {
 }
 function karteSitztUmschalten(id) {
   const k = KARTE_NACH_ID[id]; if (!k) return;
-  if (istAussortiert(id)) S.aussortiert[id] = { aus: false, zuletzt: Date.now() }; // Häkchen holt eine aussortierte Karte zurück
+  if (istAussortiert(id) || istPausiert(id)) S.aussortiert[id] = { aus: false, zuletzt: Date.now() }; // Häkchen holt eine aussortierte oder pausierte Karte zurück
   const an = !karteSitzt(k);
   karteRichtungen(k).forEach((r) => richtungSicherSetzen(id, r, an));
-  speichern(); toast(an ? "✓ Sitzt – kommt erst in einem halben Jahr wieder." : "Haken weg – die Karte wird wieder normal geübt.", 2800);
+  speichern();
 }
 // Lückensatz mit fett eingesetzter Lösung (jede Lücke an ihrer Stelle)
 function lueckeFett(s, a) { const teile = String(a).split(" … "); let i = 0; return String(s).split("___").map((t) => esc(t)).reduce((aus, t, j) => (j ? aus + "<b>" + esc(teile[Math.min(i++, teile.length - 1)]) + "</b>" + t : t), ""); }
@@ -2880,11 +2921,7 @@ function quizZeigen() {
     const id = (a.karte && a.karte.id) || a.gKey || null;
     // ✓ Sitzt bei Karten-Aufgaben: nur nach richtiger Antwort; bei Grammatik gibt es ein fertiges Paar (Sitzt + Aussortieren)
     // Typische Fehler (a.typId): ✓ Sitzt blendet nur diese Aufgabe aus – auch bei Lückensätzen mit Grammatik-Kennung
-    const sicherKnopf = a.typId
-      ? (e && ok && !e.ng ? (e.sicher ? `<button class="btn zweit b-sicher an" data-uk="sitzt">✓ Sitzt<small>ausgeblendet – antippen = wieder zeigen</small></button>` : `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>blendet diese Aufgabe aus</small></button>`) : `<button class="btn zweit b-sicher" disabled>☐ Sitzt<small>nach richtiger Antwort</small></button>`)
-      : e && ok && a.sicher && !e.ng && !a.gKey
-      ? (e.sicher ? `<button class="btn zweit b-sicher an" data-uk="sitzt">✓ Sitzt<small>antippen = wieder normal üben</small></button>` : `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>kommt erst in Monaten wieder</small></button>`)
-      : "";
+    const sicherKnopf = a.typId || (a.sicher && !a.gKey) ? sitztSchalter(!!(e && e.sicher), 'data-uk="sitzt"') : "";
     const nichtGewusst = a.nichtGewusst || (a.gKey ? () => gBewerte(a.gKey, false) : null);
     zeige(uebungsKarte({
       fortschritt: [quiz.pos + 1, quiz.aufgaben.length],
@@ -2910,27 +2947,27 @@ function quizZeigen() {
     const nm = document.getElementById("qNochmal");
     if (nm) nm.onclick = () => { a._uebung = true; a._erg = null; a._gesprochen = false; quizZeigen(); };
     // Grammatik: ✓ Sitzt und 🗃️ Aussortieren als Schalter
-    $app.querySelectorAll("[data-qgsitzt],[data-qgaus]").forEach((b) => (b.onclick = () => {
-      if (b.dataset.qgsitzt) gSitztUmschalten([a.gKey]); else gAusUmschalten([a.gKey]);
+    $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => {
+      qgKlick(b, [a.gKey]);
       ohneSprung(zeichnen);
     }));
     // Karten-Aufgaben: ✓ Sitzt (nochmal antippen = zurücknehmen, Stand von vorher kommt zurück)
     const qs = q("sitzt");
     if (qs) qs.onclick = () => {
+      if (!a._erg) a._erg = { ok: true, text: "✓", sicher: false }; // Sitzt auch vor der Antwort
       if (a.typId) { // nur diese Aufgabe in den typischen Fehlern aus- bzw. wieder einblenden
         const an = !a._erg.sicher;
         typWegSetzen(a.typId, an); a._erg.sicher = an; speichern();
-        toast(an ? "✓ Sitzt – diese Aufgabe kommt bei den typischen Fehlern nicht mehr vor." : "Wieder eingeblendet – die Aufgabe kommt wieder vor.", 2800);
         if (an) { quiz.pos++; return quizZeigen(); }
         return ohneSprung(zeichnen);
       }
-      if (a._erg.sicher) {
+      if (a._erg.sicher) { // nochmal antippen = zurücknehmen, Stand von vorher kommt zurück
         (a._erg.snap || []).forEach(([key, v]) => { if (v === "null") delete S.karten[key]; else S.karten[key] = JSON.parse(v); });
-        a._erg.sicher = false; speichern(); toast("Haken weg – wird wieder normal geübt.", 2500);
+        a._erg.sicher = false; speichern();
         return ohneSprung(zeichnen);
       }
       a._erg.snap = a.karte ? RICHTUNGEN.map((r) => { const key = schluessel(a.karte.id, r); return [key, JSON.stringify(S.karten[key] || null)]; }) : null;
-      a.sicher(); a._erg.sicher = true; speichern(); toast("✓ Sitzt – kommt erst in ein paar Monaten wieder."); quiz.pos++; quizZeigen();
+      a.sicher(); a._erg.sicher = true; speichern(); quiz.pos++; quizZeigen();
     };
     // Auswahl
     $app.querySelectorAll('[data-uk="option"]').forEach((b) => (b.onclick = () => {
@@ -3051,7 +3088,7 @@ function satzbauZeigen() {
   uk("navweiter").onclick = satzbauWeiter;
   uk("zurueck").onclick = () => { satz.rueck = satz.verlauf.length - 1; satzbauZeigen(); };
   // ✓ Sitzt / 🗃️ Aussortieren
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus]").forEach((b) => (b.onclick = () => { if (b.dataset.qgsitzt) gSitztUmschalten([key]); else gAusUmschalten([key]); satzbauZeigen(); }));
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { qgKlick(b, [key]); satzbauZeigen(); }));
   // 🤷 Weiß nicht: Lösung zeigen, zählt als falsch, nächste Wiederholung in einem Tag
   uk("nichtgewusst").onclick = () => {
     if (satz.nichtGewusst) return toast("Schon gemerkt – der Satz kommt morgen wieder.", 2500);
@@ -3083,7 +3120,7 @@ function satzbauRueckblick() {
   const uk = (n) => $app.querySelector(`[data-uk="${n}"]`);
   uk("zurueck").onclick = () => { satz.rueck = i - 1; satzbauZeigen(); };
   uk("navweiter").onclick = () => { satz.rueck = i + 1 < satz.verlauf.length ? i + 1 : null; satzbauZeigen(); };
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus]").forEach((b) => (b.onclick = () => { if (b.dataset.qgsitzt) gSitztUmschalten([key]); else gAusUmschalten([key]); satzbauZeigen(); }));
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { qgKlick(b, [key]); satzbauZeigen(); }));
   // 🔁 Nochmal: diesen Satz erneut bauen (zählt nicht für den Lernstand); der aktuelle Satz bleibt unverändert vorgemerkt
   document.getElementById("sbNochmal").onclick = () => {
     const woerter = v.s.it.replace(/[.?!]$/, "").split(" ");
@@ -3118,7 +3155,7 @@ function hoerenMenue() {
 // Hören und Diktat sind Karteikarten in der Richtung 🎧 – derselbe Plan wie „Heute üben“: Fälliges zuerst, sonst „Trotzdem üben“
 function hoerRunde(art, trotzdem) {
   const diktat = art === "diktat", titel = diktat ? "Diktat" : "Hören", sym = diktat ? "✍️" : "🎧";
-  const pool = kartenDerThemen(S.einstellungen.themen).filter((k) => hoerBereit(k.id) && !istAussortiert(k.id, "it-de-h"));
+  const pool = kartenDerThemen(S.einstellungen.themen).filter((k) => hoerBereit(k.id) && !istWeg(k.id, "it-de-h"));
   if (!pool.length) {
     setzeKopf(titel, "hoeren");
     return zeige(`<div class="karte"><div class="wort">${sym} Noch nichts zum Hören</div><p>Hören üben kannst du mit Karten, die du auf der Karteikarte schon einmal gesehen hast. Wähle andere Themen oder übe erst ein paar Karteikarten.</p></div><button class="btn zweit voll" data-zurueck="hoeren">Zurück</button>`);
@@ -3319,14 +3356,14 @@ function sprechenZeigen() {
     antwort: { art: "sprechen", wert: e ? e.text : "", status: sprechen.status || (verdeckt && !zeigeItalienisch ? "Tippe aufs Mikrofon und sag den Satz auf Italienisch." : "Erst anhören, dann aufs Mikrofon tippen und nachsprechen.") },
     unter: ergebnisHtml,
     aktionen: { id: k.id, r: "de-it", fehlerKey: sprechen.fehlerKey, pruefen: e ? e.text : null, nochmal: e ? "nochmalS" : null,
-      sicher: verdeckt && e && e.prozent >= 80 && !sprechen.nichtGewusst ? `<button class="btn zweit b-sicher${sprechen.sicher ? " an" : ""}" data-uk="sitzt">${sprechen.sicher ? "✓" : "☐"} Sitzt<small>${sprechen.sicher ? "antippen = wieder normal üben" : "kommt in einem halben Jahr"}</small></button>` : "" },
+      sicher: sitztSchalter(!!sprechen.sicher, 'data-uk="sitzt"') },
     nichtGewusst: true, nichtGewusstText: sprechen.nichtGewusst ? "✓ Gemerkt" : null,
     nav: { zurueck: sprechen.pos > 0, weiter: letzter ? "Fertig ✓" : "Weiter ›", primaer: true }
   }));
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // ✓ Sitzt (nochmal antippen = zurücknehmen)
   const ssk = q("sitzt");
-  if (ssk) ssk.onclick = () => { const an = !sprechen.sicher; richtungSicherSetzen(k.id, "de-it", an); sprechen.sicher = an; speichern(); toast(an ? "✓ Sitzt – kommt erst in einem halben Jahr wieder." : "Haken weg – wird wieder normal geübt.", 2500); sprechenZeigen(); };
+  if (ssk) ssk.onclick = () => { const an = !sprechen.sicher; richtungSicherSetzen(k.id, "de-it", an); sprechen.sicher = an; speichern(); sprechenZeigen(); };
   // Nochmal sprechen: Ergebnis wegräumen und gleich wieder zuhören (zählt nicht noch einmal für den Lernstand)
   const ns = document.getElementById("nochmalS");
   if (ns) ns.onclick = () => { sprechen.ergebnis = null; sprechen.status = ""; sprechenZeigen(); q("mikro").click(); };
@@ -3552,7 +3589,7 @@ function gespraechZeigen() {
   klick("navweiter", () => wechseln(g.pos + 1));
   klick("zurueck", () => wechseln(g.pos - 1));
   // ✓ Sitzt und 🗃️ Aussortieren (Schalter, wie bei den Grammatik-Aufgaben)
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus]").forEach((b) => (b.onclick = () => { if (b.dataset.qgsitzt) gSitztUmschalten([q.key]); else gAusUmschalten([q.key]); gespraechZeigen(); }));
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { qgKlick(b, [q.key]); gespraechZeigen(); }));
   klick("nichtgewusst", () => {
     if (g.nichtGewusst) return toast("Schon gemerkt – die Frage kommt öfter wieder.", 2500);
     g.nichtGewusst = true;
@@ -3635,8 +3672,8 @@ const nurAuswaehlenSchalter = () => `${umschalter("nurausw", S.einstellungen.nur
   <p class="leise" style="margin-top:-4px">${S.einstellungen.nurAuswaehlen ? "Alle Aufgaben zum Auswählen – praktisch unterwegs." : "Neues und zuletzt Falsches: auswählen · schon Gewusstes: selbst eintippen oder den ganzen Satz sagen."}</p>`;
 // in der Übung: ✓ Sitzt und 🗃️ Aussortieren als Schalter (an und wieder aus)
 function gQuizKnoepfe(key, sitztErsatz = null) { // sitztErsatz: eigener Sitzt-Knopf (typische Fehler: blendet nur die Aufgabe aus)
-  const st = gStand(key).art, sitzt = st === "sitzt", aus = st === "aus";
-  return (sitztErsatz || `<button class="btn zweit b-sicher${sitzt ? " an" : ""}" data-qgsitzt="${esc(key)}">${sitzt ? "✓ Sitzt" : "☐ Sitzt"}<small>${sitzt ? "antippen = wieder normal üben" : "kommt erst in 120 Tagen wieder"}</small></button>`) + `<button class="btn zweit b-aussort${aus ? " an" : ""}" data-qgaus="${esc(key)}">🗃️ ${aus ? "Aussortiert" : "Aussortieren"}<small>${aus ? "antippen = wieder aufnehmen" : "kommt nie wieder"}</small></button>`;
+  const st = gStand(key).art;
+  return (sitztErsatz || sitztSchalter(st === "sitzt", `data-qgsitzt="${esc(key)}"`)) + schalter(st === "aus", "🗃️", "Aussortiert", `data-qgaus="${esc(key)}"`, "b-aussort") + schalter(st === "pause", "⏸️", "Pausiert", `data-qgpause="${esc(key)}"`, "b-pause");
 }
 function grammatikTopf(specs, themen) {
   const topf = [];
@@ -3749,14 +3786,13 @@ function themenSeite() {
   heuteAktiv = null;
   const faellig = new Set(faelligeKarten().map((x) => x.k.id));
   zeige(`
+    <div class="liste">${aussortiertZeileHtml()}${pausiertZeileHtml()}</div>
     <p>Thema antippen = alle Karten des Themas, <b>🧭 Thema üben</b> und <b>✨ neue Karten entdecken</b>. Mit dem <b>Häkchen</b> vorn bestimmst du, aus welchen Themen „Heute üben → Neues entdecken“ neue Karten nimmt (abwechselnd aus allen angehakten Themen).</p>
     <div class="liste">${THEMEN_LISTE.map((Th) => {
       const st = themaStand(Th), f = themaAlleKarten(Th).filter((k) => faellig.has(k.id)).length, g = geuebtText(Th.id);
       return `<button class="zeile g-zeile" data-gehe="thema/${Th.id}"><span class="haken haken-gross" data-neuthema="${Th.id}" role="checkbox" aria-checked="${neuThemaAn(Th.id)}" title="Aus diesem Thema neue Karten bei „Neues entdecken“">${neuThemaAn(Th.id) ? "✓" : ""}</span><span class="sym">${Th.sym}</span><span class="mitte">${esc(Th.name)}<small>${st.kennen} von ${st.gesamt} Karten kennengelernt · ${st.prozent} % sitzen fest${f ? ` · <b>${f} fällig</b>` : ""}${g ? ` · ${g}` : ""}</small>${kursBalken(st.prozent)}</span><span class="pfeil">›</span></button>`;
     }).join("")}</div>
-    <p class="leise">Karten, die du bei „Neues entdecken“ oder im Thema kennenlernst, kommen ins Lernen und werden bei „Heute üben“ wie alle anderen wiederholt.</p>
-    <h2>Aussortiert</h2>
-    <div class="liste"><button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortierte Karten<small>${(() => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"; })()}</small></span><span class="pfeil">›</span></button></div>`);
+    <p class="leise">Karten, die du bei „Neues entdecken“ oder im Thema kennenlernst, kommen ins Lernen und werden bei „Heute üben“ wie alle anderen wiederholt.</p>`);
 }
 // Kartengruppen eines Themas (Wörter und Phrasen) – antippen = Gruppe ansehen, „✨ Sinnvoll erweitern“
 const themaGruppenIds = (Th) => { return ["tw_", "tp_"].map((v) => v + Th.id).filter((id) => GRUPPE_NACH_ID[id] && GRUPPE_NACH_ID[id].eintraege.length); };
@@ -3774,7 +3810,8 @@ function themaSeite(id) {
   const neueKarten = ohneAussortierte(karten).filter(ganzNeu).length;
   const zust = (k) => {
     if (istAussortiert(k.id)) return "🗃️ aussortiert";
-    return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
+  if (istPausiert(k.id)) return "⏸️ pausiert";
+    return RICHTUNGEN.filter((r) => richtungOk(k, r)).map((r) => { const z = zustand(k.id, r); return z ? `${RICHTUNG_SYM[r]} ${istAussortiert(k.id, r) ? "🗃️" : istPausiert(k.id, r) ? "⏸️" : STUFEN_NAMEN[stufeVon(z)]}` : ""; }).filter(Boolean).join(" · ") || "✨ neu";
   };
   zeige(`
     <button class="btn voll" id="thUeben" style="min-height:60px;font-size:19px">🧭 Thema üben</button>
@@ -3899,7 +3936,7 @@ function heuteWiederholenListe(nurIds) { // nurIds: nur Karten mit diesen Kennun
 // „Neues entdecken“: jede Karte wird nur EINMAL gezeigt – bevorzugt Deutsch → Italienisch (wer es sagen kann, versteht es auch).
 // Deine Antwort gilt für die ganze Karte (siehe karteEntdecken). puffer: so viele Kandidaten mehr, weil „Sitzt“ und „Aussortieren“
 // nicht zu den neuen Karten des Tages zählen.
-const lernRichtungenKarte = (k) => richtungenFuerKarte(k, richtungenFuer(S.einstellungen.richtung)).filter((r) => !istAussortiert(k.id, r));
+const lernRichtungenKarte = (k) => richtungenFuerKarte(k, richtungenFuer(S.einstellungen.richtung)).filter((r) => !istWeg(k.id, r));
 const entdeckRichtung = (alle) => (alle.includes("de-it") ? "de-it" : alle[0]);
 function heuteEntdeckenListe(anzahl = neueHeuteUebrig(), puffer = 1) {
   // bis zur Tagesgrenze „Neue Karten pro Tag“ (jede Karte zählt einmal) – danach auf Nachfrage 10 weitere (keine harte Sperre)
@@ -3958,7 +3995,7 @@ function dialogMerkerEntfernen(s = S) { // auch vor dem Abgleich auf den Stand v
 const EINPLAN_PRO_TAG = 8;
 function richtungenEinplanenEinmalig() {
   if (S.einstellungen.richtungenGeplant) return;
-  const kandidaten = ALLE_KARTEN.filter((k) => zustand(k.id, "it-de") && !istAussortiert(k.id) && lernRichtungenKarte(k).some((r) => r !== "it-de" && istNeu(k.id, r)))
+  const kandidaten = ALLE_KARTEN.filter((k) => zustand(k.id, "it-de") && !istWeg(k.id) && lernRichtungenKarte(k).some((r) => r !== "it-de" && istNeu(k.id, r)))
     .sort((a, b) => (zustand(a.id, "it-de").zuletzt || 0) - (zustand(b.id, "it-de").zuletzt || 0));
   kandidaten.forEach((k, i) => { const tag = 1 + Math.floor(i / EINPLAN_PRO_TAG), alle = lernRichtungenKarte(k); if (alle.includes("de-it") && istNeu(k.id, "de-it")) richtungEinplanen(k.id, "de-it", tag); if (alle.includes("de-it-s") && istNeu(k.id, "de-it-s")) richtungEinplanen(k.id, "de-it-s", tag + 2); });
   S.einstellungen.richtungenGeplant = true;
@@ -4281,7 +4318,7 @@ const kartenSchwach = (k) => !!k && k.falsch > 0 && (k.intervall || 0) < 21 && (
 const gSchwach = (g) => !!g && g.falsch > 0 && g.falsch * 2 >= g.richtig;
 const schwaecheWert = (st) => st.falsch * 2 - st.richtig + (st.vergessen || 0) * 2;
 function schwacheKarten() {
-  return hoerUmwandeln(Object.entries(S.karten).filter(([key, k]) => kartenSchwach(k) && KARTE_NACH_ID[key.split("|")[0]] && !istAussortiert(key.split("|")[0], key.split("|")[1]) && richtungOk(KARTE_NACH_ID[key.split("|")[0]], key.split("|")[1]))
+  return hoerUmwandeln(Object.entries(S.karten).filter(([key, k]) => kartenSchwach(k) && KARTE_NACH_ID[key.split("|")[0]] && !istWeg(key.split("|")[0], key.split("|")[1]) && richtungOk(KARTE_NACH_ID[key.split("|")[0]], key.split("|")[1]))
     .sort((a, b) => schwaecheWert(b[1]) - schwaecheWert(a[1]))
     .map(([key]) => { const [id, r] = key.split("|"); return { k: KARTE_NACH_ID[id], r }; }), true);
 }
@@ -5329,10 +5366,11 @@ function miniStandHtml(id) {
   const zeile = (r, sym) => {
     const z = zustand(id, r), sicher = istSicher(id, r);
     const st = stufeVon(z), n = Math.min(3, st);
-    const punkte = ausAn(id + "|" + r) ? `<span class="leise" title="für diesen Lernstand aussortiert">🗃️</span>` : sicher ? `<b class="ms-fest">sitzt</b>` : !z ? `<span class="leise">neu</span>` : `<span title="${STUFEN_NAMEN[st]}">${"●".repeat(n)}<span class="ms-leer">${"○".repeat(3 - n)}</span></span>`;
+    const punkte = pausAn(id + "|" + r) ? `<span class="leise" title="pausiert">⏸️</span>` : ausAn(id + "|" + r) ? `<span class="leise" title="für diesen Lernstand aussortiert">🗃️</span>` : sicher ? `<b class="ms-fest">sitzt</b>` : !z ? `<span class="leise">neu</span>` : `<span title="${STUFEN_NAMEN[st]}">${"●".repeat(n)}<span class="ms-leer">${"○".repeat(3 - n)}</span></span>`;
     return `<div class="ms-zeile">${sym} ${punkte}</div>`;
   };
   if (istAussortiert(id)) return `<div class="ministufen"><span class="aussortiert-hinweis">🗃️ aussortiert</span></div>`;
+  if (istPausiert(id)) return `<div class="ministufen"><span class="aussortiert-hinweis">⏸️ pausiert</span></div>`;
   return `<div class="ministufen">${zeile("it-de", "👁️")}${sprechenMoeglich(id) ? zeile("de-it", "🗣️") : ""}${schreibenMoeglich(id) ? zeile("de-it-s", "✍️") : ""}${zustand(id, "it-de-h") ? zeile("it-de-h", "🎧") : ""}</div>`;
 }
 const kachelMitStand = (e) => kachelHtml(e).replace('<span class="pfeil">›</span>', miniStandHtml(e.id));
@@ -5360,6 +5398,19 @@ function lernstandZeile(id, r) {
 // Liste der aussortierten Karten – antippen öffnet die Karte, dort „↩️ Wieder aufnehmen“
 // Aussortierte Grammatik-Aufgaben (Verbformen, Zahlen, Artikel …): keine Karten, nur Kennungen wie „verb:avere:0“ ohne „|“
 const aussortierteGrammatik = () => Object.keys(S.aussortiert || {}).filter((k) => ausAn(k) && !k.includes("|") && !KARTE_NACH_ID[k]).map((k) => grammatikZiel(k)).filter(Boolean);
+// Aussortiert / Pausiert: zwei Zeilen (Themen-Seite ganz oben, im Kartenmenü am Ende)
+const aussortiertZeileHtml = () => { const n = aussortierteEintraege().length + aussortierteGrammatik().length; return `<button class="zeile" data-gehe="aussortiert"><span class="sym">🗃️</span><span class="mitte">Aussortiert<small>${n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die du nicht mehr lernen musst – ansehen oder zurückholen" : "aktuell keine"}</small></span><span class="pfeil">›</span></button>`; };
+const pausiertZeileHtml = () => { const n = pausierteEintraege().length + pausierteGrammatik().length; return `<button class="zeile" data-gehe="pausiert"><span class="sym">⏸️</span><span class="mitte">Pausiert<small>${n ? n + (n === 1 ? " Eintrag" : " Einträge") + ", die nach 2–4 Wochen von selbst wieder dran kommen" : "aktuell keine"}</small></span><span class="pfeil">›</span></button>`; };
+const pausierteGrammatik = () => Object.keys(S.aussortiert || {}).filter((k) => pausAn(k) && !k.includes("|") && !KARTE_NACH_ID[k]).map((k) => grammatikZiel(k)).filter(Boolean);
+function pausiertSeite() {
+  setzeKopf("⏸️ Pausiert", "themen");
+  const liste = pausierteEintraege(), gl = pausierteGrammatik();
+  const wann = (bis) => new Date(bis).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
+  zeige(`<p>Diese Karten ruhen gerade und kommen nach 2 bis 4 Wochen von selbst wieder dran. Sie zählen weiter zum A1-Ziel, aber nicht als gekonnt. Antippen öffnet die Karte; dort beendest du die Pause mit „↩️ Pause beenden“.</p>
+    <div class="liste">${liste.length ? liste.map((x) => kachelHtml(KARTE_NACH_ID[x.id]).replace(`<span class="pfeil">›</span>`, `<span class="leise" style="white-space:nowrap">${x.r ? RICHTUNG_SYM[x.r] + " " : ""}⏸️ ab ${wann(x.bis)}.</span>`)).join("") : gl.length ? "" : `<p class="leise">Noch nichts pausiert. Pausieren geht bei jeder Karte und Übung mit dem Knopf „Pausiert“.</p>`}</div>
+    ${gl.length ? `<h2>Pausierte Übungen (Grammatik)</h2><div class="liste">${gl.map((g) => `<div class="eintrag"><div class="mitte"><div class="it">${esc(g.it)}</div><div class="de">${esc(g.de || "")}</div></div><button class="btn zweit" data-gpwieder="${esc(g.id)}">↩️ Pause beenden</button></div>`).join("")}</div>` : ""}`);
+  $app.querySelectorAll("[data-gpwieder]").forEach((b) => (b.onclick = () => { S.aussortiert[b.dataset.gpwieder] = { aus: false, zuletzt: Date.now() }; speichern(); ohneSprung(pausiertSeite); }));
+}
 function aussortiertSeite() {
   setzeKopf("🗃️ Aussortierte Karten", "themen");
   const liste = aussortierteEintraege(), gl = aussortierteGrammatik();
@@ -5394,8 +5445,11 @@ function wortSeite(arg) {
     ${istKarte ? `<table class="tab lernstand-tab">${lernstandZeile(id, "it-de")}${sprechenMoeglich(id) ? lernstandZeile(id, "de-it") : ""}${schreibenMoeglich(id) ? lernstandZeile(id, "de-it-s") : ""}${lernstandZeile(id, "it-de-h")}</table>${langerSatz(KARTE_NACH_ID[id]) ? `<p class="leise">🗣️ Sprechen und ✍️ Schreiben entfallen: Der Satz ist länger als ${maxAktivWoerter()} Wörter – er kommt nur zum Lesen und Hören dran (einstellbar unter ⚙️). Dein bisheriger Lernstand bleibt gespeichert.</p>` : sprechenMoeglich(id) ? "" : `<p class="leise">🗣️ Sprechen entfällt bei so kurzen Wörtern – das Handy erkennt sie allein kaum.</p>`}
       ${RICHTUNGEN.every((r) => istNeu(id, r)) ? `<button class="btn voll" id="wLernen" style="margin-top:10px">➕ Zum Lernen hinzufügen</button><p class="leise">Kommt dann beim „Wiederholen“ in „Heute üben“ dran.</p>` : `<p class="leise" style="margin:8px 0 0">✓ Ist schon in deinem Lernplan – kommt beim Wiederholen dran, wenn sie fällig ist.</p>`}
       <button class="btn zweit voll" id="wUeben" style="margin-top:10px">🗂️ Diese Karte jetzt üben</button>
+      ${istPausiert(id) ? `<p class="meldung info" style="margin-top:10px">⏸️ Diese Karte ist pausiert und kommt am ${new Date(S.aussortiert[id].bis).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}. oder später von selbst wieder.</p><button class="btn voll" id="wPause">↩️ Pause beenden</button>` : istAussortiert(id) ? "" : `<button class="btn zweit voll" id="wPause" style="margin-top:10px">⏸️ Pausieren (kommt in 2–4 Wochen wieder)</button>`}
       ${istAussortiert(id) ? `<p class="meldung info" style="margin-top:10px">🗃️ Diese Karte ist aussortiert und kommt nicht mehr dran.</p><button class="btn voll" id="wAussort">↩️ Wieder aufnehmen</button>` : `<button class="btn zweit voll" id="wAussort" style="margin-top:10px">🗃️ Ganz aussortieren (alle Lernstände)</button><p class="leise">Nur einen Lernstand aussortieren: oben in der Tabelle beim jeweiligen Lernstand.</p>`}`
       : `<p class="leise">Für diesen Eintrag gibt es keine eigene Karteikarte.</p>`}`);
+  const wp = document.getElementById("wPause");
+  if (wp) wp.onclick = () => { if (istPausiert(id)) wiederAufnehmen(id); else pausierenSetzen(id); ohneSprung(() => wortSeite(arg)); };
   const wa = document.getElementById("wAussort");
   if (wa) wa.onclick = () => { aussortierenSetzen(id, !istAussortiert(id)); ohneSprung(() => wortSeite(arg)); };
   const wl = document.getElementById("wLernen");
@@ -5681,7 +5735,7 @@ function uebungsKarte(c) {
 // 🎨 Übungs-Galerie: jede Übungsart einmal in der einheitlichen Übungskarte (nur Muster, die Knöpfe tun nichts)
 function galerieSeite() {
   setzeKopf("🎨 Übungs-Galerie", "einstellungen");
-  const sitzt = `<button class="btn zweit b-sicher" data-uk="sitzt">☐ Sitzt<small>kommt in 6 Monaten</small></button>`;
+  const sitzt = sitztSchalter(false, 'data-uk="sitzt"');
   const akt = { sicher: sitzt, id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "it-de", nochmal: "galNochmal", pruefen: "meine Antwort" };
   const bew = [{ n: 0, cls: "b-nochmal", name: "✗ Nicht gewusst", klein: "1 Min" }, { n: 1, cls: "b-schwer", name: "Schwer", klein: "10 Min" }, { n: 2, cls: "b-gut", name: "Gut", klein: "3 Tage" }, { n: 3, cls: "b-leicht", name: "Leicht", klein: "8 Tage" }];
   const bsp = [
@@ -5716,7 +5770,7 @@ function route(zurueck) {
     hoeren: hoerenMenue, sprechen: sprechenMenue, "sprechen-ueben": sprechenZeigen,
     gespraech: () => (arg ? gespraechThemaSeite(arg) : gespraechMenue()), "gespraech-ueben": gespraechZeigen,
     rueckmeldungen: postfachSeite, postfach: postfachSeite, kategorie: () => kategorieSeite(arg), postarchiv: postArchivSeite, fehler: fehlerMenue, fehlerkarten: fehlerKartenSeite, fehlerliste: () => fehlerListeSeite(arg), typfehler: () => typFehlerSeite(arg), nuesse: nuesseSeite, schwierig: schwierigSeite, "satzbau-fehler": () => { satz = null; satzbauStart(schwacheSaetze()); },
-    phrasen: phrasenbuchSeite, nachschlagen, aussortiert: aussortiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), phrasenbuch: phrasenbuchSeite, wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
+    phrasen: phrasenbuchSeite, nachschlagen, aussortiert: aussortiertSeite, pausiert: pausiertSeite, fehleranalyse: fehleranalyseSeite, themaueben: () => themaUebenSeite(arg), einstellungen: () => einstellungen(arg), stand: () => standSeite(arg), lernen: () => lernenSeite(arg), phrasenbuch: phrasenbuchSeite, wort: () => wortSeite(arg), lernkurve: lernkurveSeite, statistik: () => (arg ? statistikListe(arg) : lernkurveSeite()), lernweg: lernwegSeite, galerie: galerieSeite
   };
   (seiten[teil] || startseite)();
   const y = zurueck === true && history.state && history.state.scroll; if (y) window.scrollTo(0, y); // beim Zurückkommen an dieselbe Stelle

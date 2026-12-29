@@ -347,7 +347,7 @@ details.hilfe summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 /* Aktionsleiste nach einer Antwort */
 .aktionsleiste { margin-top: 10px; display: grid; gap: 8px; }
 .al-paar { display: flex; gap: 8px; }
-.al-paar > .btn { flex: 1; width: auto; margin: 0; min-height: 48px; font-size: 15px; padding: 6px 8px; }
+.al-paar > .btn { flex: 1; width: auto; margin: 0; min-height: 48px; font-size: 14px; padding: 6px 4px; line-height: 1.2; }
 .al-paar small { display: block; font-size: 13px; font-weight: 400; color: var(--grau); }
 .al-klein { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
 .al-klein > button { flex: 1; max-width: 140px; }
@@ -411,7 +411,7 @@ div.g-zeile { cursor: default; }
 .g-aus { flex: none; font-size: 18px; padding: 4px 6px; margin-left: 6px; opacity: .35; cursor: pointer; border-radius: 8px; }
 .g-aus.an { opacity: 1; background: var(--rand); }
 /* Grammatik in der Übung: ✓ Sitzt / 🗃️ Aussortieren als Schalter */
-.b-sicher.an, .b-aussort.an { background: var(--rand); font-weight: 650; }
+.b-sicher.an, .b-aussort.an, .b-pause.an { background: var(--rand); font-weight: 650; }
 [data-qgaus] { flex-direction: column; gap: 2px; }
 [data-qgaus] small { display: block; font-weight: 400; font-size: 14px; opacity: .8; }
 /* Verbformen: Häkchen „sitzt“ hinter dem Lautsprecher */

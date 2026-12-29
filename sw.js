@@ -1,11 +1,26 @@
 // Offline-Speicher der App ("Service Worker").
 // Bei jeder Änderung an der App die Versionsnummer erhöhen, damit das Handy die neuen Dateien lädt.
-const VERSION = "italienisch-v287";
+const VERSION = "italienisch-v288";
 const DATEIEN = [
   "./",
   "./index.html",
   "./styles.css",
-  "./app.js",
+  "./js/01-basis.js",
+  "./js/02-lernplan.js",
+  "./js/03-sprache.js",
+  "./js/04-bausteine.js",
+  "./js/05-statistik.js",
+  "./js/06-start-karten.js",
+  "./js/07-grammatik.js",
+  "./js/08-listen.js",
+  "./js/09-runde-uebungen.js",
+  "./js/10-weitere-uebungen.js",
+  "./js/11-heute.js",
+  "./js/12-claude-fehler.js",
+  "./js/13-post-sync.js",
+  "./js/14-woerterbuch.js",
+  "./js/15-einstellungen.js",
+  "./js/16-start.js",
   "./data/themen.js",
   "./data/karten.js",
   "./data/saetze.js",

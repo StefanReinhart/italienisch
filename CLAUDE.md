@@ -86,7 +86,7 @@ Vor dem Hochladen laufen automatisch die Datenprüfung und die **automatischen T
 
 ## Übungen: die gemeinsame Runden-Steuerung
 
-Jede Übung ist eine **Runde** (`rundeNeu` in `app.js`, Abschnitt „Gemeinsame Runden-Steuerung“). Die Runde kennt: `aktuell` (Zustand der jetzigen Aufgabe),
+Jede Übung ist eine **Runde** (`rundeNeu` in `js/09-runde-uebungen.js`, Abschnitt „Gemeinsame Runden-Steuerung“). Die Runde kennt: `aktuell` (Zustand der jetzigen Aufgabe),
 `verlauf` (frühere Aufgaben **mit** ihrem Zustand), `rueck` (Stelle im Verlauf, wenn man zurückgeblättert hat), `naechste()`, `zeichnen()`, `ende()`
 und optional `verlassen(aufgabe)` / `beimBlaettern()`. **Weiter, Zurück und die Schalter (Sitzt · Aussortiert · Pausiert) gibt es nur dort** – nie in einer
 Übung nachbauen:
@@ -100,6 +100,29 @@ und optional `verlassen(aufgabe)` / `beimBlaettern()`. **Weiter, Zurück und die
 - Pausiert: `S.aussortiert[schlüssel] = { aus: true, bis: Datum }` (2–4 Wochen); `ausAn` = nur Aussortiert, `pausAn` = Pause, `istWeg` = beides (fürs Auswählen).
 - Hören üben und Schreiben üben sind „Heute üben“ nur mit einer Richtung (gleiche Reihenfolge `faelligSortiert`, gemeinsames Tageslimit).
 
+## Programmdateien (`js/`)
+
+Der Programmcode liegt in 16 Dateien, die **in der Reihenfolge der Nummern** geladen werden (`index.html`, Liste `DATEIEN` in `sw.js`; das Veröffentlichungsskript prüft beides). Aufteilung nach Thema, Details und Regeln: `UMBAU-DATEIEN.md`.
+
+| Datei | Inhalt |
+|---|---|
+| `01-basis` | Hilfsfunktionen, Daten aufbereiten, Kennungen, Speichern (`laden`, `speichern`, Lernstand `S`) |
+| `02-lernplan` | Lernplan Karteikarten (`bewerte`), Tagesstatistik, Schalter Sitzt · Aussortiert · Pausiert (`sitztSchalter`, `ausAn`, `istWeg`), Aktionsleiste (`aktionsLeiste`), Auswahl-Formel, freies Üben, Lernplan Grammatik |
+| `03-sprache` | Vorlesen, Spracherkennung, Mikrofon, Vergleich, markierte Lösung, Tipp-Prüfung |
+| `04-bausteine` | Kleine Bausteine für Bildschirme, Klick-Handler der App |
+| `05-statistik` | Lernstand-Zahlen, Karten im Lernen, Lernkurve, Statistik-Listen, Tagesstatistik, Lernweg |
+| `06-start-karten` | Startseite, Themen auswählen, Karteikarten (`karteZeigen`, `kartenRunde`) |
+| `07-grammatik` | Grammatik, Kurse, Präpositionen, Verben konjugieren |
+| `08-listen` | Übersichtslisten mit Stand (Kategorien, Lückensätze-Seite) |
+| `09-runde-uebungen` | Runden-Steuerung, Hören, Sprechen, Frage & Antwort |
+| `10-weitere-uebungen` | Lückensätze und Zahlen, Thema üben, Themen-Seite und Karten-Zuordnung, eigene Karten |
+| `11-heute` | Heute üben |
+| `12-claude-fehler` | Mit Claude üben, Fehler für Claude, Fehler wiederholen, Harte Nüsse, typische Fehler, Fehleranalyse |
+| `13-post-sync` | Hinweise, Rückmeldungen, Postfach, GitHub-Schlüssel, Abgleich zwischen Geräten |
+| `14-woerterbuch` | Wörterbuch, Phrasenbuch, Wort-Seite (`wortSeite`, `lernstandZeile`), Listen Aussortiert und Pausiert |
+| `15-einstellungen` | Einstellungen, Übungskarte (`uebungsKarte`) |
+| `16-start` | Navigation, Offline-Funktion, **Start der App** (immer zuletzt) |
+
 ## Regeln für neuen Code
 
 Ausführlich in `UMBAU-DATEIEN.md` (Abschnitt „Regeln für neuen Code“). Kurz: neuer Code kommt in den thematisch passenden Abschnitt (nie einfach ans Ende); eine Funktion höchstens etwa 80 Zeilen, längere von Anfang an in Zusammenstellen · Zeichnen · Verdrahten teilen; neue Übungen nur über `rundeNeu` und `uebungsKarte`; kein Code, der beim Laden sofort läuft (außer dem Start der App); keine neuen globalen Variablen für den Zustand einer Übung; neues Verhalten bekommt einen Test, Ersetztes wird im selben Schritt gelöscht; neue Datei = in `index.html` **und** `sw.js` eintragen; Daten gehören nach `data/`.
@@ -109,7 +132,7 @@ Ausführlich in `UMBAU-DATEIEN.md` (Abschnitt „Regeln für neuen Code“). Kur
 Die App sichert den Lernstand (mit GitHub-Schlüssel) als `lernstand.json` auf dem Zweig **`lernstand`**
 (nicht master, gehört nicht zur Webseite) und gleicht so Handy und PC ab. Diesen Zweig nie löschen oder
 zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, in `SYNC_FELDER` und
-`zusammenfuehren()` in app.js aufnehmen.
+`zusammenfuehren()` in `js/13-post-sync.js` aufnehmen.
 
 ## Wichtige Regeln
 

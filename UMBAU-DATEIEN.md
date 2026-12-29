@@ -1,6 +1,6 @@
 # Umbau: `app.js` in mehrere Dateien aufteilen (Plan)
 
-Stand: Plan, noch nichts umgebaut. Der Plan setzt auf `UMBAU-RUNDE.md` (fertig) und die Tests in `tests/` auf.
+Stand: **Schritt 0 und 1 sind erledigt** (Versionen 287 und 288): Die 16 Dateien in `js/` ersetzen `app.js`; ihre Aneinanderreihung ist bitgenau der alte `app.js`. Die Schritte 2 bis 5 sind offen. Der Plan setzt auf `UMBAU-RUNDE.md` (fertig) und die Tests in `tests/` auf.
 
 ## Ausgangslage (gemessen, Version 284)
 - `app.js`: 5.716 Zeilen, 353 Funktionen, 251 Konstanten, 34 globale `let`-Variablen, 61 Abschnitte (nur Kommentare).
@@ -48,13 +48,13 @@ Stand: Plan, noch nichts umgebaut. Der Plan setzt auf `UMBAU-RUNDE.md` (fertig) 
 Die Zeilenbereiche sind die heutigen Abschnittsgrenzen; vor dem Schnitt wird jede Grenze noch einmal geprüft.
 
 ## Schritte (nach jedem Schritt: Tests grün → veröffentlichen)
-**Schritt 0 – Absicherung (vor dem ersten Schnitt)**
+**Schritt 0 – Absicherung (vor dem ersten Schnitt) – ERLEDIGT (Version 287)**
 - Veröffentlichungsskript prüft: jede Datei in `js/` steht in `index.html` **in der Reihenfolge der Nummern** und in der Liste `DATEIEN` von `sw.js`.
-- Das Skript nimmt die Versionsnummer bisher aus `app.js` („Version N · Vorlesen“): die Zeile liegt künftig in `js/15-einstellungen.js` (Einstellungen). Skript anpassen.
+- Die Versionsnummer in den Einstellungen kommt aus dem Offline-Speicher (`sw.js`); im Programmcode muss das Skript nichts mehr ändern (die frühere Ersetzung in `app.js` war wirkungslos und ist entfernt).
 - `tests/pruefen.ps1` lädt statt `app.js` alle `js/*.js` in der richtigen Reihenfolge.
 - Neuer Test: Alle erwarteten Funktionen und Konstanten sind nach dem Laden vorhanden (Liste der wichtigsten Namen).
 
-**Schritt 1 – mechanischer Schnitt (keine Änderung am Code)**
+**Schritt 1 – mechanischer Schnitt (keine Änderung am Code) – ERLEDIGT (Version 288)**
 - Ein einmaliges Skript teilt `app.js` an den Abschnittsgrenzen in die Dateien der Tabelle.
 - Nachweis: Die Dateien hintereinander gehängt ergeben **genau** den alten `app.js` (Prüfsumme gleich).
 - `app.js` wird gelöscht; `index.html`, `sw.js`, `tests/pruefen.ps1` und die Dokumentation zeigen auf `js/`.

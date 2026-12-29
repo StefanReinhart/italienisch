@@ -5,5 +5,13 @@
   "de": "der Kuchen",
   "nachricht": "Auch die Torte?",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Qual è il tuo colore preferito?",
+  "frage": "Qual è il tuo colore preferito?",
+  "antwort": "il mio colore preferito è blu",
+  "stufe": "richtig",
+  "zeit": "2026-12-29"
  }
 ]

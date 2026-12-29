@@ -109,6 +109,17 @@ try {
   }
   if ($probleme.Count -gt 0) { Fehler ("Die Karten oder Themen sind nicht in Ordnung - nichts wurde hochgeladen:`n  " + (($probleme | Select-Object -First 8) -join "`n  ") + $(if ($probleme.Count -gt 8) { "`n  ... und $($probleme.Count - 8) weitere" } else { "" })) }
   Write-Host "      $anzahl Karten, $($themen.Count) Themen und $aufgaben Übungsaufgaben geprüft: alles in Ordnung."
+  # Dateiliste: jede Datei in js\ muss in index.html (in der Reihenfolge der Nummern) und im Offline-Speicher (sw.js) stehen
+  if (Test-Path "$PSScriptRoot\js") {
+    $jsDateien = @(Get-ChildItem "$PSScriptRoot\js" -Filter "*.js" | Sort-Object Name | ForEach-Object { $_.Name })
+    $indexText = [IO.File]::ReadAllText("$PSScriptRoot\index.html", $utf8)
+    $swText = [IO.File]::ReadAllText("$PSScriptRoot\sw.js", $utf8)
+    $imIndex = @([regex]::Matches($indexText, '<script src="js/([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+    if (($imIndex -join "|") -ne ($jsDateien -join "|")) { Fehler ("Die Dateien in js\ stehen nicht in index.html oder nicht in der Reihenfolge der Nummern - nichts wurde hochgeladen.`n  Ordner:     " + ($jsDateien -join ", ") + "`n  index.html: " + ($imIndex -join ", ")) }
+    $fehlenSw = @($jsDateien | Where-Object { $swText -notmatch [regex]::Escape("./js/$_") })
+    if ($fehlenSw.Count -gt 0) { Fehler ("Diese Dateien fehlen im Offline-Speicher (sw.js, Liste DATEIEN) - nichts wurde hochgeladen: " + ($fehlenSw -join ", ")) }
+    Write-Host "      $($jsDateien.Count) Programmdateien in js\ sind in index.html und sw.js eingetragen."
+  }
   if (-not $OhneTests) {
     Write-Host "      Starte die automatischen Tests (ca. 1 Minute) ..."
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\tests\pruefen.ps1" | ForEach-Object { Write-Host "      $_" }
@@ -121,8 +132,7 @@ try {
   if (-not $m.Success) { Fehler "Versionsnummer in sw.js nicht gefunden." }
   $neu = [int]$m.Groups[1].Value + 1
   [IO.File]::WriteAllText("$PSScriptRoot\sw.js", ($sw -replace 'italienisch-v\d+', "italienisch-v$neu"), $utf8)
-  $app = [IO.File]::ReadAllText("$PSScriptRoot\app.js", $utf8)
-  [IO.File]::WriteAllText("$PSScriptRoot\app.js", ($app -replace 'Version \d+ · Vorlesen', "Version $neu · Vorlesen"), $utf8)
+  # (Die Versionsnummer, die in der App unter Einstellungen steht, kommt aus dem Offline-Speicher von sw.js – in den Programmdateien muss nichts geändert werden.)
   Write-Host "    Neue Version: $neu"
 
   if (-not $Nachricht) { $Nachricht = Read-Host "4/5 Was hast du geändert? (kurz, oder einfach Enter)" } else { Write-Host "4/5 Beschreibung: $Nachricht" }

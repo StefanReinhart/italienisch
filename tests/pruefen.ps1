@@ -13,7 +13,7 @@ try {
   $basis = "file:///" + ($wurzel -replace "\\", "/") + "/"
   $html = [IO.File]::ReadAllText((Join-Path $wurzel "index.html"), $utf8)
   # Alle Dateien der App über ihren vollen Pfad laden (die Testseite liegt im Temp-Ordner, nicht im Projekt)
-  $html = [regex]::Replace($html, '(src|href)="((?:data/|app\.js|styles\.css)[^"]*)"', { param($m) $m.Groups[1].Value + '="' + $basis + $m.Groups[2].Value + '"' })
+  $html = [regex]::Replace($html, '(src|href)="((?:data/|js/|app\.js|styles\.css)[^"]*)"', { param($m) $m.Groups[1].Value + '="' + $basis + $m.Groups[2].Value + '"' })
   $zusatz = '<pre id="res"></pre><script>window.__f=[];addEventListener("error",function(e){window.__f.push(e.message+" @"+e.lineno)});</script><script src="' + $basis + 'tests/tests.js"></script>'
   $html = $html.Replace("</body>", $zusatz + "</body>")
   $seite = Join-Path $ordner "seite.html"

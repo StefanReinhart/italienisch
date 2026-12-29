@@ -36,6 +36,13 @@ test("Runden-Steuerung: Weiter, Zurück, Schalter, Ende", async () => {
   rundeWeiter(R); gleich(beendet, 1, "Rundenende wird gemeldet"); gleich(R.verlauf.length, 3, "das Ende fügt nichts zum Verlauf hinzu");
 });
 
+// ---------- Aufbau ----------
+test("Alle wichtigen Funktionen und Konstanten sind geladen", async () => {
+  const namen = ["laden", "speichern", "bewerte", "faelligeKarten", "faelligSortiert", "kartenRunde", "karteZeigen", "karteNeuBewerten", "quizStarten", "quizZeigen", "quizEnde", "sprechenStarten", "sprechenZeigen", "satzbauStart", "satzbauZeigen", "gespraechStart", "gespraechZeigen", "rundeNeu", "rundeWeiter", "rundeZurueck", "rundeSchalter", "uebungsKarte", "aktionsLeiste", "route", "wortSeite", "themenSeite", "pausiertSeite", "aussortiertSeite", "einstellungen", "postfachSeite", "abgleichen", "schluesselPruefen", "wuenscheSenden", "eigeneKartenEinbauen", "heuteStarten", "fehleranalyseSeite", "hoerenMenue", "schreibenMenue", "istWeg", "pausAn", "ausAn", "ALLE_KARTEN", "THEMEN_LISTE", "KARTE_NACH_ID", "RUNDEN_SEITEN", "S"];
+  const fehlen = namen.filter((n) => new Function("return typeof " + n)() === "undefined");
+  gleich(fehlen, [], "diese Namen fehlen nach dem Laden (Datei fehlt oder falsche Reihenfolge)");
+});
+
 // ---------- Seiten ----------
 test("Alle Seiten laden ohne Fehler", async () => {
   frisch();

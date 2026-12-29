@@ -1877,8 +1877,13 @@ function kartenMenue() {
   };
 }
 // Zentral: eine Karteikarten-Runde starten (alle Übungen benutzen diesen Baustein)
+// Eine Karte mit ihrem Zustand (aufgedeckt, Eingabe, Ergebnis …): so bleibt sie über „‹ Zurück“ erhalten. Beim Verlassen kommen n (Bewertung), antwort,
+// fehlerKey, vorher, vorherAlle, entdeckt, gezaehlt dazu (siehe karteRueckblick).
+const karteAufgabe = (x) => ({ k: x.k, r: x.r, aufgedeckt: false, eingabe: null, start: null, vorgelesen: false, n: null });
+function karteNaechste() { const R = sitzung; R.pos++; return R.pos < R.liste.length ? karteAufgabe(R.liste[R.pos]) : null; } // pos = Stelle der jetzigen Karte in der Liste
 function kartenRunde(liste, extra = {}) {
-  sitzung = { liste, pos: 0, neuKeys: new Set(), aufgedeckt: false, eingabe: null, gesamt: liste.length, fertig: 0, ...extra };
+  sitzung = rundeNeu({ liste, pos: 0, neuKeys: new Set(), gesamt: liste.length, fertig: 0, ...extra, zeichnen: karteZeigen, naechste: karteNaechste, ende: karteEnde });
+  sitzung.aktuell = liste.length ? karteAufgabe(liste[0]) : null;
   return extra.ersetzen ? ersetzeDurch("karte") : geheZu("karte");
 }
 // Falsche Antworten (deutsche Übersetzungen) zu einer Karte: die ÄHNLICHSTEN anderen Karten statt zufälliger. Ähnlich = gleiche Art (Wort/Phrase),
@@ -1905,26 +1910,28 @@ function aehnlicheUebersetzungen(k, pool, n = 3) {
   });
   return bewertet.sort((a, b) => b.p - a.p).slice(0, n).map((b) => b.de);
 }
+// Rundenende: „Geschafft!“ (oder gleich weiter zum nächsten Schritt)
+function karteEnde() {
+  setzeKopf(sitzung.titel || "Karteikarten", sitzung.zurueck || "karten");
+  if (sitzung.danach) { const d = sitzung.danach; sitzung = null; return d(); } // z. B. nach den Fehler-Karten die typischen Fehler
+  // „Heute üben → Wiederholen“: gleich die nächsten fälligen Karten anbieten (baut einen Rückstand schneller ab)
+  const naechste = sitzung.wdhRunde && wdhHeuteUebrig() ? heuteWiederholenListe().length : 0;
+  const nochRunde = naechste ? `<button class="btn voll" id="nochRunde" style="min-height:56px;font-size:18px">🔁 Noch eine Runde (${naechste} Karten · insgesamt ${anzahlFaellig()} fällig)</button>` : "";
+  zeige(`<div class="karte"><div class="wort">🎉 Geschafft!</div><p>Du hast ${sitzung.entdecken && sitzung.limit ? (sitzung.gezaehlt || 0) + " neue" : sitzung.gesamt} Karten ${sitzung.entdecken && sitzung.limit ? "kennengelernt" : "geübt"}.</p></div>${nochRunde}
+    ${schrittFertig() ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" data-zurueck="${sitzung.zurueck || "karten"}">Zurück</button><button class="btn zweit" data-heim="1">Startseite</button></div>`}`);
+  sitzung = null;
+  const nr = document.getElementById("nochRunde"); if (nr) nr.onclick = () => heuteStarten("wiederholen");
+}
 function karteZeigen() {
   if (!sitzung) return abgelaufen("karten");
   setzeKopf(sitzung.titel || "Karteikarten", sitzung.zurueck || "karten");
-  if (sitzung.pos >= sitzung.liste.length) {
-    if (sitzung.danach) { const d = sitzung.danach; sitzung = null; return d(); } // z. B. nach den Fehler-Karten die typischen Fehler
-    // „Heute üben → Wiederholen“: gleich die nächsten fälligen Karten anbieten (baut einen Rückstand schneller ab)
-    const naechste = sitzung.wdhRunde && wdhHeuteUebrig() ? heuteWiederholenListe().length : 0;
-    const nochRunde = naechste ? `<button class="btn voll" id="nochRunde" style="min-height:56px;font-size:18px">🔁 Noch eine Runde (${naechste} Karten · insgesamt ${anzahlFaellig()} fällig)</button>` : "";
-    zeige(`<div class="karte"><div class="wort">🎉 Geschafft!</div><p>Du hast ${sitzung.entdecken && sitzung.limit ? (sitzung.gezaehlt || 0) + " neue" : sitzung.gesamt} Karten ${sitzung.entdecken && sitzung.limit ? "kennengelernt" : "geübt"}.</p></div>${nochRunde}
-      ${schrittFertig() ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" data-zurueck="${sitzung.zurueck || "karten"}">Zurück</button><button class="btn zweit" data-heim="1">Startseite</button></div>`}`);
-    sitzung = null;
-    const nr = document.getElementById("nochRunde"); if (nr) nr.onclick = () => heuteStarten("wiederholen");
-    return;
-  }
+  if (!sitzung.aktuell) return karteEnde();
   if (sitzung.rueck != null) return karteRueckblick();
-  const { k, r } = sitzung.liste[sitzung.pos];
-  if (sitzung.startPos !== sitzung.pos) { sitzung.startPos = sitzung.pos; sitzung.start = Date.now(); } // für „schnell gewusst“ → Leicht
+  const R = sitzung, st = R.aktuell, k = st.k, r = st.r; // st = Zustand der jetzigen Karte
+  if (!st.start) st.start = Date.now(); // für „schnell gewusst“ → Leicht
   const itDe = r === "it-de" || r === "it-de-h"; // 🎧 hören zeigt wie 👁️ vorne Italienisch – aber erst nur zum Anhören
   // 🙈 Nur hören: bei 👁️ lesen den italienischen Satz erst nur vorlesen – Text auf Wunsch einblenden
-  const hoerVerdeckt = r === "it-de-h" && !sitzung.aufgedeckt;
+  const hoerVerdeckt = r === "it-de-h" && !st.aufgedeckt;
   const vorne = itDe ? k.it : k.de, hinten = itDe ? k.de : k.it;
   const key = schluessel(k.id, r);
   const neu = sitzung.neuKeys.has(key) && istNeu(k.id, r);
@@ -1932,7 +1939,7 @@ function karteZeigen() {
   const schreib = r === "de-it-s";
   const tippen = schreib && !sitzung.frei && !sitzung.entdecken;
   const mikro = SR && !sitzung.entdecken && r === "de-it"; // Mikrofon nur, wenn Italienisch gesprochen wird (🗣️ sprechen)
-  const ein = sitzung.eingabe;
+  const ein = st.eingabe;
   // nach einer falschen Antwort: statt „Deine Antwort“ + Lösung die Lösung mit markierten Fehlern zeigen
   const markiert = !!(ein && ein.eingabe && !itDe && !["richtig", "akzent"].includes(ein.stufe));
   // richtig und schnell (unter ~2,5 s + Zeit fürs Tippen) → Vorschlag „Leicht“
@@ -1942,49 +1949,49 @@ function karteZeigen() {
   const haupt = hoerVerdeckt
     ? `<div class="uk-haupt" style="font-size:22px;color:var(--grau)">🎧 Hör zu …</div><div class="uk-ton">${lautBtn(k.it)}${langsamBtn(k.it)}</div><button class="btn zweit" data-uk="text">👁️ Text einblenden</button>`
     : `<div class="uk-haupt">${esc(vorne)}</div>${itDe ? `<div class="uk-ton">${lautBtn(k.it)}</div>` : ""}`;
-  const hilfe = !sitzung.aufgedeckt && !tippen ? `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>` : "";
+  const hilfe = !st.aufgedeckt && !tippen ? `<p class="leise">Überlege die Antwort, dann tippe auf „Aufdecken“${mikro ? " – oder sprich sie mit 🎤" : ""}.</p>` : "";
   const art = ein ? (ein.stufe === "falsch" ? "schlecht" : ein.stufe === "richtig" || ein.stufe === "akzent" ? "gut" : "info") : null;
   const sicherKnopf = sitztSchalter(sitzung.entdecken ? karteSitzt(k) : istSicher(k.id, r), 'data-n="4"');
   zeige(uebungsKarte({
     fortschritt: sitzung.entdecken && sitzung.limit ? [Math.min((sitzung.gezaehlt || 0) + 1, sitzung.limit), sitzung.limit] : [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt],
     inhalt: `<div class="uk-kopf">${neu ? "✨ Neu · " : ""}${frage}</div>${lernstandHtml(k.id, r)}${haupt}${hilfe}`,
-    geloest: !!sitzung.aufgedeckt,
+    geloest: !!st.aufgedeckt,
     loesung: markiert ? antwortMarkiertHtml(ein.ziel || k.it, String(ein.eingabe).replace(/^🎤 /, "")) : `${esc(hinten)}${itDe ? "" : lautBtn(k.it)}`,
     nach: hinweisHtml(k).replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
-    meldung: ein && sitzung.aufgedeckt ? { art, ok: art === "gut", text: esc(ein.text), extra: ein.eingabe && !markiert ? `<div class="leise" style="text-align:center">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : "" } : null,
-    antwort: !sitzung.aufgedeckt
+    meldung: ein && st.aufgedeckt ? { art, ok: art === "gut", text: esc(ein.text), extra: ein.eingabe && !markiert ? `<div class="leise" style="text-align:center">Deine Antwort: <b>${esc(ein.eingabe)}</b></div>` : "" } : null,
+    antwort: !st.aufgedeckt
       ? (tippen ? { art: "tippen", wert: "", zeilen: k.it.split(/\s+/).length > 3 ? 2 : 1, platzhalter: "Italienisch eintippen …" } : { art: "aufdecken", mikro: mikro ? (itDe ? "🎤 Nachsprechen" : "🎤 Antwort sprechen") : null, mikroHaupt: r === "de-it", feld: !!mikro && !itDe })
       : sitzung.entdecken
         ? { art: "bewerten", reihe: true, knoepfe: [{ attr: "data-ent", wert: "kannte", cls: "btn zweit", name: "👍 Kannte ich schon" }, { attr: "data-ent", wert: "neu", cls: "btn", name: "✨ Neu für mich" }], fuss: "Beim ersten Mal zählt nichts als Fehler – „Neu für mich“ kommt bald zum Wiederholen." }
         : { art: "bewerten", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")], fuss: ein ? "Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten." : null },
     aktionen: { id: k.id, r: sitzung.entdecken ? undefined : r, sicher: sicherKnopf, nochmal: "kNochmal", pruefen: ein && ein.eingabe ? ein.eingabe : null, pruefenAus: r === "it-de-h", fehlerKey: ein && ein.fehlerKey },
     nichtGewusst: true,
-    nav: { zurueck: (sitzung.verlauf || []).length > 0, weiter: "Weiter ›", primaer: false }
+    nav: { ...rundeNavigation(R), primaer: false }
   }));
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // Zurück = die zuletzt gesehenen Karten noch einmal ansehen · Weiter = nächste Karte (ohne Bewertung; über „‹ Zurück“ wieder erreichbar)
-  q("zurueck").onclick = () => { sitzung.rueck = sitzung.verlauf.length - 1; karteZeigen(); };
-  q("navweiter").onclick = () => sitzung.weiterOhne();
+  q("zurueck").onclick = () => rundeZurueck(R);
+  q("navweiter").onclick = () => R.weiterOhne();
   // 🤷 Weiß nicht: noch zugedeckt → Lösung zeigen (als falsch) · schon aufgedeckt → wie „Nicht gewusst“ bzw. „Neu für mich“
   q("nichtgewusst").onclick = () => {
-    if (!sitzung.aufgedeckt) { sitzung.eingabe = { stufe: "falsch", text: "Kein Problem – so heißt es:", eingabe: "" }; sitzung.aufgedeckt = true; return karteZeigen(); }
+    if (!st.aufgedeckt) { st.eingabe = { stufe: "falsch", text: "Kein Problem – so heißt es:", eingabe: "" }; st.aufgedeckt = true; return karteZeigen(); }
     const b = $app.querySelector(sitzung.entdecken ? '[data-ent="neu"]' : '[data-n="0"]'); if (b) b.click();
   };
-  if (!sitzung.aufgedeckt && itDe && (S.einstellungen.automatischVorlesen || hoerVerdeckt) && sitzung.vorgelesenPos !== sitzung.pos) { sitzung.vorgelesenPos = sitzung.pos; sprich(k.it); }
+  if (!st.aufgedeckt && itDe && (S.einstellungen.automatischVorlesen || hoerVerdeckt) && !st.vorgelesen) { st.vorgelesen = true; sprich(k.it); }
   // Text eingeblendet → zählt nicht als 🎧 hören, sondern als 👁️ lesen
-  const kt = q("text"); if (kt) kt.onclick = () => { sitzung.liste[sitzung.pos] = { k, r: "it-de" }; toast("👁️ Mit Text zählt diese Karte für 👁️ lesen.", 2500); ohneSprung(karteZeigen); };
-  if (sitzung.aufgedeckt && !itDe && S.einstellungen.automatischVorlesen) sprich(k.it);
+  const kt = q("text"); if (kt) kt.onclick = () => { st.r = "it-de"; R.liste[R.pos] = { k, r: "it-de" }; toast("👁️ Mit Text zählt diese Karte für 👁️ lesen.", 2500); ohneSprung(karteZeigen); };
+  if (st.aufgedeckt && !itDe && S.einstellungen.automatischVorlesen) sprich(k.it);
   const auf = q("aufdecken");
-  if (auf) auf.onclick = () => { sitzung.aufgedeckt = true; karteZeigen(); };
+  if (auf) auf.onclick = () => { st.aufgedeckt = true; karteZeigen(); };
   // Nochmal: dieselbe Karte noch einmal beantworten (bewertet wird erst mit den Knöpfen darunter); gesprochen → gleich wieder zuhören
   const kn = document.getElementById("kNochmal");
-  if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); sitzung.aufgedeckt = false; sitzung.eingabe = null; sitzung.start = Date.now(); karteZeigen(); const m = gespr && q("mikro"); if (m) m.click(); };
+  if (kn) kn.onclick = () => { const gespr = !!(ein && String(ein.eingabe || "").startsWith("🎤")); st.aufgedeckt = false; st.eingabe = null; st.start = Date.now(); karteZeigen(); const m = gespr && q("mikro"); if (m) m.click(); };
   const feld = q("feld");
   if (feld) {
     const pruefen = () => {
-      sitzung.eingabe = { ...pruefeEingabe(feld.value, k), eingabe: feld.value.trim(), dauer: Date.now() - (sitzung.start || Date.now()) };
-      if (!["richtig", "akzent"].includes(sitzung.eingabe.stufe)) { fehlerAusText(k.it, feld.value); sitzung.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: feld.value }); } // typische Verwechslung merken + wörtlich protokollieren
-      sitzung.aufgedeckt = true; karteZeigen();
+      st.eingabe = { ...pruefeEingabe(feld.value, k), eingabe: feld.value.trim(), dauer: Date.now() - (st.start || Date.now()) };
+      if (!["richtig", "akzent"].includes(st.eingabe.stufe)) { fehlerAusText(k.it, feld.value); st.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: feld.value }); } // typische Verwechslung merken + wörtlich protokollieren
+      st.aufgedeckt = true; karteZeigen();
     };
     feld.focus();
     feld.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); pruefen(); } };
@@ -2007,9 +2014,9 @@ function karteZeigen() {
           return;
         }
         const b = besteSprachAntwort(alternativen, k, false);
-        sitzung.eingabe = { ...b.r, eingabe: "🎤 " + b.t, dauer: Date.now() - (sitzung.start || Date.now()) };
-        if (!["richtig", "akzent"].includes(b.r.stufe)) { fehlerAusText(k.it, b.t, true); sitzung.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: b.t, gespr: true }); } // typische Verwechslung merken
-        sitzung.aufgedeckt = true; karteZeigen();
+        st.eingabe = { ...b.r, eingabe: "🎤 " + b.t, dauer: Date.now() - (st.start || Date.now()) };
+        if (!["richtig", "akzent"].includes(b.r.stufe)) { fehlerAusText(k.it, b.t, true); st.eingabe.fehlerKey = fehlerLoggen({ q: "karte", id: k.id, r, ziel: k.it, ein: b.t, gespr: true }); } // typische Verwechslung merken
+        st.aufgedeckt = true; karteZeigen();
       }
     };
     mikrofonVerdrahten(mo);
@@ -2024,18 +2031,18 @@ function karteZeigen() {
   const vorherAlle = () => Object.fromEntries(RICHTUNGEN.map((rr) => [schluessel(k.id, rr), S.karten[schluessel(k.id, rr)] ? JSON.stringify(S.karten[schluessel(k.id, rr)]) : null]));
   // Regel: ein Schalter (Sitzt / Aussortiert / Pausiert) wird angeklickt → weiter zur nächsten Karte, ohne Bewertung; die Karte bleibt über „‹ Zurück“ erreichbar
   sitzung.weiterOhne = () => {
-    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: null, eingabe: null, vorher: vorher(), vorherAlle: sitzung.entdecken ? vorherAlle() : undefined, entdeckt: !!sitzung.entdecken, gezaehlt: false });
-    sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern(); karteZeigen();
+    Object.assign(st, { n: null, antwort: st.eingabe && st.eingabe.eingabe, fehlerKey: st.eingabe && st.eingabe.fehlerKey, vorher: vorher(), vorherAlle: R.entdecken ? vorherAlle() : undefined, entdeckt: !!R.entdecken, gezaehlt: false });
+    R.fertig++; speichern(); rundeWeiter(R);
   };
 
   $app.querySelectorAll("[data-ent]").forEach((b) => (b.onclick = () => {
     const v = vorher(), vAlle = vorherAlle(), kannte = b.dataset.ent === "kannte";
     karteEntdecken(k, r, kannte); // gilt für die ganze Karte – zählt als EINE neue Karte des Tages
     sitzung.gezaehlt = (sitzung.gezaehlt || 0) + 1;
-    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: kannte ? 2 : 0, eingabe: null, vorher: v, vorherAlle: vAlle, entdeckt: true, gezaehlt: true });
-    sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern();
+    Object.assign(st, { n: kannte ? 2 : 0, antwort: null, vorher: v, vorherAlle: vAlle, entdeckt: true, gezaehlt: true });
+    sitzung.fertig++; speichern();
     if (sitzung.limit && sitzung.gezaehlt >= sitzung.limit) sitzung.pos = sitzung.liste.length; // Tagesziel erreicht
-    karteZeigen();
+    rundeWeiter(R);
   }));
   $app.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => {
     const n = +b.dataset.n, v = vorher();
@@ -2044,8 +2051,8 @@ function karteZeigen() {
     }
     if (sitzung.entdecken && n === 4) { // ✓ Sitzt im „Neues entdecken“: ganze Karte, alle Richtungen – zählt nicht zu den neuen Karten des Tages
       const vAlle = vorherAlle(); karteGanzSicher(k);
-      (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n: 4, eingabe: null, vorher: v, vorherAlle: vAlle, entdeckt: true, gezaehlt: false });
-      sitzung.fertig++; sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; speichern(); return karteZeigen();
+      Object.assign(st, { n: 4, antwort: null, vorher: v, vorherAlle: vAlle, entdeckt: true, gezaehlt: false });
+      sitzung.fertig++; speichern(); return rundeWeiter(R);
     }
     const z0 = zustand(k.id, r), nochNichtFaellig = sitzung.trotzdem && z0 && z0.faellig > Date.now();
     if (nochNichtFaellig && n !== 4) { rueckmeldung(k.id, r, n > 0); geuebt(); }
@@ -2054,15 +2061,15 @@ function karteZeigen() {
       if (n !== 4 && sitzung.neuKeys.has(key) && istNeu(k.id, r)) { neueHeuteUebrig(); S.neueHeute.anzahl++; }
       bewerte(k.id, r, n);
     } else geuebt();
-    (sitzung.verlauf = sitzung.verlauf || []).push({ k, r, n, eingabe: sitzung.eingabe && sitzung.eingabe.eingabe, fehlerKey: sitzung.eingabe && sitzung.eingabe.fehlerKey, vorher: v });
+    Object.assign(st, { n, antwort: st.eingabe && st.eingabe.eingabe, fehlerKey: st.eingabe && st.eingabe.fehlerKey, vorher: v });
     if (n === 0) sitzung.liste.push({ k, r }); else sitzung.fertig++;
-    sitzung.pos++; sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
+    rundeWeiter(R);
   }));
 }
 
 // Schon bewertete Karte noch einmal ansehen (nur anschauen – die Bewertung bleibt, wie sie war)
 function karteRueckblick() {
-  const i = sitzung.rueck, eintrag = sitzung.verlauf[i], { k, r, n, eingabe } = eintrag, itDe = r === "it-de" || r === "it-de-h";
+  const i = sitzung.rueck, eintrag = sitzung.verlauf[i], { k, r, n } = eintrag, eingabe = eintrag.antwort, itDe = r === "it-de" || r === "it-de-h";
   const namen = ["✗ Nicht gewusst", "Schwer", "Gut", "Leicht", "✓ Sitzt"];
   const fort = [Math.min(sitzung.fertig + 1, sitzung.gesamt), sitzung.gesamt];
   const nav = { zurueck: i > 0, weiter: "Weiter ›", primaer: true };
@@ -5079,7 +5086,7 @@ function wunschHinzufuegen(id, nachricht, antwort) {
   const w = { id, it: k.it, de: k.de, zeit: new Date().toISOString().slice(0, 10), gesendet: false };
   if (nachricht) w.nachricht = nachricht;
   // eigene Antwort zur Karte mitschicken (Karteikarte: eingetippt/gesprochen · Sprechen: verstanden), damit Claude sie prüfen kann
-  const kAkt = sitzung && sitzung.liste && sitzung.liste[sitzung.pos], ein = sitzung && sitzung.eingabe;
+  const kAkt = sitzung && rundeAufgabe(sitzung), ein = kAkt && kAkt.eingabe;
   if (antwort) w.antwort = String(antwort);
   else if (kAkt && kAkt.k.id === id && ein && ein.eingabe) w.antwort = String(ein.eingabe).replace(/^🎤 /, "");
   else if (sprechen && rundeAufgabe(sprechen) && rundeAufgabe(sprechen).k.id === id && rundeAufgabe(sprechen).ergebnis) w.antwort = rundeAufgabe(sprechen).ergebnis.text;

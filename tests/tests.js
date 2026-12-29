@@ -86,6 +86,48 @@ test("Karteikarten: Schalter sind nie gesperrt", async () => {
   pruefe([...document.querySelectorAll(".al-paar > .btn")].every((b) => !b.disabled), "alle drei Schalter sind sofort bedienbar");
 });
 
+test("Karteikarten: Nicht gewusst kommt am Ende der Runde nochmal", async () => {
+  const K = frisch(); runde(K, "it-de", 3); await warte(300);
+  await klick('[data-uk="aufdecken"]'); await klick('[data-n="0"]');
+  gleich(sitzung.liste.length, 4, "die Karte wird hinten angehängt"); gleich(sitzung.pos, 1, "weiter zur nächsten Karte");
+  gleich(S.karten[K[0].id + "|it-de"].falsch > 0, true, "Fehler wurde gezählt");
+});
+test("Karteikarten: Rückblick – anders bewerten", async () => {
+  const K = frisch(); runde(K, "it-de", 3); await warte(300);
+  await klick('[data-uk="aufdecken"]'); await klick('[data-n="2"]');
+  await klick('[data-uk="zurueck"]'); pruefe(/bewertet mit/.test(document.querySelector(".uk-kopf").textContent), "Rückblick nennt die Bewertung");
+  const eintrag = sitzung.verlauf[0]; gleich(eintrag.n, 2, "Bewertung gemerkt");
+  await klick('[data-neu="3"]'); gleich(sitzung.verlauf[0].n, 3, "neu bewertet");
+  await klick('[data-uk="navweiter"]'); gleich(sitzung.rueck, null, "Weiter geht zur jetzigen Karte");
+});
+test("Karteikarten: Schreiben – eigene Antwort steht im Rückblick", async () => {
+  const K = frisch(); runde(K, "de-it-s", 3); await warte(300);
+  const f = document.querySelector('[data-uk="feld"]'); f.value = "xyzabc"; await klick('[data-uk="pruefen"]');
+  pruefe(rundeAufgabe(sitzung).eingabe && rundeAufgabe(sitzung).aufgedeckt, "Antwort ausgewertet, Karte aufgedeckt");
+  await klick('[data-n="0"]'); await klick('[data-uk="zurueck"]');
+  pruefe(/xyzabc/.test(text()), "Rückblick zeigt deine Antwort");
+});
+test("Karteikarten: Nochmal deckt die Karte wieder zu", async () => {
+  const K = frisch(); runde(K, "it-de", 3); await warte(300);
+  await klick('[data-uk="aufdecken"]'); pruefe(rundeAufgabe(sitzung).aufgedeckt, "aufgedeckt");
+  await klick("#kNochmal"); pruefe(!rundeAufgabe(sitzung).aufgedeckt && sitzung.pos === 0, "wieder zugedeckt, gleiche Karte");
+});
+test("Karteikarten: Hören – Text einblenden wechselt auf Lesen", async () => {
+  const K = frisch(); runde(K, "it-de-h", 3); await warte(300);
+  await klick('[data-uk="text"]'); gleich(rundeAufgabe(sitzung).r, "it-de", "Richtung wird Lesen"); gleich(sitzung.liste[sitzung.pos].r, "it-de", "auch in der Liste");
+});
+test("Karteikarten: Neues entdecken mit Tagesziel", async () => {
+  frisch(); const neue = ALLE_KARTEN.filter((k) => !langerSatz(k)).slice(100, 106);
+  kartenRunde(neue.map((k) => ({ k, r: "it-de" })), { entdecken: true, limit: 2 }); await warte(400);
+  await klick('[data-uk="aufdecken"]'); await klick('[data-ent="neu"]');
+  await klick('[data-uk="aufdecken"]'); await klick('[data-ent="kannte"]');
+  pruefe(sitzung === null && /Geschafft/.test(text()) && /2 neue/.test(text()), "nach dem Tagesziel endet die Runde");
+});
+test("Karteikarten: Runde mit 'danach' ruft den nächsten Schritt auf", async () => {
+  const K = frisch(); let danach = 0; kartenRunde(K.slice(0, 2).map((k) => ({ k, r: "it-de" })), { danach: () => danach++ }); await warte(300);
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]'); gleich(danach, 1, "danach wurde aufgerufen");
+});
+
 // ---------- Hören / Schreiben ----------
 for (const [seite, r, name] of [["hoeren", "it-de-h", "Hören"], ["schreiben", "de-it-s", "Schreiben"]]) {
   test(`${name} üben: nur die eigene Richtung, gemeinsames Tageslimit`, async () => {

@@ -3040,90 +3040,64 @@ function satzbauStart(pool, verlauf) {
   satz = { s, woerter, gemischt, gewaehlt: [], geprueft: false, pool, verlauf: verlauf || [], rueck: null };
   satzbauZeigen();
 }
-// Nächster Satz: der jetzige kommt in den Verlauf (für „Zurück“)
+// Nächster Satz: der jetzige kommt mit seinem ganzen Stand in den Verlauf – „‹ Zurück“ zeigt ihn dann wieder als echte Aufgabe (gelöst, falsch oder noch offen)
+const SATZ_FELDER = ["s", "woerter", "gemischt", "gewaehlt", "geprueft", "richtig", "uebung", "nichtGewusst", "fehlerKey"];
 function satzbauWeiter() {
-  const fertig = satz.geprueft && !satz.ausRueckblick;
-  const verlauf = fertig ? satz.verlauf.concat({ s: satz.s, richtig: satz.richtig, fehlerKey: satz.fehlerKey }) : satz.ausRueckblick ? satz.verlauf : satz.verlauf.concat({ s: satz.s, richtig: false, uebersprungen: true }); // übersprungen: über „‹ Zurück“ wieder erreichbar
+  const verlauf = satz.verlauf.concat(Object.fromEntries(SATZ_FELDER.map((f) => [f, satz[f]])));
   satzbauStart(satz.pool === SAETZE_LISTE ? null : schwacheSaetze(), verlauf);
 }
 function satzbauZeigen() {
   setzeKopf("Satzbau", "grammatik");
   if (!satz) return satzbauStart();
-  if (satz.rueck != null) return satzbauRueckblick();
-  const { s, gemischt, gewaehlt, geprueft } = satz;
+  const a = satz.rueck != null ? satz.verlauf[satz.rueck] : satz; // die gezeigte Aufgabe: die jetzige oder (nach „‹ Zurück“) eine frühere
+  const { s, gemischt, gewaehlt, geprueft } = a;
   const key = satzKey(s);
   const fertig = gewaehlt.length === gemischt.length;
   const eingabe = gewaehlt.map((k) => gemischt[k].w).join(" ");
-  const richtig = fertig && eingabe === satz.woerter.join(" ");
+  const richtig = fertig && eingabe === a.woerter.join(" ");
   zeige(uebungsKarte({
     kopf: "🧩 Bilde den Satz:", haupt: esc(s.de),
     geloest: geprueft, loesung: esc(s.it), ton: geprueft ? s.it : null,
-    meldung: geprueft ? { art: satz.richtig || (satz.uebung && richtig) ? "gut" : "schlecht", ok: !!(satz.richtig || (satz.uebung && richtig)), text: satz.nichtGewusst ? "🤷 Gemerkt – der Satz kommt morgen wieder. Richtig ist:" : (richtig ? "✅ Richtig!" : "❌ Nicht ganz. Richtig ist:") } : null,
+    meldung: geprueft ? { art: a.richtig || (a.uebung && richtig) ? "gut" : "schlecht", ok: !!(a.richtig || (a.uebung && richtig)), text: a.nichtGewusst ? "🤷 Gemerkt – der Satz kommt morgen wieder. Richtig ist:" : (richtig ? "✅ Richtig!" : "❌ Nicht ganz. Richtig ist:") } : null,
     antwort: { art: "ordnen", woerter: gemischt.map((x) => x.w), gewaehlt: gewaehlt.map((k) => gemischt[k].w), benutzt: gewaehlt, geprueft, pruefenAus: !fertig },
-    aktionen: { id: key, paarHtml: gQuizKnoepfe(key), nochmal: geprueft ? "sbNochmal" : null, pruefen: geprueft && !richtig && eingabe ? eingabe : null, fehlerKey: geprueft && !richtig ? satz.fehlerKey : null },
-    nichtGewusst: true, nichtGewusstText: satz.nichtGewusst ? "✓ Gemerkt" : null,
-    nav: { zurueck: satz.verlauf.length > 0, weiter: "Weiter ›", primaer: geprueft }
+    aktionen: { id: key, paarHtml: gQuizKnoepfe(key), nochmal: geprueft ? "sbNochmal" : null, pruefen: geprueft && !richtig && eingabe ? eingabe : null, fehlerKey: geprueft && !richtig ? a.fehlerKey : null },
+    nichtGewusst: true, nichtGewusstText: a.nichtGewusst ? "✓ Gemerkt" : null,
+    nav: { zurueck: satz.rueck != null ? satz.rueck > 0 : satz.verlauf.length > 0, weiter: "Weiter ›", primaer: geprueft }
   }));
   const uk = (n) => $app.querySelector(`[data-uk="${n}"]`);
-  $app.querySelectorAll('[data-uk="wort"]').forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.push(+b.dataset.k); satzbauZeigen(); }));
-  $app.querySelectorAll('[data-uk="weg"]').forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.splice(+b.dataset.weg, 1); satzbauZeigen(); }));
-  const sbn = document.getElementById("sbNochmal"); if (sbn) sbn.onclick = () => { satz.geprueft = false; satz.gewaehlt = []; satz.uebung = true; satz.nichtGewusst = false; satzbauZeigen(); };
+  $app.querySelectorAll('[data-uk="wort"]').forEach((b) => (b.onclick = () => { if (a.geprueft) return; a.gewaehlt.push(+b.dataset.k); satzbauZeigen(); }));
+  $app.querySelectorAll('[data-uk="weg"]').forEach((b) => (b.onclick = () => { if (a.geprueft) return; a.gewaehlt.splice(+b.dataset.weg, 1); satzbauZeigen(); }));
+  const sbn = document.getElementById("sbNochmal"); if (sbn) sbn.onclick = () => { a.geprueft = false; a.gewaehlt = []; a.uebung = true; a.nichtGewusst = false; satzbauZeigen(); };
   const p = uk("pruefen"); if (p) p.onclick = () => {
     if (!fertig) return;
-    if (satz.uebung) { satz.geprueft = true; satzbauZeigen(); sprich(s.it); return; }
-    satz.geprueft = true; satz.richtig = richtig; gBewerte(key, richtig);
-    if (!richtig) satz.fehlerKey = fehlerLoggen({ q: "satzbau", id: key, ziel: s.it, ein: eingabe });
+    if (a.uebung) { a.geprueft = true; satzbauZeigen(); sprich(s.it); return; }
+    a.geprueft = true; a.richtig = richtig; gBewerte(key, richtig);
+    if (!richtig) a.fehlerKey = fehlerLoggen({ q: "satzbau", id: key, ziel: s.it, ein: eingabe });
     satzbauZeigen(); sprich(s.it);
   };
-  const l = uk("leeren"); if (l) l.onclick = () => { satz.gewaehlt = []; satzbauZeigen(); };
-  uk("navweiter").onclick = satzbauWeiter;
-  uk("zurueck").onclick = () => { satz.rueck = satz.verlauf.length - 1; satzbauZeigen(); };
+  const l = uk("leeren"); if (l) l.onclick = () => { a.gewaehlt = []; satzbauZeigen(); };
+  const naechste = () => { satz.rueck = satz.rueck != null && satz.rueck + 1 < satz.verlauf.length ? satz.rueck + 1 : null; satzbauZeigen(); }; // in der Vergangenheit: eins weiter, zuletzt zurück zur jetzigen Aufgabe
+  uk("navweiter").onclick = satz.rueck != null ? naechste : satzbauWeiter;
+  uk("zurueck").onclick = () => { satz.rueck = satz.rueck != null ? satz.rueck - 1 : satz.verlauf.length - 1; satzbauZeigen(); };
   // Sitzt / Aussortiert / Pausiert: angeklickt → weiter · weggeklickt → bleibt
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [key])) return satzbauWeiter(); satzbauZeigen(); }));
+  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [key])) return satz.rueck != null ? naechste() : satzbauWeiter(); satzbauZeigen(); }));
   // 🤷 Weiß nicht: Lösung zeigen, zählt als falsch, nächste Wiederholung in einem Tag
   uk("nichtgewusst").onclick = () => {
-    if (satz.nichtGewusst) return toast("Schon gemerkt – der Satz kommt morgen wieder.", 2500);
-    satz.nichtGewusst = true;
-    if (!satz.geprueft) {
-      satz.geprueft = true; satz.richtig = false;
-      if (!satz.uebung) gBewerte(key, false);
-    } else if (satz.richtig && !satz.uebung) { // schon als richtig gezählt → zurücknehmen
+    if (a.nichtGewusst) return toast("Schon gemerkt – der Satz kommt morgen wieder.", 2500);
+    a.nichtGewusst = true;
+    if (!a.geprueft) {
+      a.geprueft = true; a.richtig = false;
+      if (!a.uebung) gBewerte(key, false);
+    } else if (a.richtig && !a.uebung) { // schon als richtig gezählt → zurücknehmen
       const st = S.grammatik[key];
       if (st) { st.richtig = Math.max(0, st.richtig - 1); st.falsch++; speichern(); }
-      satz.richtig = false;
+      a.richtig = false;
     }
     weissNichtMorgen({ gKey: key }, () => {});
     toast("Gemerkt – der Satz kommt morgen wieder.", 2500);
     satzbauZeigen(); sprich(s.it);
   };
 }
-// Schon gelöste Sätze noch einmal ansehen
-function satzbauRueckblick() {
-  const i = satz.rueck, v = satz.verlauf[i], key = satzKey(v.s);
-  zeige(uebungsKarte({
-    kopf: v.uebersprungen ? "Noch nicht gelöst:" : "Schon gelöst:", haupt: esc(v.s.de),
-    geloest: true, loesung: esc(v.s.it), ton: v.s.it,
-    meldung: { art: v.uebersprungen ? "info" : v.richtig ? "gut" : "schlecht", ok: !!v.richtig, text: v.uebersprungen ? "Übersprungen – noch nicht gelöst" : v.richtig ? "✅ Richtig" : "❌ Nicht ganz" },
-    aktionen: { id: key, paarHtml: gQuizKnoepfe(key), nochmal: "sbNochmal", fehlerKey: v.richtig ? null : v.fehlerKey },
-    nichtGewusst: true,
-    nav: { zurueck: i > 0, weiter: "Weiter ›", primaer: true }
-  }));
-  const uk = (n) => $app.querySelector(`[data-uk="${n}"]`);
-  uk("zurueck").onclick = () => { satz.rueck = i - 1; satzbauZeigen(); };
-  uk("navweiter").onclick = () => { satz.rueck = i + 1 < satz.verlauf.length ? i + 1 : null; satzbauZeigen(); };
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => { if (qgKlick(b, [key])) satz.rueck = i + 1 < satz.verlauf.length ? i + 1 : null; satzbauZeigen(); }));
-  // 🔁 Nochmal: diesen Satz erneut bauen (zählt nicht für den Lernstand); der aktuelle Satz bleibt unverändert vorgemerkt
-  document.getElementById("sbNochmal").onclick = () => {
-    const woerter = v.s.it.replace(/[.?!]$/, "").split(" ");
-    let gemischt = mischen(woerter.map((w, n) => ({ w, i: n })));
-    if (gemischt.every((x, n) => x.i === n)) gemischt = gemischt.reverse();
-    satz = { ...satz, s: v.s, woerter, gemischt, gewaehlt: [], geprueft: false, richtig: undefined, uebung: true, nichtGewusst: false, fehlerKey: null, rueck: null, ausRueckblick: true };
-    satzbauZeigen();
-  };
-  // 🤷 im Rückblick: nur merken (nächste Wiederholung in einem Tag)
-  uk("nichtgewusst").onclick = () => { weissNichtMorgen({ gKey: key }, () => {}); toast("Gemerkt – der Satz kommt morgen wieder.", 2500); };
-}
-
 // ---------- Hören ----------
 function hoerenMenue() {
   setzeKopf("Hören", "start");

@@ -407,7 +407,7 @@ function wiederAufnehmen(id, r) {
 function weiterNachSchalter() {
   const h = location.hash;
   if (h === "#karte" && sitzung && sitzung.weiterOhne) return sitzung.weiterOhne();
-  if (h === "#quiz" && quiz) { quiz.pos++; return quizZeigen(); }
+  if (h === "#quiz" && quiz) return rundeWeiter(quiz);
   if (h === "#sprechen-ueben" && sprechen) return rundeWeiter(sprechen);
   neuZeichnen();
 }
@@ -2851,30 +2851,37 @@ function artikelStart() {
 
 // Allgemeines Quiz (Verben, Artikel, Hören)
 function quizStarten(q) {
-  quiz = q;
+  // die Aufgaben tragen ihren Zustand selbst (_erg, _uebung …) – die Runde merkt sich nur die Reihenfolge und den Verlauf
+  let i = 1; const liste = q.aufgaben;
+  quiz = rundeNeu({ ...q, liste, zeichnen: () => quizZeigen(), naechste: () => (i < liste.length ? liste[i++] : null), ende: () => quizEnde() });
+  quiz.aktuell = liste[0] || null;
   if (location.hash === "#quiz") quizZeigen();
   else if (["#artikel"].includes(location.hash) || location.hash === "#uebung/zahlen" || location.hash.startsWith("#themaueben/")) ersetzeDurch("quiz"); // sonst startet "Zurück" sofort ein neues Quiz
   else geheZu("quiz");
 }
+// Rundenende: Ergebnis zeigen
+function quizEnde() {
+  quiz.fertig = true;
+  setzeKopf(quiz.titel, quiz.zurueck);
+  const n = quiz.aufgaben.length, p = quiz.punkte;
+  if (quiz.beimEnde && !quiz.endeErledigt) { quiz.endeErledigt = true; quiz.beimEnde(p, n); }
+  const ausHeute = schrittFertig();
+  zeige(`<div class="karte"><div class="wort">${p === n ? "🏆" : p >= n * 0.7 ? "👍" : "💪"} ${p} von ${n}</div>
+    <p>${p === n ? "Perfetto! Alles richtig." : p >= n * 0.7 ? "Bravo! Sehr gut." : "Weiter üben – das wird!"}</p>
+    ${p < n ? `<p class="leise">Die Fehler hat sich die App gemerkt – sie kommen bald wieder.</p>` : ""}</div>
+    ${quiz.endeHinweis ? quiz.endeHinweis(p, n) : ""}
+    ${ausHeute ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" id="nochmal">Nochmal</button><button class="btn zweit" data-zurueck="${quiz.zurueck}">Zurück</button></div>`}`);
+  const nm = document.getElementById("nochmal");
+  if (nm) nm.onclick = () => { const z = quiz.nochmal || quiz.zurueck; quiz = null; if (typeof z === "function") return z(); z === "artikel" ? artikelStart() : z === "cecisono" ? ceStart() : z === "verbsatz" ? vsatzStart() : z === "hoeren-neu" ? hoerenStart() : geheZu(z); };
+}
 function quizZeigen() {
   if (!quiz) return abgelaufen("start");
   setzeKopf(quiz.titel, quiz.zurueck);
-  if (quiz.pos >= quiz.aufgaben.length) {
-    const n = quiz.aufgaben.length, p = quiz.punkte;
-    if (quiz.beimEnde && !quiz.endeErledigt) { quiz.endeErledigt = true; quiz.beimEnde(p, n); }
-    const ausHeute = schrittFertig();
-    zeige(`<div class="karte"><div class="wort">${p === n ? "🏆" : p >= n * 0.7 ? "👍" : "💪"} ${p} von ${n}</div>
-      <p>${p === n ? "Perfetto! Alles richtig." : p >= n * 0.7 ? "Bravo! Sehr gut." : "Weiter üben – das wird!"}</p>
-      ${p < n ? `<p class="leise">Die Fehler hat sich die App gemerkt – sie kommen bald wieder.</p>` : ""}</div>
-      ${quiz.endeHinweis ? quiz.endeHinweis(p, n) : ""}
-      ${ausHeute ? heuteWeiterKnopf() : `<div class="reihe"><button class="btn" id="nochmal">Nochmal</button><button class="btn zweit" data-zurueck="${quiz.zurueck}">Zurück</button></div>`}`);
-    const nm = document.getElementById("nochmal");
-    if (nm) nm.onclick = () => { const z = quiz.nochmal || quiz.zurueck; quiz = null; if (typeof z === "function") return z(); z === "artikel" ? artikelStart() : z === "cecisono" ? ceStart() : z === "verbsatz" ? vsatzStart() : z === "hoeren-neu" ? hoerenStart() : geheZu(z); };
-    return;
-  }
-  const a = quiz.aufgaben[quiz.pos];
+  if (quiz.fertig || !quiz.aktuell) return quizEnde();
+  const R = quiz, a = rundeAufgabe(R);
   const rueckblick = !!a._erg;
-  if (a.beimStart && !rueckblick) a.beimStart();
+  if (a.beimStart && !rueckblick && quiz.gestartet !== a) a.beimStart(); // nur beim ersten Zeigen (nicht bei jedem Neuzeichnen, z. B. nach einem Schalter)
+  quiz.gestartet = a;
   // beantwortet: schon beantwortet (auch nach „Zurück“) – weitere Antworten sind dann Übung und zählen nicht noch einmal
   let beantwortet = rueckblick, richtigGezaehlt = !!(a._erg && a._erg.ok && !a._erg.ng);
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
@@ -2895,7 +2902,7 @@ function quizZeigen() {
     const sicherKnopf = a.typId || (a.sicher && !a.gKey) ? sitztSchalter(!!(e && e.sicher), 'data-uk="sitzt"') : "";
     const nichtGewusst = a.nichtGewusst || (a.gKey ? () => gBewerte(a.gKey, false) : null);
     zeige(uebungsKarte({
-      fortschritt: [quiz.pos + 1, quiz.aufgaben.length],
+      fortschritt: [(R.rueck != null ? R.rueck : R.verlauf.length) + 1, R.liste.length],
       inhalt: a.frage,
       geloest: !!e,
       nach: (a.nachHtml || "").replace(/<button class="wunsch[^>]*>.*?<\/button>/g, ""), // der Frage-Knopf steht schon in der Aktionsleiste
@@ -2906,22 +2913,13 @@ function quizZeigen() {
       nichtGewusst: !!nichtGewusst,
       nichtGewusstAus: !!(e && !ok && !e.ng), // falsch beantwortet: Fehler ist schon gezählt
       nichtGewusstText: e && e.ng ? "✓ Gemerkt" : null,
-      nav: { zurueck: quiz.pos > 0, weiter: "Weiter ›" }
+      nav: rundeNavigation(R)
     }));
-    // ‹ Zurück = vorige Aufgabe ansehen · Weiter = nächste Aufgabe (auch ohne Antwort)
-    q("zurueck").onclick = () => { quiz.pos--; quizZeigen(); };
-    q("navweiter").onclick = () => {
-      quiz.pos++;
-      quizZeigen();
-    };
+    rundeVerdrahten(R, q); // Weiter / Zurück: die Runde merkt sich jede Aufgabe mit ihrem Zustand
     // 🔁 Nochmal: dieselbe Aufgabe noch einmal lösen – als Übung, zählt nicht noch einmal
     const nm = document.getElementById("qNochmal");
     if (nm) nm.onclick = () => { a._uebung = true; a._erg = null; a._gesprochen = false; quizZeigen(); };
-    // Grammatik: ✓ Sitzt und 🗃️ Aussortieren als Schalter
-    $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => {
-      if (qgKlick(b, [a.gKey])) { quiz.pos++; return quizZeigen(); } // angeklickt → weiter · weggeklickt → bleibt
-      ohneSprung(zeichnen);
-    }));
+    rundeSchalterVerdrahten(R, [a.gKey]); // Grammatik: Sitzt / Aussortiert / Pausiert – angeklickt → weiter · weggeklickt → bleibt
     // Karten-Aufgaben: ✓ Sitzt (nochmal antippen = zurücknehmen, Stand von vorher kommt zurück)
     const qs = q("sitzt");
     if (qs) qs.onclick = () => {
@@ -2929,7 +2927,7 @@ function quizZeigen() {
       if (a.typId) { // nur diese Aufgabe in den typischen Fehlern aus- bzw. wieder einblenden
         const an = !a._erg.sicher;
         typWegSetzen(a.typId, an); a._erg.sicher = an; speichern();
-        if (an) { quiz.pos++; return quizZeigen(); }
+        if (an) return rundeWeiter(R);
         return ohneSprung(zeichnen);
       }
       if (a._erg.sicher) { // nochmal antippen = zurücknehmen, Stand von vorher kommt zurück
@@ -2938,7 +2936,7 @@ function quizZeigen() {
         return ohneSprung(zeichnen);
       }
       a._erg.snap = a.karte ? RICHTUNGEN.map((r) => { const key = schluessel(a.karte.id, r); return [key, JSON.stringify(S.karten[key] || null)]; }) : null;
-      a.sicher(); a._erg.sicher = true; speichern(); quiz.pos++; quizZeigen();
+      a.sicher(); a._erg.sicher = true; speichern(); rundeWeiter(R);
     };
     // Auswahl
     $app.querySelectorAll('[data-uk="option"]').forEach((b) => (b.onclick = () => {

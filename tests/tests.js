@@ -9,6 +9,7 @@ const gleich = (ist, soll, text) => { if (JSON.stringify(ist) !== JSON.stringify
 const klick = async (sel) => { const b = document.querySelector(sel); if (!b) throw new Error("Knopf fehlt: " + sel); if (b.disabled) throw new Error("Knopf gesperrt: " + sel); b.click(); await warte(250); };
 const text = () => document.getElementById("app").textContent.replace(/\s+/g, " ");
 const schalter = () => [...document.querySelectorAll(".al-paar > .btn")].map((b) => b.textContent.trim().replace(/\s+/g, " "));
+const qpos = () => (quiz.rueck != null ? quiz.rueck : quiz.verlauf.length); // Stelle in der Quiz-Runde
 const RICHT = ["it-de", "de-it", "de-it-s", "it-de-h"];
 // Lernstand leeren und 10 Karten in allen Richtungen fällig machen
 function frisch() {
@@ -103,12 +104,12 @@ test("Quiz: Weiter, Zurück und Sitzt vor der Antwort", async () => {
   const K = frisch(); quizStarten({ aufgaben: K.slice(0, 4).map((k) => kursDeItAufgabe(k, false)), pos: 0, punkte: 0, zurueck: "start", titel: "Test" }); await warte(400);
   pruefe(!/Überspringen/.test(text()), "kein Überspringen");
   gleich(schalter().length, 3, "drei Schalter"); pruefe([...document.querySelectorAll(".al-paar > .btn")].every((b) => !b.disabled), "Schalter vor der Antwort bedienbar");
-  await klick('[data-uk="navweiter"]'); gleich(quiz.pos, 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(quiz.pos, 0, "Zurück");
-  await klick('[data-uk="sitzt"]'); pruefe(istSicher(K[0].id, "de-it-s"), "Sitzt gesetzt"); gleich(quiz.pos, 1, "Sitzt angeklickt: weiter");
+  await klick('[data-uk="navweiter"]'); gleich(qpos(), 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(qpos(), 0, "Zurück");
+  await klick('[data-uk="sitzt"]'); pruefe(istSicher(K[0].id, "de-it-s"), "Sitzt gesetzt"); gleich(qpos(), 1, "Sitzt angeklickt: weiter");
   await klick('[data-uk="zurueck"]'); pruefe(/🏆/.test(schalter()[0]), "Pokal sichtbar");
-  await klick('[data-uk="sitzt"]'); pruefe(!istSicher(K[0].id, "de-it-s"), "Sitzt weggeklickt"); gleich(quiz.pos, 0, "Sitzt weggeklickt: bleibt");
-  const q0 = quiz.pos; await klick(".b-pause"); gleich(quiz.pos, q0 + 1, "Pausiert angeklickt: weiter");
-  await klick('[data-uk="zurueck"]'); pruefe(/⏸️/.test(schalter()[2]), "Pause sichtbar"); await klick(".b-pause"); gleich(quiz.pos, q0, "Pausiert weggeklickt: bleibt");
+  await klick('[data-uk="sitzt"]'); pruefe(!istSicher(K[0].id, "de-it-s"), "Sitzt weggeklickt"); gleich(qpos(), 0, "Sitzt weggeklickt: bleibt");
+  const q0 = qpos(); await klick(".b-pause"); gleich(qpos(), q0 + 1, "Pausiert angeklickt: weiter");
+  await klick('[data-uk="zurueck"]'); pruefe(/⏸️/.test(schalter()[2]), "Pause sichtbar"); await klick(".b-pause"); gleich(qpos(), q0, "Pausiert weggeklickt: bleibt");
 });
 test("Quiz: falsche Antwort tippen, Schalter bleiben bedienbar", async () => {
   const K = frisch(); quizStarten({ aufgaben: K.slice(0, 3).map((k) => kursDeItAufgabe(k, false)), pos: 0, punkte: 0, zurueck: "start", titel: "Test" }); await warte(300);
@@ -118,9 +119,36 @@ test("Quiz: falsche Antwort tippen, Schalter bleiben bedienbar", async () => {
 test("Lückensätze: Schalter-Regel", async () => {
   frisch(); location.hash = "#uebung/mehrzahl"; await warte(500);
   const b = [...document.querySelectorAll("button")].find((x) => /üben/.test(x.textContent)); pruefe(b, "Übungs-Knopf fehlt"); b.click(); await warte(500);
-  const p0 = quiz.pos; await klick("[data-qgpause]"); gleich(quiz.pos, p0 + 1, "Pausiert angeklickt: weiter");
+  const p0 = qpos(); await klick("[data-qgpause]"); gleich(qpos(), p0 + 1, "Pausiert angeklickt: weiter");
   await klick('[data-uk="zurueck"]'); pruefe(/⏸️/.test(schalter()[2]), "Pause sichtbar");
-  const p1 = quiz.pos; await klick("[data-qgpause]"); gleich(quiz.pos, p1, "Pausiert weggeklickt: bleibt"); pruefe(/☐/.test(schalter()[2]), "wieder Checkbox");
+  const p1 = qpos(); await klick("[data-qgpause]"); gleich(qpos(), p1, "Pausiert weggeklickt: bleibt"); pruefe(/☐/.test(schalter()[2]), "wieder Checkbox");
+});
+
+test("Quiz: Antwort bleibt über Zurück erhalten, Punkte, Rundenende", async () => {
+  const K = frisch(); let ende = 0;
+  quizStarten({ aufgaben: K.slice(0, 2).map((k) => kursDeItAufgabe(k, false)), pos: 0, punkte: 0, zurueck: "start", titel: "Test", beimEnde: () => ende++ }); await warte(400);
+  const f = document.querySelector('[data-uk="feld"]'); f.value = K[0].it; await klick('[data-uk="pruefen"]');
+  gleich(quiz.punkte, 1, "richtige Antwort gibt einen Punkt"); pruefe(rundeAufgabe(quiz)._erg && rundeAufgabe(quiz)._erg.ok, "Ergebnis gemerkt");
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="zurueck"]');
+  pruefe(rundeAufgabe(quiz)._erg && /Richtig/.test(text()), "Zurück zeigt die Aufgabe mit dem Ergebnis");
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]');
+  pruefe(/1 von 2/.test(text()), "am Ende steht das Ergebnis (1 von 2)"); gleich(ende, 1, "beimEnde läuft genau einmal");
+  quizZeigen(); await warte(200); gleich(ende, 1, "erneutes Zeichnen ruft beimEnde nicht nochmal auf");
+});
+test("Quiz: leere Aufgabenliste zeigt das Ergebnis statt abzustürzen", async () => {
+  frisch(); quizStarten({ aufgaben: [], pos: 0, punkte: 0, zurueck: "start", titel: "Leer" }); await warte(300);
+  pruefe(/0 von 0/.test(text()), "Ergebnisseite erscheint");
+});
+
+test("Quiz: die Start-Funktionen der Übungen öffnen eine Aufgabe", async () => {
+  frisch(); const fehlerVorher = window.__f.length;
+  for (const [name, start] of [["Artikel", () => artikelStart()], ["c'è / ci sono", () => ceStart()], ["Verben im Satz", () => vsatzStart()], ["Zahlen", () => uebungStarten("Zahlen", [{ zahlen: true }], "grammatik", "uebung/zahlen")]]) {
+    quiz = null; start(); await warte(500);
+    pruefe(quiz && rundeAufgabe(quiz) && quiz.liste.length > 0, name + ": keine Aufgabe");
+    pruefe(document.querySelector('[data-uk="navweiter"]'), name + ": keine Karte zu sehen");
+    await klick('[data-uk="navweiter"]'); await klick('[data-uk="zurueck"]');
+  }
+  gleich(window.__f.slice(fehlerVorher), [], "JavaScript-Fehler in den Übungen");
 });
 
 // ---------- Satzbau ----------

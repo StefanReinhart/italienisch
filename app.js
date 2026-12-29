@@ -1972,16 +1972,12 @@ function karteZeigen() {
         : { art: "bewerten", knoepfe: [knopf(0, "b-nochmal", "✗ Nicht gewusst"), knopf(1, "b-schwer", "Schwer"), knopf(2, "b-gut", "Gut"), knopf(3, "b-leicht", "Leicht")], fuss: ein ? "Der umrandete Knopf ist der Vorschlag der App – du kannst auch anders bewerten." : null },
     aktionen: { id: k.id, r: sitzung.entdecken ? undefined : r, sicher: sicherKnopf, nochmal: "kNochmal", pruefen: ein && ein.eingabe ? ein.eingabe : null, pruefenAus: r === "it-de-h", fehlerKey: ein && ein.fehlerKey },
     nichtGewusst: true,
-    nav: { zurueck: (sitzung.verlauf || []).length > 0, weiter: "Überspringen ›", primaer: false }
+    nav: { zurueck: (sitzung.verlauf || []).length > 0, weiter: "Weiter ›", primaer: false }
   }));
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
-  // Zurück = die zuletzt bewerteten Karten noch einmal ansehen · Überspringen = diese Karte ans Ende der Runde
+  // Zurück = die zuletzt gesehenen Karten noch einmal ansehen · Weiter = nächste Karte (ohne Bewertung; über „‹ Zurück“ wieder erreichbar)
   q("zurueck").onclick = () => { sitzung.rueck = sitzung.verlauf.length - 1; karteZeigen(); };
-  q("navweiter").onclick = () => {
-    if (sitzung.pos >= sitzung.liste.length - 1) return toast("Das ist die letzte Karte.", 2000);
-    sitzung.liste.push(sitzung.liste.splice(sitzung.pos, 1)[0]);
-    sitzung.aufgedeckt = false; sitzung.eingabe = null; karteZeigen();
-  };
+  q("navweiter").onclick = () => sitzung.weiterOhne();
   // 🤷 Weiß nicht: noch zugedeckt → Lösung zeigen (als falsch) · schon aufgedeckt → wie „Nicht gewusst“ bzw. „Neu für mich“
   q("nichtgewusst").onclick = () => {
     if (!sitzung.aufgedeckt) { sitzung.eingabe = { stufe: "falsch", text: "Kein Problem – so heißt es:", eingabe: "" }; sitzung.aufgedeckt = true; return karteZeigen(); }
@@ -2930,12 +2926,12 @@ function quizZeigen() {
       nichtGewusst: !!nichtGewusst,
       nichtGewusstAus: !!(e && !ok && !e.ng), // falsch beantwortet: Fehler ist schon gezählt
       nichtGewusstText: e && e.ng ? "✓ Gemerkt" : null,
-      nav: { zurueck: quiz.pos > 0, weiter: e ? "Weiter ›" : "Überspringen ›" }
+      nav: { zurueck: quiz.pos > 0, weiter: "Weiter ›" }
     }));
-    // ‹ Zurück = vorige Aufgabe ansehen · Überspringen = Aufgabe ans Ende · Weiter = nächste Aufgabe
+    // ‹ Zurück = vorige Aufgabe ansehen · Weiter = nächste Aufgabe (auch ohne Antwort)
     q("zurueck").onclick = () => { quiz.pos--; quizZeigen(); };
     q("navweiter").onclick = () => {
-      if (!a._erg) { if (quiz.pos >= quiz.aufgaben.length - 1) return toast("Das ist die letzte Aufgabe.", 2000); quiz.aufgaben.push(quiz.aufgaben.splice(quiz.pos, 1)[0]); } else quiz.pos++;
+      quiz.pos++;
       quizZeigen();
     };
     // 🔁 Nochmal: dieselbe Aufgabe noch einmal lösen – als Übung, zählt nicht noch einmal
@@ -3047,7 +3043,7 @@ function satzbauStart(pool, verlauf) {
 // Nächster Satz: der jetzige kommt in den Verlauf (für „Zurück“)
 function satzbauWeiter() {
   const fertig = satz.geprueft && !satz.ausRueckblick;
-  const verlauf = fertig ? satz.verlauf.concat({ s: satz.s, richtig: satz.richtig, fehlerKey: satz.fehlerKey }) : satz.verlauf;
+  const verlauf = fertig ? satz.verlauf.concat({ s: satz.s, richtig: satz.richtig, fehlerKey: satz.fehlerKey }) : satz.ausRueckblick ? satz.verlauf : satz.verlauf.concat({ s: satz.s, richtig: false, uebersprungen: true }); // übersprungen: über „‹ Zurück“ wieder erreichbar
   satzbauStart(satz.pool === SAETZE_LISTE ? null : schwacheSaetze(), verlauf);
 }
 function satzbauZeigen() {
@@ -3066,7 +3062,7 @@ function satzbauZeigen() {
     antwort: { art: "ordnen", woerter: gemischt.map((x) => x.w), gewaehlt: gewaehlt.map((k) => gemischt[k].w), benutzt: gewaehlt, geprueft, pruefenAus: !fertig },
     aktionen: { id: key, paarHtml: gQuizKnoepfe(key), nochmal: geprueft ? "sbNochmal" : null, pruefen: geprueft && !richtig && eingabe ? eingabe : null, fehlerKey: geprueft && !richtig ? satz.fehlerKey : null },
     nichtGewusst: true, nichtGewusstText: satz.nichtGewusst ? "✓ Gemerkt" : null,
-    nav: { zurueck: satz.verlauf.length > 0, weiter: geprueft ? "Weiter ›" : "Überspringen ›", primaer: geprueft }
+    nav: { zurueck: satz.verlauf.length > 0, weiter: "Weiter ›", primaer: geprueft }
   }));
   const uk = (n) => $app.querySelector(`[data-uk="${n}"]`);
   $app.querySelectorAll('[data-uk="wort"]').forEach((b) => (b.onclick = () => { if (satz.geprueft) return; satz.gewaehlt.push(+b.dataset.k); satzbauZeigen(); }));
@@ -3105,9 +3101,9 @@ function satzbauZeigen() {
 function satzbauRueckblick() {
   const i = satz.rueck, v = satz.verlauf[i], key = satzKey(v.s);
   zeige(uebungsKarte({
-    kopf: "Schon gelöst:", haupt: esc(v.s.de),
+    kopf: v.uebersprungen ? "Noch nicht gelöst:" : "Schon gelöst:", haupt: esc(v.s.de),
     geloest: true, loesung: esc(v.s.it), ton: v.s.it,
-    meldung: { art: v.richtig ? "gut" : "schlecht", ok: !!v.richtig, text: v.richtig ? "✅ Richtig" : "❌ Nicht ganz" },
+    meldung: { art: v.uebersprungen ? "info" : v.richtig ? "gut" : "schlecht", ok: !!v.richtig, text: v.uebersprungen ? "Übersprungen – noch nicht gelöst" : v.richtig ? "✅ Richtig" : "❌ Nicht ganz" },
     aktionen: { id: key, paarHtml: gQuizKnoepfe(key), nochmal: "sbNochmal", fehlerKey: v.richtig ? null : v.fehlerKey },
     nichtGewusst: true,
     nav: { zurueck: i > 0, weiter: "Weiter ›", primaer: true }
@@ -3569,7 +3565,7 @@ function gespraechZeigen() {
     antwort: e ? null : { art: "tippen", wert: g.vorbelegt || "", zeilen: 2, mikro: !!SR, platzhalter: "Antwort eintippen …" },
     aktionen: { id: q.key, paarHtml: gQuizKnoepfe(q.key), nochmal: e ? "nochmalAntworten" : null, pruefen: e ? e.text : null, pruefenKlick: "warrichtig", fehlerKey: e && e.fehlerKey },
     nichtGewusst: true, nichtGewusstText: g.nichtGewusst ? "✓ Gemerkt" : null,
-    nav: { zurueck: g.pos > 0, weiter: e ? "Weiter ›" : "Überspringen ›", primaer: !!e }
+    nav: { zurueck: g.pos > 0, weiter: "Weiter ›", primaer: !!e }
   }));
   if (!g.vorgelesen) { g.vorgelesen = true; setTimeout(() => sprich(q.f), 300); }
   const auswerten = (texte) => {
@@ -5709,7 +5705,7 @@ function einstellungen(arg) {
 //                                      ⁉️ War richtig · ✉️ Frage (nicht Passendes ausgegraut; „pruefenAus“ z. B. beim Hören)
 //     nichtGewusst: true,             Knopf „🤷 Weiß nicht“ im Knopfband (nichtGewusstAus: ausgegraut, z. B. nach falscher Antwort · nichtGewusstText: Text nach dem Antippen)
 //     inhalt: "<html>",               statt kopf/haupt/neben: fertiger Inhalt der Karte (für bestehende Aufgaben)  ·  nach: Zusatz-Block in der Karte nach der Antwort
-//     nav: { zurueck: true, weiter: "Überspringen ›" }   unten fest: ‹ Zurück | Weiter ›
+//     nav: { zurueck: true, weiter: "Weiter ›" }   unten fest: ‹ Zurück | Weiter ›
 //   }) → HTML. Alle Knöpfe tragen data-uk="…" zum Verdrahten. Nichts wird gesperrt, auch nicht nach „Zurück“.
 function uebungsKarte(c) {
   const a = c.antwort || null, fertig = !!c.geloest;
@@ -5738,7 +5734,7 @@ function uebungsKarte(c) {
     ${antwort}
     ${c.unter || ""}
     ${aktionsLeiste({ immer: true, bereit: fertig, weiss: c.nichtGewusst ? (c.nichtGewusstAus ? "aus" : c.nichtGewusstText ? "gemerkt" : "ok") : "aus", weissText: c.nichtGewusstText, ...(c.aktionen || {}) })}
-    ${c.nav ? `<div class="reihe sprechleiste"><button class="btn zweit" data-uk="zurueck"${c.nav.zurueck ? "" : " disabled"}>‹ Zurück</button><button class="btn${(c.nav.primaer != null ? c.nav.primaer : fertig) ? "" : " zweit"}" data-uk="navweiter">${c.nav.weiter || (fertig ? "Weiter ›" : "Überspringen ›")}</button></div>` : ""}`;
+    ${c.nav ? `<div class="reihe sprechleiste"><button class="btn zweit" data-uk="zurueck"${c.nav.zurueck ? "" : " disabled"}>‹ Zurück</button><button class="btn${(c.nav.primaer != null ? c.nav.primaer : fertig) ? "" : " zweit"}" data-uk="navweiter">${c.nav.weiter || "Weiter ›"}</button></div>` : ""}`;
 }
 // 🎨 Übungs-Galerie: jede Übungsart einmal in der einheitlichen Übungskarte (nur Muster, die Knöpfe tun nichts)
 function galerieSeite() {
@@ -5748,7 +5744,7 @@ function galerieSeite() {
   const bew = [{ n: 0, cls: "b-nochmal", name: "✗ Nicht gewusst", klein: "1 Min" }, { n: 1, cls: "b-schwer", name: "Schwer", klein: "10 Min" }, { n: 2, cls: "b-gut", name: "Gut", klein: "3 Tage" }, { n: 3, cls: "b-leicht", name: "Leicht", klein: "8 Tage" }];
   const bsp = [
     ["1. Karteikarte – Frage", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", antwort: { art: "aufdecken" }, aktionen: { id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "it-de" }, nav: { zurueck: false } }],
-    ["2. Karteikarte – aufgedeckt, bewerten", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", geloest: true, loesung: "in Italien / nach Italien", hinweis: "Länder → in. Beispiele: Sono in Italia. · Vado in Italia in estate.", antwort: { art: "bewerten", knoepfe: bew }, aktionen: akt, nav: { zurueck: true, weiter: "Überspringen ›" } }],
+    ["2. Karteikarte – aufgedeckt, bewerten", { fortschritt: [1, 12], kopf: "👁️ Was heißt das?", haupt: "in Italia", ton: "in Italia", geloest: true, loesung: "in Italien / nach Italien", hinweis: "Länder → in. Beispiele: Sono in Italia. · Vado in Italia in estate.", antwort: { art: "bewerten", knoepfe: bew }, aktionen: akt, nav: { zurueck: true, weiter: "Weiter ›" } }],
     ["3. Quiz: Auswahl – offen (Lückensatz)", { fortschritt: [3, 10], kopf: "👁️ Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Roma.", antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"] }, aktionen: { id: "5be6ddc5-e667-56e1-8b05-4bc52b482546", r: "it-de" }, nichtGewusst: true, nav: { zurueck: true } }],
     ["4. Quiz: Auswahl – richtig beantwortet", { fortschritt: [3, 10], kopf: "👁️ Welches Wort fehlt?", neben: "Ich wohne in Rom.", haupt: "Abito <u>&nbsp;&nbsp;a&nbsp;&nbsp;</u> Roma.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: true, text: "✅ Richtig! <b>Abito a Roma.</b>" }, antwort: { art: "wahl", zwei: true, optionen: ["a", "ad", "alla", "in"], gewaehlt: "a", richtig: "a" }, aktionen: akt, nichtGewusst: true, nav: { zurueck: true } }],
     ["5. Eintippen – falsch beantwortet", { fortschritt: [4, 10], kopf: "✍️ Fehlendes Wort eintippen", neben: "Ich fahre nach Mailand.", haupt: "Vado <u>&nbsp;&nbsp;?&nbsp;&nbsp;</u> Milano.", geloest: true, hinweis: "Städte → a: a Roma, a Milano.", meldung: { ok: false, text: "❌ Leider falsch (du: „in“). Richtig: <b>Vado a Milano.</b>" }, antwort: { art: "tippen", wert: "in", mikro: true }, aktionen: { ...akt, pruefen: "in" }, nichtGewusst: true, nav: { zurueck: true } }],

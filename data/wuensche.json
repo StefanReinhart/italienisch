@@ -45,5 +45,13 @@
   "antwort": "due + tre fa cinque",
   "stufe": "richtig",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Di dove sei?",
+  "frage": "Di dove sei?",
+  "antwort": "sono di Monaco in Germania",
+  "stufe": "richtig",
+  "zeit": "2026-12-29"
  }
 ]

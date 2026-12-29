@@ -1,0 +1,168 @@
+(() => { // eigener Bereich, damit die Namen nicht mit denen der App zusammenstoßen
+// Automatische Tests der Italienisch-App. Sie laufen in einem unsichtbaren Chrome (tests/pruefen.ps1, auch beim Veröffentlichen).
+// Jeder Test spielt eine Übung wie ein Mensch durch (Knöpfe antippen) und prüft das Ergebnis. Das Ergebnis steht als JSON in <pre id="res">.
+const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+const pruefe = (bed, text) => { if (!bed) throw new Error(text || "Bedingung ist falsch"); };
+const gleich = (ist, soll, text) => { if (JSON.stringify(ist) !== JSON.stringify(soll)) throw new Error(`${text || "Wert"}: erwartet ${JSON.stringify(soll)}, war ${JSON.stringify(ist)}`); };
+const klick = async (sel) => { const b = document.querySelector(sel); if (!b) throw new Error("Knopf fehlt: " + sel); if (b.disabled) throw new Error("Knopf gesperrt: " + sel); b.click(); await warte(250); };
+const text = () => document.getElementById("app").textContent.replace(/\s+/g, " ");
+const schalter = () => [...document.querySelectorAll(".al-paar > .btn")].map((b) => b.textContent.trim().replace(/\s+/g, " "));
+const RICHT = ["it-de", "de-it", "de-it-s", "it-de-h"];
+// Lernstand leeren und 10 Karten in allen Richtungen fällig machen
+function frisch() {
+  S.karten = {}; S.aussortiert = {}; S.grammatik = {}; S.wdhHeute = { datum: heute(), anzahl: 0 };
+  const K = ALLE_KARTEN.filter((k) => !langerSatz(k)).slice(0, 10);
+  K.forEach((k, i) => RICHT.forEach((r) => { bewerte(k.id, r, 2); bewerte(k.id, r, 2); const z = S.karten[k.id + "|" + r]; z.faellig = Date.now() - (i + 1) * 3600000; z.wdh = 2; }));
+  S.wdhHeute = { datum: heute(), anzahl: 0 };
+  S.einstellungen.themen = Object.keys(GRUPPE_NACH_ID);
+  speichern(); return K;
+}
+const runde = (K, r = "it-de", n = 4) => kartenRunde(K.slice(0, n).map((k) => ({ k, r })));
+
+// ---------- Seiten ----------
+test("Alle Seiten laden ohne Fehler", async () => {
+  frisch();
+  const fehlerVorher = window.__f.length;
+  for (const h of ["start", "statistik", "statistik/verstehen", "lernen/verstehen", "heute", "sprechen", "gespraech", "grammatik", "themen", "fehler", "fehleranalyse", "aussortiert", "pausiert", "hoeren", "schreiben", "einstellungen", "lernweg", "nachschlagen", "phrasenbuch", "post", "galerie"]) {
+    location.hash = "#" + h; await warte(350);
+    pruefe(text().length > 50, `Seite #${h} ist leer`);
+  }
+  gleich(window.__f.slice(fehlerVorher), [], "JavaScript-Fehler beim Laden der Seiten");
+});
+
+// ---------- Karteikarten-Runde ----------
+test("Karteikarten: Weiter und Zurück zeigen die echte Karte", async () => {
+  const K = frisch(); runde(K, "it-de", 3); await warte(400);
+  pruefe(!/Überspringen/.test(text()), "Überspringen darf es nicht mehr geben");
+  gleich(schalter().length, 3, "drei Schalter");
+  await klick('[data-uk="navweiter"]'); gleich(sitzung.pos, 1, "Weiter ohne Bewertung geht zur nächsten Karte");
+  await klick('[data-uk="zurueck"]'); gleich(sitzung.rueck, 0, "Zurück zeigt Karte 1");
+  pruefe(/nicht bewertet/.test(document.querySelector(".uk-kopf").textContent), "Rückblick sagt 'nicht bewertet'");
+  pruefe(document.querySelectorAll("[data-neu]").length >= 4, "im Rückblick kann man bewerten");
+  await klick('[data-uk="navweiter"]'); gleich(sitzung.rueck, null, "Weiter aus dem Rückblick geht zur jetzigen Karte");
+  await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]');
+  pruefe(sitzung === null && /Geschafft/.test(text()), "nach der letzten Karte endet die Runde");
+});
+test("Karteikarten: Bewerten", async () => {
+  const K = frisch(); runde(K, "it-de", 3); await warte(300);
+  const vor = S.karten[K[0].id + "|it-de"].wdh;
+  await klick('[data-uk="aufdecken"]'); await klick('[data-n="2"]');
+  gleich(sitzung.pos, 1, "nach der Bewertung kommt die nächste Karte");
+  pruefe(S.karten[K[0].id + "|it-de"].wdh > vor, "Bewertung wurde gespeichert");
+});
+test("Karteikarten: Schalter-Regel (angeklickt = weiter, weggeklickt = bleibt)", async () => {
+  const K = frisch(); runde(K, "it-de", 6); await warte(300);
+  for (const [sel, an, name] of [[".b-pause", (id) => istPausiert(id, "it-de"), "Pausiert"], [".b-aussort", (id) => istAussortiert(id, "it-de"), "Aussortiert"]]) {
+    const id = sitzung.liste[sitzung.pos].k.id, pos = sitzung.pos;
+    await klick(sel); gleich(sitzung.pos, pos + 1, name + " angeklickt: weiter"); pruefe(an(id), name + " ist gesetzt");
+    await klick('[data-uk="zurueck"]'); pruefe(document.querySelector(sel).textContent.includes(name === "Pausiert" ? "⏸️" : "🗃️"), name + " zeigt das Symbol");
+    await klick(sel); pruefe(!an(id), name + " ist weggeklickt"); gleich(sitzung.rueck, sitzung.verlauf.length - 1, name + " weggeklickt: bleibt auf der Karte");
+    await klick('[data-uk="navweiter"]');
+  }
+  const id = sitzung.liste[sitzung.pos].k.id;
+  await klick(".b-sicher"); pruefe(istSicher(id, "it-de"), "Sitzt ist gesetzt"); pruefe(sitzung.rueck == null, "Sitzt angeklickt: weiter");
+  await klick('[data-uk="zurueck"]'); pruefe(/🏆/.test(schalter()[0]), "Sitzt zeigt den Pokal");
+  await klick('[data-neu="4"]'); pruefe(!istSicher(id, "it-de"), "Sitzt weggeklickt"); pruefe(sitzung.rueck != null, "Sitzt weggeklickt: bleibt");
+});
+test("Karteikarten: Schalter sind nie gesperrt", async () => {
+  const K = frisch(); runde(K, "it-de", 3); await warte(300);
+  pruefe([...document.querySelectorAll(".al-paar > .btn")].every((b) => !b.disabled), "alle drei Schalter sind sofort bedienbar");
+});
+
+// ---------- Hören / Schreiben ----------
+for (const [seite, r, name] of [["hoeren", "it-de-h", "Hören"], ["schreiben", "de-it-s", "Schreiben"]]) {
+  test(`${name} üben: nur die eigene Richtung, gemeinsames Tageslimit`, async () => {
+    frisch(); location.hash = "#" + seite; await warte(300);
+    pruefe(!document.getElementById("diktat") && !/Überspringen|Diktat/.test(text()), "kein Diktat, kein Überspringen");
+    await klick("#los"); gleich(location.hash, "#karte", name + " startet");
+    pruefe(sitzung.liste.length > 0 && sitzung.liste.every((x) => x.r === r), "nur Richtung " + r);
+    pruefe(sitzung.liste.length <= heuteAnzahl("wdh"), "höchstens so viele wie bei Heute üben");
+    S.wdhHeute = { datum: heute(), anzahl: 200 }; location.hash = "#" + seite; await warte(300); await klick("#los");
+    gleich(location.hash, "#" + seite, "bei erreichtem Tageslimit startet keine Runde");
+  });
+}
+
+// ---------- Quiz ----------
+test("Quiz: Weiter, Zurück und Sitzt vor der Antwort", async () => {
+  const K = frisch(); quizStarten({ aufgaben: K.slice(0, 4).map((k) => kursDeItAufgabe(k, false)), pos: 0, punkte: 0, zurueck: "start", titel: "Test" }); await warte(400);
+  pruefe(!/Überspringen/.test(text()), "kein Überspringen");
+  gleich(schalter().length, 3, "drei Schalter"); pruefe([...document.querySelectorAll(".al-paar > .btn")].every((b) => !b.disabled), "Schalter vor der Antwort bedienbar");
+  await klick('[data-uk="navweiter"]'); gleich(quiz.pos, 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(quiz.pos, 0, "Zurück");
+  await klick('[data-uk="sitzt"]'); pruefe(istSicher(K[0].id, "de-it-s"), "Sitzt gesetzt"); gleich(quiz.pos, 1, "Sitzt angeklickt: weiter");
+  await klick('[data-uk="zurueck"]'); pruefe(/🏆/.test(schalter()[0]), "Pokal sichtbar");
+  await klick('[data-uk="sitzt"]'); pruefe(!istSicher(K[0].id, "de-it-s"), "Sitzt weggeklickt"); gleich(quiz.pos, 0, "Sitzt weggeklickt: bleibt");
+  const q0 = quiz.pos; await klick(".b-pause"); gleich(quiz.pos, q0 + 1, "Pausiert angeklickt: weiter");
+  await klick('[data-uk="zurueck"]'); pruefe(/⏸️/.test(schalter()[2]), "Pause sichtbar"); await klick(".b-pause"); gleich(quiz.pos, q0, "Pausiert weggeklickt: bleibt");
+});
+test("Quiz: falsche Antwort tippen, Schalter bleiben bedienbar", async () => {
+  const K = frisch(); quizStarten({ aufgaben: K.slice(0, 3).map((k) => kursDeItAufgabe(k, false)), pos: 0, punkte: 0, zurueck: "start", titel: "Test" }); await warte(300);
+  const f = document.querySelector('[data-uk="feld"]'); f.value = "xyz"; await klick('[data-uk="pruefen"]');
+  pruefe([...document.querySelectorAll(".al-paar > .btn")].every((b) => !b.disabled), "nach falscher Antwort bedienbar");
+});
+test("Lückensätze: Schalter-Regel", async () => {
+  frisch(); location.hash = "#uebung/mehrzahl"; await warte(500);
+  const b = [...document.querySelectorAll("button")].find((x) => /üben/.test(x.textContent)); pruefe(b, "Übungs-Knopf fehlt"); b.click(); await warte(500);
+  const p0 = quiz.pos; await klick("[data-qgpause]"); gleich(quiz.pos, p0 + 1, "Pausiert angeklickt: weiter");
+  await klick('[data-uk="zurueck"]'); pruefe(/⏸️/.test(schalter()[2]), "Pause sichtbar");
+  const p1 = quiz.pos; await klick("[data-qgpause]"); gleich(quiz.pos, p1, "Pausiert weggeklickt: bleibt"); pruefe(/☐/.test(schalter()[2]), "wieder Checkbox");
+});
+
+// ---------- Satzbau ----------
+const loeseSatz = async (a) => { const benutzt = new Set(); for (const w of a.woerter) { const i = a.gemischt.findIndex((x, j) => x.w === w && !benutzt.has(j) && !a.gewaehlt.includes(j)); benutzt.add(i); await klick(`[data-uk="wort"][data-k="${i}"]`); } };
+test("Satzbau: lösen, Weiter, Zurück zeigt die echte Aufgabe", async () => {
+  frisch(); satzbauStart(null, []); await warte(400);
+  const s1 = satz.s.de; await loeseSatz(satz); await klick('[data-uk="pruefen"]'); gleich(satz.richtig, true, "richtig gelöst");
+  await klick('[data-uk="navweiter"]'); const s2 = satz.s.de; await klick('[data-uk="navweiter"]'); // zweiten Satz überspringen
+  await klick('[data-uk="zurueck"]'); pruefe(text().includes(s2) && document.querySelector('[data-uk="wort"]'), "übersprungene Aufgabe ist wieder lösbar");
+  const a = satz.verlauf[satz.rueck]; await loeseSatz(a); await klick('[data-uk="pruefen"]'); pruefe(a.geprueft && a.richtig, "nachträglich gelöst");
+  await klick('[data-uk="zurueck"]'); pruefe(text().includes(s1) && /Richtig/.test(text()), "erste Aufgabe mit Ergebnis");
+  await klick("#sbNochmal"); gleich(satz.verlauf[0].geprueft, false, "Nochmal deckt wieder zu");
+});
+test("Satzbau: Schalter-Regel", async () => {
+  frisch(); satzbauStart(null, []); await warte(300);
+  await klick("[data-qgpause]"); gleich(satz.verlauf.length, 1, "Pausiert angeklickt: nächster Satz");
+  await klick('[data-uk="zurueck"]'); const r = satz.rueck; await klick("[data-qgpause]"); gleich(satz.rueck, r, "Pausiert weggeklickt: bleibt");
+});
+
+// ---------- Sprechen / Frage & Antwort ----------
+test("Sprechen: Weiter, Zurück, Schalter-Regel", async () => {
+  const K = frisch(); sprechenStarten(K.slice(0, 4), { fest: true }); await warte(500);
+  pruefe(!/Überspringen/.test(text()), "kein Überspringen");
+  await klick('[data-uk="navweiter"]'); gleich(sprechen.pos, 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(sprechen.pos, 0, "Zurück");
+  await klick('[data-uk="sitzt"]'); gleich(sprechen.pos, 1, "Sitzt angeklickt: weiter");
+});
+test("Frage & Antwort: Weiter, Zurück, Schalter-Regel", async () => {
+  frisch(); gespraech = { liste: gZiehen(ALLE_FRAGEN, (q) => q.key, 3), pos: 0 }; neueFrage(); geheZu("gespraech-ueben"); await warte(500);
+  pruefe(!/Überspringen/.test(text()), "kein Überspringen");
+  await klick('[data-uk="navweiter"]'); gleich(gespraech.pos, 1, "Weiter"); await klick('[data-uk="zurueck"]'); gleich(gespraech.pos, 0, "Zurück");
+  await klick("[data-qgpause]"); gleich(gespraech.pos, 1, "Pausiert angeklickt: weiter");
+});
+
+// ---------- Lernstand-Regeln ----------
+test("Pausiert und Aussortiert: Filter, Ablauf, gegenseitiger Ausschluss", async () => {
+  const K = frisch(), id = K[0].id;
+  const faellig = () => faelligeKarten().some((x) => x.k.id === id && x.r === "it-de");
+  pruefe(faellig(), "Karte ist zuerst fällig");
+  pausierenSetzen(id, "it-de"); pruefe(istPausiert(id, "it-de") && !istAussortiert(id, "it-de"), "pausiert, nicht aussortiert"); pruefe(!faelligeKarten().some((x) => x.k.id === id && x.r === "it-de"), "pausiert: nicht fällig");
+  const bis = S.aussortiert[id + "|it-de"].bis; pruefe(bis > Date.now() + 13 * 86400000 && bis < Date.now() + 29 * 86400000, "Pause dauert 2–4 Wochen");
+  S.aussortiert[id + "|it-de"].bis = Date.now() - 1000; pruefe(!istPausiert(id, "it-de") && !istAussortiert(id, "it-de"), "Pause läuft ab");
+  aussortierenSetzen(id, true, "it-de"); pruefe(istAussortiert(id, "it-de") && !istPausiert(id, "it-de"), "aussortiert ersetzt Pause");
+  pausierenSetzen(id, "it-de"); pruefe(!istAussortiert(id, "it-de") && istPausiert(id, "it-de"), "Pause ersetzt Aussortiert");
+  wiederAufnehmen(id, "it-de"); pruefe(!istWeg(id, "it-de"), "wieder aufgenommen");
+});
+
+// ---------- Ablauf ----------
+(async () => {
+  const out = document.getElementById("res"), res = { ok: 0, fehler: [] };
+  window.__f = window.__f || [];
+  await warte(1500);
+  for (const t of tests) {
+    try { await t.fn(); res.ok++; } catch (e) { res.fehler.push(`${t.name}: ${e && e.message || e}`); }
+    sitzung = null; quiz = null; sprechen = null; satz = null;
+  }
+  res.jsFehler = window.__f.slice(); res.gesamt = tests.length;
+  out.textContent = JSON.stringify(res);
+})();
+})();

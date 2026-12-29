@@ -1,7 +1,7 @@
 ﻿# Veröffentlicht die App: holt Änderungen vom anderen PC, erhöht die Versionsnummer,
 # speichert alles in Git und lädt es zu GitHub hoch. Danach wartet es, bis die neue Version online ist.
 # Start: Doppelklick auf "Veröffentlichen.cmd"
-param([string]$Nachricht = "", [switch]$OhnePause)
+param([string]$Nachricht = "", [switch]$OhnePause, [switch]$OhneTests)
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -109,6 +109,11 @@ try {
   }
   if ($probleme.Count -gt 0) { Fehler ("Die Karten oder Themen sind nicht in Ordnung - nichts wurde hochgeladen:`n  " + (($probleme | Select-Object -First 8) -join "`n  ") + $(if ($probleme.Count -gt 8) { "`n  ... und $($probleme.Count - 8) weitere" } else { "" })) }
   Write-Host "      $anzahl Karten, $($themen.Count) Themen und $aufgaben Übungsaufgaben geprüft: alles in Ordnung."
+  if (-not $OhneTests) {
+    Write-Host "      Starte die automatischen Tests (ca. 1 Minute) ..."
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\tests\pruefen.ps1" | ForEach-Object { Write-Host "      $_" }
+    if ($LASTEXITCODE -ne 0) { Fehler "Die automatischen Tests sind fehlgeschlagen - nichts wurde hochgeladen. (Nur im Notfall: -OhneTests)" }
+  }
 
   Write-Host "3/5 Erhöhe die Versionsnummer ..."
   $sw = [IO.File]::ReadAllText("$PSScriptRoot\sw.js", $utf8)

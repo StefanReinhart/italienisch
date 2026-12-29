@@ -1,0 +1,40 @@
+# Umbau: eine gemeinsame Runden-Steuerung
+
+## Problem
+Aussehen und Steuerung der Übungen sind nicht dasselbe. `uebungsKarte()` zeichnet alle Übungsbildschirme gleich, aber hinter jeder Übung
+steckt eine eigene „Maschine“ mit eigener Liste, Position, eigenem Verlauf und eigener Behandlung von Weiter, Zurück und den Schaltern
+(Sitzt · Aussortiert · Pausiert):
+
+| Maschine | Variable | Übungen |
+|---|---|---|
+| Karteikarten | `sitzung` (`karteZeigen`, `karteRueckblick`) | Heute üben, Hören, Schreiben, Lesen, Thema üben, Entdecken |
+| Quiz | `quiz` (`quizZeigen`) | Lückensätze, Kurs-Übungen, Thema üben (gemischt) |
+| Sprechen | `sprechen` (`sprechenZeigen`) | Nachsprechen, aus dem Gedächtnis |
+| Satzbau | `satz` (`satzbauZeigen`) | Wörter in Reihenfolge |
+| Frage & Antwort | `gespraech` (`gespraechZeigen`) | Frei antworten |
+
+Folge: Jede Regel (z. B. „Schalter angeklickt = weiter, weggeklickt = bleibt“, „kein Überspringen“, „Zurück zeigt die echte Aufgabe“)
+musste fünfmal einzeln eingebaut werden.
+
+## Ziel
+Eine einzige Runden-Steuerung (`Runde`). Jede Übung liefert nur noch den Inhalt einer Aufgabe:
+- `zeigen(aufgabe, zustand)` → Daten für `uebungsKarte`
+- `pruefen(aufgabe, eingabe)` → richtig/falsch, Text
+- `bewerten(aufgabe, ergebnis)` → Lernstand
+- `schluessel(aufgabe)` → Kennung für die Schalter (Karte `id|Richtung` oder Übungs-Kennung)
+
+Die Steuerung selbst gibt es genau einmal: Position, Verlauf mit vollem Zustand jeder Aufgabe, Weiter, Zurück, die drei Schalter
+(angeklickt → weiter, weggeklickt → bleibt), Rundenende, Tageslimit.
+
+## Reihenfolge (jeweils: Tests grün → umbauen → Tests grün → veröffentlichen)
+0. **Tests** (`tests/tests.js`, `tests/pruefen.ps1`, läuft vor jedem Veröffentlichen) – ERLEDIGT. Sie spielen alle fünf Maschinen durch.
+1. **Satzbau** auf `Runde` umstellen (kleinste Maschine, Verlauf mit Zustand gibt es schon).
+2. **Frage & Antwort** und **Sprechen** (haben `staende` je Position – das ist der Verlauf mit Zustand).
+3. **Quiz** (Lückensätze, Kurs-Übungen, Thema üben).
+4. **Karteikarten** zuletzt (meiste Sonderfälle: Entdecken, Rückstau, Trotzdem üben, Nochmal).
+5. Aufräumen: alte Steuerungen und die Schalter-Behandlung in `weiterNachSchalter` löschen.
+
+## Regeln während des Umbaus
+- Pro Schritt ein Veröffentlichen; Lernstand und Schlüssel (`uuid|richtung`, `lk:…`, `vsatz:…`, `satz:…`) bleiben unverändert.
+- Für jeden Schritt vorher einen Test ergänzen, der das neue Verhalten festhält.
+- Nichts am Aussehen ändern, solange es nicht ausdrücklich gewünscht ist.

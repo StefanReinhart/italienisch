@@ -82,6 +82,8 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
 `veroeffentlichen.ps1 -Nachricht "…" -OhnePause` (erhöht die Version in `sw.js`, committet mit der
 anonymen GitHub-Adresse, pusht und wartet, bis die Version online ist).
 
+Vor dem Hochladen laufen automatisch die Datenprüfung und die **automatischen Tests** (`tests/tests.js`, Aufruf einzeln: `tests/pruefen.ps1`, ca. 1 Minute, unsichtbarer Chrome). Schlägt etwas fehl, wird nichts veröffentlicht. Neue Übungsverhalten bekommen einen Test in `tests/tests.js`. Nur im Notfall: `-OhneTests`. Geplanter Umbau der Übungs-Steuerung: `UMBAU-RUNDE.md`.
+
 ## Lernstand-Abgleich
 
 Die App sichert den Lernstand (mit GitHub-Schlüssel) als `lernstand.json` auf dem Zweig **`lernstand`**

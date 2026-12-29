@@ -29,5 +29,13 @@
   "antwort": "mi chiamo Stefano e tu",
   "stufe": "richtig",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "gespraech",
+  "id": "dialog:Che cosa c'è da vedere nella tua città?",
+  "frage": "Che cosa c'è da vedere nella tua città?",
+  "antwort": "nella mia città c'è da vedere il duomo",
+  "stufe": "richtig",
+  "zeit": "2026-12-29"
  }
 ]

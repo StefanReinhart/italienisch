@@ -128,6 +128,23 @@ test("Karteikarten: Runde mit 'danach' ruft den nächsten Schritt auf", async ()
   await klick('[data-uk="navweiter"]'); await klick('[data-uk="navweiter"]'); gleich(danach, 1, "danach wurde aufgerufen");
 });
 
+test("Runden-Steuerung: Einhängepunkte verlassen und beimBlaettern", async () => {
+  let n = 0; const verlassen = []; let blaettern = 0;
+  const R = rundeNeu({ zeichnen: () => {}, naechste: () => ({ nr: ++n }), verlassen: (a) => verlassen.push(a.nr), beimBlaettern: () => blaettern++ });
+  R.aktuell = { nr: 0 };
+  rundeWeiter(R); gleich(verlassen, [0], "verlassen läuft, bevor die Aufgabe in den Verlauf kommt"); gleich(blaettern, 0, "kein Blättern beim normalen Weiter");
+  rundeZurueck(R); gleich(blaettern, 1, "Zurück ist Blättern");
+  rundeWeiter(R); gleich(blaettern, 2, "Weiter im Verlauf ist Blättern"); gleich(verlassen, [0], "im Verlauf wird nichts neu verlassen");
+});
+test("Karteikarten: Nochmal im Rückblick und Schalter im Rückblick", async () => {
+  const K = frisch(); runde(K, "it-de", 4); await warte(300);
+  await klick('[data-uk="aufdecken"]'); await klick('[data-n="2"]'); await klick('[data-uk="zurueck"]');
+  await klick("#kRNochmal"); gleich(sitzung.rueckUebung, 0, "Nochmal übt die Karte erneut");
+  await klick('[data-uk="navweiter"]'); gleich(sitzung.rueckUebung, null, "beim Weiterblättern ist die Übung beendet"); gleich(sitzung.rueck, null, "zurück bei der jetzigen Karte");
+  await klick('[data-uk="zurueck"]'); pruefe(/Rückblick/.test(document.querySelector(".uk-kopf").textContent), "wieder der normale Rückblick");
+  const id = rundeAufgabe(sitzung).k.id; await klick(".b-pause"); pruefe(istPausiert(id, "it-de"), "Pause gesetzt"); gleich(sitzung.rueck, null, "angeklickt im Rückblick: weiter zur jetzigen Karte");
+});
+
 // ---------- Hören / Schreiben ----------
 for (const [seite, r, name] of [["hoeren", "it-de-h", "Hören"], ["schreiben", "de-it-s", "Schreiben"]]) {
   test(`${name} üben: nur die eigene Richtung, gemeinsames Tageslimit`, async () => {

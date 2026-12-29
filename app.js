@@ -403,22 +403,13 @@ function wiederAufnehmen(id, r) {
   [id, r ? id + "|" + r : null].filter(Boolean).forEach((key) => { const x = S.aussortiert[key]; if (x && x.aus) S.aussortiert[key] = { aus: false, zuletzt: Date.now() }; });
   speichern();
 }
+// Welche Runde gehört zum gerade offenen Übungsbildschirm?
+const RUNDEN_SEITEN = { "#karte": () => sitzung, "#quiz": () => quiz, "#sprechen-ueben": () => sprechen, "#gespraech-ueben": () => gespraech };
+const aktiveRunde = () => (RUNDEN_SEITEN[location.hash] || (() => null))();
 // Regel für alle Schalter (Sitzt · Aussortiert · Pausiert): angeklickt → weiter zur nächsten Karte/Aufgabe · weggeklickt → bleibt
-function weiterNachSchalter() {
-  const h = location.hash;
-  if (h === "#karte" && sitzung && sitzung.weiterOhne) return sitzung.weiterOhne();
-  if (h === "#quiz" && quiz) return rundeWeiter(quiz);
-  if (h === "#sprechen-ueben" && sprechen) return rundeWeiter(sprechen);
-  neuZeichnen();
-}
+function weiterNachSchalter() { const R = aktiveRunde(); if (R) return rundeWeiter(R); neuZeichnen(); }
 // den gerade offenen Übungsbildschirm neu zeichnen (ohne die Runde neu zu starten)
-function neuZeichnen() {
-  const h = location.hash;
-  if (h === "#karte" && sitzung) return karteZeigen();
-  if (h === "#quiz" && quiz) return quizZeigen();
-  if (h === "#sprechen-ueben" && sprechen) return sprechenZeigen();
-  ohneSprung(route);
-}
+function neuZeichnen() { const R = aktiveRunde(); if (R) return R.zeichnen(); ohneSprung(route); }
 const pausierteEintraege = () => Object.keys(S.aussortiert || {}).filter(pausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null, bis: S.aussortiert[key].bis }; }).filter((x) => KARTE_NACH_ID[x.id]).sort((a, b) => a.bis - b.bis);
 const aussortierteEintraege = () => Object.keys(S.aussortiert || {}).filter(ausAn).map((key) => { const [id, r] = key.split("|"); return { key, id, r: r || null }; }).filter((x) => KARTE_NACH_ID[x.id]);
 // Zentral: Aktionsleiste nach einer Antwort – überall gleich (Karteikarten, Hören/Diktat/Quiz, Sprechen)
@@ -1880,9 +1871,19 @@ function kartenMenue() {
 // Eine Karte mit ihrem Zustand (aufgedeckt, Eingabe, Ergebnis …): so bleibt sie über „‹ Zurück“ erhalten. Beim Verlassen kommen n (Bewertung), antwort,
 // fehlerKey, vorher, vorherAlle, entdeckt, gezaehlt dazu (siehe karteRueckblick).
 const karteAufgabe = (x) => ({ k: x.k, r: x.r, aufgedeckt: false, eingabe: null, start: null, vorgelesen: false, n: null });
+// Stand der Karte (eine oder alle Richtungen) vor einer Bewertung – damit der Rückblick sie zurücksetzen kann
+const karteVorher = (k, r) => (S.karten[schluessel(k.id, r)] ? JSON.parse(JSON.stringify(S.karten[schluessel(k.id, r)])) : null);
+const karteVorherAlle = (k) => Object.fromEntries(RICHTUNGEN.map((rr) => [schluessel(k.id, rr), S.karten[schluessel(k.id, rr)] ? JSON.stringify(S.karten[schluessel(k.id, rr)]) : null]));
+// Karte ohne Bewertung verlassen (Weiter oder ein Schalter): Stand für den Rückblick merken. Bewertete Karten haben ihn schon.
+function karteVerlassen(a) {
+  if (a.vorher !== undefined) return;
+  const R = sitzung;
+  Object.assign(a, { n: null, antwort: a.eingabe && a.eingabe.eingabe, fehlerKey: a.eingabe && a.eingabe.fehlerKey, vorher: karteVorher(a.k, a.r), vorherAlle: R.entdecken ? karteVorherAlle(a.k) : undefined, entdeckt: !!R.entdecken, gezaehlt: false });
+  R.fertig++; speichern();
+}
 function karteNaechste() { const R = sitzung; R.pos++; return R.pos < R.liste.length ? karteAufgabe(R.liste[R.pos]) : null; } // pos = Stelle der jetzigen Karte in der Liste
 function kartenRunde(liste, extra = {}) {
-  sitzung = rundeNeu({ liste, pos: 0, neuKeys: new Set(), gesamt: liste.length, fertig: 0, ...extra, zeichnen: karteZeigen, naechste: karteNaechste, ende: karteEnde });
+  sitzung = rundeNeu({ liste, pos: 0, neuKeys: new Set(), gesamt: liste.length, fertig: 0, ...extra, zeichnen: karteZeigen, naechste: karteNaechste, ende: karteEnde, verlassen: karteVerlassen, beimBlaettern: () => { sitzung.rueckUebung = null; } });
   sitzung.aktuell = liste.length ? karteAufgabe(liste[0]) : null;
   return extra.ersetzen ? ersetzeDurch("karte") : geheZu("karte");
 }
@@ -1970,8 +1971,7 @@ function karteZeigen() {
   }));
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
   // Zurück = die zuletzt gesehenen Karten noch einmal ansehen · Weiter = nächste Karte (ohne Bewertung; über „‹ Zurück“ wieder erreichbar)
-  q("zurueck").onclick = () => rundeZurueck(R);
-  q("navweiter").onclick = () => R.weiterOhne();
+  rundeVerdrahten(R, q); // Weiter / Zurück: ohne Bewertung weiter ist erlaubt, die Karte bleibt über „‹ Zurück“ erreichbar
   // 🤷 Weiß nicht: noch zugedeckt → Lösung zeigen (als falsch) · schon aufgedeckt → wie „Nicht gewusst“ bzw. „Neu für mich“
   q("nichtgewusst").onclick = () => {
     if (!st.aufgedeckt) { st.eingabe = { stufe: "falsch", text: "Kein Problem – so heißt es:", eingabe: "" }; st.aufgedeckt = true; return karteZeigen(); }
@@ -2027,13 +2027,7 @@ function karteZeigen() {
     }
   }
   // „Neues entdecken“: Kannte ich schon → wie „Gut“ · Neu für mich → kommt bald zum Wiederholen, ohne als Fehler zu zählen
-  const vorher = () => (S.karten[key] ? JSON.parse(JSON.stringify(S.karten[key])) : null);
-  const vorherAlle = () => Object.fromEntries(RICHTUNGEN.map((rr) => [schluessel(k.id, rr), S.karten[schluessel(k.id, rr)] ? JSON.stringify(S.karten[schluessel(k.id, rr)]) : null]));
-  // Regel: ein Schalter (Sitzt / Aussortiert / Pausiert) wird angeklickt → weiter zur nächsten Karte, ohne Bewertung; die Karte bleibt über „‹ Zurück“ erreichbar
-  sitzung.weiterOhne = () => {
-    Object.assign(st, { n: null, antwort: st.eingabe && st.eingabe.eingabe, fehlerKey: st.eingabe && st.eingabe.fehlerKey, vorher: vorher(), vorherAlle: R.entdecken ? vorherAlle() : undefined, entdeckt: !!R.entdecken, gezaehlt: false });
-    R.fertig++; speichern(); rundeWeiter(R);
-  };
+  const vorher = () => karteVorher(k, r), vorherAlle = () => karteVorherAlle(k);
 
   $app.querySelectorAll("[data-ent]").forEach((b) => (b.onclick = () => {
     const v = vorher(), vAlle = vorherAlle(), kannte = b.dataset.ent === "kannte";
@@ -2075,15 +2069,9 @@ function karteRueckblick() {
   const nav = { zurueck: i > 0, weiter: "Weiter ›", primaer: true };
   const haupt = `<div class="uk-haupt">${esc(itDe ? k.it : k.de)}</div>${itDe ? `<div class="uk-ton">${lautBtn(k.it)}</div>` : ""}`;
   const q = (name) => $app.querySelector(`[data-uk="${name}"]`);
-  const gehe = (rueck) => { sitzung.rueckUebung = null; sitzung.rueck = rueck; karteZeigen(); };
-  sitzung.weiterOhne = () => gehe(i + 1 < sitzung.verlauf.length ? i + 1 : null); // ein Schalter wurde angeklickt → weiter
-  const verdrahten = () => {
-    q("zurueck").onclick = () => gehe(i - 1);
-    q("navweiter").onclick = () => gehe(i + 1 < sitzung.verlauf.length ? i + 1 : null);
-  };
   if (sitzung.rueckUebung === i) { // 🔁 Nochmal: Karte wieder zudecken und selbst prüfen – zählt nicht
     zeige(uebungsKarte({ fortschritt: fort, inhalt: `<div class="uk-kopf">🔁 Nochmal – zählt nicht</div>${haupt}`, antwort: { art: "aufdecken" }, aktionen: { id: k.id, r, pruefenAus: true }, nichtGewusst: true, nichtGewusstAus: true, nav }));
-    verdrahten();
+    rundeVerdrahten(sitzung, q);
     q("aufdecken").onclick = () => { sitzung.rueckUebung = null; karteZeigen(); };
     return;
   }
@@ -2100,7 +2088,7 @@ function karteRueckblick() {
     nichtGewusst: true,
     nav
   }));
-  verdrahten();
+  rundeVerdrahten(sitzung, q);
   const krn = document.getElementById("kRNochmal"); if (krn) krn.onclick = () => { sitzung.rueckUebung = i; karteZeigen(); };
   // 🤷 Weiß nicht = „Nicht gewusst“ bewerten
   q("nichtgewusst").onclick = () => { if (n === 0) return toast("Schon als „Nicht gewusst“ bewertet.", 2500); const b = $app.querySelector('[data-neu="0"]'); if (b) b.click(); };
@@ -2118,7 +2106,7 @@ function karteRueckblick() {
       Object.entries(eintrag.vorherAlle).forEach(([kk, vv]) => { if (vv) S.karten[kk] = JSON.parse(vv); else delete S.karten[kk]; });
       const zaehlen = !eintrag.gezaehlt; eintrag.gezaehlt = true; if (zaehlen) sitzung.gezaehlt = (sitzung.gezaehlt || 0) + 1;
       karteEntdecken(k, r, m > 0, m, zaehlen); eintrag.n = m; speichern();
-      if (m !== 4) toast(`Neu bewertet: ${namen[m]}`, 2000); return m === 4 ? sitzung.weiterOhne() : karteZeigen();
+      if (m !== 4) toast(`Neu bewertet: ${namen[m]}`, 2000); return m === 4 ? rundeWeiter(sitzung) : karteZeigen();
     }
     if (eintrag.vorher) S.karten[key] = JSON.parse(JSON.stringify(eintrag.vorher)); else delete S.karten[key];
     bewerte(k.id, r, m);
@@ -2127,7 +2115,7 @@ function karteRueckblick() {
     if (n !== 0 && m === 0) { sitzung.liste.push({ k, r }); sitzung.fertig = Math.max(0, sitzung.fertig - 1); }
     eintrag.n = m; speichern();
     if (m !== 4) toast(`Neu bewertet: ${namen[m]}`, 2000);
-    if (m === 4) return sitzung.weiterOhne(); // Sitzt angeklickt → weiter
+    if (m === 4) return rundeWeiter(sitzung); // Sitzt angeklickt → weiter
     karteZeigen();
   }));
 }
@@ -3004,23 +2992,26 @@ function quizZeigen() {
 
 // Satzbau
 // ---------- Gemeinsame Runden-Steuerung (siehe UMBAU-RUNDE.md) ----------
-// Eine Runde R = { aktuell, verlauf, rueck, naechste, zeichnen, ende? }
+// Eine Runde R = { aktuell, verlauf, rueck, naechste, zeichnen, ende?, verlassen?, beimBlaettern? }
 //   aktuell  = Zustand der jetzigen Aufgabe (ein Objekt, das die Übung selbst festlegt)
 //   verlauf  = frühere Aufgaben MIT ihrem Zustand – „‹ Zurück“ zeigt sie wieder als echte Aufgabe
 //   rueck    = Stelle im Verlauf, wenn man gerade zurückgeblättert hat, sonst null
 //   naechste = () => Zustand der nächsten Aufgabe (null = Rundenende) · zeichnen = () => Bildschirm neu zeichnen · ende = () => Rundenende
+//   verlassen(aufgabe) = wird aufgerufen, bevor die jetzige Aufgabe in den Verlauf kommt (z. B. Stand für den Rückblick merken)
+//   beimBlaettern() = wird aufgerufen, wenn man im Verlauf vor oder zurück geht
 // Weiter, Zurück und die Schalter (Sitzt · Aussortiert · Pausiert) gibt es hier genau einmal.
 const rundeNeu = (opt) => ({ aktuell: null, verlauf: [], rueck: null, ...opt });
 const rundeAufgabe = (R) => (R.rueck != null ? R.verlauf[R.rueck] : R.aktuell); // die gezeigte Aufgabe
 const rundeNavigation = (R) => ({ zurueck: R.rueck != null ? R.rueck > 0 : R.verlauf.length > 0, weiter: "Weiter ›" });
 function rundeWeiter(R) {
-  if (R.rueck != null) { R.rueck = R.rueck + 1 < R.verlauf.length ? R.rueck + 1 : null; return R.zeichnen(); } // in der Vergangenheit: eins weiter, zuletzt zur jetzigen Aufgabe
+  if (R.rueck != null) { if (R.beimBlaettern) R.beimBlaettern(); R.rueck = R.rueck + 1 < R.verlauf.length ? R.rueck + 1 : null; return R.zeichnen(); } // in der Vergangenheit: eins weiter, zuletzt zur jetzigen Aufgabe
+  if (R.verlassen) R.verlassen(R.aktuell);
   const jetzt = R.aktuell; R.verlauf.push(jetzt);
   const neu = R.naechste();
   if (!neu) { R.verlauf.pop(); return R.ende ? R.ende() : R.zeichnen(); }
   R.aktuell = neu; R.zeichnen();
 }
-function rundeZurueck(R) { R.rueck = R.rueck != null ? R.rueck - 1 : R.verlauf.length - 1; R.zeichnen(); }
+function rundeZurueck(R) { if (R.beimBlaettern) R.beimBlaettern(); R.rueck = R.rueck != null ? R.rueck - 1 : R.verlauf.length - 1; R.zeichnen(); }
 const rundeSchalter = (R, an) => (an ? rundeWeiter(R) : R.zeichnen()); // angeklickt → weiter · weggeklickt → bleibt
 // Weiter und Zurück an die Knöpfe der Übungskarte hängen (uk = Suchfunktion für [data-uk="…"])
 function rundeVerdrahten(R, uk) { uk("navweiter").onclick = () => rundeWeiter(R); uk("zurueck").onclick = () => rundeZurueck(R); }

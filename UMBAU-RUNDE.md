@@ -32,7 +32,10 @@ Die Steuerung selbst gibt es genau einmal: Position, Verlauf mit vollem Zustand 
 2. **Frage & Antwort** und **Sprechen** – ERLEDIGT (Version 279; Zustand je Frage bzw. Karte steht in `gespraechAufgabe` / `sprechAufgabe`, Start über `gespraechStart` / `sprechenStarten`).
 3. **Quiz** (Lückensätze, Kurs-Übungen, Thema üben) – ERLEDIGT (Version 280; `quizStarten` baut die Runde, die Aufgaben tragen ihren Zustand selbst, `quizEnde` zeigt das Ergebnis).
 4. **Karteikarten** – ERLEDIGT (Version 281; `kartenRunde` baut die Runde, `karteAufgabe` ist der Zustand einer Karte, `karteNaechste` liefert die nächste, `karteEnde` das Rundenende; der Rückblick liest die Verlaufseinträge, die jetzt die Kartenzustände selbst sind).
-5. Aufräumen: alte Steuerungen und die Schalter-Behandlung in `weiterNachSchalter` löschen.
+5. Aufräumen – ERLEDIGT (Version 282; `weiterNachSchalter` und `neuZeichnen` nutzen nur noch die Tabelle `RUNDEN_SEITEN`, die Karteikarten hängen sich über `verlassen` und `beimBlaettern` in die Runde ein).
+
+## Stand
+Alle fünf Übungsarten laufen über die gemeinsame Runde. Offen (bewusst): Der Karteikarten-Rückblick (`karteRueckblick`) hat noch eine eigene Zeichenfunktion, weil er „Anders bewerten“ und „Nochmal“ kennt; er liest aber dieselben Zustände aus dem Verlauf.
 
 ## Regeln während des Umbaus
 - Pro Schritt ein Veröffentlichen; Lernstand und Schlüssel (`uuid|richtung`, `lk:…`, `vsatz:…`, `satz:…`) bleiben unverändert.

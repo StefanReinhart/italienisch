@@ -82,7 +82,22 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
 `veroeffentlichen.ps1 -Nachricht "…" -OhnePause` (erhöht die Version in `sw.js`, committet mit der
 anonymen GitHub-Adresse, pusht und wartet, bis die Version online ist).
 
-Vor dem Hochladen laufen automatisch die Datenprüfung und die **automatischen Tests** (`tests/tests.js`, Aufruf einzeln: `tests/pruefen.ps1`, ca. 1 Minute, unsichtbarer Chrome). Schlägt etwas fehl, wird nichts veröffentlicht. Neue Übungsverhalten bekommen einen Test in `tests/tests.js`. Nur im Notfall: `-OhneTests`. Geplanter Umbau der Übungs-Steuerung: `UMBAU-RUNDE.md`.
+Vor dem Hochladen laufen automatisch die Datenprüfung und die **automatischen Tests** (`tests/tests.js`, Aufruf einzeln: `tests/pruefen.ps1`, ca. 1 Minute, unsichtbarer Chrome). Schlägt etwas fehl, wird nichts veröffentlicht. Neue Übungsverhalten bekommen einen Test in `tests/tests.js`. Nur im Notfall: `-OhneTests`. Die Übungs-Steuerung ist umgebaut (`UMBAU-RUNDE.md`, fertig).
+
+## Übungen: die gemeinsame Runden-Steuerung
+
+Jede Übung ist eine **Runde** (`rundeNeu` in `app.js`, Abschnitt „Gemeinsame Runden-Steuerung“). Die Runde kennt: `aktuell` (Zustand der jetzigen Aufgabe),
+`verlauf` (frühere Aufgaben **mit** ihrem Zustand), `rueck` (Stelle im Verlauf, wenn man zurückgeblättert hat), `naechste()`, `zeichnen()`, `ende()`
+und optional `verlassen(aufgabe)` / `beimBlaettern()`. **Weiter, Zurück und die Schalter (Sitzt · Aussortiert · Pausiert) gibt es nur dort** – nie in einer
+Übung nachbauen:
+- `rundeWeiter(R)`, `rundeZurueck(R)`, `rundeNavigation(R)` (für `uebungsKarte({ nav })`), `rundeVerdrahten(R, uk)`,
+  `rundeSchalterVerdrahten(R, [schlüssel])`, `rundeAufgabe(R)` (die gezeigte Aufgabe: jetzige oder frühere).
+- Regeln: Schalter angeklickt → weiter, weggeklickt → bleibt. „Weiter“ geht auch ohne Antwort (Aufgabe bleibt über „‹ Zurück“ als echte Aufgabe erreichbar).
+  Es gibt kein „Überspringen“. Schalter sind nie gesperrt.
+- Die Übungen: Karteikarten `sitzung` (`kartenRunde`, `karteAufgabe`), Quiz `quiz` (`quizStarten`), Sprechen `sprechen` (`sprechenStarten`),
+  Satzbau `satz` (`satzbauStart`), Frage & Antwort `gespraech` (`gespraechStart`). Eine neue Übung liefert nur ihre Aufgabe (`zeigen`), das Prüfen und das Bewerten.
+- Pausiert: `S.aussortiert[schlüssel] = { aus: true, bis: Datum }` (2–4 Wochen); `ausAn` = nur Aussortiert, `pausAn` = Pause, `istWeg` = beides (fürs Auswählen).
+- Hören üben und Schreiben üben sind „Heute üben“ nur mit einer Richtung (gleiche Reihenfolge `faelligSortiert`, gemeinsames Tageslimit).
 
 ## Lernstand-Abgleich
 

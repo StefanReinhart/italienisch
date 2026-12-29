@@ -33,6 +33,12 @@ Der Nutzer ist kein Programmierer: einfach erklären, auf Deutsch, ohne Fachbegr
      erweitern“: genau diesem Thema (Name in `data/themen.js`; „Wörter“ = Art `W`, „Phrasen“ = Art `P`) 20 neue,
      alltagsnahe A1/A2-Karten in `data/karten.js` hinzufügen (Thema, Niveau und Art passend) – vorher auf Doppelte prüfen.
      Danach Antwort ins Postfach.
+   - „Bitte erweitere die Übung „<Titel>“ um 10 sinnvolle Sätze.“ kommt vom Knopf „Sinnvoll erweitern“ auf der Übersichtsseite einer
+     Grammatik-Übung (Lückensatz-Übung aus `LUECKEN`, „Satzbau“, „Verben im Satz“, „c'è / ci sono“). Die Übung über den Titel finden
+     (`titel` im Satz-Set in `data/grammatik*.js`; Satzbau: `data/saetze.js`; Verben im Satz: `VERB_SAETZE`; c'è: `CE_CI_SONO`) und 10 neue
+     A1-Sätze ergänzen: je Satz eine neue UUID als `id`, kurze Erklärung `e`, deutsche Übersetzung `de`, bei Auswahl-Aufgaben 4 ähnliche
+     Möglichkeiten `o` (genau eine richtig; prüfen, dass keine falsche Möglichkeit im Satz auch stimmt). Vorher auf Doppelte prüfen. Danach
+     Antwort ins Postfach (`bezug` = genau der Wunschtext, ohne `id`).
    - **Antwort ins Postfach:** Auf JEDE Nachricht mit Text (`typ: "nachricht"` und Karten-/Fehler-Fragen mit
      `nachricht`) eine Antwort in `data/postfach.js` (`window.POSTFACH`) schreiben:
      `{ datum: "JJJJ-MM-TT HH:MM", id: "<Kennung der Karte, bei freien Nachrichten weglassen>", bezug: "<genau der Text aus nachricht>", text, karten, thema }`.

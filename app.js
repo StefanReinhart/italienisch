@@ -2571,6 +2571,12 @@ function vsatzAufgabe(x) {
   };
 }
 // Satzbau, Verben im Satz, c'è / ci sono: erst die Liste der Sätze mit Stand, oben der Knopf zum Üben
+// „Sinnvoll erweitern“ bei Grammatik-Übungen: ein Wunsch an Claude über das Postfach (wie bei den Kartengruppen). Mit der nächsten Version kommen 10 neue Sätze dazu.
+const erweiternBitte = (titel) => `Bitte erweitere die Übung „${String(titel).replace(/^[^\p{L}\p{N}]+/u, "").trim()}“ um 10 sinnvolle Sätze.`;
+const erweiternGefragt = (bitte) => (S.wuensche || []).some((w) => w.nachricht === bitte && !postEingang().some((p) => p.bezug === bitte));
+const erweiternHtml = (bitte) => { const g = erweiternGefragt(bitte); return `<button class="btn zweit voll" id="gErweitern" style="margin-top:12px" ${g ? "disabled" : ""}>${g ? "✓ Erweiterung bei Claude angefragt" : "✨ Sinnvoll erweitern (10 Sätze)"}</button>
+    <p class="leise">„Sinnvoll erweitern“ schickt Claude einen Wunsch: Mit der nächsten Version kommen 10 passende Sätze dazu – die Antwort steht im Postfach.</p>`; };
+const erweiternVerdrahten = (bitte, neuZeichnen) => { const er = document.getElementById("gErweitern"); if (er && !erweiternGefragt(bitte)) er.onclick = () => { nachrichtSenden(bitte); ohneSprung(neuZeichnen); }; };
 function satzListeSeite(titel, knopf, zeilen, keys, los, schalter) {
   setzeKopf(titel, "grammatik");
   const st = gStandSumme(keys);
@@ -2579,8 +2585,10 @@ function satzListeSeite(titel, knopf, zeilen, keys, los, schalter) {
     <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
     ${schalter ? nurAuswaehlenSchalter() : ""}
     <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
+    ${erweiternHtml(erweiternBitte(titel))}
     <div class="liste">${zeilen.map((z, i) => gZeile(keys[i], z.it, z.de ? esc(z.de) : "")).join("")}</div>`);
   document.getElementById("slUeben").onclick = los;
+  erweiternVerdrahten(erweiternBitte(titel), () => satzListeSeite(titel, knopf, zeilen, keys, los, schalter));
 }
 const satzbauListe = () => satzListeSeite("🧩 Satzbau", "▶ Satzbau üben", SAETZE_LISTE.map((x) => ({ it: esc(x.it), de: x.de })), SAETZE_LISTE.map(satzKey), () => { satz = null; geheZu("satzbau"); });
 const vsatzListe = () => satzListeSeite("✍️ Verben im Satz", "▶ 10 Sätze üben", VERB_SAETZE.map((x) => { const v = ALLE_VERBEN.find((y) => y.inf === x.inf); return { it: lueckeFett(x.s, v ? konjugiere(v)[x.p] : "…") + ` <span class="leise">(${esc(x.inf)})</span>`, de: x.de }; }), VERB_SAETZE.map(vsKey), vsatzStart);
@@ -2769,8 +2777,10 @@ function lueckenSeite(setId) {
     <p class="leise" style="margin-top:4px">Fälliges und Fehler kommen zuerst dran.</p>
     ${nurAuswaehlenSchalter()}
     <div class="fortschritt"><span>${gStandText(st, "Sätze")}</span>${kursBalken(st.prozent)}</div>
+    ${erweiternHtml(erweiternBitte(set.titel))}
     <div class="liste">${set.saetze.map((x, i) => gZeile(keys[i], lueckeFett(x.s, x.a), x.de ? esc(x.de) : "")).join("")}</div>`);
   document.getElementById("lkUeben").onclick = () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId, () => uebungStarten(set.titel, [{ luecke: setId }], "uebung/" + setId));
+  erweiternVerdrahten(erweiternBitte(set.titel), () => lueckenSeite(setId));
 }
 // Frage & Antwort: Fragen eines Themas (gespraech/<Thema>)
 function gespraechThemaSeite(id) {

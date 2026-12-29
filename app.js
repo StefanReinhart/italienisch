@@ -2133,10 +2133,10 @@ function karteRueckblick() {
 const GRAMMATIK_GRUPPEN = [
   ["📍 Präpositionen", ["praep_ort", "praep_laden", "praep_dida", "praep", "praep_artikel", "praep_zeit", "ortsangaben", "praep_verben", "praep_mix", "praep_conper", "praep_trafra", "praep_a_fest"], "praep"],
   ["🔨 fare, avere, essere, stare", ["fare_formen", "fare_statt", "fare_ueblich", "fare_wetter", "fare_abgrenzung", "fare_mix"], "fare"],
-  ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo"]],
-  ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "vergangenheit", "aufforderung", "male"]],
-  ["🏷️ Artikel, Mehrzahl, Endungen", ["unbestimmt", "mehrzahl", "adjektiv"]],
-  ["💬 Alltag", ["fragewoerter", "uhrzeit", "wetter", "haeufigkeit"]]
+  ["👤 Fürwörter und Besitz", ["besitz", "pronomen", "possessiv", "possessiv2", "reflexiv", "questo", "quello"]],
+  ["🔤 Verben und Zeiten", ["piacere", "infinitiv", "per_infinitiv", "vergangenheit", "aufforderung", "male"]],
+  ["🏷️ Artikel, Mehrzahl, Endungen", ["unbestimmt", "mehrzahl", "adjektiv", "mengenwoerter"]],
+  ["💬 Alltag", ["fragewoerter", "uhrzeit", "ordinali", "wetter", "haeufigkeit"]]
 ];
 function grammatikGruppenHtml(hinweis) {
   const zeile = (id) => `<button class="zeile" data-gehe="uebung/${id}"><span class="sym">🧷</span><span class="mitte">${esc(LUECKEN[id].titel)}<small>Lückensätze${hinweis(gFaellig("lk:" + id + ":"))}</small>${kursBalken(lueckenProzent(id))}</span><span class="pfeil">›</span></button>`;

@@ -76,5 +76,12 @@
   "antwort": "Sì amo cucinare",
   "stufe": "falsch",
   "zeit": "2026-12-29"
+ },
+ {
+  "typ": "antwort",
+  "id": "dialog:Ti piace cucinare?",
+  "frage": "Ti piace cucinare?",
+  "antwort": "Sì amo cucinare",
+  "zeit": "2026-12-29"
  }
 ]

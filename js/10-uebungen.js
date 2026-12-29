@@ -1,30 +1,3 @@
-// ---------- Gemeinsame Runden-Steuerung (siehe UMBAU-RUNDE.md) ----------
-// Eine Runde R = { aktuell, verlauf, rueck, naechste, zeichnen, ende?, verlassen? }
-//   aktuell  = Zustand der jetzigen Aufgabe (ein Objekt, das die Übung selbst festlegt)
-//   verlauf  = frühere Aufgaben MIT ihrem Zustand – „‹ Zurück“ zeigt sie wieder als echte Aufgabe
-//   rueck    = Stelle im Verlauf, wenn man gerade zurückgeblättert hat, sonst null
-//   naechste = () => Zustand der nächsten Aufgabe (null = Rundenende) · zeichnen = () => Bildschirm neu zeichnen · ende = () => Rundenende
-//   verlassen(aufgabe) = wird aufgerufen, bevor die jetzige Aufgabe in den Verlauf kommt (z. B. Stand für den Rückblick merken)
-// Weiter, Zurück und die Schalter (Sitzt · Aussortiert · Pausiert) gibt es hier genau einmal.
-const rundeNeu = (opt) => ({ aktuell: null, verlauf: [], rueck: null, ...opt });
-const rundeAufgabe = (R) => (R.rueck != null ? R.verlauf[R.rueck] : R.aktuell); // die gezeigte Aufgabe
-const rundeNavigation = (R) => ({ zurueck: R.rueck != null ? R.rueck > 0 : R.verlauf.length > 0, weiter: "Weiter ›" });
-function rundeWeiter(R) {
-  if (R.rueck != null) { R.rueck = R.rueck + 1 < R.verlauf.length ? R.rueck + 1 : null; return R.zeichnen(); } // in der Vergangenheit: eins weiter, zuletzt zur jetzigen Aufgabe
-  if (R.verlassen) R.verlassen(R.aktuell);
-  const jetzt = R.aktuell; R.verlauf.push(jetzt);
-  const neu = R.naechste();
-  if (!neu) { R.verlauf.pop(); return R.ende ? R.ende() : R.zeichnen(); }
-  R.aktuell = neu; R.zeichnen();
-}
-function rundeZurueck(R) { R.rueck = R.rueck != null ? R.rueck - 1 : R.verlauf.length - 1; R.zeichnen(); }
-const rundeSchalter = (R, an) => (an ? rundeWeiter(R) : R.zeichnen()); // angeklickt → weiter · weggeklickt → bleibt
-// Weiter und Zurück an die Knöpfe der Übungskarte hängen (uk = Suchfunktion für [data-uk="…"])
-function rundeVerdrahten(R, uk) { uk("navweiter").onclick = () => rundeWeiter(R); uk("zurueck").onclick = () => rundeZurueck(R); }
-// ✓ Sitzt / 🗃️ Aussortiert / ⏸️ Pausiert für die Aufgabe mit diesen Schlüsseln
-function rundeSchalterVerdrahten(R, keys) {
-  $app.querySelectorAll("[data-qgsitzt],[data-qgaus],[data-qgpause]").forEach((b) => (b.onclick = () => rundeSchalter(R, qgKlick(b, keys))));
-}
 let satz = null;
 // Satzbau: Das erste Wort steht klein, wenn es mitten im Satz auch klein geschrieben würde – sonst verrät der Großbuchstabe den Anfang.
 // Namen und Länder (die irgendwo mitten im Satz groß vorkommen, z. B. Anna, Roma, Italia, Lei) bleiben groß.

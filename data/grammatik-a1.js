@@ -763,7 +763,7 @@ const FARE_VERWECHSLUNG = {
   è: ["fa", "ha", "sta"], "c'è": ["fa", "è", "ha"], fanno: ["fa", "hanno", "sono"]
 };
 
-// ---------- Alle Kurse (gemeinsame Lernlogik in js/07-grammatik.js: „Kurse“) ----------
+// ---------- Alle Kurse (gemeinsame Lernlogik in js/08-grammatik.js: „Kurse“) ----------
 // regeln je Baustein = Teile der Regelseite (<h3 data-teil="…"> in GRAMMATIK_HILFE[regel])
 const PRAEP_REGEL_TEILE = { staedte: ["staedte"], orte: ["orte"], personen: ["personen"], di: ["di"], conper: ["conper"], trafra: ["trafra"], artikel: ["artikel"], zeit1: ["zeit1"], zeit2: ["zeit2"], lage: ["lage"], verben: ["verben"] };
 window.KURSE_LISTE = [

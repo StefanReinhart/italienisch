@@ -86,7 +86,7 @@ Vor dem Hochladen laufen automatisch die Datenprüfung und die **automatischen T
 
 ## Übungen: die gemeinsame Runden-Steuerung
 
-Jede Übung ist eine **Runde** (`rundeNeu` in `js/09-runde-uebungen.js`, Abschnitt „Gemeinsame Runden-Steuerung“). Die Runde kennt: `aktuell` (Zustand der jetzigen Aufgabe),
+Jede Übung ist eine **Runde** (`rundeNeu` in `js/05-geruest.js`, Abschnitt „Gemeinsame Runden-Steuerung“). Die Runde kennt: `aktuell` (Zustand der jetzigen Aufgabe),
 `verlauf` (frühere Aufgaben **mit** ihrem Zustand), `rueck` (Stelle im Verlauf, wenn man zurückgeblättert hat), `naechste()`, `zeichnen()`, `ende()`
 und optional `verlassen(aufgabe)` / `beimBlaettern()`. **Weiter, Zurück und die Schalter (Sitzt · Aussortiert · Pausiert) gibt es nur dort** – nie in einer
 Übung nachbauen:
@@ -102,26 +102,28 @@ und optional `verlassen(aufgabe)` / `beimBlaettern()`. **Weiter, Zurück und die
 
 ## Programmdateien (`js/`)
 
-Der Programmcode liegt in 16 Dateien, die **in der Reihenfolge der Nummern** geladen werden (`index.html`, Liste `DATEIEN` in `sw.js`; das Veröffentlichungsskript prüft beides). Aufteilung nach Thema, Details und Regeln: `UMBAU-DATEIEN.md`.
+Der Programmcode liegt in 18 Dateien, die **in der Reihenfolge der Nummern** geladen werden (`index.html`, Liste `DATEIEN` in `sw.js`; das Veröffentlichungsskript prüft beides). Aufteilung nach Thema, Details und Regeln: `UMBAU-DATEIEN.md`.
 
 | Datei | Inhalt |
 |---|---|
 | `01-basis` | Hilfsfunktionen, Daten aufbereiten, Kennungen, Speichern (`laden`, `speichern`, Lernstand `S`) |
-| `02-lernplan` | Lernplan Karteikarten (`bewerte`), Tagesstatistik, Schalter Sitzt · Aussortiert · Pausiert (`sitztSchalter`, `ausAn`, `istWeg`), Aktionsleiste (`aktionsLeiste`), Auswahl-Formel, freies Üben, Lernplan Grammatik |
+| `02-lernplan` | Lernplan Karteikarten (`bewerte`), Tagesstatistik, Auswahl-Formel, freies Üben, Lernplan Grammatik |
 | `03-sprache` | Vorlesen, Spracherkennung, Mikrofon, Vergleich, markierte Lösung, Tipp-Prüfung |
-| `04-bausteine` | Kleine Bausteine für Bildschirme, Klick-Handler der App |
-| `05-statistik` | Lernstand-Zahlen, Karten im Lernen, Lernkurve, Statistik-Listen, Tagesstatistik, Lernweg |
-| `06-start-karten` | Startseite, Themen auswählen, Karteikarten (`karteZeigen`, `kartenRunde`) |
-| `07-grammatik` | Grammatik, Kurse, Präpositionen, Verben konjugieren |
-| `08-listen` | Übersichtslisten mit Stand (Kategorien, Lückensätze-Seite) |
-| `09-runde-uebungen` | Runden-Steuerung, Hören, Sprechen, Frage & Antwort |
-| `10-weitere-uebungen` | Lückensätze und Zahlen, Thema üben, Themen-Seite und Karten-Zuordnung, eigene Karten |
-| `11-heute` | Heute üben |
-| `12-claude-fehler` | Mit Claude üben, Fehler für Claude, Fehler wiederholen, Harte Nüsse, typische Fehler, Fehleranalyse |
-| `13-post-sync` | Hinweise, Rückmeldungen, Postfach, GitHub-Schlüssel, Abgleich zwischen Geräten |
-| `14-woerterbuch` | Wörterbuch, Phrasenbuch, Wort-Seite (`wortSeite`, `lernstandZeile`), Listen Aussortiert und Pausiert |
-| `15-einstellungen` | Einstellungen, Übungskarte (`uebungsKarte`) |
-| `16-start` | Navigation, Offline-Funktion, **Start der App** (immer zuletzt) |
+| `04-bausteine` | Kleine Bausteine für Bildschirme, Klick-Handler der App, Schalter Sitzt · Aussortiert · Pausiert (`sitztSchalter`, `ausAn`, `istWeg`), Aktionsleiste (`aktionsLeiste`) |
+| `05-geruest` | Gerüst aller Übungen: Übungskarte (`uebungsKarte`), Runden-Steuerung (`rundeNeu`, `rundeWeiter` …) |
+| `06-statistik` | Lernstand-Zahlen, Karten im Lernen, Lernkurve, Statistik-Listen, Tagesstatistik, Lernweg |
+| `07-start-karten` | Startseite, Themen auswählen, Karteikarten (`karteZeigen`, `kartenRunde`) |
+| `08-grammatik` | Grammatik, Kurse, Präpositionen, Verben konjugieren |
+| `09-listen` | Übersichtslisten mit Stand (Kategorien, Lückensätze-Seite) |
+| `10-uebungen` | Satzbau, Hören, Sprechen, Frage & Antwort |
+| `11-weitere-uebungen` | Lückensätze und Zahlen, Thema üben, Themen-Seite und Karten-Zuordnung, eigene Karten |
+| `12-heute` | Heute üben |
+| `13-claude` | Mit Claude üben, Fehler für Claude |
+| `14-fehler` | Fehler wiederholen, Harte Nüsse, typische Fehler, Fehlerprotokoll, Fehleranalyse |
+| `15-post-sync` | Hinweise, Rückmeldungen, Postfach, GitHub-Schlüssel, Abgleich zwischen Geräten (`zusammenfuehren`) |
+| `16-woerterbuch` | Wörterbuch, Phrasenbuch, Wort-Seite (`wortSeite`, `lernstandZeile`), Listen Aussortiert und Pausiert |
+| `17-einstellungen` | Einstellungen |
+| `18-start` | Navigation, Offline-Funktion, **Start der App** (immer zuletzt) |
 
 ## Regeln für neuen Code
 
@@ -132,7 +134,7 @@ Ausführlich in `UMBAU-DATEIEN.md` (Abschnitt „Regeln für neuen Code“). Kur
 Die App sichert den Lernstand (mit GitHub-Schlüssel) als `lernstand.json` auf dem Zweig **`lernstand`**
 (nicht master, gehört nicht zur Webseite) und gleicht so Handy und PC ab. Diesen Zweig nie löschen oder
 zurücksetzen. Neue Felder im Lernstand, die zwischen Geräten wandern sollen, in `SYNC_FELDER` und
-`zusammenfuehren()` in `js/13-post-sync.js` aufnehmen.
+`zusammenfuehren()` in `js/15-post-sync.js` aufnehmen.
 
 ## Wichtige Regeln
 
